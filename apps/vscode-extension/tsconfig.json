@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node",
+      "vscode"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./webview-ui/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "shared/**/*.ts",
+    "webview-ui/src/**/*.ts",
+    "webview-ui/src/**/*.tsx",
+    "tests/**/*.ts"
+  ]
+}

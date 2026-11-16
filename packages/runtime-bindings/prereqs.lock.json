@@ -1,0 +1,33 @@
+{
+  "$schema": "./prereqs.schema.json",
+  "$comment": [
+    "Pinned versions of every binary the desktop manages.",
+    "Bump a `version` (and `tag` when applicable) and mirror the new archives to ARTIFACT_BASE_URL.",
+    "Supported targets: darwin-arm64, darwin-x64, linux-x64, linux-arm64, win32-x64, win32-arm64.",
+    "Upstream sources:",
+    "  uv:     https://github.com/astral-sh/uv/releases (uv-aarch64-apple-darwin.tar.gz)",
+    "  node:   https://nodejs.org/dist/ (node-v{version}-darwin-arm64.tar.gz)",
+    "  git:    https://github.com/desktop/dugite-native/releases (dugite-native-v{version}-arm64-macOS.tar.gz)",
+    "  python: https://github.com/astral-sh/python-build-standalone/releases (date-tagged; see `tag` field)"
+  ],
+  "uv": {
+    "version": "0.11.11",
+    "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"]
+  },
+  "node": {
+    "version": "24.15.0",
+    "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"]
+  },
+  "git": {
+    "version": "2.53.0-3",
+    "tag": "v2.53.0-f49d009",
+    "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"],
+    "$comment": "dugite-native: `version` is the GitHub release tag suffix, `tag` is the asset-filename middle (includes the commit-hash). Both come from the same release page. On Windows this archive is Git for Windows and is also the app's OpenSSH: `usr/bin/ssh.exe` with its msys DLLs and `etc/nsswitch.conf`. Windows does not always ship an ssh.exe of its own, so a slimmer git here would break SSH — see main/pty/ssh-executable.ts. Keep the win32 targets."
+  },
+  "python": {
+    "version": "3.12.14",
+    "tag": "20260825",
+    "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"],
+    "$comment": "python-build-standalone tags are dated. Release tooling uses install_only_stripped production archives so native debug symbols are not shipped to users."
+  }
+}

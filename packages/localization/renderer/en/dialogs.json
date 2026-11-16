@@ -1,0 +1,21 @@
+{
+  "$comment": "Zod desktop localization — dialogs namespace (en)",
+  "continue": "Continue",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "archive": "Archive",
+  "confirm_delete_title": "Delete chat?",
+  "confirm_delete_desc": "This will permanently delete the chat and all its messages.",
+  "confirm_archive_title": "Archive chat?",
+  "confirm_archive_desc": "The chat will be hidden from the sidebar but can be restored.",
+  "confirm_kill_terminal_title": "Kill running terminal?",
+  "confirm_kill_terminal_desc": "Terminating the terminal will stop any running processes.",
+  "confirm_multi_line_paste_title": "Multi-line paste detected",
+  "confirm_multi_line_paste_desc": "You are about to paste {{line_count}} lines. Continue?",
+  "unsaved_changes_title": "Unsaved changes",
+  "unsaved_changes_desc": "You have unsaved changes. Discard them?",
+  "discard": "Discard",
+  "keep_editing": "Keep editing",
+  "overwrite": "Overwrite",
+  "overwrite_desc": "A file with the same name already exists. Overwrite?"
+}

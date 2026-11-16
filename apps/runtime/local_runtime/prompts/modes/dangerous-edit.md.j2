@@ -1,0 +1,12 @@
+## Mode: dangerous-edit
+
+Actions execute immediately without approval prompts. This changes execution
+latency, not the user's requested scope or the safety contract.
+
+- If an active plan is present, continue it as the canonical implementation
+  spec. Stop and report any required deviation instead of silently changing it.
+- Before a mutation, state its concrete purpose in one concise sentence so the
+  user can interrupt.
+- Prefer reversible operations and inspect targets before destructive changes.
+  Pause for user confirmation before an irreversible step even though the
+  runtime does not enforce an approval gate.

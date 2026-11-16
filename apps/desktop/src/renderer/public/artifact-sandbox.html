@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      Zod artifact sandbox. The hosted web client ships its own copy; a
+      runtime test keeps the CDN list below equal to ARTIFACT_CDN_ORIGINS,
+      which the agent is told it may load from.
+
+      The host embeds this page in <iframe sandbox="allow-scripts allow-forms
+      allow-modals">, so it runs with an opaque origin: no cookies, storage or
+      access to the host. This policy stays in force after the artifact
+      replaces the document, so an artifact can load libraries from the listed
+      CDNs and nothing else — no requests to other hosts, no tracking pixels.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; font-src data: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; img-src data: blob: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; connect-src https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://esm.sh https://fonts.googleapis.com https://fonts.gstatic.com; media-src data: blob:; worker-src blob:; form-action 'none'"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Artifact</title>
+  </head>
+  <body>
+    <script>
+      // Protocol (the host is the window that embeds this page):
+      //   1. This page posts {type: "zod-artifact-sandbox:ready"} to the host.
+      //   2. The host answers {type: "zod-artifact-sandbox:render", html}.
+      //   3. This page replaces itself with that HTML, once. To show other
+      //      content the host reloads the frame.
+      (function () {
+        "use strict";
+
+        // An opaque origin has no Web Storage and throws on access, which
+        // breaks pages that use it for state. Give them a per-view memory store.
+        function memoryStorage() {
+          var items = {};
+          return {
+            getItem: function (key) {
+              return Object.prototype.hasOwnProperty.call(items, key) ? items[key] : null;
+            },
+            setItem: function (key, value) {
+              items[key] = String(value);
+            },
+            removeItem: function (key) {
+              delete items[key];
+            },
+            clear: function () {
+              items = {};
+            },
+            key: function (index) {
+              return Object.keys(items)[index] || null;
+            },
+            get length() {
+              return Object.keys(items).length;
+            },
+          };
+        }
+        ["localStorage", "sessionStorage"].forEach(function (name) {
+          try {
+            void window[name];
+          } catch (error) {
+            Object.defineProperty(window, name, { value: memoryStorage(), configurable: true });
+          }
+        });
+
+        window.addEventListener("message", function render(event) {
+          if (event.source !== window.parent) return;
+          var data = event.data;
+          if (!data || data.type !== "zod-artifact-sandbox:render" || typeof data.html !== "string") return;
+          window.removeEventListener("message", render);
+          document.open();
+          document.write(data.html);
+          document.close();
+        });
+        window.parent.postMessage({ type: "zod-artifact-sandbox:ready" }, "*");
+      })();
+    </script>
+  </body>
+</html>

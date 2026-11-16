@@ -1,0 +1,17 @@
+category: tool
+description: >
+  Reading a missing file returns a tool result to the model and the turn still
+  completes cleanly; the runtime must not crash or create the file as a side
+  effect.
+message: "read missing.txt and explain what happened"
+model:
+  - tool: read
+    args: {path: missing.txt}
+    call_id: "read-missing"
+  - text: "missing.txt does not exist"
+expect:
+  wire_types: [tool_call, tool_result, text_delta, committed_message, done]
+  no_files: [missing.txt]
+  llm_tool_results_contain: ["missing.txt"]
+  history_contains: ["missing.txt does not exist"]
+  state: IDLE

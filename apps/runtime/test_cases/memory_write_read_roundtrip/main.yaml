@@ -1,0 +1,24 @@
+category: persistence
+description: >
+  Scoped memory is backed by the production memory store: the agent writes a
+  typed workspace entry, reads it back in the same turn, and the result reaches
+  the model.
+message: "store and read a project memory"
+model:
+  - tool: write_memory_entry
+    args:
+      scope: "workspace"
+      name: "Runtime Architecture"
+      type: "project"
+      description: "Current runtime design"
+      content: "Events are facts; commands stay awaited."
+    call_id: "mem-write"
+  - tool: read_memory_entry
+    args: {scope: "workspace", name: "Runtime Architecture"}
+    call_id: "mem-read"
+  - text: "memory round trip complete"
+expect:
+  wire_types: [tool_call, tool_result, text_delta, committed_message, done]
+  llm_tool_results_contain: ["Events are facts; commands stay awaited."]
+  history_contains: ["memory round trip complete"]
+  state: IDLE

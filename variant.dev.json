@@ -1,0 +1,10 @@
+{
+  "variant": "dev",
+  "appName": "Zod Dev",
+  "appId": "com.zod.dev",
+  "dataDir": "zod-dev",
+  "runtimeCommand": "zod-local-runtime-dev",
+  "cliCommand": "zod-dev",
+  "cliPackageName": "zod-cli-dev",
+  "electronUpdateChannel": "latest"
+}

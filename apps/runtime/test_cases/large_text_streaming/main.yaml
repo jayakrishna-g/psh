@@ -1,0 +1,21 @@
+category: streaming
+description: >
+  A large assistant response streams to the client across many deltas and is
+  persisted to history in full.
+message: "write me a long explanation"
+model:
+  - chunks: 60
+    text: |-
+      The runtime streams assistant output token by token so the client can render
+      it as it arrives. This response is intentionally long so the scenario exercises
+      many stream deltas rather than a single block. Backpressure keeps the producer
+      and the Socket.IO consumer in step, and the per-turn ChatStream guarantees the
+      events stay ordered. When the turn completes, the full text is committed and
+      persisted to the chat's JSONL segment so a later turn can replay it as history.
+      LARGE_STREAM_MARKER: every chunk above and below this line belongs to one
+      assistant message and must reassemble exactly, with no dropped or duplicated
+      deltas, all the way through to the committed_message and done events at the end.
+expect:
+  wire_types: [text_delta, committed_message, done]
+  state: IDLE
+  history_contains: ["LARGE_STREAM_MARKER"]

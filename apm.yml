@@ -1,0 +1,21 @@
+name: ai_tools
+version: 1.0.0
+description: Agent primitives for the Zod (ai_tools) repository, managed by APM.
+author: Zod maintainers
+# Which agent platforms to deploy to.
+# Resolution order: --target flag > this field > auto-detect from filesystem.
+# Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-build, hermes, kiro, opencode, vscode, windsurf
+targets:
+  - agent-skills
+dependencies:
+  apm:
+    - upstash/context7/skills/context7-cli#b653c3a07d7936bdc4c23fc1c88903120e0ece77
+    - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents#501b11a5b3f92b9c78bbe9bd76442df0ad68dadf
+    - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli#500c9c822ce7664539a4c8a88810048dfe090c3b
+    - emilkowalski/skills/skills/emil-design-eng#d23d7f88a2e21c9e4b1418c7abe420f5c1052ba7
+    - shadcn-ui/ui/skills/shadcn#2b3e6d4f8d9161fe5c19340dc383aade392012dd
+    - obra/superpowers/skills/systematic-debugging#b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+    - obra/superpowers/skills/test-driven-development#b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  mcp: []
+includes: auto
+scripts: {}

@@ -1,0 +1,10 @@
+{
+  "variant": "beta",
+  "appName": "ZodBeta",
+  "appId": "com.zod.beta",
+  "dataDir": "zod-beta",
+  "runtimeCommand": "zod-local-runtime-beta",
+  "cliCommand": "zod-beta",
+  "cliPackageName": "zod-cli-beta",
+  "electronUpdateChannel": "beta"
+}

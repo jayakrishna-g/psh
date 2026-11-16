@@ -1,0 +1,17 @@
+category: tool
+description: >
+  The LLM writes a file then reads it back in the same turn; the read result
+  (fed to the model) contains what was written.
+message: "create note.txt then read it back"
+model:
+  - tool: write
+    args: {path: note.txt, content: "round-tripped content"}
+    call_id: "c1"
+  - tool: read
+    args: {path: note.txt}
+    call_id: "c2"
+  - text: "done"
+expect:
+  files: {note.txt: "round-tripped content"}
+  llm_tool_results_contain: ["round-tripped content"]
+  state: IDLE

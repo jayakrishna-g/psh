@@ -1,0 +1,16 @@
+category: lifecycle
+description: >
+  A tool call executes, then the user stops the turn while the assistant is
+  narrating the result. The tool's effect persists; the turn ends cleanly (IDLE).
+message: "create made.txt and explain what you did"
+stop: true
+model:
+  - tool: write
+    args: {path: made.txt, content: "tool ran before stop"}
+  - text: "I created the file and now I am explaining the result in detail"
+    chunks: 6
+    block: true
+expect:
+  files: {made.txt: "tool ran before stop"}
+  wire_types: [tool_call, tool_result, text_delta, done]
+  state: IDLE

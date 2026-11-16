@@ -1,0 +1,43 @@
+{
+  "base_commit": "1535b10269f9f2add8587b1a937c28f3e7514a96",
+  "files": {
+    "apps/runtime/local_runtime/cli.py": "f1b344246ad327c421f69764f29d3f5b68c15317f5e7b3bcd08e327b8f3179c5",
+    "apps/runtime/local_runtime/settings.py": "75c1e37aade68e124f3ff174e800d1115fdf4f757847c1ce8cbac48c3ad5ffd7",
+    "apps/runtime/tests/cli/test_daemon_upgrade.py": "97a93942722122306816720e7fb639e4d2cfaa59bb0ed7c74bd271eb0106e2b6",
+    "apps/runtime/tests/cli/test_runtime_cli.py": "199f783c5286cb699c702f4549054646563a70e24c71b3bd3c70d6cb517d4e2e",
+    "apps/runtime/tests/runtime/test_ssh_upgrade_e2e.py": "9ffbb2938c66b7551a22346df11686fe289a9ea25e48c5e13bd06de78f052b1f",
+    "apps/desktop/src/renderer/src/features/notifications/notification-copy.ts": "fa13e5a40fda2e208d0b326e83bd83393190ef705e152c151c4bda2fbf04bcf3",
+    "apps/desktop/src/renderer/src/features/workspace/components/RemoteWorkspaceConnectionNotice.tsx": "e5775aa865f47b3ba69c0e9c9e0465a2940b1300cc2d09d767517cc468778b67",
+    "apps/desktop/src/renderer/src/features/workspace/lib/remote-runtime-failure-copy.ts": "24303238bce6e01f3abb39d059d3eb5ba7520387a91171502630a822d7600f73",
+    "apps/desktop/tests/remote-runtime-failure-copy.test.mts": "d2570bf3963867ff3a9cde249082141bee815ec19862e8cfdeff1f0f881c2bba",
+    "packages/localization/renderer/en/notifications.json": "b6fc3c52e44e4e33b59fbea18087d680f265c7e3bd40d1c9ae1e6e185572de93",
+    "packages/localization/renderer/zh-CN/notifications.json": "180ca389c0dca0e867ccbc8ca44e9d69c47033ae2f6239d89a94139427488732",
+    "docs/flows/desktop-runtime/auth-and-daemon-ownership.md": "b590b052db954985a8b03f655b4182c19700210a0d613c649c72cdb3cdd6b02e",
+    "apps/desktop/src/main/ssh/bootstrap.ts": "023de6245f60b3ee300b2cb438faa8d631c5cc7dfa1afaa96d0a284e6a3a1222",
+    "docs/flows/desktop-runtime.md": "7866bf0965bf0cf24c7beff6fec9810cdbf0db10e4af59fbc7318ac1bd8e80e2",
+    "docs/flows/desktop-runtime/ssh-upgrade-validation.md": "679e07ea14ef355bc4d1ed1cd038fab0658fff7b37f623f16633c287ce0def5d"
+  },
+  "logs": {
+    "/private/tmp/zod-mr575-ship-ssh-upgrade-red.log": "be18c2ce8c49b4e7d690f43d304ad2477d57b693a7daba4f77a3b5eb5109b7f7",
+    "/private/tmp/zod-mr575-ship-ssh-final.log": "dec1afb933bb2dce2e83f8888138f3161e5f4c7098244a7aca54b56cb1241aad",
+    "/private/tmp/zod-mr575-ship-ssh-lifecycle-e2e.log": "6f824fa94f294ad43aab26a1d115d5f4f48b16850c49b595d48de189b5a6c033",
+    "/private/tmp/zod-ssh-upgrade-native.log": "9d7e55e1ac1ff9ce3cc5ce877d4105ae3c82b033ba7e7c135e5954d9f139e2b4"
+  },
+  "native_runtime_sources": {
+    "cli.py": "f1b344246ad327c421f69764f29d3f5b68c15317f5e7b3bcd08e327b8f3179c5",
+    "settings.py": "75c1e37aade68e124f3ff174e800d1115fdf4f757847c1ce8cbac48c3ad5ffd7"
+  },
+  "native_probe_archive_sha256": "ea3035953c0b73c301007df87b83b7dfa3e111ffb3a71d5daa2b41ae44800681",
+  "results": {
+    "runtime_focused": 166,
+    "lifecycle_e2e": 12,
+    "desktop_focused": 54,
+    "desktop_build": "passed",
+    "native_linux_before": "runtime_identity_mismatch",
+    "native_linux_after": "passed"
+  },
+  "limitations": [
+    "Version identities modeled with real processes and packaged Beta 27 dependencies; not two historical packaged artifacts.",
+    "No installed app changes, release or installer test, Windows run, or final CI proof."
+  ]
+}

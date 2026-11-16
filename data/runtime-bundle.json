@@ -1,0 +1,120 @@
+{
+  "$schema": "./runtime-bundle.schema.json",
+  "schema_version": 1,
+  "items": [
+    {
+      "kind": "skill",
+      "id": "find-skills",
+      "version": "2.0.0",
+      "path": "skills/find-skills",
+      "metadata": {
+        "display_name": "Find Skills",
+        "description": "Find and install skills approved in the Zod Marketplace."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "init",
+      "version": "1.0.0",
+      "path": "skills/init",
+      "metadata": {
+        "display_name": "Initialize Workspace",
+        "description": "Inspect a workspace and create or refresh its .zod/Agents.md guidance."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "author-skill",
+      "version": "1.0.0",
+      "path": "skills/author-skill",
+      "metadata": {
+        "display_name": "Author Skill",
+        "description": "Author a reusable agent skill in the appropriate workspace or global skills directory."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "zod-report-issue",
+      "version": "2.1.0",
+      "path": "skills/zod-report-issue",
+      "metadata": {
+        "display_name": "Report Zod Issue",
+        "description": "Report a Zod problem with conversation context and diagnostics."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "skill-submit",
+      "version": "1.0.0",
+      "path": "skills/skill-submit",
+      "metadata": {
+        "display_name": "Submit Skill",
+        "description": "Check a skill against the Marketplace rules and submit it for review."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "artifact-base",
+      "version": "1.0.0",
+      "path": "skills/artifact-base",
+      "metadata": {
+        "display_name": "Artifact Base",
+        "description": "The rules every report, deck, poster and dashboard shares; comes with the artifact skills."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "artifact-reports",
+      "version": "1.1.0",
+      "path": "skills/artifact-reports",
+      "metadata": {
+        "display_name": "Reports",
+        "description": "Write reports, memos and proposals as designed pages, or as Markdown when asked."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "artifact-slides",
+      "version": "1.1.0",
+      "path": "skills/artifact-slides",
+      "metadata": {
+        "display_name": "Slides",
+        "description": "Build presentation decks as React slide artifacts you can present and share."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "artifact-posters",
+      "version": "1.1.0",
+      "path": "skills/artifact-posters",
+      "metadata": {
+        "display_name": "Posters",
+        "description": "Design posters, flyers and social images as fixed-canvas artifacts."
+      }
+    },
+    {
+      "kind": "skill",
+      "id": "artifact-dashboards",
+      "version": "1.1.0",
+      "path": "skills/artifact-dashboards",
+      "metadata": {
+        "display_name": "Dashboards",
+        "description": "Build interactive dashboards and web pages as React artifacts from embedded data."
+      }
+    },
+    {
+      "kind": "workspace_template",
+      "id": "general",
+      "version": "1.0.0",
+      "path": "workspace-templates/General",
+      "metadata": {
+        "display_name": "General",
+        "description": "Start with a light blank space, minimal instructions, and no heavy defaults.",
+        "location": {
+          "type": "file",
+          "path": "data/workspace-templates/General"
+        }
+      }
+    }
+  ]
+}

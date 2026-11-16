@@ -1,0 +1,1 @@
+"""Local profile activity aggregation."""

@@ -1,0 +1,58 @@
+{
+  "name": "zod",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "zod-release": "scripts/release-cli.mjs"
+  },
+  "scripts": {
+    "dev": "ZOD_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=zod-local-runtime --filter=zod-desktop-client",
+    "dev:desktop": "ZOD_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=zod-desktop-client",
+    "dev:runtime": "turbo run dev --filter=zod-local-runtime",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test test:scripts",
+    "lint:eslint": "eslint .",
+    "test:scripts": "node --test scripts/tests/ci-test-windows.test.mjs scripts/tests/pierre-theme-bundle.test.mjs scripts/tests/release-electron-mirror.test.mjs scripts/tests/release.test.mjs scripts/tests/resolve-release-versions-ci.test.mjs scripts/tests/run-ci-tests.test.mjs scripts/tests/runtime-pyapp-source.test.mjs scripts/tests/runtime-smoke.test.mjs scripts/tests/runtime-test-process.test.mjs scripts/tests/runtime-test-runner.test.mjs",
+    "test:ci": "node scripts/run-ci-tests.mjs",
+    "test:chat-reconnect": "node --import tsx --test tests/chat-reconnect.integration.test.mts",
+    "test:runtime-reconnect": "node --import tsx --test tests/runtime-reconnect.integration.test.mts",
+    "test:desktop-reconnect": "node --import tsx --test tests/desktop-reconnect.e2e.test.mts",
+    "test:handoff": "node --import tsx --test tests/handoff.e2e.test.mts",
+    "test:reconnect": "node --import tsx --test --test-concurrency=1 tests/*.test.mts",
+    "dev:runtime:attached": "cd apps/runtime && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_MESH_SECRET=dev-mesh-secret-CHANGE-ME MR_HUB_PROXY_URL=http://127.0.0.1:8003 MR_HUB_MCP_URL=http://127.0.0.1:8003/mcp uv run python -m local_runtime serve --reload --port 54321",
+    "dev:cli": "pnpm --filter zod-runtime-bindings run build && cd apps/cli && ZOD_VARIANT_FILE=../../variant.dev.json pnpm run dev",
+    "dev:desktop:updater": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_DEV_UPDATER_SIMULATOR=1 pnpm run dev",
+    "dev:desktop:attached": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_RUNTIME_URL=http://127.0.0.1:54321 VITE_ZOD_FORCE_CHAT_MODE=code pnpm run dev",
+    "build:ripgrep-wheels": "python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep",
+    "build:runtime": "cd apps/runtime && uv build --wheel --out-dir ../../artifacts",
+    "build:runtime-binary": "node scripts/build-runtime-pyapp.mjs",
+    "clean": "turbo run clean",
+    "release:build": "node scripts/release-cli.mjs build",
+    "release:verify": "node scripts/release-cli.mjs verify",
+    "release:verify-runtime-wheels": "node scripts/release-cli.mjs verify-runtime-wheels",
+    "release:build:no-desktop": "node scripts/release-cli.mjs build --except=desktop",
+    "release:verify:no-desktop": "node scripts/release-cli.mjs verify --except=desktop",
+    "release:versions": "node scripts/release-cli.mjs version",
+    "release:version:stable": "node scripts/release-cli.mjs version --channel=stable --apply",
+    "release:version:beta": "node scripts/release-cli.mjs version --channel=beta --apply",
+    "release:version:hotfix": "node scripts/release-cli.mjs version --channel=stable --hotfix --apply",
+    "bump": "node scripts/release-cli.mjs version --apply",
+    "release:isolation-check": "node scripts/release-cli.mjs isolation-check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.4.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "tsx": "catalog:",
+    "turbo": "2.11.11",
+    "typescript-eslint": "^8.59.3"
+  }
+}

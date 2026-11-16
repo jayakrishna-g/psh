@@ -1,0 +1,11 @@
+category: history
+description: >
+  The current turn's LLM sees the prior conversation (turns.yaml) loaded from
+  persisted history, then the new message.
+message: "second question"
+model:
+  - text: "answer two"
+expect:
+  llm_user_prompts: ["first question", "second question"]
+  llm_assistant_contains: ["answer one"]
+  state: IDLE

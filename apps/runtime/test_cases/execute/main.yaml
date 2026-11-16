@@ -1,0 +1,10 @@
+category: tool
+description: The LLM runs a shell command via execute; it writes a file in the workspace.
+message: "write a file via a shell command"
+model:
+  - tool: execute
+    args: {command: "printf made-by-execute > result.txt"}
+  - text: "ran the command"
+expect:
+  files: {result.txt: "made-by-execute"}
+  state: IDLE

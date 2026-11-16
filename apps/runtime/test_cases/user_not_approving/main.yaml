@@ -1,0 +1,15 @@
+category: approval
+description: >
+  The user never responds to the approval prompt (e.g. stepped away for hours):
+  the pending write does NOT execute and no file is created. The turn is then
+  abandoned (stopped).
+mode: edit
+message: "write pending.txt"
+approve: never
+model:
+  - tool: write
+    args: {path: pending.txt, content: "should wait for approval"}
+  - text: "done"
+expect:
+  wire_types: [approval_request]
+  no_files: [pending.txt]

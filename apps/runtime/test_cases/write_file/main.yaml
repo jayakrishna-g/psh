@@ -1,0 +1,12 @@
+category: tool
+description: The LLM calls write; the tool executes and the file is created on disk.
+message: "create out.txt with hello world"
+model:
+  - tool: write
+    args: {path: out.txt, content: "hello world"}
+  - text: "wrote it"
+expect:
+  wire_types: [text_delta, tool_call, tool_result, committed_message, done]
+  files: {out.txt: "hello world"}
+  state: IDLE
+  history_contains: ["create out.txt", "wrote it"]

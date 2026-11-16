@@ -1,0 +1,3163 @@
+/* Tailwind's layer order, declared before the font and Typeset imports that
+   open layers of their own, so theirs cannot come first. */
+@layer theme, base, components, utilities;
+
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/fira-code';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/source-code-pro';
+@import '@fontsource-variable/cascadia-code';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+/* LXGW WenKai ships 300, 500 and 700; 500 serves normal text (the CSS weight
+   match for 400 picks it) and bold is synthesized, keeping the bundle to one
+   ~7 MB face. */
+@import '@fontsource/lxgw-wenkai/500.css';
+@import './typeset.css';
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './theme.css';
+
+@source '../../../../../node_modules/streamdown/dist/**/*.{js,cjs}';
+@source '../../../../../node_modules/@streamdown/code/dist/*.js';
+@source '../../../../../node_modules/@streamdown/mermaid/dist/*.js';
+@source '../../../../../node_modules/@streamdown/math/dist/*.js';
+@source '../../../../../node_modules/@streamdown/cjk/dist/*.js';
+
+
+@theme {
+  /* lib/fonts.ts's defaults, composed; Settings → Appearance overrides them
+     on <html>, which utilities read through these variables. */
+  --font-sans: 'Geist Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', system-ui, ui-sans-serif, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-3xs: var(--font-size-3xs);
+  --text-3xs--line-height: 0.875rem;
+  --text-2xs: var(--font-size-2xs);
+  --text-2xs--line-height: 1rem;
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: 1rem;
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: 1.25rem;
+  --text-base: var(--font-size-base);
+  --text-base--line-height: 1.5rem;
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: 1.75rem;
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: var(--font-size-2xl);
+  --text-2xl--line-height: 2rem;
+  --text-3xl: var(--font-size-3xl);
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: var(--font-size-4xl);
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: var(--font-size-5xl);
+  --text-5xl--line-height: 1;
+  --text-6xl: var(--font-size-6xl);
+  --text-6xl--line-height: 1;
+
+  --container-chat: var(--chat-content-max-width);
+
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xs: calc(var(--radius) - 6px);
+
+  --shadow-elevation-1: var(--elevation-1);
+  --shadow-elevation-2: var(--elevation-2);
+  --shadow-elevation-3: var(--elevation-3);
+
+  --aspect-square: 1 / 1;
+  --aspect-video: 16 / 9;
+  --aspect-card: 3 / 4;
+  --aspect-wide: 4 / 3;
+  --aspect-bubble: 2 / 1;
+
+  --z-index-base: 0;
+  --z-index-dropdown: 20;
+  --z-index-sticky: 30;
+  --z-index-modal: 40;
+  --z-index-popover: 50;
+  --z-index-toast: 60;
+}
+
+/* T3's new design: a lighter default icon stroke. In the base layer so
+   stroke-* utilities still win; any CSS beats lucide's stroke-width="2"
+   attribute. */
+@layer base {
+  :where(svg.lucide[stroke-width="2"]) {
+    stroke-width: 1.75;
+  }
+}
+
+/* T3: every edge takes the border token, every outline the focus ring. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+@utility state-raised {
+  /* The chosen segment of a segmented control, T3 Code's: lifted out of its
+     muted track in the page colour with a hairline shadow; in dark, the
+     input fill. A utility, so variants (data-pressed:) apply it. */
+  background-color: var(--background);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in srgb, var(--input) 72%, transparent);
+    box-shadow: none;
+  }
+}
+
+@utility state-selected {
+  /* Whatever is current in its set: the active tab, the chat a pane shows,
+     the highlighted menu or palette item, a toggle that is on. The shared
+     tint plus its hairline edge; text keeps its own colour. A components-
+     layer class, so a call site's utilities can still override it. */
+  background-color: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+
+@layer components {
+  .bots-view {
+    --bots-composer-overlap: 4rem;
+  }
+
+  /* The scroller and its bottom padding share this overlap, keeping the last
+     reply clear while older messages pass behind the composer glass. */
+  .bots-composer {
+    position: relative;
+    z-index: 10;
+    margin-top: calc(0px - var(--bots-composer-overlap));
+    pointer-events: none;
+  }
+
+  .bots-composer > div {
+    pointer-events: auto;
+  }
+
+  .bots-composer-surface {
+    border: 1px solid var(--composer-outline);
+    background-color: var(--card);
+    box-shadow: var(--composer-shadow);
+  }
+
+  .dark .bots-composer-surface {
+    box-shadow: inset 0 1px 0 var(--composer-highlight);
+  }
+
+  .bots-composer-surface:has([data-slot='input-group-control']:focus-visible) {
+    outline: 1px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bots-composer-surface {
+      background: var(--composer-glass);
+      -webkit-backdrop-filter: var(--composer-glass-filter);
+      backdrop-filter: var(--composer-glass-filter);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .bots-composer-surface {
+      background: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bots-composer-surface {
+      border-color: ButtonText;
+      background-color: Canvas;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .bots-composer-surface:has([data-slot='input-group-control']:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+
+  .typeset-chat {
+    --typeset-font-body: var(--font-sans);
+    --typeset-font-heading: var(--font-sans);
+    --typeset-font-mono: var(--font-mono);
+    /* T3 Code's chat scale: 14px body, headings 20/18/16 then 14. */
+    --typeset-size: var(--font-size-sm);
+    --typeset-h1-size: var(--font-size-xl);
+    --typeset-h2-size: var(--font-size-lg);
+    --typeset-h3-size: var(--font-size-base);
+    --typeset-h4-size: var(--font-size-sm);
+    --typeset-h5-size: var(--font-size-sm);
+    --typeset-h6-size: var(--font-size-sm);
+    --typeset-inline-code-size: var(--font-size-code);
+    --typeset-code-size: var(--font-size-code);
+    --typeset-leading: 1.625;
+    --typeset-flow: 1.25em;
+    /* Keep chat copy at the app's 14px base size at every window width. The
+         upstream Typeset mobile rule otherwise scales it to 15.75px. */
+    font-size: var(--typeset-size);
+
+    /* Typeset targets the Tailwind v4 color token names. Map this Tailwind v3
+         theme onto the same contract so every desktop theme and dark mode keep
+         flowing through the existing semantic tokens. */
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-ring: var(--ring);
+    --color-primary: var(--primary);
+    --color-muted: var(--muted);
+
+    /* Prose that sits inside something else's card: a subagent's words and
+       report under its description. The scale's 12px (the description's own size)
+       with headings only a notch above it, so a report's "## 1. …" never outsizes
+       the card that holds it. */
+    &.typeset-compact {
+      --typeset-size: var(--font-size-xs);
+      --typeset-h1-size: var(--font-size-sm);
+      --typeset-h2-size: var(--font-size-sm);
+      --typeset-h3-size: var(--font-size-xs);
+      --typeset-h4-size: var(--font-size-xs);
+      --typeset-h5-size: var(--font-size-xs);
+      --typeset-h6-size: var(--font-size-xs);
+      --typeset-inline-code-size: var(--font-size-2xs);
+      --typeset-code-size: var(--font-size-2xs);
+      --typeset-leading: 1.5;
+      --typeset-flow: 1em;
+    }
+  }
+}
+
+@layer components {
+  .typeset-compact {
+    /* Prose that sits inside something else's card: a subagent's words and
+       report under its description. The scale's 12px (the description's own size)
+       with headings only a notch above it, so a report's "## 1. …" never outsizes
+       the card that holds it. */
+    &.typeset-chat {
+      --typeset-size: var(--font-size-xs);
+      --typeset-h1-size: var(--font-size-sm);
+      --typeset-h2-size: var(--font-size-sm);
+      --typeset-h3-size: var(--font-size-xs);
+      --typeset-h4-size: var(--font-size-xs);
+      --typeset-h5-size: var(--font-size-xs);
+      --typeset-h6-size: var(--font-size-xs);
+      --typeset-inline-code-size: var(--font-size-2xs);
+      --typeset-code-size: var(--font-size-2xs);
+      --typeset-leading: 1.5;
+      --typeset-flow: 1em;
+    }
+  }
+}
+
+@utility terminal-text {
+  /* Shell syntax and output must retain distinct characters: programming-font
+     ligatures otherwise join tokens such as ===, =>, and -- into other glyphs. */
+  font-variant-ligatures: none;
+}
+
+@layer components {
+  .zod-markdown {
+    /* Streamdown adds a root `space-y-4` utility. Roll that utility-layer margin
+       back only for ordinary prose so Typeset controls its rhythm. Interactive
+       Streamdown wrappers keep their own `my-4` spacing. */
+    & > :not([hidden]) ~ :not([hidden]):not([data-streamdown]) {
+      margin-top: revert-layer;
+      margin-bottom: revert-layer;
+    }
+  }
+}
+
+@utility scroll-fade-y {
+  --_scroll-fade-size-t: var(
+    --scroll-fade-t-size,
+    var(--scroll-fade-size, min(12%, 2.5rem))
+  );
+  --_scroll-fade-size-b: var(
+    --scroll-fade-b-size,
+    var(--scroll-fade-size, min(12%, 2.5rem))
+  );
+  --scroll-fade-block: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--scroll-fade-t, 0px),
+    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
+  mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-reveal-t 1ms ease-in-out,
+      scroll-fade-reveal-b 1ms ease-in-out;
+    animation-timeline: scroll(self y), scroll(self y);
+    animation-range:
+      0 var(--scroll-fade-reveal, 6rem),
+      calc(100% - var(--scroll-fade-reveal, 6rem)) 100%;
+    animation-fill-mode: both;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    --scroll-fade-t: var(--_scroll-fade-size-t);
+    --scroll-fade-b: var(--_scroll-fade-size-b);
+  }
+}
+
+@utility scroll-fade-b {
+  --_scroll-fade-size-b: var(
+    --scroll-fade-b-size,
+    var(--scroll-fade-size, min(12%, 2.5rem))
+  );
+  --scroll-fade-mask: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--scroll-fade-mask);
+  mask-image: var(--scroll-fade-mask);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-fade-reveal-b 1ms ease-in-out;
+    animation-timeline: scroll(self y);
+    animation-range: calc(100% - var(--scroll-fade-reveal, 6rem)) 100%;
+    animation-fill-mode: both;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    --scroll-fade-b: var(--_scroll-fade-size-b);
+  }
+}
+
+@layer utilities {
+  .ghost-mode-drag {
+    -webkit-app-region: drag;
+  }
+
+  .ghost-mode-no-drag,
+  .ghost-mode-no-drag * {
+    -webkit-app-region: no-drag;
+  }
+}
+
+@layer base {
+  :root {
+    /* All in-app text scales off the 16px HTML root (set below) via Tailwind's
+       rem-based size tokens, so the whole scale rebases from one place:
+         T3 Code's scale (Tailwind's own), so a class means here what it
+         means there:
+         text-3xs  = 0.625rem  = 10px
+         text-2xs  = 0.6875rem = 11px (compact tertiary labels)
+         text-xs   = 0.75rem   = 12px (timestamps, small labels)
+         text-sm   = 0.875rem  = 14px (body: chat, sidebar, menus, inputs)
+         text-base = 1rem      = 16px (section and page headers)
+         text-lg   = 1.125rem  = 18px, text-xl = 20px, text-2xl = 24px
+       Use the Tailwind text-* tokens everywhere — never arbitrary text-[Npx],
+       which are px-locked and won't rebase. */
+    --font-size-3xs: 0.625rem;
+    --font-size-2xs: 0.6875rem;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 1.875rem;
+    --font-size-4xl: 2.25rem;
+    --font-size-5xl: 3rem;
+    --font-size-6xl: 3.75rem;
+    /* Code in chat and the composer (T3 Code's default code size). */
+    --font-size-code: 0.8125rem;
+    /* The chat reading column: transcript, follow-ups, composer and the sheets
+       that cover it share this width (Tailwind `max-w-chat`). 46rem keeps
+       14px chat prose near 115 characters per line in Geist. */
+    --chat-content-max-width: 46rem;
+
+  }
+
+  /* Tokens derived from the theme tokens. */
+  :root {
+    /* ── Elevation: layered, tinted shadows (one light source, stacked
+       layers — Josh Comeau recipe). On the dark default these stay subtle;
+       surfaces also "lift" via --surface-raised below. ── */
+    --elevation-1: 0 1px 2px color-mix(in srgb, var(--shadow-color) 50%, transparent),
+      0 2px 4px color-mix(in srgb, var(--shadow-color) 32%, transparent);
+    --elevation-2: 0 2px 4px color-mix(in srgb, var(--shadow-color) 40%, transparent),
+      0 4px 8px color-mix(in srgb, var(--shadow-color) 32%, transparent), 0 8px 16px color-mix(in srgb, var(--shadow-color) 26%, transparent);
+    --elevation-3: 0 4px 8px color-mix(in srgb, var(--shadow-color) 40%, transparent),
+      0 8px 16px color-mix(in srgb, var(--shadow-color) 32%, transparent), 0 18px 36px color-mix(in srgb, var(--shadow-color) 28%, transparent);
+
+    /* ── Derived interaction + surface tokens (color-mix off the theme tokens,
+       so every preset stays consistent). One source of truth instead of
+       scattered /10 /35 opacity magic numbers. ── */
+    /* Interaction states: one hover, one pressed and one selected look for
+       every row, tab, menu item, toggle and ghost control, so they read the
+       same across the app and change here. Hover and selected are T3's accent
+       surface (`bg-accent`), tinted by a theme; pressed deepens it a little
+       with the element's own text colour. Components
+       use them as bg-hover, bg-pressed and state-selected; hand-written CSS
+       reads the variables. */
+    --hover: var(--accent);
+    --pressed: color-mix(in oklab, var(--accent), currentColor 6%);
+    /* The terminal's 16 ANSI colours, for xterm and command output in chat.
+       Hues are the project identity colours, which already shift lightness
+       to stay legible in each mode; bright variants lean toward the text
+       colour (lighter on dark, stronger on light), mixed in OKLab so the hue
+       holds, where OKLCH would bend it toward the text colour's faint tint.
+       The neutrals keep the terminal convention in both modes, black darkest
+       and white lightest: on light, black is the text colour and white a grey
+       still legible on the canvas, as light terminal themes do (dark mode
+       below). */
+    --ansi-black: var(--foreground);
+    --ansi-red: var(--workspace-red);
+    --ansi-green: var(--workspace-green);
+    --ansi-yellow: var(--workspace-amber);
+    --ansi-blue: var(--workspace-blue);
+    --ansi-magenta: var(--workspace-violet);
+    --ansi-cyan: var(--workspace-teal);
+    --ansi-white: color-mix(in oklch, var(--foreground) 55%, var(--background));
+    --ansi-bright-black: var(--muted-foreground);
+    --ansi-bright-red: color-mix(in oklab, var(--workspace-red) 80%, var(--foreground));
+    --ansi-bright-green: color-mix(in oklab, var(--workspace-green) 80%, var(--foreground));
+    --ansi-bright-yellow: color-mix(in oklab, var(--workspace-amber) 80%, var(--foreground));
+    --ansi-bright-blue: color-mix(in oklab, var(--workspace-blue) 80%, var(--foreground));
+    --ansi-bright-magenta: color-mix(in oklab, var(--workspace-violet) 80%, var(--foreground));
+    --ansi-bright-cyan: color-mix(in oklab, var(--workspace-teal) 80%, var(--foreground));
+    --ansi-bright-white: color-mix(in oklch, var(--foreground) 40%, var(--background));
+  }
+
+  /* On dark, black sits a step above the canvas, still dark enough for the
+     text on coloured badges, and white is nearly the text colour. */
+  .dark {
+    --ansi-black: color-mix(in oklch, var(--foreground) 30%, var(--background));
+    --ansi-white: color-mix(in oklch, var(--foreground) 82%, var(--background));
+    --ansi-bright-white: var(--foreground);
+  }
+
+  html {
+    font-size: 16px;
+    accent-color: var(--primary); /* native checkbox/radio/range on-brand */
+  }
+
+  /* Nicer line breaks app-wide (Chromium 130 — no fallback needed). */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Selected text takes a soft wash of the accent rather than the browser's
+     blue. The sidebar is painted in the accent, so its selection is drawn
+     from its text colour instead. */
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary), transparent 76%);
+  }
+  .zod-renderer-sidebar ::selection {
+    background-color: color-mix(in oklch, var(--sidebar-foreground), transparent 76%);
+  }
+
+  /* Submitted annotations remain visibly pinned to their exact rendered text. */
+.monaco-editor .zod-file-annotation-line {
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+::highlight(zod-annotation) {
+    color: inherit;
+    background-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--primary) 80%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  body {
+    background-color: var(--shell-chrome);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-synthesis: none;
+    font-variant-ligatures: common-ligatures contextual;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Font smoothing off (Appearance, macOS): the system's own text rendering. */
+  :root[data-font-smoothing='off'] body {
+    -webkit-font-smoothing: auto;
+  }
+
+  /* Code keeps one glyph per character. With the body's ligatures, Geist Mono
+     draws `--` as a single narrow dash, so `git status --short` reads as
+     `status–short`. `.terminal-text` already opts terminal output out; this
+     covers every other monospace surface (inline code, code blocks, commands
+     in tool rows and approval prompts). Prose keeps its ligatures. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+
+  .zod-ghost-window,
+  .zod-ghost-window body,
+  .zod-pet-window,
+  .zod-pet-window body {
+    background: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: calc(var(--radius) - 2px);
+  }
+}
+
+@layer utilities {
+  /* Monaco applies its own outline to every focused textarea inside an editor.
+   Annotation input groups already draw focus around the complete comment form. */
+  .monaco-editor
+    [data-code-annotation-zone]
+    [data-slot='input-group-control']:focus {
+    outline: none;
+  }
+
+  /* ── Arc-inspired application shell ──────────────────────────────────────
+   This is intentionally static paint: no backdrop-filter and no React theme
+   provider. Appearance updates root semantic variables and lets the compositor
+   repaint without rebuilding the React tree. The shell wears the theme's
+   sidebar colour; the work canvas its --background. */
+  .zod-app-shell {
+    --app-shell-primary: var(--shell-chrome);
+    --app-shell-foreground: var(--contrast-sidebar-foreground);
+    position: relative;
+    isolation: isolate;
+    background-color: var(--app-shell-primary);
+  }
+
+  .zod-app-shell .group\/sidebar-wrapper {
+    background: transparent;
+  }
+
+  .zod-renderer-sidebar [data-sidebar='sidebar'],
+  [data-sidebar='sidebar'][data-mobile='true'] {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* The Arc-style inset canvas, edged as T3 Code's inset main area: a
+     hairline at the subheader rule's strength under SidebarInset's
+     shadow-sm/5, not a full-strength border over a deep drop. */
+  .zod-work-canvas {
+    border: 1px solid color-mix(in srgb, var(--work-canvas-border) 60%, transparent);
+    border-radius: var(--radius);
+    background: var(--background);
+  }
+
+  .app-content-region {
+    position: relative;
+    z-index: 1;
+  }
+
+  :root {
+    --window-content-top: 0px;
+    --desktop-titlebar-height: 32px;
+  }
+
+  .app-content-region {
+    box-sizing: border-box;
+    padding-top: var(--window-content-top);
+  }
+
+  .custom-titlebar-shell {
+    --window-content-top: var(--desktop-titlebar-height);
+  }
+
+  /* With the in-app titlebar (Windows always; macOS only when forced) the 32px
+   bar already separates the content from the window edge, so the sidebar
+   rail's `pt-2` — which clears the macOS traffic lights, present only with the
+   native frame — becomes dead space. (The work canvas's matching top inset is
+   zeroed at its SidebarInset call site in `routes/_app/-layout.tsx`.) */
+  .custom-titlebar-shell .zod-renderer-sidebar {
+    padding-top: 0;
+  }
+
+  .desktop-titlebar {
+    -webkit-app-region: drag;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: var(--desktop-titlebar-height);
+    border-bottom: 0;
+    background: transparent;
+    color: var(--sidebar-foreground);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .desktop-titlebar__left,
+  .desktop-titlebar__center,
+  .desktop-titlebar__right,
+  .desktop-titlebar__actions,
+  .desktop-titlebar__window-controls,
+  .desktop-titlebar__menus,
+  .desktop-titlebar__sidebar-actions,
+  .desktop-titlebar__navigation {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+  }
+
+  .desktop-titlebar__left {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-left: 8px;
+  }
+
+  .desktop-titlebar__menus {
+    gap: 1px;
+  }
+
+  .desktop-titlebar__sidebar-actions {
+    gap: 2px;
+  }
+
+  .desktop-titlebar__navigation {
+    gap: 2px;
+  }
+
+  .desktop-titlebar__center {
+    -webkit-app-region: no-drag;
+    max-width: min(40vw, 24rem);
+    justify-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--sidebar-foreground) 86%, transparent);
+    font-weight: 500;
+  }
+
+  .desktop-titlebar__right {
+    justify-content: flex-end;
+    align-self: stretch;
+  }
+
+  .desktop-titlebar__actions {
+    -webkit-app-region: no-drag;
+    gap: 4px;
+    padding-right: 8px;
+    color: color-mix(in srgb, var(--sidebar-foreground) 80%, transparent);
+  }
+
+  .desktop-titlebar__window-controls {
+    justify-content: flex-end;
+    align-self: stretch;
+  }
+
+  .desktop-titlebar__menu-button,
+  .desktop-titlebar__button,
+  .desktop-titlebar__window-button {
+    -webkit-app-region: no-drag;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: color-mix(in srgb, var(--sidebar-foreground) 80%, transparent);
+    font: inherit;
+    line-height: 1;
+  }
+
+  .desktop-titlebar__menu-button {
+    height: 26px;
+    border-radius: 4px;
+    padding: 0 8px;
+  }
+
+  .desktop-titlebar__button {
+    width: 28px;
+    height: 26px;
+    border-radius: 4px;
+  }
+
+  .desktop-titlebar__window-button {
+    width: 46px;
+    height: 100%;
+    color: color-mix(in srgb, var(--sidebar-foreground) 78%, transparent);
+  }
+
+  .desktop-titlebar__menu-button:hover,
+  .desktop-titlebar__button:not(:disabled):hover,
+  .desktop-titlebar__window-button:hover {
+    color: var(--sidebar-accent-foreground);
+    background: var(--hover);
+  }
+
+  .desktop-titlebar__button:disabled {
+    color: color-mix(in srgb, var(--sidebar-foreground) 28%, transparent);
+  }
+
+  .desktop-titlebar__window-button--close:hover {
+    background: #e81123;
+    color: white;
+  }
+
+  .desktop-titlebar__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .desktop-titlebar__icon--maximize {
+    width: 12px;
+    height: 12px;
+  }
+
+  .drag {
+    -webkit-app-region: drag;
+  }
+
+  /* Interactive descendants of a drag region automatically opt out —
+   no manual .no-drag annotations needed on individual buttons/inputs. */
+  .drag button,
+  .drag a,
+  .drag input,
+  .drag select,
+  .drag textarea,
+  .drag label,
+  .drag [role='button'],
+  .drag [role='combobox'],
+  .drag [role='menuitem'],
+  .drag [role='menuitemcheckbox'],
+  .drag [role='menuitemradio'],
+  .drag [role='tab'],
+  .drag [role='slider'] {
+    -webkit-app-region: no-drag;
+  }
+
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+/* A modal dialog can reach up over a page header's drag band. The window
+   manager takes clicks in a drag region before the page sees them, and the
+   dialog's own no-drag buttons don't carve it out (Electron ignores the
+   dialog's centring transform), so its close button went dead. While any
+   dialog is open, nothing behind it should drag the window. */
+body:has([role='dialog'][data-state='open']) .drag {
+  -webkit-app-region: no-drag;
+}
+
+  /* ── Raised surface: dark-mode elevation via a lighter surface + hairline top
+   sheen + layered shadow. Use on inline card/panel surfaces. ── */
+  .surface-raised {
+    background-color: var(--surface-raised);
+    box-shadow:
+      var(--elevation-2),
+      inset 0 1px 0 hsl(0 0% 100% / 0.05);
+  }
+
+  /* shadcn Scroll Fade utility. The upstream package publishes these as
+   Tailwind v4 `@utility` rules; keep the same public classes and behavior in
+   this Tailwind v3 renderer until the desktop styling pipeline moves to v4. */
+  @property --scroll-fade-t {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --scroll-fade-b {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --scroll-fade-mask {
+    syntax: '*';
+    inherits: false;
+  }
+
+  @keyframes scroll-fade-reveal-t {
+    from {
+      --scroll-fade-t: 0px;
+    }
+    to {
+      --scroll-fade-t: var(--_scroll-fade-size-t);
+    }
+  }
+
+  @keyframes scroll-fade-reveal-b {
+    from {
+      --scroll-fade-b: var(--_scroll-fade-size-b);
+    }
+    to {
+      --scroll-fade-b: 0px;
+    }
+  }
+}
+
+/* A revisited chat settles on its remembered position over a few frames
+   while rows replace their size estimates. Keep the transcript invisible for
+   that window (layout still runs) so it never flashes at the end first. */
+[data-transcript-restoring] > * {
+  visibility: hidden;
+}
+
+/* ── View Transitions: crossfade the whole app on theme/preset switches
+   (triggered from lib/themes.ts). Disabled under reduced-motion. ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+  animation-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+.traffic-light {
+  flex: 0 0 90px;
+  width: 90px;
+  height: 28px;
+}
+
+button,
+input,
+textarea,
+select,
+a,
+[role='button'],
+[role='checkbox'],
+[role='menu'],
+[role='menuitem'],
+[role='radio'],
+[role='switch'],
+[role='tab'],
+[contenteditable='true'],
+[data-sidebar='rail'],
+[data-panel-resize-handle-id],
+[data-resize-handle],
+[data-floating] {
+  -webkit-app-region: no-drag;
+}
+
+.zod-renderer-sidebar {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+}
+
+.zod-renderer-sidebar [data-sidebar='menu-button'],
+.zod-renderer-sidebar [data-sidebar='menu-sub-button'] {
+  min-height: 1.75rem;
+  gap: 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.zod-renderer-sidebar [data-sidebar='menu-button'][data-active='true'],
+.zod-renderer-sidebar [data-sidebar='menu-sub-button'][data-active='true'] {
+  font-weight: 400;
+}
+
+/* Hidden and Settled pin their headings to the list's bottom edge; the list's
+   bottom fade would wash them out, so it gives way while they are there. */
+.zod-renderer-sidebar [data-sidebar='content']:has([data-inbox-shelf='snoozed'], [data-inbox-shelf='done']) {
+  --scroll-fade-b-size: 0px;
+}
+
+/* The sidebar's rows, T3 Code's: the theme's own active and hover row colors
+   (T3 Code: white on its zinc-50 sidebar, #1a1b1b / #131313 in dark; each T3
+   theme brings its own), flat, with no edge. theme.css sets them, on
+   [data-app-sidebar] in dark: resolved on the outer .zod-renderer-sidebar
+   alone, they would take the page's row colours (dark: the 4% accent). */
+.zod-renderer-sidebar,
+.zod-renderer-sidebar [data-app-sidebar] {
+  --selected: var(--sidebar-row-active, color-mix(in srgb, var(--sidebar-foreground) 9%, transparent));
+  --selected-edge: transparent;
+  --hover: var(--sidebar-row-hover, color-mix(in srgb, var(--sidebar-foreground) 5%, transparent));
+}
+
+/* The assistant's reply in the theme's prose color; headings and bold keep
+   the full text color, so a palette that quiets prose (T3 Code) still lets
+   them stand out. */
+.zod-assistant-prose {
+  color: var(--prose-foreground);
+}
+/* Typeset colors its body from --color-foreground, which .typeset-chat sets
+   on the markdown root. */
+.zod-assistant-prose .typeset-chat {
+  --color-foreground: var(--prose-foreground);
+}
+.zod-assistant-prose :is(h1, h2, h3, h4, h5, h6),
+.zod-assistant-prose :is(p, li) > :is(strong, b) {
+  color: var(--foreground);
+}
+
+/* Chat rows light up as a whole, in the shared looks: the gutter bar spans
+   the row, from the notification dot's column to the right edge, and carries
+   the hover wash, the pressed wash or the selected tint and edge, so the pill
+   is one shape with one edge (and hovering the "…" action keeps it lit). The
+   button over it stays clear of its own sub-button fills. */
+.zod-renderer-sidebar .zod-sidebar-chat-row [data-sidebar='menu-sub-button'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+.zod-renderer-sidebar .zod-sidebar-chat-row:is(:hover, [data-active='true']) [data-sidebar='menu-sub-button'] {
+  color: var(--sidebar-accent-foreground);
+}
+.zod-renderer-sidebar .zod-sidebar-chat-row:hover > .zod-sidebar-chat-gutter {
+  background-color: var(--hover);
+}
+.zod-renderer-sidebar .zod-sidebar-chat-row:active > .zod-sidebar-chat-gutter {
+  background-color: var(--pressed);
+}
+.zod-renderer-sidebar .zod-sidebar-chat-row[data-active='true'] > .zod-sidebar-chat-gutter {
+  background-color: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+
+.zod-renderer-sidebar [data-sidebar='menu-button'] svg,
+.zod-renderer-sidebar [data-sidebar='menu-sub-button'] svg,
+.zod-renderer-sidebar [data-sidebar='menu-action'] svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.8;
+}
+
+.zod-renderer-sidebar [data-sidebar='group-label'] {
+  height: 1.5rem;
+  color: var(--sidebar-muted-foreground);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.zod-renderer-sidebar .zod-renderer-sidebar-primary-actions [data-sidebar='menu-button'] {
+  min-height: 1.875rem;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.zod-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu-button'] {
+  min-height: 1.75rem;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.zod-renderer-sidebar [data-sidebar='footer'],
+.zod-renderer-sidebar [data-sidebar='footer'] span {
+  font-size: var(--font-size-sm);
+}
+
+.zod-renderer-sidebar [data-sidebar='footer'] {
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.zod-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu'] {
+  gap: 0.25rem;
+}
+
+/* T3 Code's chat prose (index.css "Chat markdown rendering", ChatMarkdown's
+   root classes), over Typeset's rhythm and Streamdown's space-y-4. Chat
+   replies only: unlayered, these beat every utility, so outside a reply
+   (MR Hub, Memory, the file viewer) they would override the
+   styling each surface gives its own markdown. Body colour is
+   .zod-assistant-prose's --prose-foreground; headings at full contrast; one
+   0.65rem gap between blocks. A heading's 0.5rem bottom margin collapses into
+   the next block's 0.65rem, as it does in T3, so 0.65rem is what renders. */
+.zod-assistant-prose .zod-markdown {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.zod-assistant-prose .zod-markdown > * {
+  margin-block: 0.65rem;
+}
+
+.zod-assistant-prose .zod-markdown > :first-child {
+  margin-top: 0;
+}
+
+.zod-assistant-prose .zod-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.zod-assistant-prose .zod-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--contrast-foreground);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.zod-assistant-prose .zod-markdown > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.zod-assistant-prose .zod-markdown h6 {
+  color: var(--contrast-muted-foreground);
+}
+
+.zod-assistant-prose .zod-markdown ul {
+  --list-gutter: 1.25rem;
+  padding-left: 1.25rem;
+  list-style-type: disc;
+}
+
+.zod-assistant-prose .zod-markdown ol {
+  --list-gutter: 1.25rem;
+  padding-left: var(--list-gutter);
+  list-style-type: decimal;
+}
+
+.zod-assistant-prose .zod-markdown :is(ul, ol) :is(ul, ol) {
+  margin-block: 0.65rem;
+}
+
+.zod-assistant-prose .zod-markdown ul ul {
+  list-style-type: circle;
+}
+
+.zod-assistant-prose .zod-markdown ul ul ul {
+  list-style-type: square;
+}
+
+.zod-assistant-prose .zod-markdown ol ol {
+  list-style-type: lower-alpha;
+}
+
+.zod-assistant-prose .zod-markdown ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.zod-assistant-prose .zod-markdown ol > li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typeset insets item text from its marker and mutes the marker; T3 does
+   neither. */
+.zod-assistant-prose .zod-markdown li {
+  margin-block: 0;
+  padding-inline-start: 0;
+}
+
+.zod-assistant-prose .zod-markdown li::marker {
+  color: inherit;
+}
+
+.zod-assistant-prose .zod-markdown li + li {
+  margin-top: 0.25rem;
+}
+
+.zod-assistant-prose .zod-markdown li > p {
+  margin-block: 0;
+}
+
+.zod-assistant-prose .zod-markdown li.task-list-item {
+  list-style-type: none;
+}
+
+.zod-assistant-prose .zod-markdown li.task-list-item input[type='checkbox'] {
+  margin: 0 0.35em 0.15em calc(-1 * var(--list-gutter, 1.25rem));
+  vertical-align: middle;
+}
+
+/* Links in T3's info colour with no underline; a dotted rule on hover or
+   focus. File references keep a dotted rule so they read as in-app. */
+.zod-assistant-prose .zod-markdown a:not([data-footnote-ref], [data-footnote-backref]) {
+  color: var(--info-foreground);
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.zod-assistant-prose .zod-markdown a:not([data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible),
+.zod-assistant-prose .zod-markdown a[data-file-ref] {
+  background-image: radial-gradient(circle, currentcolor 0.75px, transparent 1px);
+  background-position: left bottom;
+  background-repeat: repeat-x;
+  background-size: 4px 2px;
+}
+
+/* Quotes keep the reply's own text colour and draw their rule from it, so
+   they stay readable on every theme (T3 Code #24036). */
+.zod-assistant-prose .zod-markdown blockquote {
+  border-inline-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
+  padding-inline-start: 0.8rem;
+  color: inherit;
+  font-style: normal;
+}
+
+.zod-assistant-prose .zod-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.zod-assistant-prose .zod-markdown img {
+  display: inline-block;
+}
+
+.zod-assistant-prose .zod-markdown section[data-footnotes] {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--contrast-border);
+  padding-top: 0.75rem;
+  color: var(--contrast-muted-foreground);
+  font-size: var(--font-size-xs);
+}
+
+.zod-assistant-prose .zod-markdown section[data-footnotes] ol {
+  margin: 0;
+}
+
+.zod-assistant-prose .zod-markdown section[data-footnotes] li + li {
+  margin-top: 0.35rem;
+}
+
+.zod-assistant-prose .zod-markdown a:is([data-footnote-ref], [data-footnote-backref]) {
+  display: inline-flex;
+  min-width: 1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  color: var(--info-foreground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Desktop-only Streamdown trim. Keep this scoped to one markdown root so the
+   embedded web-client can keep its own rendering untouched.
+
+   T3 Code's chat code block (MarkdownCodeBlock.tsx, index.css): one sheet —
+   the secondary fill with a soft border in light mode, the input tint and no
+   border in dark — a quiet mono language label with icon actions on the
+   header line, and the code on the same sheet beneath it. */
+.zod-markdown [data-streamdown='code-block'] {
+  width: 100%;
+  max-width: 100%;
+  margin-block: 0.65rem;
+  gap: 0;
+  padding: 0;
+  /* No overflow clip: it would make this block the scroll container of
+     Streamdown's sticky action strip and push the strip off the header. */
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--secondary);
+  line-height: 1.375;
+}
+
+.dark .zod-markdown [data-streamdown='code-block'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--input) 32%, transparent);
+}
+
+.zod-markdown [data-streamdown='code-block-header'] {
+  height: 1.875rem;
+  padding: 0.375rem 0.375rem 0 0.75rem;
+  background-color: transparent !important;
+  color: color-mix(in srgb, var(--contrast-foreground) 72%, transparent);
+  font-size: var(--font-size-2xs);
+}
+
+.zod-markdown [data-streamdown='code-block-header'] > span {
+  margin-inline-start: 0;
+}
+
+.zod-markdown [data-streamdown='code-block-body'] {
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--font-size-code);
+}
+
+.zod-markdown [data-streamdown='code-block-body'] pre {
+  background: transparent !important;
+}
+
+/* T3: a selected theme puts chat code on its code surface; the default look
+   keeps the fills above. Themed palettes tint the secondary surfaces with
+   their accent, which fights syntax highlighting. */
+html[data-theme-id] .zod-markdown [data-streamdown='code-block'] {
+  border-color: var(--contrast-border);
+  background: var(--code-background);
+  color: var(--code-foreground);
+}
+
+html[data-theme-id] .zod-markdown [data-streamdown='code-block-header'] {
+  color: color-mix(in srgb, var(--code-foreground) 72%, transparent);
+}
+
+/* T3's inline code: a bordered chip on the muted fill. */
+/* T3's new design: inline code is a borderless tint of the text colour, sized
+   to the text around it (0.85em: 12px in body copy, larger in a heading). */
+.zod-markdown :not(pre) > code {
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  padding: 0.1em 0.35em;
+  color: var(--contrast-foreground);
+  font-size: 0.85em;
+}
+
+.zod-assistant-prose .zod-markdown strong {
+  font-weight: 600;
+}
+
+/* A workspace file named in inline code (markdown-response.tsx): T3's file
+   chip — the code chip's shape with the file's icon, and a hover that says
+   it opens. A button, not a link: it only ever opens the Files pane. */
+.zod-markdown button.zod-file-link {
+  display: inline-flex;
+  margin: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: bottom;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  padding: 0.05em 0.35em;
+  color: var(--contrast-foreground);
+  font-family: var(--typeset-font-mono, var(--font-mono));
+  font-size: 0.85em;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.zod-markdown button.zod-file-link > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zod-markdown button.zod-file-link:hover,
+.zod-markdown button.zod-file-link:focus-visible {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+/* T3's diagnostics-style tables: row separators only, bold unwrapped
+   headers, 12px text, and horizontal scrolling for wide ones. Cells wrap at
+   24rem (T3's expanded layout; Streamdown has no expand toggle) so arbitrary
+   content cannot blow a column out. The copy and download controls stay
+   Streamdown's, above the table. */
+.zod-markdown [data-streamdown='table-wrapper'] {
+  width: 100%;
+  max-width: 100%;
+  margin-block: 0.65rem;
+  gap: 0.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] > div:last-child {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Keep the wrapper's gap as the single source of spacing between its controls
+   and scrolling table. */
+.zod-markdown [data-streamdown='table-wrapper'] > :not([hidden]) ~ :not([hidden]) {
+  margin-block: 0;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] table {
+  width: 100%;
+  min-width: max-content;
+  max-width: none;
+  border: 0;
+  border-collapse: collapse;
+  margin-block-start: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  /* T3's new design: one step under the prose rather than three. */
+  font-size: var(--font-size-sm);
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] :is(th, td) {
+  text-wrap: pretty;
+}
+
+/* Top-aligned so wrapped rows share a first line, and the outer columns sit
+   flush with the surrounding prose (T3 Code #24835). */
+.zod-markdown [data-streamdown='table-wrapper'] :is(th, td) {
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] thead th {
+  padding-block: 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zod-markdown [data-streamdown='table-wrapper'] tbody td {
+  max-width: 24rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* MR descriptions share Streamdown with chat, but the review surface should
+   wrap table content instead of preserving chat's intrinsic-width scroller. */
+.mr-hub-description-markdown [data-streamdown='table-wrapper'] {
+  width: 100%;
+}
+
+.mr-hub-description-markdown [data-streamdown='table-wrapper'] table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  /* Chat's table keeps its intrinsic width so it can scroll; this surface
+     fits its column instead. */
+  min-width: 0;
+}
+
+.mr-hub-description-markdown
+  [data-streamdown='table-wrapper']
+  :is(thead, tbody, tr)
+  :is(th, td) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mr-hub-description-markdown
+  [data-streamdown='table-wrapper']
+  tr
+  > :first-child {
+  width: 22%;
+}
+
+/* Review notes are Markdown too, but their cards can be much narrower than
+   the description tab. Keep prose, code, and tables inside the annotation or
+   right rail instead of letting intrinsic content widen the MR surface. */
+.mr-hub-review-comment-markdown {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.mr-hub-review-comment-markdown [data-streamdown='table-wrapper'] {
+  width: 100%;
+}
+
+.mr-hub-review-comment-markdown [data-streamdown='table-wrapper'] table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  /* Chat's table keeps its intrinsic width so it can scroll; this surface
+     fits its column instead. */
+  min-width: 0;
+}
+
+.mr-hub-review-comment-markdown
+  [data-streamdown='table-wrapper']
+  :is(thead, tbody, tr)
+  :is(th, td) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mr-hub-review-comment-markdown :is(pre, code, a) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Streamdown 2.5 positions the action row over its header with `-mt-10`,
+   accounting for the component's default padding and gap. This scoped layout
+   removes both, so align the overlay to our header instead. Do not reset
+   every sibling margin: that would turn the overlay into a second header row. */
+.zod-markdown
+  [data-streamdown='code-block-header']
+  + div:has(> [data-streamdown='code-block-actions']) {
+  height: 1.875rem;
+  margin-top: -1.875rem;
+  padding-top: 0.375rem;
+}
+
+/* Streamdown floats its actions on a frosted strip; T3's sit bare on the
+   header line. */
+.zod-markdown [data-streamdown='code-block-actions'] {
+  gap: 0.125rem;
+  padding: 0 0.375rem 0 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+/* T3's ghost-muted icon-xs buttons. */
+.zod-markdown [data-streamdown='code-block-actions'] button {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+}
+
+.zod-markdown [data-streamdown='code-block-actions'] button:hover {
+  background: var(--hover, var(--accent));
+  color: var(--foreground);
+}
+
+.zod-markdown [data-streamdown='code-block-actions'] button svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.zod-markdown .zod-drawing {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.zod-markdown .zod-drawing > .zod-diagram,
+.zod-markdown .zod-drawing > .zod-inline-svg {
+  padding: 0.75rem;
+}
+
+.zod-markdown .zod-drawing-source {
+  background: var(--muted);
+  color: var(--contrast-foreground);
+}
+
+/* pele draws Mermaid syntax with these variables; point them at the app's
+   tokens so diagrams follow the theme without being drawn again. */
+.zod-diagram {
+  --pele-bg: transparent;
+  --pele-fg: var(--contrast-foreground);
+  --pele-muted: var(--contrast-muted-foreground);
+  --pele-line: var(--contrast-muted-foreground);
+  --pele-surface: var(--card);
+  --pele-surface-alt: var(--muted);
+  --pele-border: var(--border);
+  --pele-accent: var(--primary);
+  --pele-critical: var(--destructive);
+  --pele-font: var(--font-sans);
+  --pele-radius: var(--radius);
+  --pele-series-1: var(--chart-1);
+  --pele-series-2: var(--chart-2);
+  --pele-series-3: var(--chart-3);
+  --pele-series-4: var(--chart-4);
+  --pele-series-5: var(--chart-5);
+  --pele-series-6: var(--success);
+  --pele-series-7: var(--warning);
+  --pele-series-8: var(--info);
+}
+
+.zod-diagram svg,
+.zod-inline-svg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.zod-markdown [data-streamdown='code-block-body'] {
+  margin: 0;
+  overflow-x: auto;
+}
+
+/* Streamdown 2.5 wraps the Shiki <pre> inside code-block-body. Typeset's
+   generic block-code surface would otherwise add a second background,
+   rounded corners, padding, margin, and horizontal scroller inside it. */
+.zod-markdown [data-streamdown='code-block-body'] > pre {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.zod-markdown [data-streamdown='code-block-body'] code > span {
+  display: block;
+}
+
+.zod-markdown [data-streamdown='code-block-body'] code > span::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Keep the Shiki code content transparent so the body owns the surface. */
+.zod-markdown [data-streamdown='code-block-body'] code {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Shiki output looks like:
+     <span style="color: rgb(36, 41, 46); --shiki-dark: #E1E4E8;">…</span>
+   The inline `color: …` is the LIGHT theme value; the dark equivalent
+   lives in the `--shiki-dark` custom property. Streamdown emits a
+   `dark:text-[var(--shiki-dark,…)]` class to swap them, but inline
+   styles beat class-driven `color`, so in dark mode you still see the
+   light theme's dark-grey tokens (near-invisible on a dark surface).
+   Force the dark variant via `!important` — only applies to spans
+   that actually declared `--shiki-dark`, so non-shiki content is
+   untouched. */
+.dark .zod-markdown [data-streamdown='code-block-body'] [style*='--shiki-dark'] {
+  color: var(--shiki-dark) !important;
+}
+
+/* Animations */
+/* The shimmer's overridable layers, kept off children (`.shimmer` below). */
+@property --shimmer-image {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --shimmer-text-fill {
+  syntax: '*';
+  inherits: false;
+}
+
+@keyframes working-typewriter {
+  0% { width: 0; }
+  62%, 100% { width: 10ch; }
+}
+
+@keyframes working-typewriter-cursor {
+  0%, 49% { border-right-color: currentColor; }
+  50%, 100% { border-right-color: transparent; }
+}
+
+/* Toasts are floating panels in the app's glass: the Toaster sets their
+   fill, edge and text from tokens (AppNotificationCenter); the frosting, lift,
+   quiet description and status colours are set here. Sonner's own rules are
+   matched on specificity, since its stylesheet can load after this one. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  /* T3 Code's toast: dropdown-glass with shadow-xl shadow-black/25. */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 25%),
+    0 8px 10px -6px rgb(0 0 0 / 25%);
+}
+
+[data-sonner-toaster][data-sonner-theme] [data-sonner-toast] [data-description] {
+  color: var(--muted-foreground);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] { color: var(--workspace-green); }
+[data-sonner-toaster] [data-sonner-toast][data-type='info'] [data-icon] { color: var(--workspace-blue); }
+[data-sonner-toaster] [data-sonner-toast][data-type='warning'] [data-icon] { color: var(--workspace-amber); }
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] { color: var(--destructive); }
+
+/* T3 Code's live-tool shine: a narrow band of the foreground sweeps across
+   the label's own colour, in steps, the same width on every label. */
+@keyframes live-shine {
+  from { background-position: calc(-1 * var(--_band)) 0, 0 0; }
+  to { background-position: calc(100% + var(--_band)) 0, 0 0; }
+}
+
+.shimmer {
+  --_band: var(--shimmer-band, 4.5rem);
+  /* The app's semantic foreground: Electron's Chromium does not reliably
+     parse relative OKLCH colours, and an invalid gradient with a transparent
+     text fill would make live labels disappear. */
+  --_highlight: var(--shimmer-color, var(--foreground));
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .shimmer {
+    background-image:
+      var(--shimmer-image, linear-gradient(to right, transparent, var(--_highlight), transparent)),
+      linear-gradient(currentColor, currentColor);
+    background-size: var(--_band) 100%, 100% 100%;
+    background-repeat: no-repeat;
+    background-position: calc(-1 * var(--_band)) 0, 0 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--shimmer-text-fill, transparent);
+    animation: live-shine var(--shimmer-duration, 2.2s) steps(30) infinite;
+  }
+}
+
+.shimmer-once { animation-iteration-count: 1; }
+.shimmer-reverse { animation-direction: reverse; }
+.shimmer-none {
+  --shimmer-image: none;
+  --shimmer-text-fill: currentColor;
+}
+
+.animate-working-typewriter {
+  width: 0;
+  border-right: 2px solid currentColor;
+  animation:
+    working-typewriter 2.7s steps(10, end) infinite,
+    working-typewriter-cursor 700ms steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .animate-working-typewriter {
+    animation: none;
+    width: 10ch;
+    border-right-color: transparent;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tool-call-enter {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tool-call-enter {
+  animation: tool-call-enter 120ms ease-out both;
+}
+
+/* A glossy card, such as an artifact card: a top-lit fill, a glass
+   highlight along its top edge, a faint glow of the theme color in the
+   corner and a sheen that sweeps across on hover. Built from theme tokens,
+   so it reads in light and dark alike. */
+.zod-glossy-card {
+  isolation: isolate;
+  border-color: color-mix(in oklch, var(--border), var(--foreground) 6%);
+  background:
+    radial-gradient(120% 180% at 0% 0%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 55%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--card), white 2%),
+      color-mix(in oklch, var(--card), var(--background) 25%)
+    );
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.035),
+    0 1px 2px color-mix(in srgb, var(--shadow-color) 12%, transparent),
+    0 10px 24px -18px color-mix(in srgb, var(--shadow-color) 32%, transparent);
+  transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+}
+
+.zod-glossy-card:hover {
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.05),
+    0 2px 4px color-mix(in srgb, var(--shadow-color) 14%, transparent),
+    0 16px 32px -20px color-mix(in srgb, var(--shadow-color) 42%, transparent);
+}
+
+/* The sheen rests to the right and sweeps across on hover. Behind the
+   content, above the fill. */
+.zod-glossy-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    hsl(0 0% 100% / 0.02) 52%,
+    hsl(0 0% 100% / 0.006) 58%,
+    transparent 66%
+  );
+  transform: translateX(18%);
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zod-glossy-card:hover::before {
+  transform: translateX(-18%);
+}
+
+/* An icon on its own glossy tile, tinted by the icon's color. */
+.zod-glossy-icon {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, currentColor 12%, transparent),
+    color-mix(in srgb, currentColor 5%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.05),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* A sheet of paper catching the light from its top corner. */
+.zod-glossy-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(140deg, hsl(0 0% 100% / 0.04), transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zod-glossy-card,
+  .zod-glossy-card::before {
+    transition: none;
+  }
+}
+
+.zod-chat-composer-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+  /* The rail's tools button and the input actions read as one row of
+     buttons, spaced like the buttons inside each. */
+  column-gap: 0.25rem;
+  row-gap: 0;
+  padding: 0.375rem;
+  /* T3 Code's glass composer (ComposerSurface): a rounded-2xl (16px, the new design's) card of the theme's
+     raised surface at the glass opacity over the transcript, which scrolls on beneath it,
+     blurred and slightly saturated; a hairline edge, and a soft drop in light
+     mode (dark mode swaps the drop for a faint top highlight). */
+  border: 1px solid var(--composer-outline);
+  border-radius: var(--radius-2xl);
+  background: var(--composer-glass);
+  -webkit-backdrop-filter: var(--composer-glass-filter);
+  backdrop-filter: var(--composer-glass-filter);
+  box-shadow: var(--composer-shadow);
+}
+
+.dark .zod-chat-composer-frame {
+  box-shadow: inset 0 1px 0 var(--composer-highlight);
+}
+
+/* With a strip docked under it, or an attachment (the agents strip, the
+   banners) tucked over it, the card and that surface read as one shape, as
+   T3's (contextSeamClasses): the card's edge moves to a layer that leaves out
+   the stretch of edge the attachment covers, 22px in from either side, so no
+   line separates them. The 1px clip margin keeps the edge drawn while the
+   minimize animation clips the card. */
+:is(.zod-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty)) .zod-chat-composer-frame {
+  --composer-seam-bottom: 2px;
+}
+
+.zod-chat-composer:has([data-composer-attachment='top'][data-tucked]:not([data-empty])) .zod-chat-composer-frame {
+  --composer-seam-top: 2px;
+}
+
+:is(.zod-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .zod-chat-composer-frame {
+  border-color: transparent;
+  overflow-clip-margin: 1px;
+}
+
+:is(.zod-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .zod-chat-composer-frame::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid var(--composer-outline);
+  border-radius: inherit;
+  clip-path: polygon(
+    0 0, 22px 0, 22px var(--composer-seam-top, 0px),
+    calc(100% - 22px) var(--composer-seam-top, 0px), calc(100% - 22px) 0, 100% 0,
+    100% 100%, calc(100% - 22px) 100%, calc(100% - 22px) calc(100% - var(--composer-seam-bottom, 0px)),
+    22px calc(100% - var(--composer-seam-bottom, 0px)), 22px 100%, 0 100%
+  );
+}
+
+/* Focus never recolours, lights or lifts the edge. A strip tucked under the
+   card keeps the card's drop and highlight, as T3's composer host does. */
+
+
+
+
+.zod-chat-composer-frame > .zod-chat-composer-layout-shell,
+.zod-chat-composer-frame .zod-chat-composer-panel,
+.zod-chat-composer-frame [data-composer-editor-row] {
+  display: contents;
+}
+
+.zod-chat-composer-frame [data-scratchpad-attachment-tray],
+.zod-chat-composer-frame [data-composer-editor] {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Both strips sit on the frame's last line, so a rail that has to wrap keeps
+   the send button beside its last row. Equal heights keep one row centred. */
+.zod-chat-composer-frame [data-composer-input-actions] {
+  grid-column: 2;
+  align-self: end;
+  gap: 0.25rem;
+  /* T3's proportions, 10% shorter: the row's middle 28px above the card's
+     bottom edge. The right inset (6px + 4px) is the resting card's too, so the
+     buttons never shift sideways when it minimizes. */
+  padding: 0.25rem 0.25rem 0.4375rem 0;
+}
+
+.zod-chat-composer-frame [data-composer-lower-controls] {
+  grid-column: 1;
+  min-width: 0;
+  min-height: 2.4375rem;
+  align-self: end;
+  gap: 0.25rem;
+  padding: 0.25rem 0 0.4375rem 0.5rem;
+}
+
+/* T3's prompt keeps room for a second line before the controls (its editor's
+   min-h-19.5): a chat's card is 102px tall, T3's 113px in the same
+   proportions. New Chat's prominent editor is taller already; the resting
+   composer is one line. */
+.zod-chat-composer-frame:not([data-composer-resting]):not(:has(.zod-chat-composer-prominent-surface)) .zod-composer-rich {
+  min-height: 2.8125rem !important;
+}
+
+/* T3 Code's resting composer (composer-resting.ts): the prompt beside the
+   input actions on one row; the mode and model row moves to the strip under
+   the card. A longer prompt grows the row; the actions stay on its last line. */
+.zod-chat-composer-frame[data-composer-resting] {
+  /* T3's resting body: py-2 around a 32px line, so a 50px card. The prompt's
+     text and the buttons keep the full card's insets, so minimizing moves them
+     only up or down. */
+  padding: 0.5rem 0.625rem 0.5rem 0.375rem;
+  column-gap: 0.5rem;
+}
+
+.zod-chat-composer-frame[data-composer-resting] [data-composer-editor] {
+  grid-column: 1;
+  align-self: end;
+}
+
+/* The prompt line is 32px; its text keeps the full card's 19px inset. */
+/* !important: the editor's own min-h-10 and padding are utilities, which win
+   over this layer otherwise. */
+.zod-chat-composer-frame[data-composer-resting] .zod-composer-rich {
+  min-height: 2rem !important;
+  /* AutoResizePlugin sizes the editor inline only when its text changes, so a
+     composer that rests mid-draft would keep the full card's taller prompt. */
+  height: auto !important;
+  padding: 0.34375rem 0.75rem !important;
+}
+
+.zod-chat-composer-frame[data-composer-resting] .zod-composer-rich + div > div {
+  top: 0.34375rem;
+}
+
+/* The input actions on the prompt's line, the same buttons, size and spacing
+   as in the full card, so minimizing only moves them up or down. */
+.zod-chat-composer-frame[data-composer-resting] [data-composer-input-actions] {
+  padding: 0;
+}
+
+/* Beside a resting composer's controls the island keeps only the branch: the
+   changes and their review wait for the full composer. */
+[data-run-context-strip][data-resting] :is([data-composer-git-diff], [data-composer-git-review]) {
+  display: none;
+}
+
+/* The mode and model rail in the strip under the card, as T3's context strip:
+   the first control 16px in, thin rules between the controls. */
+[data-run-context-strip] [data-composer-lower-controls] {
+  padding-left: 0;
+}
+
+/* The strip is one row: its controls never wrap; the model name truncates
+   instead, after the access mode has given up its word. */
+[data-run-context-strip] [data-composer-lower-controls],
+[data-run-context-strip] [data-composer-lower-controls] [data-composer-selectors] {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+/* 28px controls, as tall as the git island beside them, so the strip keeps
+   one height whether or not the composer rests. */
+[data-run-context-strip] [data-composer-lower-controls] .zod-chat-composer-control {
+  min-height: 1.75rem !important;
+  height: 1.75rem;
+}
+
+[data-run-context-strip] [data-composer-selectors] > * + * {
+  position: relative;
+  margin-left: 0.5rem;
+}
+
+[data-run-context-strip] [data-composer-selectors] > * + *::before {
+  content: '';
+  position: absolute;
+  left: -0.3125rem;
+  top: 25%;
+  height: 50%;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+
+/* The composer's lower rail gives way as it narrows instead of wrapping:
+   Incognito keeps only its mask, then the permission mode keeps only its
+   icon (its list still names it), and only then does the model name
+   truncate. A rail too short for even that wraps onto a second row. The words stay readable to assistive
+   tech. Thresholds fit the English labels and a typical model name. */
+[data-composer-lower-controls] {
+  container: composer-controls / inline-size;
+}
+
+@container composer-controls (max-width: 29.5rem) {
+  [data-composer-incognito-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@container composer-controls (max-width: 27rem) {
+  [data-composer-mode-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* Wrap the controls themselves: mode and model on the first row, Incognito
+   and the trailing controls on the second. */
+@container composer-controls (max-width: 18.5rem) {
+  [data-composer-selectors] {
+    display: contents;
+  }
+}
+
+/* Too short for mode and model together: Incognito joins the mode instead,
+   and the model takes the second row. */
+@container composer-controls (max-width: 14.5rem) {
+  [data-composer-lower-controls] [data-model-picker-trigger] {
+    order: 1;
+  }
+}
+
+/* The git island gives up the repository name in a narrow pane rather than
+   truncating it and the branch together; the branch is what people act on. */
+[data-composer-git-island] {
+  container: git-island / inline-size;
+}
+
+@container git-island (max-width: 30rem) {
+  [data-composer-git-repository] {
+    display: none;
+  }
+}
+
+/* Narrower still, the branch keeps only its icon and picker; its name is in
+   the button's title and the menu. */
+@container git-island (max-width: 11rem) {
+  [data-composer-git-branch-name] {
+    display: none;
+  }
+}
+
+/* The chat's details card sits top right over the conversation (T3 Code's).
+   It floats: showing or hiding it never moves the conversation, which keeps its
+   own column and reading position beneath it. */
+[data-chat-body] {
+  container: chat-body / inline-size;
+}
+
+/* The details card's glass: T3 Code's `dropdown-glass` (84% opaque, blurred
+   12px / saturate 1.14, 16px / 1.08 in dark, a hairline of the text color at
+   10%, no shadow), over a surface that is always one small step above the
+   page it floats on: toward white, 70% in light mode and 3% in dark (T3's
+   own dark popover).
+   T3's popover color is a menu surface, and on some themes it is far lighter
+   (Grove, Ocean, Ember, Iris in dark) or darker (T3 Chat in dark) than the
+   page, so the card read as a slab or a hole. */
+.zod-details-glass {
+  --details-surface: color-mix(in srgb, var(--background), white 70%);
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--details-surface) 18%,
+    color-mix(in srgb, var(--details-surface) var(--glass-opacity), transparent)
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: none;
+}
+
+.dark .zod-details-glass {
+  /* T3 Code's dark card: its page with 3% white, as T3's own popover is. */
+  --details-surface: color-mix(in srgb, var(--background) 97%, white);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(16px) saturate(1.08);
+}
+
+/* The details card's rows, T3 Code's (threadDetailsPanelStyles.ts): 13px
+   medium in the text color at 80%, and under the pointer a 3.5% black wash
+   (8% white in dark). */
+.zod-detail-row {
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+}
+
+.zod-detail-row:is(button, a):hover:not(:disabled) {
+  background: rgb(0 0 0 / 3.5%);
+}
+
+.dark .zod-detail-row:is(button, a):hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* A split row (Open in): the whole row lights, and the half under the
+   pointer stacks a second wash, as T3 Code's split controls do. */
+.zod-detail-split:hover {
+  background: rgb(0 0 0 / 3.5%);
+}
+
+.dark .zod-detail-split:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* In a narrow top bar the chat's title keeps the room: the project folds to
+   its icon (its name stays in the card it opens). */
+[data-chat-title-area] {
+  container: chat-title / inline-size;
+}
+
+@container chat-title (max-width: 22rem) {
+  [data-project-crumb-label] {
+    display: none;
+  }
+}
+
+/* Glass, as T3 Code has it (apps/web/src/index.css): one opacity, set by
+   Settings → Appearance (lib/theme/appearance.ts writes --glass-opacity, and
+   turns the blur off at 100%), shared by every glass surface below. */
+:root {
+  --glass-blur: 12px;
+  --glass-opacity: 30%;
+  --glass-saturation: 1.14;
+  /* A hairline of the theme's own ink, for the few edges drawn by hand. */
+  --glass-edge: color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+
+.dark {
+  --glass-blur: 16px;
+  --glass-saturation: 1.08;
+  --glass-edge: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* T3 Code's glass utilities, verbatim. */
+@utility surface-glass {
+  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--background) !important;
+  }
+}
+
+@utility alert-glass {
+  --alert-glass-tint: transparent;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
+      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
+    ),
+    color-mix(in srgb, var(--background) var(--glass-opacity), transparent) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+
+  &[data-variant="error"] {
+    --alert-glass-tint: var(--destructive);
+  }
+
+  &[data-variant="info"] {
+    --alert-glass-tint: var(--info);
+  }
+
+  &[data-variant="success"] {
+    --alert-glass-tint: var(--success);
+  }
+
+  &[data-variant="warning"] {
+    --alert-glass-tint: var(--warning);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--background) !important;
+  }
+}
+
+@utility dialog-glass {
+  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  box-shadow: 0 24px 64px -24px rgb(0 0 0 / 65%);
+
+  @variant dark {
+    border-color: color-mix(in srgb, var(--color-white) 8%, transparent);
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 4%),
+      0 24px 72px -20px rgb(0 0 0 / 90%);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--popover) !important;
+  }
+}
+
+@utility dialog-backdrop {
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+
+  @variant dark {
+    background: color-mix(in srgb, var(--background) 64%, transparent);
+  }
+}
+
+@utility dropdown-glass {
+  background: color-mix(
+    in srgb,
+    var(--popover) 18%,
+    color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--popover) !important;
+  }
+}
+
+/* The composer's glass, T3 Code's exactly (ComposerSurface + index.css):
+   the theme's raised surface (its card) at the glass opacity (30% by default), blur 12px / saturate 1.14
+   (16px / 1.08 in dark), an 8% black edge (5% white in dark) and a soft drop
+   in light mode. The card, the strips tucked over and under it and the
+   attached drawer all wear it, in a chat and on New Chat alike. */
+:root {
+  /* T3's --chat-composer-glass-surface: the card in light, the raised surface in
+     dark and under any theme (theme.css). */
+  --composer-surface: var(--card);
+  --composer-glass: color-mix(in srgb, var(--composer-surface) var(--glass-opacity), transparent);
+  --composer-glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  /* T3's new design: a hairline lift in light mode; dark keeps the deep drop. */
+  --composer-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+/* The edge and its top highlight come from theme.css (T3's 5% and 3% white in
+   dark), which also sets them per theme. */
+.dark {
+  --composer-surface: var(--surface-raised);
+  --composer-shadow: 0 14px 32px -18px rgb(0 0 0 / 75%);
+}
+
+:is([data-composer-dock], [data-new-chat-composer-anchor]) .zod-chat-composer-frame {
+  /* On top of the strip tucked under it: the strip's backdrop-filter makes it
+     a stacking context, and coming later it would otherwise paint over the
+     card's bottom edge. */
+  z-index: 1;
+}
+
+/* The composer stack (composer-attachment.tsx): every surface docked to the
+   card's edge - the agents strip and banner stack above, the slash and @
+   drawer above, the git and mode strip below - is the card's own glass and
+   outline, open on the side that meets the card. Tucked ones are inset and
+   run under the card; floating ones (the drawer) hang from the slot above it. Elevated ones cast a shadow away from the
+   card. error and warning tones tint the outline and the fill. */
+.zod-composer-attachment {
+  --attachment-outline: var(--composer-outline);
+  --attachment-tint: transparent;
+  /* T3 Code's rounded-2xl (radius + 8px), for strips and banners alike. */
+  --attachment-radius: var(--radius-2xl);
+  position: relative;
+  border: 1px solid var(--attachment-outline);
+  background: linear-gradient(var(--attachment-tint), var(--attachment-tint)), var(--composer-glass);
+  box-shadow: var(--attachment-shadow, none);
+  -webkit-backdrop-filter: var(--composer-glass-filter);
+  backdrop-filter: var(--composer-glass-filter);
+}
+
+.zod-composer-attachment[data-composer-attachment='top'] {
+  border-bottom: 0;
+  border-radius: var(--attachment-radius) var(--attachment-radius) 0 0;
+}
+
+.zod-composer-attachment[data-composer-attachment='top']:not([data-tucked]) {
+  margin-bottom: -1px;
+}
+
+.zod-composer-attachment[data-composer-attachment='bottom'] {
+  border-top: 0;
+  border-radius: 0 0 var(--attachment-radius) var(--attachment-radius);
+}
+
+/* The top dock mirrors the bottom strip's shadow: the card's own, cast upward. */
+.zod-composer-attachment[data-composer-attachment='top'][data-elevated] {
+  --attachment-shadow: 0 -1px 2px rgb(0 0 0 / 5%);
+}
+
+.dark .zod-composer-attachment[data-composer-attachment='top'][data-elevated] {
+  --attachment-shadow: 0 -14px 32px -18px rgb(0 0 0 / 75%);
+}
+
+.zod-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
+  --attachment-shadow: var(--composer-shadow);
+}
+
+/* T3's context strip in dark: the card's own edge (its new design dropped the
+   strip's brighter 7% white one, which outlined the strip but not the card), a
+   1% white lift over the card's glass (its composer-seam-below), a deeper drop,
+   and the card's shade falling on it at the seam. */
+.dark .zod-composer-attachment[data-composer-attachment='bottom'][data-tone='default'] {
+  --attachment-tint: rgb(255 255 255 / 1%);
+}
+
+.dark .zod-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
+  --attachment-shadow: 0 14px 32px -18px rgb(0 0 0 / 75%), inset 0 10px 10px -10px rgb(0 0 0 / 18%);
+}
+
+/* A tucked attachment runs 1.25rem under the card (its 1.5rem margin less the
+   dock's 4px gap). Its glass, edge and shadow move to a layer masked away
+   under the card, starting a pixel inside the card's edge (T3's seam), so the
+   card and the attachment read as one sheet of glass instead of a darker band
+   where two blurred layers stack, or a sliver of bare backdrop between them. */
+.zod-composer-attachment[data-tucked] {
+  --composer-seam: calc(1.25rem - 1px);
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.zod-composer-attachment[data-tucked]::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--attachment-outline);
+  border-radius: inherit;
+  background: linear-gradient(var(--attachment-tint), var(--attachment-tint)), var(--composer-glass);
+  -webkit-backdrop-filter: var(--composer-glass-filter);
+  backdrop-filter: var(--composer-glass-filter);
+  box-shadow: var(--attachment-shadow, none);
+}
+
+.zod-composer-attachment[data-tucked][data-composer-attachment='top']::before {
+  border-bottom: 0;
+  mask-image: linear-gradient(to top, transparent var(--composer-seam), black var(--composer-seam));
+}
+
+.zod-composer-attachment[data-tucked][data-composer-attachment='bottom']::before {
+  border-top: 0;
+  mask-image: linear-gradient(to bottom, transparent var(--composer-seam), black var(--composer-seam));
+}
+
+.zod-composer-attachment[data-tone='error'] {
+  --attachment-outline: color-mix(in srgb, var(--destructive) 32%, transparent);
+  --attachment-tint: color-mix(in srgb, var(--destructive) 8%, transparent);
+}
+
+.zod-composer-attachment[data-tone='warning'] {
+  --attachment-outline: color-mix(in srgb, var(--warning) 28%, transparent);
+  --attachment-tint: color-mix(in srgb, var(--warning) 8%, transparent);
+}
+
+/* The banner stack (composer-banner.tsx): hairlines between banners, and the
+   folded ones wait for "more". */
+[data-composer-banner-stack][data-empty] {
+  display: none;
+}
+
+[data-composer-banner-stack] [data-composer-banner]:not([data-front]) {
+  box-shadow: inset 0 1px 0 var(--attachment-outline);
+}
+
+[data-composer-banner-stack]:not([data-expanded]) > [data-folded] {
+  display: none;
+}
+
+.zod-composer-banner-icon {
+  color: var(--muted-foreground);
+}
+
+[data-composer-banner][data-variant='error'] .zod-composer-banner-icon {
+  color: var(--destructive);
+}
+
+[data-composer-banner][data-variant='warning'] .zod-composer-banner-icon {
+  color: var(--warning);
+}
+
+/* The tray is already the surface: the git island inside it drops its own
+   card (border, fill, shadow) and reads as one flat row, as in T3 Code. */
+[data-run-context-strip] [data-composer-git-island] {
+  min-height: 1.5rem;
+  padding-block: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Like T3 Code: blocks (paragraphs, lists, code, tables, diagrams) arrive in
+   chunks while a reply streams, so each new block fades in once instead of
+   popping. Text inside a block is not animated: it simply grows with each
+   stream batch. @starting-style applies only when an element is inserted, and
+   the rule is gated on the streaming class, so opening a finished chat never
+   replays it. Opacity only, one shot, no layout change. */
+@media (prefers-reduced-motion: no-preference) {
+  .zod-markdown-streaming > * {
+    transition: opacity 600ms ease-out;
+  }
+
+  @starting-style {
+    .zod-markdown-streaming > * {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes slide-in-from-bottom-1 {
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes slide-in-from-bottom-2 {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+
+.animate-in {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  animation-name: fade-in;
+}
+
+.slide-in-from-bottom-1 {
+  animation-name: fade-in, slide-in-from-bottom-1;
+}
+
+.slide-in-from-bottom-2 {
+  animation-name: fade-in, slide-in-from-bottom-2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tool-call-enter {
+    animation: none;
+  }
+}
+
+/* Typeset owns prose rhythm; Streamdown still owns interactive code, table,
+   and diagram controls under the scoped overrides above. */
+
+/* Thin, auto-hiding scrollbars — consistent across the whole app. The thumb is
+   invisible at rest and only fades in while its container is hovered or focused
+   (i.e. while you're actually scrolling it), matching the sleek macOS overlay
+   feel instead of the old always-on bars. The 2px transparent border + padding-
+   box clip leaves a slim ~4px pill inside the 8px gutter. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb,
+[data-terminal-output] .xterm .xterm-scrollable-element > .scrollbar > .slider {
+  background-color: transparent;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+  transition: background-color 0.18s ease;
+}
+:hover::-webkit-scrollbar-thumb,
+:focus-within::-webkit-scrollbar-thumb,
+[data-terminal-output]:hover .xterm .xterm-scrollable-element > .scrollbar > .slider,
+[data-terminal-output]:focus-within .xterm .xterm-scrollable-element > .scrollbar > .slider {
+  background-color: var(--scrollbar-thumb);
+}
+::-webkit-scrollbar-thumb:hover,
+[data-terminal-output] .xterm .xterm-scrollable-element > .scrollbar > .slider:hover,
+[data-terminal-output] .xterm .xterm-scrollable-element > .scrollbar > .slider.active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* xterm retains a legacy viewport beneath its themed scroller. Captured output
+   shares its containing code/card surface rather than the library's black. */
+[data-terminal-output] .xterm .xterm-viewport {
+  background-color: transparent;
+}
+
+/* xterm owns its own glyph metrics; keep app typography utilities out of it. */
+.xterm,
+.xterm .xterm-screen,
+.xterm .xterm-accessibility-tree,
+.xterm-char-measure-element {
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  font-variant-ligatures: none;
+}
+
+.xterm .xterm-accessibility:not(.debug),
+.xterm .xterm-message {
+  color: transparent !important;
+}
+
+/* ── Dockview theme overrides ── */
+/*
+ * All `--dv-*` variables are defined at :root so they inherit down to
+ * every dockview DOM node automatically. No wrapper class needed.
+ * We never apply `.dockview-theme-*` classes, so these are the sole source.
+ *
+ * Visual language matches TerminalPanel's tab bar aesthetic.
+ */
+
+:root {
+  /* ── Layout / chrome ── */
+  --dv-border-radius: 0px;
+  --dv-overlay-z-index: 999;
+  --dv-transition-duration: 200ms;
+
+  /* ── Abyss intermediate tokens (belt-and-suspenders) ── */
+  --dv-color-abyss-dark:           var(--sidebar);
+  --dv-color-abyss:                var(--background);
+  --dv-color-abyss-light:          var(--card);
+  --dv-color-abyss-lighter:        var(--muted);
+  --dv-color-abyss-accent:         var(--primary);
+  --dv-color-abyss-primary-text:   var(--foreground);
+  --dv-color-abyss-secondary-text: var(--muted-foreground);
+
+  /* ── Pane / group backgrounds ── */
+  --dv-background-color: var(--sidebar);
+  --dv-group-view-background-color: var(--background);
+  --dv-paneview-header-border-color: var(--sidebar-border);
+  --dv-paneview-active-outline-color: var(--primary);
+
+  /* ── Tab bar container ── */
+  --dv-tabs-and-actions-container-background-color: var(--background);
+  --dv-tabs-and-actions-container-font-size: var(--font-size-sm);
+  --dv-tabs-and-actions-container-height: 40px;
+
+  /* ── Tab items (island-style pills) ── */
+  --dv-tab-font-size: var(--font-size-xs);
+  --dv-tab-margin: 0;
+  --dv-tab-divider-color: transparent;
+
+  /* Non-active tabs blend into the bar background; the active tab gets a
+     card-like rounded pill via the .dv-active-tab rule below. */
+  --dv-activegroup-visiblepanel-tab-background-color:  transparent;
+  --dv-activegroup-visiblepanel-tab-color:             var(--foreground);
+  --dv-activegroup-hiddenpanel-tab-background-color:   transparent;
+  --dv-activegroup-hiddenpanel-tab-color:              var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-color:            var(--muted-foreground);
+  --dv-inactivegroup-hiddenpanel-tab-background-color:  transparent;
+  --dv-inactivegroup-hiddenpanel-tab-color:             var(--muted-foreground);
+
+  /* ── Scrollbar ── */
+  --dv-tabs-container-scrollbar-color: var(--scrollbar-thumb);
+  --dv-scrollbar-background-color: transparent;
+
+  /* ── Separator / sash (resize handles) ── */
+  /* T3's right panel edge: a full-strength border-l (PreviewPanelShell). */
+  --dv-separator-border: var(--border);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--primary);
+  --dv-active-sash-transition-duration: 0.1s;
+  --dv-active-sash-transition-delay: 0.15s;
+
+  /* ── Icon hover ── */
+  --dv-icon-hover-background-color: var(--accent);
+
+  /* ── Drag-and-drop overlay ── */
+  --dv-drag-over-background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --dv-drag-over-border-color: var(--primary);
+  --dv-drag-over-border: 2px solid var(--primary);
+
+  /* ── Floating / popout ── */
+  --dv-floating-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Tab bar: island-style — no border, padded so pills float ── */
+.dv-tabs-and-actions-container {
+  box-shadow: none;
+  padding: 4px 6px 4px 6px;
+  gap: 4px;
+}
+
+/* ── Tab items: floating card-like pills ── */
+.dv-tab {
+  padding: 0 10px;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  border: none !important;
+  position: relative;
+  line-height: 1;
+  transition: background-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+.dv-tab:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+
+/* Kill Chromium's default focus ring (shows as macOS system accent color — can be neon green) */
+.dv-tab:focus,
+.dv-tab:focus-visible,
+.dv-tab:focus-within,
+.dv-default-tab:focus,
+.dv-default-tab:focus-visible,
+.dv-default-tab:focus-within {
+  outline: none !important;
+}
+
+/* Dockview's built-in focus outline uses --dv-tab-divider-color (transparent for us).
+   Also neutralize its ::after pseudo so no ghost outline appears. */
+.dv-tab:focus::after,
+.dv-tab:focus-within::after,
+.dv-tab:focus-visible::after {
+  outline: none !important;
+  background: transparent !important;
+}
+
+/* ── Active tab: the shared selected look ── */
+.dv-tab.dv-active-tab,
+.dv-tab.dv-active-tab:hover {
+  color: var(--foreground);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+.dv-tab.dv-active-tab::after {
+  content: none;
+}
+
+/* ── Custom icon-tab wrapper: keep tight gap between icon and title ── */
+.dv-icon-tab {
+  gap: 0;
+}
+.dv-icon-tab .dv-default-tab {
+  padding-left: 6px;
+  padding-right: 0;
+}
+
+/* ── Browser panel: the agent is driving this tab ──
+   The page is a native WebContentsView composited above the DOM and filling the
+   panel's content area, so nothing in the renderer can paint over it — and a
+   ring around it would have to steal pixels from the page. The banner covers the
+   toolbar instead: chrome the native view never covers, costing the page
+   nothing.
+
+   The base is OPAQUE on purpose. A translucent wash let the URL underneath show
+   through and collide with the banner's own text — two strings overprinting each
+   other, illegible. Everything accent-tinted here is layered over that opaque
+   base, never letting the bar below read through. */
+.zod-agent-driving {
+  background-color: var(--background);
+}
+/* A slow flowing accent gradient — the ambient "something is happening" wash.
+   `background-size: 200%` plus a moving position gives a gentle drift rather
+   than a hard flash, which gets tiring across a long agent turn. */
+.zod-agent-driving::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--primary) 8%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 20%, transparent) 40%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 80%
+  );
+  background-size: 200% 100%;
+  animation: zod-agent-driving-flow 3s linear infinite;
+}
+/* An indeterminate progress bar hugging the bottom edge — the single most
+   legible "working" cue, and it reads even at a glance from another pane. */
+.zod-agent-driving::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 35%;
+  border-radius: 9999px;
+  background: var(--primary);
+  animation: zod-agent-driving-track 1.5s ease-in-out infinite;
+}
+/* The label chip: a soft accent capsule so the text reads as a pill floating on
+   the wash rather than bare glyphs on a gradient. */
+.zod-agent-driving-chip {
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+.zod-agent-driving-spark {
+  animation: zod-agent-driving-pulse 1.6s ease-in-out infinite;
+}
+@keyframes zod-agent-driving-flow {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes zod-agent-driving-track {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+@keyframes zod-agent-driving-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Keep the banner, drop the motion, for anyone who asked us to. The static wash
+   and progress bar stay put so the banner still reads as accent + "working". */
+@media (prefers-reduced-motion: reduce) {
+  .zod-agent-driving::before,
+  .zod-agent-driving::after,
+  .zod-agent-driving-spark {
+    animation: none;
+  }
+  .zod-agent-driving::after {
+    width: 100%;
+  }
+}
+
+/* Effort slider particles twinkle independently. Negative delays are supplied
+   per particle so the track is already alive when its popover opens instead of
+   flashing every point in sync. */
+.zod-effort-spark {
+  color: color-mix(in srgb, var(--foreground) 82%, transparent);
+  animation-name: zod-effort-sparkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--foreground) 32%, transparent));
+  will-change: opacity, transform;
+}
+.zod-effort-spark[data-shape='dot'] {
+  border-radius: 9999px;
+  background: currentColor;
+}
+.zod-effort-spark[data-shape='glint']::before,
+.zod-effort-spark[data-shape='glint']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 9999px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.zod-effort-spark[data-shape='glint']::before {
+  width: 1px;
+  height: 100%;
+}
+.zod-effort-spark[data-shape='glint']::after {
+  width: 100%;
+  height: 1px;
+}
+@keyframes zod-effort-sparkle {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translate(-50%, -42%) scale(0.55) rotate(-5deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-50%, -58%) scale(1.3) rotate(4deg);
+  }
+  66% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(0.86) rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zod-effort-spark {
+    animation: none;
+    opacity: 0.7;
+    filter: none;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ── Side-panel (mini-dock) tabs: IDE workbench sizing ──
+   File tabs stay compact and use an active pill, while still shrinking evenly
+   once the strip fills. This keeps the tab row readable without introducing a
+   second, file-specific tab implementation beside Dockview.
+   Tabs use the shared interaction states: the hover wash under the pointer,
+   the selected tint and edge on the active tab of the focused group, and the
+   pressed wash on the active tab of any other group. */
+.zod-mini-dock {
+  --dv-tabs-and-actions-container-height: 40px;
+  /* T3 Code's panel tabs: compact pills, 9rem at most. */
+  --zod-tab-width: 9rem;
+  --zod-tab-min-width: 5rem;
+}
+.zod-mini-dock .dv-tabs-and-actions-container {
+  /* No rule under the strip, as in T3: a surface that needs one draws its
+     own subheader line. */
+  padding: 4px 8px;
+  box-shadow: none;
+}
+/* Full screen without the custom title bar, the strip holding the chat's top
+   bar stands in for its row (workbench-title-bar.tsx), so its free space drags
+   the window as the row did. Tabs and buttons keep their clicks. */
+.zod-mini-dock .dv-tabs-and-actions-container:has([data-workbench-title-bar]) .dv-void-container {
+  -webkit-app-region: drag;
+}
+/* Chrome-style overflow: tabs shrink evenly toward the 5rem floor while they
+   fit, and only once every tab is at the floor does the strip start scrolling
+   horizontally. Dockview's custom scrollbar (`.dv-scrollable`) drives that
+   second phase — it clips (`overflow: hidden`) yet remains wheel-scrollable,
+   translates vertical wheel into horizontal travel, keeps the active tab in
+   view on activation, and paints a 4px overlay thumb on hover. Keeping the
+   tabs' `0 1 9rem` flex-basis intact is what preserves the shrink phase.
+   The scrollable sizes to its tabs (basis `auto`) and may shrink, but never
+   grows: dockview's void container owns the free space, so the `+` and the
+   right chevron sit right after the last tab and the drag area stays whole. */
+.zod-mini-dock .dv-tabs-and-actions-container .dv-scrollable {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.zod-mini-dock .dv-tabs-container {
+  align-items: center;
+  gap: 4px;
+}
+.zod-mini-dock .dv-tab {
+  flex: 0 1 var(--zod-tab-width);
+  min-width: var(--zod-tab-min-width);
+  /* The strip sizes itself from its tabs' widest content: without a cap, a
+     long chat title counts at its full, untruncated width, so the strip
+     reserves empty space after the (truncated) tab and the + floats far off. */
+  max-width: var(--zod-tab-width);
+  /* T3 Code's tab pill: 24px, 12px type, muted until hovered or chosen. */
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  color: var(--muted-foreground);
+}
+/* Dockview colours tabs through six-class selectors; these match them so the
+   hover wash and the active pill apply at all. */
+.zod-mini-dock .dv-groupview > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-inactive-tab:hover {
+  color: var(--foreground);
+  background-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.zod-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
+.zod-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
+  color: var(--foreground);
+  background-color: var(--accent);
+  box-shadow: none;
+}
+.zod-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
+.zod-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
+  color: var(--foreground);
+  background-color: var(--pressed);
+  box-shadow: none;
+}
+/* A background tab shows its close control only under the pointer or focus;
+   it keeps its place, so nothing shifts as the pointer arrives. */
+.zod-mini-dock .dv-tab.dv-inactive-tab:not(:hover):not(:focus-within) [data-tab-close] {
+  opacity: 0;
+}
+/* Every level between the tab and its label must be allowed to shrink, or the
+   title's intrinsic width would keep the tab from reaching its floor. */
+.zod-mini-dock .dv-tab .dv-icon-tab,
+.zod-mini-dock .dv-tab .dv-default-tab {
+  min-width: 0;
+}
+.zod-mini-dock .dv-tab .dv-default-tab-content {
+  min-width: 0;
+  line-height: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.zod-mini-dock .dv-icon-tab > .dv-default-tab {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-left: 6px;
+}
+.zod-mini-dock .dv-file-tab-dirty-action {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  color: var(--foreground);
+  background: transparent;
+}
+.zod-mini-dock .dv-file-tab-dirty-action:hover {
+  background: var(--hover);
+}
+.zod-mini-dock .dv-file-tab-dirty-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+/* ── Tab close / action buttons ── */
+.dv-tab .dv-default-tab-action {
+  color: var(--muted-foreground);
+  border-radius: 3px;
+  padding: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dv-tab .dv-default-tab-action svg {
+  width: 10px;
+  height: 10px;
+}
+.zod-mini-dock .dv-tab .dv-default-tab-action {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 4px;
+}
+.zod-mini-dock .dv-tab .dv-default-tab-action svg {
+  width: 12px;
+  height: 12px;
+}
+.dv-tab .dv-default-tab-action:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+
+/* ── Void container (empty area in tab bar) ── */
+.dv-void-container {
+  background-color: var(--background) !important;
+}
+
+/* ── Panel content area ── */
+.zod-chat-dock > .dv-grid-view.dv-dockview {
+  /* Dockview already reserves the split gap geometrically. Paint the outer
+     dock with the shell chrome so that space remains visible between chat
+     groups instead of blending into their shared background. */
+  background-color: var(--shell-chrome);
+}
+
+/* The dark shell sits about as deep as the canvas, so the gap lifts a little
+   off it; on the plain shell, split chats ran together in the darkest
+   palettes. */
+.dark .zod-chat-dock > .dv-grid-view.dv-dockview {
+  background-color: color-mix(in oklch, var(--shell-chrome), var(--foreground) 6%);
+}
+
+.dv-groupview > .dv-content-container {
+  background-color: var(--background);
+  /* Resize-jank mitigation: each dockview panel becomes its own layout +
+     paint scope. Reflow inside one panel (text rewrap, diff re-tokenize,
+     etc.) can no longer bubble up and force the others to repaint while a
+     sash is being dragged. */
+  contain: layout paint;
+}
+
+/* Message bubble layout/paint isolation. The virtualized chat scroller
+   re-measures every visible row on width change; with `contain: layout
+   paint` on each bubble the browser only repaints the dirty bubble, not
+   the entire scroll area. Reduces the "visual pain" when text re-wraps
+   during a right-panel resize. */
+[data-message-id] {
+  contain: layout paint;
+}
+
+/* ── Composer rich-text styles ──────────────────────────────────────────
+   In-editor styles for the rich nodes produced by the composer's
+   `MarkdownShortcutPlugin`. Kept minimal — the composer is short, so the
+   margins are tight; weights and colors echo the chat bubble's markdown
+   look at the composer's 14px body size. */
+
+.zod-composer-rich h1 {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0.25rem 0;
+}
+.zod-composer-rich h2 {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0.2rem 0;
+}
+.zod-composer-rich h3 {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0.15rem 0;
+}
+.zod-composer-rich ul,
+.zod-composer-rich ol {
+  margin: 0.15rem 0;
+  padding-left: 1.25rem;
+}
+.zod-composer-rich ul {
+  list-style: disc;
+}
+.zod-composer-rich ol {
+  list-style: decimal;
+}
+.zod-composer-rich li {
+  margin: 0;
+}
+.zod-composer-rich code {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: var(--font-size-code);
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
+}
+.zod-composer-rich > code {
+  display: block;
+  min-height: 4.5rem;
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+  padding: 0.75rem;
+  white-space: pre-wrap;
+}
+.zod-composer-rich strong {
+  font-weight: 600;
+}
+.zod-composer-rich em {
+  font-style: italic;
+}
+.zod-composer-rich s {
+  text-decoration: line-through;
+}
+
+/* Compact file actions with an inset active state. */
+.file-workbench-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 1px;
+  border-radius: 7px;
+}
+.file-workbench-actions > button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  box-shadow: none;
+}
+.file-workbench-actions > button:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+.file-workbench-actions > button[aria-pressed='true'] {
+  color: var(--foreground);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+.file-workbench-actions > button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.file-sidebar-island {
+  --file-sidebar-background: var(--background);
+  background: var(--file-sidebar-background);
+}
+.file-sidebar-island .bg-background {
+  background: transparent;
+}
+.file-sidebar-island file-tree-container {
+  --trees-bg-override: var(--file-sidebar-background) !important;
+  --truncate-marker-background-color: var(--file-sidebar-background) !important;
+  --truncate-fade-marker-color: var(--file-sidebar-background) !important;
+}
+
+/* Shared side-panel chrome follows the renderer's theme in light and dark mode.
+   The heading tops the docked view, level with the workbench's tab strip beside
+   it: the same 40px and the same rule underneath. */
+.secondary-sidebar-heading {
+  /* T3 Code's surface subheader: h-10 over a border/60 rule. */
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--foreground);
+}
+.workbench-content-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: var(--background);
+}
+.zod-mini-dock .dv-tab { font-size: var(--font-size-xs); }
+.zod-mini-dock .dv-tab:focus-visible,
+.zod-mini-dock .dv-icon-tab button:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+
+/* Whichever block comes first under the composer sits 12px below its strip. */
+[data-new-chat-below] > :first-child {
+  margin-top: 0.75rem;
+}
+
+/* Neither card shows: no empty row, and none of its margin. */
+[data-new-chat-cards]:not(:has([data-home-section]:not([hidden]))) {
+  display: none;
+}
+
+/* New chat page: the Scheduled card decides its own visibility, so the card
+   follows it -- hidden when the section does not show. */
+.home-united:not(:has([data-home-section]:not([hidden]))) {
+  display: none;
+}
+/* Git filenames use semantic hues with enough contrast for compact light-mode text.
+   As T3's new design colours its change icons: added and deleted files lead,
+   and a modified or renamed file takes a muted blue, so the common case stays
+   quiet. Built from the info token, which themes do not override. */
+.git-status-added { --git-status-hue: var(--success); }
+.git-status-deleted { --git-status-hue: var(--destructive); }
+.git-status-added, .git-status-deleted {
+  color: color-mix(in srgb, var(--git-status-hue) 45%, var(--foreground));
+}
+.git-status-modified, .git-status-renamed {
+  color: color-mix(in srgb, var(--info-foreground) 50%, var(--muted-foreground));
+}
+.dark :is(.git-status-added, .git-status-deleted) {
+  color: var(--git-status-hue);
+}
+.dark .git-status-added {
+  color: var(--success-foreground);
+}
+/* On black a grey mix stays as bright as the blue, so it dims with transparency instead. */
+.dark :is(.git-status-modified, .git-status-renamed) {
+  color: color-mix(in srgb, var(--info-foreground) 65%, transparent);
+}
+
+/* Chat width (Settings → Appearance, T3 Code's): Comfortable keeps the
+   reading column above; Wide and Full let messages and the composer grow. */
+:root[data-chat-width='wide'] {
+  --chat-content-max-width: 72rem;
+}
+
+:root[data-chat-width='full'] {
+  --chat-content-max-width: 100%;
+}

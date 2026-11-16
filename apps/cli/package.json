@@ -1,0 +1,38 @@
+{
+  "name": "zod-cli-beta",
+  "version": "26.703.0-beta.626060526",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "zod-beta": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "variant.json"
+  ],
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "chat": "tsx src/index.tsx chat",
+    "login": "tsx src/index.tsx login",
+    "start": "tsx src/index.tsx",
+    "build": "rm -rf dist && node build.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "zod-runtime-bindings": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.0",
+    "@types/react": "catalog:",
+    "esbuild": "catalog:",
+    "ink": "^6.8.0",
+    "ink-text-input": "^6.0.0",
+    "marked": "^15.0.12",
+    "marked-terminal": "^7.3.0",
+    "react": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "ws": "^8.20.0"
+  }
+}

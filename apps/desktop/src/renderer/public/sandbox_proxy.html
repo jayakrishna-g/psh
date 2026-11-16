@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>MCP App Sandbox</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      #guest {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe
+      id="guest"
+      sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-popups"
+      allow="fullscreen"
+      allowfullscreen
+      referrerpolicy="no-referrer"
+    ></iframe>
+    <script>
+      (function () {
+        "use strict";
+
+        const SANDBOX_PREFIX = "ui/notifications/sandbox-";
+        const DEFAULT_SANDBOX =
+          "allow-scripts allow-forms allow-modals allow-pointer-lock allow-popups";
+        const guest = document.getElementById("guest");
+        let host = null;
+
+        function isJsonRpc(message) {
+          return message && typeof message === "object" && message.jsonrpc === "2.0";
+        }
+
+        function isSandboxMessage(message) {
+          return isJsonRpc(message) &&
+            typeof message.method === "string" &&
+            message.method.startsWith(SANDBOX_PREFIX);
+        }
+
+        function postToHost(message) {
+          if (host) host.postMessage(message, "*");
+        }
+
+        function postToGuest(message) {
+          if (guest.contentWindow) guest.contentWindow.postMessage(message, "*");
+        }
+
+        function normalizeSandbox(value) {
+          const sandbox = typeof value === "string" && value.trim()
+            ? value
+            : DEFAULT_SANDBOX;
+          return sandbox
+            .split(/\s+/)
+            .filter(function (token) {
+              return token && token !== "allow-same-origin";
+            })
+            .join(" ");
+        }
+
+        function storagePrelude() {
+          return `<script>
+            (() => {
+              const makeStorage = () => {
+                const values = new Map();
+                return {
+                  get length() { return values.size; },
+                  key(index) { return Array.from(values.keys())[index] ?? null; },
+                  getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; },
+                  setItem(key, value) { values.set(String(key), String(value)); },
+                  removeItem(key) { values.delete(String(key)); },
+                  clear() { values.clear(); }
+                };
+              };
+              const install = (name) => {
+                try {
+                  void window[name];
+                } catch {
+                  try {
+                    Object.defineProperty(window, name, {
+                      configurable: true,
+                      enumerable: true,
+                      value: makeStorage()
+                    });
+                  } catch {}
+                }
+              };
+              install("localStorage");
+              install("sessionStorage");
+            })();
+          <\/script>`;
+        }
+
+        function injectStoragePrelude(html) {
+          const prelude = storagePrelude();
+          if (/<head(?:\s[^>]*)?>/i.test(html)) {
+            return html.replace(/<head((?:\s[^>]*)?)>/i, "<head$1>" + prelude);
+          }
+          if (/<html(?:\s[^>]*)?>/i.test(html)) {
+            return html.replace(/<html((?:\s[^>]*)?)>/i, "<html$1>" + prelude);
+          }
+          return prelude + html;
+        }
+
+        window.addEventListener("message", function (event) {
+          const message = event.data;
+
+          if (event.source === window.parent) {
+            host = event.source;
+
+            if (isJsonRpc(message) &&
+                message.method === "ui/notifications/sandbox-resource-ready") {
+              const params = message.params || {};
+              guest.setAttribute("sandbox", normalizeSandbox(params.sandbox));
+              guest.srcdoc = injectStoragePrelude(params.html || "");
+              return;
+            }
+
+            if (!isSandboxMessage(message)) {
+              postToGuest(message);
+            }
+            return;
+          }
+
+          if (event.source === guest.contentWindow && !isSandboxMessage(message)) {
+            postToHost(message);
+          }
+        });
+
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            jsonrpc: "2.0",
+            method: "ui/notifications/sandbox-proxy-ready",
+            params: {},
+          }, "*");
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+[data-browser-panel] {
+  container-type: inline-size;
+  container-name: browser-panel;
+}
+
+@container browser-panel (max-width: 360px) {
+  [data-browser-panel] [data-browser-toolbar-compact] {
+    display: none;
+  }
+}
+
+@container browser-panel (max-width: 540px) {
+  [data-browser-panel] [data-browser-toolbar-optional] {
+    display: none;
+  }
+}

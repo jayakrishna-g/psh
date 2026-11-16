@@ -1,0 +1,19 @@
+category: tool
+description: >
+  An edit call with a missing old_string must leave the target file
+  unchanged while still returning an error-shaped tool result to the model.
+message: "replace a missing phrase in config.txt"
+setup:
+  files:
+    config.txt: "alpha beta gamma"
+model:
+  - tool: edit
+    args: {path: config.txt, old_string: "delta", new_string: "DELTA"}
+    call_id: "bad-edit"
+  - text: "the requested phrase was not present"
+expect:
+  wire_types: [tool_call, tool_result, text_delta, committed_message, done]
+  files: {config.txt: "alpha beta gamma"}
+  llm_tool_results_contain: ["delta"]
+  history_contains: ["the requested phrase was not present"]
+  state: IDLE

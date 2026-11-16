@@ -1,0 +1,1847 @@
+{
+  "apps/cli/src/headless.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/cli/src/simple-chat.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/cli/src/update.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/cli/tests/e2e-cli.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 21
+    }
+  },
+  "apps/desktop/scripts/e2e-prereqs.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/scripts/zodling-preview/main.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/app/autostart-linux.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/app/codex-pets.ts": {
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/app/ghost-mode.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/main/app/log-files.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/index.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/ipc/onboarding.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/ipc/workspace.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/issues/action-handlers.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/pty/pty-manager.ts": {
+    "no-control-regex": {
+      "count": 2
+    },
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/artifact-render/ArtifactRenderService.ts": {
+    "preserve-caught-error": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/main/services/browser/BrowserImportService.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/desktop-mcp/DesktopMcpProcessHost.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/filesystem/local.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/filesystem/openssh.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/git/legacy-metadata.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/main/services/onboarding/index.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/onboarding/registry.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/onboarding/services/extensions/zod-cli.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/onboarding/state.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/services/secret-service.ts": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/ssh/host-relay.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/ssh/service.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/main/ssh/terminal-session.ts": {
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/ssh/validation.ts": {
+    "no-control-regex": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/main/workspace-templates/exploration/skills.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/main/workspaces/orchestrator.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/workspaces/removed-workspaces.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/main/workspaces/runtime-setup-log.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/preload/api.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/ChatDock.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/ConversationDockLayout.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/ConversationMiniDock.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/SecondaryNavigation.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/SecondarySidebar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/TabStripScrollArrows.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/WorkbenchTab.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-hooks/static-components": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/conversation-visibility.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/surface-component-registry.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 8
+    }
+  },
+  "apps/desktop/src/renderer/src/chat-dock/workbench-title-bar.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/artifact/artifact-availability.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/artifact/artifact-view-states.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/artifact/library/ArtifactThumbnail.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/artifact/library/ArtifactViewerPage.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/browser/components/BrowserNewTab.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/browser/components/BrowserPanel.tsx": {
+    "react-hooks/refs": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "apps/desktop/src/renderer/src/features/browser/lib/register-browser-surface.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat-mode/components/ChatWebview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/GitDiffPreviewCard.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/NewChatPage.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/annotation-composer-popover.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/app-shot-dialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-context-indicator.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-input-composer.tsx": {
+    "react-hooks/refs": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/approval-sheet.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/bottom-sheet.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/chat-panel-header.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/composer-git-bar.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/mcp-app-panel.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/share-chat-button.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/chat-shell/time-dividers.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/composer-attachment.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/composer-banner.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/context-indicator.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/conversation-scratchpad-dialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/assistant-message-body.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/execute-live-terminal.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/feedback-modal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/markdown-response.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 20
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/message-bubble.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/message-bubble/tool-ui/background-handoff.tsx": {
+    "no-useless-assignment": {
+      "count": 1
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/pending-attachments.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/queued-prompts.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/task-glyphs.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/tasks-panel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/components/todo-panel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/nodes/ComposerPathNode.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/nodes/ComposerScratchPendingNode.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/nodes/ComposerScratchRefNode.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/nodes/ComposerSkillNode.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/plugins/ComposerFormattingToolbarPlugin.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/plugins/ScratchRefBridgePlugin.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/composer/plugins/TriggerPickerPlugin.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/hooks/use-stream-state.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/providers/chat-session-context.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/scratchpad/chat-attachment-panel.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/scratchpad/scratchpad-attachment.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/chat/scratchpad/use-scratchpad-image-preview.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/command-palette/components/CommandPalette.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/command-palette/components/PaletteChatItem.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/desktop-pet/CodexSpritePet.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/desktop-pet/PetControls.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/desktop-pet/pet-model.ts": {
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/developer/components/DeveloperPage.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/CodeFileAnnotations.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/FileSearchContext.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/FileTreeResizeHandle.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/FileTypeIcon.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/FolderTreePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/PptxViewer.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/TreeSurface.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/files/components/WorkspaceFilesPanel.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 9
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    }
+  },
+  "apps/desktop/src/renderer/src/features/git/components/GitDiffView.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/git/components/GitPanel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/git/components/GitSourceControlPanel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/git/components/PierreDiffViewer.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/git/components/RepositoryDiscoverySettings.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/handoff/HandoffProvider.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/issues/issue-store.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 6
+    }
+  },
+  "apps/desktop/src/renderer/src/features/marketplace/components/InstallDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/marketplace/components/MarketplacePage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/marketplace/components/StoreViews.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 4
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrActionsBar.tsx": {
+    "no-useless-assignment": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrCheckoutBar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrDetailTabs.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrFeedbackPanel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrHubPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/components/MrListPanel.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/hooks/use-mr-chat-context.ts": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/mr-hub/hooks/use-mr-space-query.ts": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/notifications/AppNotificationCenter.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/notifications/components/ChatAttentionIndicator.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/onboarding/components/InlineActionMessage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/onboarding/components/OnboardingPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/CustomizationSection.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/IntegrationDisconnectButton.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/LlmProvidersSection.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/PetShortcutSettings.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/SettingsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/ThemeColorPicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/runtime/ChatCleanupDialog.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/runtime/LogsSection.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/components/runtime/RuntimeManagerSection.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/settings/lib/shortcuts-store.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/share/share-link-popover.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/spaces/SpaceNavigationProvider.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/spaces/components/SpaceConnectionNotice.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/spaces/components/SpaceConnectionSurface.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/spaces/components/SpaceSwitcher.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/spaces/use-space-action-owner.ts": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/terminal/components/TerminalSession.tsx": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/updates/SidebarUpdateStatus.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/components/AddProjectDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/components/AddProjectSteps.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    },
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/components/SSHWorkspaceSetup.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/components/WorkspaceAppearancePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/hooks/use-workspace-chats.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/features/workspace/hooks/use-workspace-restore.ts": {
+    "react-hooks/immutability": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/hooks/use-clipboard.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/hooks/use-element-height.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/hooks/use-mobile.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/hooks/use-renderer-preference.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/hooks/use-structural-sharing.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/lib/desktop-stream-manager.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/lib/render-trace.ts": {
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/lib/space-query-cache.ts": {
+    "@typescript-eslint/no-unsafe-function-type": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/main.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/providers/chat-provider.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/providers/host-state-provider.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 52
+    }
+  },
+  "apps/desktop/src/renderer/src/providers/space-provider.tsx": {
+    "react-hooks/immutability": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/-layout.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/artifacts.shared.$shareId.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/artifacts.view.$artifactId.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/workspace/$workspaceId/chat/$chatId.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/workspace/add/-components/gitlab-project-picker.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/workspace/add/index.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/workspace/add/local.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/routes/_app/workspace/add/ssh.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/shell/AppMenuBridge.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/shell/Sidebar.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 7
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 6
+    }
+  },
+  "apps/desktop/src/renderer/src/shell/SidebarHoverCards.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/shell/desktop-titlebar-slot.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/shell/sidebar-workspace-order.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/state/chat-snooze-store.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/attachment.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/badge.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/bubble.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/button.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/color-picker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/confirm-dialog.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/lexical/plugins/AcceptSuggestionPlugin.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/marker.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/message-scroller.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/overlay-visibility.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/prompt-dialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/sidebar.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/status.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/renderer/src/ui/toggle.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/shared/app-menu.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/shared/async.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/shared/worktree-path.ts": {
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/browser-library.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 15
+    }
+  },
+  "apps/desktop/tests/chat-details-card.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    }
+  },
+  "apps/desktop/tests/chat-snooze.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/coalescer.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/composer-flexible-controls.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/desktop-diagnostics-posix.test.cjs": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "no-useless-escape": {
+      "count": 8
+    }
+  },
+  "apps/desktop/tests/desktop-pet-animation.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 15
+    }
+  },
+  "apps/desktop/tests/desktop-pet.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/desktop-pet/pet-toolbar.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 13
+    }
+  },
+  "apps/desktop/tests/desktop-pet/unread.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 42
+    }
+  },
+  "apps/desktop/tests/dock-layout-guards.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/e2e/annotations.test.mts": {
+    "no-useless-escape": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/cache-usage.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "apps/desktop/tests/e2e/chat-recovery.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/chat-streaming.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 18
+    }
+  },
+  "apps/desktop/tests/e2e/execute-handoff.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/annotations-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/browser-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    },
+    "react-hooks/immutability": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/cache-usage-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/chat-recovery-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 14
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/chat-recovery-transport.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/chat-streaming-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/execute-handoff-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/mr-actions-head-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "react-hooks/immutability": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/pet-unread-renderer.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-annotations-renderer.tsx": {
+    "react-hooks/globals": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-dock-browser-host.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-dock-pane.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-docks-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-import-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-installed-capabilities-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/space-mr-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/spaces-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 17
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/ssh-dialog-electron.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/ssh-dialog-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/ssh-runtime-electron.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/terminal-typography-renderer.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-hooks/globals": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/e2e/fixtures/workspace-mr-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/mr-actions-head.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/source-control.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-annotations.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-composer-capabilities.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-connection-dialog.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-docks.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-files.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-gitlab-settings.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-health.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-import.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-installed-capabilities.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-memory.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-mr.test.mts": {
+    "no-useless-escape": {
+      "count": 8
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-new-chat.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-pet.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-recovery-settings.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/space-sheet.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/spaces.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/ssh-dialog.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/terminal-typography.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/e2e/workspace-mr.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/exploration-workspace-ownership.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/filesystem-live.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/filesystem-query-recovery.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "apps/desktop/tests/filesystem.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/ghost-mode-wiring.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/git-cache-store.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/git-live.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/gitlab-project-import.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "apps/desktop/tests/installed-skill-cache.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/legacy-git-metadata.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/message-layout.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/model-fallback-card.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/mr-chat-identity.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/mr-chat-lookup.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "apps/desktop/tests/mr-hub-diff-source.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/mr-workspace-attachment.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "apps/desktop/tests/notification-bus.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/pet-notifications.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "apps/desktop/tests/runtime-git.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/runtime-mr-checkout.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "apps/desktop/tests/secondary-sidebar.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/space-creation.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/space-query-cache.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/ssh-runtime-e2e.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/ssh-terminal-lifecycle.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "apps/desktop/tests/ssh-terminal-password.test.mts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "apps/desktop/tests/surface-display-service.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "apps/desktop/tests/surface-occlusion.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "apps/desktop/tests/worktree-workspace-lifecycle.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/src/provider.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/src/transcript.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/tests/messageBuilder.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/App.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/chat/ChatHistory.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/chat/ChatMessage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/chat/MessageList.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 7
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/chat/Reasoning.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/chat/ToolCall.tsx": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/composer/RichComposer.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "apps/vscode-extension/webview-ui/src/components/runtime/RuntimeSidePanel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "packages/runtime-bindings/src/chat/approval.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/chat/structured.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "packages/runtime-bindings/src/image-upload/index.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/node-runtime/ensure-runtime.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/node-runtime/runtime-bootstrap.ts": {
+    "no-extra-boolean-cast": {
+      "count": 1
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/node-runtime/toolchain/archive-extractor.ts": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/node-runtime/toolchain/links.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/runtime-supervision/runtime-probe.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/scratchpad/contracts.ts": {
+    "no-control-regex": {
+      "count": 2
+    }
+  },
+  "packages/runtime-bindings/src/scratchpad/controller.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 6
+    },
+    "no-control-regex": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/streaming-core/socket-acks.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/src/streaming-core/socket.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "packages/runtime-bindings/tests/artifact/capture.test.ts": {
+    "no-regex-spaces": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/tests/controllers/controllers.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "packages/runtime-bindings/tests/node-runtime/runtime-installation-userflows-e2e.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/tests/node-runtime/runtime-supervision.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    }
+  },
+  "packages/runtime-bindings/tests/scratchpad/scratchpad.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 21
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/queued-admission.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 9
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/scratchpad-submission.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 20
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/socket-reconnect.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/socket.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/stream-manager-recovery.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 13
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/stream-manager.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 109
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/task-monitor-steering.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 27
+    }
+  },
+  "packages/runtime-bindings/tests/streaming/tasks.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 19
+    }
+  },
+  "scripts/ci-test-windows.mjs": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "scripts/release.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/test-suite-runner.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "scripts/tests/helpers/runtime-smoke.mjs": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "scripts/tests/release.test.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "tests/desktop-reconnect.e2e.test.mts": {
+    "prefer-const": {
+      "count": 2
+    }
+  },
+  "tests/fixtures/reconnect-renderer.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/handoff.e2e.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/runtime-reconnect.integration.test.mts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/subagent-recovery.e2e.test.mts": {
+    "prefer-const": {
+      "count": 1
+    }
+  }
+}

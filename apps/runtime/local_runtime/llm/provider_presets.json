@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "kind": "zod_gateway",
+      "display_name": "Hosted Models through Zod Gateway",
+      "description": "Managed hosted models available through Zod Gateway.",
+      "icon_key": "zod",
+      "brand_color": "#4F46E5",
+      "base_url": null,
+      "base_url_editable": false,
+      "system_managed": true,
+      "readonly": true,
+      "auth": {
+        "type": "none",
+        "field_label": null,
+        "placeholder": null,
+        "help": "Zod manages authentication for hosted models.",
+        "api_key_url": null
+      },
+      "docs_url": null,
+      "model_discovery": {
+        "strategy": "zod_gateway",
+        "path": "/llm/v1/models",
+        "requires_api_key": false
+      }
+    },
+    {
+      "kind": "openai",
+      "display_name": "OpenAI",
+      "description": "Use models from your OpenAI account.",
+      "icon_key": "openai",
+      "brand_color": "#10A37F",
+      "base_url": "https://api.openai.com/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-...",
+        "help": "Create an API key in the OpenAI dashboard.",
+        "api_key_url": "https://platform.openai.com/api-keys"
+      },
+      "docs_url": "https://developers.openai.com/api/reference/overview",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "anthropic",
+      "display_name": "Anthropic",
+      "description": "Use Claude models from your Anthropic account.",
+      "icon_key": "anthropic",
+      "brand_color": "#D97757",
+      "base_url": "https://api.anthropic.com",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-ant-...",
+        "help": "Create an API key in the Anthropic Console.",
+        "api_key_url": "https://console.anthropic.com/settings/keys"
+      },
+      "docs_url": "https://docs.anthropic.com/en/api/overview",
+      "model_discovery": {
+        "strategy": "anthropic_models",
+        "path": "/v1/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "google_gla",
+      "display_name": "Google Gemini",
+      "description": "Use Gemini models from Google AI Studio.",
+      "icon_key": "google",
+      "brand_color": "#4285F4",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "AIza...",
+        "help": "Create an API key in Google AI Studio.",
+        "api_key_url": "https://aistudio.google.com/app/apikey"
+      },
+      "docs_url": "https://ai.google.dev/gemini-api/docs",
+      "model_discovery": {
+        "strategy": "gemini_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "groq",
+      "display_name": "Groq",
+      "description": "Use Groq-hosted OpenAI-compatible models.",
+      "icon_key": "groq",
+      "brand_color": "#F55036",
+      "base_url": "https://api.groq.com/openai/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "gsk_...",
+        "help": "Create an API key in the Groq Console.",
+        "api_key_url": "https://console.groq.com/keys"
+      },
+      "docs_url": "https://console.groq.com/docs/openai",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "openrouter",
+      "display_name": "OpenRouter",
+      "description": "Use OpenRouter's OpenAI-compatible model router.",
+      "icon_key": "openrouter",
+      "brand_color": "#111827",
+      "base_url": "https://openrouter.ai/api/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-or-...",
+        "help": "Create an API key in OpenRouter.",
+        "api_key_url": "https://openrouter.ai/settings/keys"
+      },
+      "docs_url": "https://openrouter.ai/docs/quickstart",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "deepseek",
+      "display_name": "DeepSeek",
+      "description": "Use DeepSeek models through its OpenAI-compatible API.",
+      "icon_key": "deepseek",
+      "brand_color": "#4D6BFE",
+      "base_url": "https://api.deepseek.com",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-...",
+        "help": "Create an API key in the DeepSeek platform.",
+        "api_key_url": "https://platform.deepseek.com/api_keys"
+      },
+      "docs_url": "https://api-docs.deepseek.com/",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "moonshot",
+      "display_name": "Moonshot AI",
+      "description": "Use Kimi models from Moonshot AI.",
+      "icon_key": "moonshot",
+      "brand_color": "#111827",
+      "base_url": "https://api.moonshot.cn/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-...",
+        "help": "Create an API key in the Moonshot AI Console.",
+        "api_key_url": "https://platform.moonshot.ai/console/api-keys"
+      },
+      "docs_url": "https://platform.moonshot.ai/docs",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "dashscope",
+      "display_name": "Alibaba Cloud Model Studio",
+      "description": "Use Qwen and other DashScope models through Alibaba Cloud's OpenAI-compatible API.",
+      "icon_key": "alibaba-cloud",
+      "brand_color": "#FF6A00",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-...",
+        "help": "Create an API key in Alibaba Cloud Model Studio.",
+        "api_key_url": "https://bailian.console.aliyun.com/?apiKey=1"
+      },
+      "docs_url": "https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "zhipu",
+      "display_name": "Zhipu AI",
+      "description": "Use GLM models from Zhipu AI's OpenAI-compatible API.",
+      "icon_key": "zhipu",
+      "brand_color": "#175CFF",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "Bearer token",
+        "help": "Create an API key in the Zhipu AI Open Platform.",
+        "api_key_url": "https://open.bigmodel.cn/usercenter/apikeys"
+      },
+      "docs_url": "https://docs.bigmodel.cn/",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "siliconflow",
+      "display_name": "SiliconFlow",
+      "description": "Use hosted open models from SiliconFlow.",
+      "icon_key": "siliconflow",
+      "brand_color": "#0F172A",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "base_url_editable": false,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "api_key",
+        "field_label": "API key",
+        "placeholder": "sk-...",
+        "help": "Create an API key in the SiliconFlow dashboard.",
+        "api_key_url": "https://cloud.siliconflow.cn/account/ak"
+      },
+      "docs_url": "https://docs.siliconflow.cn/",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": true
+      }
+    },
+    {
+      "kind": "ollama",
+      "display_name": "Ollama",
+      "description": "Use models running locally through Ollama.",
+      "icon_key": "ollama",
+      "brand_color": "#111827",
+      "base_url": "http://localhost:11434",
+      "base_url_editable": true,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "none",
+        "field_label": null,
+        "placeholder": null,
+        "help": "Install Ollama, pull a model, and keep the local service running.",
+        "api_key_url": null
+      },
+      "docs_url": "https://github.com/ollama/ollama/blob/main/docs/api.md",
+      "model_discovery": {
+        "strategy": "ollama_tags",
+        "path": "/api/tags",
+        "requires_api_key": false
+      }
+    },
+    {
+      "kind": "litellm",
+      "display_name": "LiteLLM",
+      "description": "Use an OpenAI-compatible LiteLLM proxy.",
+      "icon_key": "litellm",
+      "brand_color": "#7C3AED",
+      "base_url": "http://localhost:4000",
+      "base_url_editable": true,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "optional_api_key",
+        "field_label": "API key",
+        "placeholder": "Optional",
+        "help": "Enter the proxy key if your LiteLLM proxy requires one.",
+        "api_key_url": "https://docs.litellm.ai/docs/proxy/quick_start"
+      },
+      "docs_url": "https://docs.litellm.ai/docs/proxy/quick_start",
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": false
+      }
+    },
+    {
+      "kind": "openai_compatible",
+      "display_name": "OpenAI-compatible",
+      "description": "Use any provider or local server that exposes OpenAI-compatible chat completions.",
+      "icon_key": "openai_compatible",
+      "brand_color": "#64748B",
+      "base_url": null,
+      "base_url_editable": true,
+      "system_managed": false,
+      "readonly": false,
+      "auth": {
+        "type": "optional_api_key",
+        "field_label": "API key",
+        "placeholder": "Optional",
+        "help": "Use the API key required by your compatible server, if any.",
+        "api_key_url": null
+      },
+      "docs_url": null,
+      "model_discovery": {
+        "strategy": "openai_models",
+        "path": "/models",
+        "requires_api_key": false
+      }
+    }
+  ]
+}

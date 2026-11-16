@@ -1,0 +1,47 @@
+{
+  "base_commit": "352c2fc678ea2632b5f4d1d0c00294fefae0ee2c",
+  "files": {
+    "apps/desktop/tests/e2e/fixtures/ssh-runtime-electron.ts": "297c4531593363b86027a9b26bb26324c89a50639f5768952656ca4f79fa8fc9",
+    "apps/desktop/tests/ssh-runtime-e2e.test.mts": "5ddf9034c5cc7318a0d96780aa3fd6e0fc1c737218c79cc28b9dabe572654ca1",
+    "apps/runtime/tests/ssh/README.md": "6275e8e79db839de67993ba356d5197bc6b524cce12231d500d565d71d1cf59b",
+    "apps/runtime/tests/ssh/__init__.py": "885e075f6b03f547a76374e618f873d2c74be0e1ae9c8ad20fde2a45cb19d935",
+    "apps/runtime/tests/ssh/environment.py": "f9127afae191ac1ed514f54b3d8a1c827a987f27025edcb324bd81cdd3185a31",
+    "apps/runtime/tests/ssh/remote_fixture.py": "3e51146867833ed817d234a64e4c4d11e686eecfd12f5ab666d769c151d2e897",
+    "apps/runtime/tests/ssh/test_transport_e2e.py": "05f09724ba3b6ac9a3a12902258c4f3bfde00f779e83c107a17c398268c063c2",
+    "docs/flows/desktop-runtime/auth-and-daemon-ownership.md": "55686df1d09e9ca2aad69390f817a7ff3c2f89f5fb6700a167b0b3af8839dc8e",
+    "docs/flows/desktop-runtime/ssh-acceptance-validation.md": "0589fb523ca2286fe65f810602e18084cad017b8e1073fa5a513437355c49aae"
+  },
+  "logs": {
+    "/private/tmp/zod-mr575-ship-complete-ssh-verified.log": "7be393dfb9b4fb93c2182f76f9f073f6b30a9f814884e674c1601e1313f334fa",
+    "/private/tmp/zod-mr575-ship-complete-ssh-desktop-verified.log": "5823ac02824ea84f4e59bd5710c65b185e22ca74eaa0d8fa0737b80d91888fd4",
+    "/private/tmp/zod-mr575-ship-complete-ssh-regressions.log": "92f00d367c8047e7642cc49cbd043148632cb69fe492f3f35e4c1fe72d3e104a",
+    "/private/tmp/zod-mr575-ship-ssh-default-skip.log": "3bd7dc3f0e70e609f11b06b60783749a6dca20d96d68ed255132575280d2e9b1"
+  },
+  "runtime_overlay": {
+    "cli.py": "589c03216cf7d2e686dee408d40c97245448c24106cc49abfed154c90188cf4d",
+    "settings.py": "75c1e37aade68e124f3ff174e800d1115fdf4f757847c1ce8cbac48c3ad5ffd7"
+  },
+  "results": {
+    "real_ssh_command_scenarios": 4,
+    "electron_real_ssh_scenarios": 1,
+    "electron_workflows": 5,
+    "desktop_ssh_regressions": 132,
+    "ordinary_suite_external_electron_skips": 1,
+    "default_external_python_skips": 4,
+    "ruff": "passed",
+    "whitespace": "passed"
+  },
+  "cleanup": {
+    "test_profiles_inspected": 21,
+    "active_test_processes": [],
+    "installed_owner_unchanged": true,
+    "installed_owner_pid": 94368,
+    "installed_owner_version": "26.909.0-beta.23",
+    "installed_health_ok": true
+  },
+  "limitations": [
+    "Private copies of packaged Beta 27 dependencies with current CLI/settings overlay and modeled release identities.",
+    "Synthetic sign-in service and fixture launcher; no new PyApp download/install/update or hosted OAuth login.",
+    "Real Electron main services, not rendered application UI; macOS client and one Linux SSH host with key auth on port 22."
+  ]
+}

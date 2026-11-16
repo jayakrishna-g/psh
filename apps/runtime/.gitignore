@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Runtime state written by the example scripts (.zod-data next to them).
+examples/**/.zod-data/
+
+# PyInstaller
+build/
+dist/

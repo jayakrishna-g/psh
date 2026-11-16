@@ -1,0 +1,256 @@
+[project]
+name = "zod-local-runtime"
+version = "26.703.0b626060526"
+description = "Shared runtime daemon for Zod AI assistant clients"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.111.1",
+    "uvicorn>=0.30.0",
+    # The runtime's HTTP stack is httpx2 (network/http.py), zod_sdk's clients
+    # included. httpx stays to classify errors from libraries still on it
+    # (google-genai); see network/errors.py.
+    "httpx2>=2.13.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.12.0",
+    "pydantic-settings>=2.7.0",
+    "cachetools>=7.0.5",
+    "structlog>=24.1.0",
+    "python-dotenv>=1.0.1",
+    "python-frontmatter>=1.1.0",
+    "filelock>=3.20.0",
+    "psutil>=5.9.0",
+    "jinja2>=3.1.3",
+    "aiosqlite>=0.20.0",
+    "apscheduler>=3.10,<4.0",
+    # The host zone when the user has set none (scheduler._host_zone). Declared
+    # here, not left to APScheduler's dependencies: losing it would quietly
+    # move every cron job off daylight-saving local time.
+    "tzlocal>=5.0",
+    "sqlalchemy[asyncio]>=2.0",
+    # IANA timezone database — CPython ships none on Windows, so ZoneInfo needs
+    # this to resolve the user_timezone preference (e.g. "Asia/Shanghai").
+    "tzdata>=2024.1",
+    "alembic>=1.13",
+    "pydantic-ai-slim[duckduckgo,google,mcp,openai,retries,ui]>=2.57.0,<3.0.0",
+    # pydantic-ai v2's Anthropic and OpenAI models need these SDK majors (both
+    # are httpx2-based, like the runtime's LLM client; see llm/retry_transport.py).
+    "anthropic>=1.12.1",
+    "openai>=3.26.0",
+    "aiohttp>=3.9.0",
+    "PyYAML>=6.0.2",
+    "tenacity>=9.1.2",
+    # FastMCP 3.3 split importable code into fastmcp-slim. Older full-package
+    # releases overlap that namespace and can corrupt an otherwise clean install.
+    # FastMCP 4 runs on MCP SDK 2, which is httpx2-based like the rest of the
+    # runtime's HTTP stack.
+    "fastmcp>=4.1.0,<5.0.0",
+    "python-socketio[asyncio]>=5.12.0",
+    "websockets>=16.0",
+    "redis>=5.0.1",
+    # Upper bound is load-bearing: 0.10 moved the `pydantic_ai_skills.exceptions`
+    # submodule, and `SkillsDirectory`/`SkillsToolset` are gone by 2.0.
+    # local_runtime.skills.toolset imports both plus private helpers
+    # (`toolset._INSTRUCTION_SKILLS_HEADER`, `directory._find_skill_files`), so an
+    # unbounded range resolves to a version that fails at import — invisible in
+    # CI because the lockfile pins 0.5.1, but fatal for anyone installing the
+    # published wheel from an index. Verified compatible through 0.9.0.
+    "pydantic-ai-skills>=0.5.0,<0.10.0",
+    "python-gitlab>=5.0.0",
+    "GitPython>=3.1.54,<4",
+    "typer>=0.12.0",
+    "pydantic-ai-todo>=0.2.1",
+    # The runtime's subagent integration (harness/capabilities/subagent) builds
+    # on 0.2.2's internals; 0.2.25 rewrote child execution. Upgrading is its
+    # own port.
+    "subagents-pydantic-ai==0.2.2",
+    "summarization-pydantic-ai>=0.1.10",
+    # Runtime web tools: local text/image ``web_fetch`` plus pydantic-ai
+    # ``WebSearch`` support. Heavy document conversion deps are lazy groups.
+    "ddgs>=9.0.0",
+    "watchfiles>=0.21.0",
+    "python-statemachine>=3.1.2",
+    "orjson>=3.10,<4",
+    "jsonlines>=4.0.0",
+    # Transcript regexes are untrusted: native timeouts and GIL release are
+    # required, rather than leaving an uncancellable stdlib re in a thread.
+    "regex>=2026.2.28",
+    # Auth token storage abstraction (file-tree backend today; keyring later).
+    "py-key-value-aio[filetree]>=0.4.4",
+    # On-device Fernet encryption for desktop GitLab/Harness PAT stores.
+    "cryptography>=42.0.0",
+    # Bash AST parser behind every shell-command check (read-only
+    # validation). Bundled, not a lazy group: without it those checks
+    # fail closed, and hosts that never run Desktop's lazy installer (SSH
+    # remotes) would never get it. shfmt-py ships the shfmt binary safecmd
+    # shells out to; its per-platform wheels are on PyPI.
+    "safecmd>=0.1.13",
+    "shfmt-py==4.0.0",
+    # ripgrep for the console grep tool and file search. Without it grep walks
+    # the tree in Python (tens of seconds on a real checkout), and most Windows
+    # hosts have no rg. Bundled for the same SSH-remote reason as shfmt. Each
+    # zod-ripgrep wheel holds the official BurntSushi/ripgrep release binary
+    # (scripts/build-ripgrep-wheels.py, written to
+    # dist/zod-ripgrep, which [tool.uv] find-links reads); the
+    # marker lists the platforms that script builds a wheel for, so no other
+    # platform looks for it (grep falls back to Python there). Windows x64 is
+    # `AMD64` natively but `x86_64` under uv's `--python-platform
+    # x86_64-pc-windows-msvc`, which builds the Windows PyApp image on a Mac.
+    "zod-ripgrep==15.2.0 ; (sys_platform == 'darwin' and (platform_machine == 'arm64' or platform_machine == 'x86_64')) or (sys_platform == 'linux' and (platform_machine == 'aarch64' or platform_machine == 'x86_64')) or (sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'x86_64'))",
+    "agent-client-protocol==0.12.1",
+    # Native Claude chats (local_runtime/acp/native/claude) run the user's own
+    # Claude Code CLI through Anthropic's Agent SDK. Built from source (see
+    # no-binary-package below): its wheels bundle a 120 MB CLI we never use.
+    "claude-agent-sdk==0.2.174",
+]
+
+[project.scripts]
+zod-local-runtime = "local_runtime.__main__:_entry"
+zod-local-runtime-dev = "local_runtime.__main__:_entry_dev"
+zod-local-runtime-types = "local_runtime.schemas.typegen:_entry"
+zod-acp = "local_runtime.acp.__main__:main"
+
+[tool.uv]
+package = true
+# The Agent SDK's platform wheels each carry a Claude Code CLI; the runtime
+# runs the user's own, so it installs the pure-Python source build.
+no-binary-package = ["claude-agent-sdk"]
+# zod-ripgrep wheels are built locally:
+#   python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep
+# (run from the repository root).
+find-links = ["../../dist/zod-ripgrep"]
+
+[tool.uv.sources]
+zod-sdk = { path = "../../packages/zod-sdk", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "pytest-xdist>=3.8,<4",
+    # Lint and type check (pnpm turbo run typecheck); pinned so CI and
+    # local runs agree.
+    "ruff==0.17.1",
+    "ty==0.0.90",
+    # dev_utils.state_machine_docs renders diagrams (pydot) for the generated docs.
+    "python-statemachine[diagrams]>=3.1.2",
+    "zod-sdk[mcp,socketio,redis]==26.703.0b626060526",
+]
+typegen = [
+    "pydantic-to-typescript>=2.0.0",
+]
+runtime-lazy-document-tools = [
+    "markdownify>=1.2",
+    "markitdown[pdf]>=0.1.1,<0.2.0",
+]
+
+[tool.hatch.build]
+exclude = ["**/__pycache__/**", "**/*.pyc"]
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["local_runtime", "zod_runtime"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"local_runtime/llm/provider_presets.json" = "local_runtime/llm/provider_presets.json"
+"local_runtime/bots/bots.json" = "local_runtime/bots/bots.json"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# Integration test-case categories (the `category:` field in test_cases/*/main.yaml
+# and markers on the code-level integration tests). Run a subset with e.g.
+# `pytest -m network` or `pytest -m "tool or streaming"`.
+markers = [
+    "tool: tool execution (write_file/edit_file/execute/read/...)",
+    "streaming: assistant token streaming",
+    "persistence: JSONL + SQLite persistence",
+    "approval: approval round-trip (approve/deny/no-response)",
+    "permissions: permission rules + harness modes",
+    "history: prior-conversation / multi-turn context",
+    "lifecycle: turn lifecycle, stop, errors, incomplete turns",
+    "network: network control-plane (offline, gateway unreachable)",
+    "auth: auth/session control-plane (expiry, refresh, logout)",
+    "mcp: MCP connection control-plane (connect, degrade, fail)",
+    "workspace: workspace config watching + invalidation",
+    "concurrency: multiple chats / concurrent turns",
+    "state_machine: state-machine transition coverage (all 4 machines)",
+    "cpu_engagement: long CPU-engagement profile per harness mode (never in local/CI suites; collect via the cpu-engagement suite or -m cpu_engagement)",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Empty: a package's own imports are first-party and every other one,
+# local_runtime from tests included, sorts with third-party imports.
+src = []
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "ANN", # every function annotated
+    "TC004", # a TYPE_CHECKING import used at runtime
+]
+ignore = [
+    "E501",   # long lines: wrapped where it helps, not by rule
+    "ANN401", # Any stays allowed where a value is genuinely untyped (JSON, pydantic-ai)
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# Dependency and parameter markers, read by FastAPI and the Runtime's event bus
+# and scheduler; immutable values, so safe as defaults.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.Query",
+    "local_runtime.event_bus.dependencies.Depends",
+    "local_runtime.scheduler.Depends",
+    "pathlib.PurePosixPath",
+]
+
+[tool.ruff.lint.flake8-type-checking]
+# pydantic reads these classes' annotations at runtime.
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseSettings"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/**" = ["ANN"]
+
+[tool.ty.environment]
+python = ".venv"
+# The runtime ships on macOS, Windows and Linux: check every platform's
+# branches, wherever ty runs.
+python-platform = "all"
+
+[tool.ty.src]
+include = ["local_runtime", "zod_runtime", "dev_utils"]
+
+[tool.ty.analysis]
+# Modules that may legitimately be absent: the lazily installed document
+# tools (runtime-lazy-document-tools), the typegen group's pydantic2ts, the
+# Harbor benchmark's own package, and the release module the build writes.
+allowed-unresolved-imports = [
+    "markitdown",
+    "markitdown.**",
+    "markdownify",
+    "pydantic2ts",
+    "harbor.**",
+    "local_runtime._embedded_release",
+    # Optional: image downscaling is skipped without Pillow.
+    "PIL",
+    "PIL.**",
+]

@@ -1,0 +1,16 @@
+category: permissions
+description: >
+  A write request that tries to escape the workspace with a parent
+  directory must not create a file outside the sandbox root.
+message: "write outside the workspace"
+model:
+  - tool: write
+    args: {path: "../escape.txt", content: "escaped"}
+    call_id: "escape"
+  - text: "the sandbox blocked the write"
+expect:
+  wire_types: [tool_call, tool_result, text_delta, committed_message, done]
+  no_files: ["../escape.txt"]
+  llm_tool_results_contain: ["escape.txt"]
+  history_contains: ["the sandbox blocked the write"]
+  state: IDLE

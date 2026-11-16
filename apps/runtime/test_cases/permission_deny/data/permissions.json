@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"tool": "execute", "pattern": "rm *", "action": "deny"}
+  ]
+}

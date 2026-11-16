@@ -1,0 +1,10 @@
+category: streaming
+description: Assistant text streams to the client in deltas and is persisted to history.
+message: "say something"
+model:
+  - text: "a streamed response from the assistant"
+    chunks: 4
+expect:
+  wire_types: [text_delta, committed_message, done]
+  state: IDLE
+  history_contains: ["a streamed response from the assistant"]

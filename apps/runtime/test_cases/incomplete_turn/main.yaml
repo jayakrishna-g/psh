@@ -1,0 +1,16 @@
+category: lifecycle
+description: >
+  The model fails partway through the turn (an incomplete turn): it streams a
+  partial answer, then errors. The runtime emits an `error` wire event and ends
+  the turn WITHOUT a clean `done` (proving it did not complete normally). The
+  partial answer is persisted so the user's work survives a refresh, and the
+  chat returns to IDLE — recoverable, not bricked.
+message: "do something that will fail"
+model:
+  - error: "simulated mid-turn model crash"
+    text: "starting to answer"
+expect:
+  wire_types: [text_delta, error]
+  no_wire_types: [done]
+  state: IDLE
+  history_contains: ["starting to answer"]

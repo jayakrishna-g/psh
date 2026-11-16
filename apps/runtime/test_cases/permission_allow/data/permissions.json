@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"tool": "write_file", "pattern": "*.txt", "action": "allow"}
+  ]
+}

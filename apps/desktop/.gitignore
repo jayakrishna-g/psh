@@ -1,0 +1,15 @@
+node_modules/
+out/
+release/
+dist/
+
+# Staged by scripts/stage-sidecars.sh at build time
+resources/**
+!resources/
+!resources/icon.png
+# The macOS variant of it; see scripts/make-mac-icon.py.
+!resources/icon-mac.png
+!resources/tray-dark.png
+!resources/tray-dark@2x.png
+!resources/tray-light.png
+!resources/tray-light@2x.png

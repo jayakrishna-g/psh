@@ -1,0 +1,10 @@
+category: tool
+description: The LLM reads a seed file (workspace/r.txt); its content is returned to the model.
+message: "read r.txt"
+model:
+  - tool: read
+    args: {path: r.txt}
+  - text: "read complete"
+expect:
+  llm_tool_results_contain: ["secret readable content"]
+  state: IDLE

@@ -1,0 +1,86 @@
+"""Shared chat domain, persistence, and service helpers."""
+
+from .content_parts import (
+    ExternalScratchTarget,
+    LocalPathScratchTarget,
+    LocalScratchTarget,
+    ReasoningPart,
+    ScratchRefPart,
+    TextPart,
+    ToolCallPart,
+    ToolResultPart,
+)
+from .feedback_scoring import LangfuseFeedbackScoreWriter
+from .models import (
+    Chat,
+    ChatMessage,
+    FeedbackRating,
+    FeedbackReason,
+    MessageFeedback,
+    VariantInfo,
+    normalize_chat_metadata,
+    normalize_feedback_rating,
+    normalize_feedback_reason,
+    normalize_feedback_reasons,
+)
+from .persistence import (
+    PersistedCompletion,
+    build_message_content_parts,
+    collect_persistence_data,
+    merge_text_chunks,
+    new_persisted_completion,
+)
+from .protocols import ChatStoreProtocol
+from .scratchpad import (
+    ExternalContentTarget,
+    LocalContentTarget,
+    LocalPathTarget,
+    ScratchReference,
+    ScratchRefInput,
+    ScratchTarget,
+    ScratchType,
+    find_scratch_tokens,
+    format_scratch_token,
+    parse_scratch_token,
+)
+from .service import ChatDomainError, ChatService
+
+__all__ = [
+    "Chat",
+    "ChatDomainError",
+    "ChatMessage",
+    "ChatService",
+    "ChatStoreProtocol",
+    "ExternalContentTarget",
+    "FeedbackRating",
+    "FeedbackReason",
+    "ExternalScratchTarget",
+    "LangfuseFeedbackScoreWriter",
+    "MessageFeedback",
+    "LocalScratchTarget",
+    "LocalContentTarget",
+    "LocalPathTarget",
+    "LocalPathScratchTarget",
+    "PersistedCompletion",
+    "ReasoningPart",
+    "ScratchRefPart",
+    "ScratchRefInput",
+    "ScratchReference",
+    "ScratchTarget",
+    "ScratchType",
+    "TextPart",
+    "ToolCallPart",
+    "ToolResultPart",
+    "VariantInfo",
+    "build_message_content_parts",
+    "collect_persistence_data",
+    "merge_text_chunks",
+    "new_persisted_completion",
+    "normalize_chat_metadata",
+    "normalize_feedback_rating",
+    "normalize_feedback_reason",
+    "normalize_feedback_reasons",
+    "find_scratch_tokens",
+    "format_scratch_token",
+    "parse_scratch_token",
+]

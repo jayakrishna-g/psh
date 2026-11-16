@@ -1,0 +1,42 @@
+Alembic migrations for zod-local-runtime.
+
+# Skip-version safety contract
+
+A user upgrading from v0.1.0 to v0.5.0 has every intermediate alembic
+revision applied in one go by `alembic upgrade head` on first startup.
+Migrations MUST be safe under that flow:
+
+1. **Forward-only.** Never write a downgrade that depends on data added in
+   a later revision. Downgrades are best-effort; we don't ship a "roll
+   back the data dir" path.
+
+2. **Self-contained.** Every revision uses pure alembic ops (`op.add_column`,
+   `op.execute`, `op.create_table`) and does NOT import application Python
+   code that may have been deleted in a later release. If you need to
+   transform data, write the SQL inline.
+
+3. **Idempotent enough.** Wrap operations that may have been partially
+   applied in a try/except (e.g. `op.add_column` for a column that already
+   exists). This protects against partial-then-resumed runs.
+
+4. **No silent data loss.** A migration that drops a column writes the old
+   data to a side table first, or refuses to run if the column is non-empty.
+
+5. **No schema-introspection assumptions.** Don't `inspect()` the live db
+   to decide what to do — different starting versions will see different
+   schemas. Use the alembic revision history as the source of truth.
+
+# When to bump runtime api_version
+
+Bump `local_runtime.version.RUNTIME_API_VERSION` whenever the wire protocol
+between the desktop client and the runtime changes in a backwards-incompatible
+way. The desktop refuses to connect if `health.api_version` differs from what
+the manifest declares.
+
+# Adding a migration
+
+1. `alembic revision -m "add_foo_to_bar"` creates a new revision file.
+2. Implement the upgrade. Test by running `alembic upgrade head` from an
+   empty db AND from a db at the previous version.
+3. Bump VERSION with the mechanical release CLI, for example
+   `node scripts/release-cli.mjs version --channel=stable --apply`.

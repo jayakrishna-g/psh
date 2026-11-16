@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zod.local/schemas/prereqs.schema.json",
+  "title": "Zod Desktop Managed Prereqs Lock",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "uv": {
+      "$ref": "#/$defs/prereq"
+    },
+    "node": {
+      "$ref": "#/$defs/prereq"
+    },
+    "git": {
+      "$ref": "#/$defs/prereqWithTag"
+    },
+    "python": {
+      "$ref": "#/$defs/prereqWithTag"
+    }
+  },
+  "required": ["uv", "node", "git", "python"],
+  "$defs": {
+    "target": {
+      "type": "string",
+      "enum": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64", "win32-arm64"]
+    },
+    "prereq": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "$comment": {
+          "type": "string"
+        }
+      },
+      "required": ["version", "platforms"]
+    },
+    "prereqWithTag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "$comment": {
+          "type": "string"
+        }
+      },
+      "required": ["version", "tag", "platforms"]
+    }
+  }
+}

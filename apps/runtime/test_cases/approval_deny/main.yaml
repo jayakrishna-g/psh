@@ -1,0 +1,15 @@
+category: approval
+description: >
+  edit mode requires approval for write; the client DENIES it, so the tool
+  does not run and no file is written.
+mode: edit
+message: "write denied.txt"
+approve: deny
+model:
+  - tool: write
+    args: {path: denied.txt, content: "should not persist"}
+  - text: "the write was denied"
+expect:
+  wire_types: [approval_request, done]
+  no_files: [denied.txt]
+  state: IDLE

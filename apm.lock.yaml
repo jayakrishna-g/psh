@@ -1,0 +1,774 @@
+lockfile_version: '1'
+apm_version: 0.30.0
+dependencies:
+- repo_url: emilkowalski/skills
+  name: emil-design-eng
+  host: github.com
+  resolved_commit: d23d7f88a2e21c9e4b1418c7abe420f5c1052ba7
+  resolved_ref: d23d7f88a2e21c9e4b1418c7abe420f5c1052ba7
+  version: unknown
+  virtual_path: skills/emil-design-eng
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/emil-design-eng
+  - .agents/skills/emil-design-eng/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/emil-design-eng/SKILL.md: sha256:e71de849347050c2c573c1cf24d742d5a13459557ecffa6e562f08006f46b5b7
+  content_hash: sha256:41b0a4dc1a27164fe297845a6c6850a39e9242c42c9be999967fcee9df2c5974
+- repo_url: microsoft/playwright
+  name: playwright-cli
+  host: github.com
+  resolved_commit: 500c9c822ce7664539a4c8a88810048dfe090c3b
+  resolved_ref: 500c9c822ce7664539a4c8a88810048dfe090c3b
+  version: unknown
+  virtual_path: packages/playwright-core/src/tools/skills/playwright-cli
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/playwright-cli
+  - .agents/skills/playwright-cli/SKILL.md
+  - .agents/skills/playwright-cli/references/element-attributes.md
+  - .agents/skills/playwright-cli/references/playwright-tests.md
+  - .agents/skills/playwright-cli/references/pr-attachments.md
+  - .agents/skills/playwright-cli/references/request-mocking.md
+  - .agents/skills/playwright-cli/references/running-code.md
+  - .agents/skills/playwright-cli/references/session-management.md
+  - .agents/skills/playwright-cli/references/storage-state.md
+  - .agents/skills/playwright-cli/references/test-generation.md
+  - .agents/skills/playwright-cli/references/tracing.md
+  - .agents/skills/playwright-cli/references/video-recording.md
+  deployed_file_hashes:
+    .agents/skills/playwright-cli/SKILL.md: sha256:6a9439020db8f6ae5ea9053d9e9f003cec4d7bf763791a9c56bcfcede25ba62a
+    .agents/skills/playwright-cli/references/element-attributes.md: sha256:bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2
+    .agents/skills/playwright-cli/references/playwright-tests.md: sha256:c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c
+    .agents/skills/playwright-cli/references/pr-attachments.md: sha256:24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a
+    .agents/skills/playwright-cli/references/request-mocking.md: sha256:54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c
+    .agents/skills/playwright-cli/references/running-code.md: sha256:d95c539a5990b71d02d8bdf1d9414df16191eb6cff95b0063820518b7a13dcb2
+    .agents/skills/playwright-cli/references/session-management.md: sha256:a4f16271f95d3eec7bc56e659d8adbb8f6ad7d603a6fa15efdcdd071a50c6ce3
+    .agents/skills/playwright-cli/references/storage-state.md: sha256:9ac47f9ae4a1aedcd2077f8ac9ab1ba6bee1962cb83ff51adcd36fb6d83b5ec6
+    .agents/skills/playwright-cli/references/test-generation.md: sha256:12f54cfa718d9e559bad918120a4ca4f11c933167713d1b9c5f99872eddaf749
+    .agents/skills/playwright-cli/references/tracing.md: sha256:ef73e71bee792e341df9cd4f60529c929ade48b538ac76e033f4f20843e8dbda
+    .agents/skills/playwright-cli/references/video-recording.md: sha256:66a1f83444f285282e590d3e0b2d9896a3394518ee7304c6d708bba6c0d9abc7
+  content_hash: sha256:dab8ae7367c3dce974ce3aa45bf208cb1550bc758505172578b69932bdd8db6b
+- repo_url: obra/superpowers
+  name: systematic-debugging
+  host: github.com
+  resolved_commit: b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  resolved_ref: b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  version: unknown
+  virtual_path: skills/systematic-debugging
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/systematic-debugging
+  - .agents/skills/systematic-debugging/CREATION-LOG.md
+  - .agents/skills/systematic-debugging/SKILL.md
+  - .agents/skills/systematic-debugging/condition-based-waiting-example.ts
+  - .agents/skills/systematic-debugging/condition-based-waiting.md
+  - .agents/skills/systematic-debugging/defense-in-depth.md
+  - .agents/skills/systematic-debugging/find-polluter.sh
+  - .agents/skills/systematic-debugging/root-cause-tracing.md
+  - .agents/skills/systematic-debugging/test-academic.md
+  - .agents/skills/systematic-debugging/test-pressure-1.md
+  - .agents/skills/systematic-debugging/test-pressure-2.md
+  - .agents/skills/systematic-debugging/test-pressure-3.md
+  deployed_file_hashes:
+    .agents/skills/systematic-debugging/CREATION-LOG.md: sha256:c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789
+    .agents/skills/systematic-debugging/SKILL.md: sha256:808fc5717aa88ad65efff312b11c186294d3e6ee301afb584e2f86599b137787
+    .agents/skills/systematic-debugging/condition-based-waiting-example.ts: sha256:40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e
+    .agents/skills/systematic-debugging/condition-based-waiting.md: sha256:e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26
+    .agents/skills/systematic-debugging/defense-in-depth.md: sha256:1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7
+    .agents/skills/systematic-debugging/find-polluter.sh: sha256:dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c
+    .agents/skills/systematic-debugging/root-cause-tracing.md: sha256:6b0622269e098ca1399e123e553fd385f0b6412d88ef0e9c4f5a8ea9cf1cec7b
+    .agents/skills/systematic-debugging/test-academic.md: sha256:fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486
+    .agents/skills/systematic-debugging/test-pressure-1.md: sha256:0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a
+    .agents/skills/systematic-debugging/test-pressure-2.md: sha256:b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016
+    .agents/skills/systematic-debugging/test-pressure-3.md: sha256:96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708
+  content_hash: sha256:5ab44290779cd788c3c38cb9a132c26cf36e3f5c897574f645f73ed37ef999da
+- repo_url: obra/superpowers
+  name: test-driven-development
+  host: github.com
+  resolved_commit: b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  resolved_ref: b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  version: unknown
+  virtual_path: skills/test-driven-development
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/test-driven-development
+  - .agents/skills/test-driven-development/SKILL.md
+  - .agents/skills/test-driven-development/writing-good-tests.md
+  deployed_file_hashes:
+    .agents/skills/test-driven-development/SKILL.md: sha256:bf1b8216e523851a411e91d429a7c1c2a173e79d88957bc78e348218d50edd54
+    .agents/skills/test-driven-development/writing-good-tests.md: sha256:51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1
+  content_hash: sha256:a4126a9c5f17be3c228aa9e5755898ade283448b86099f56f40852e8c14532be
+- repo_url: pydantic/skills
+  name: building-pydantic-ai-agents
+  host: github.com
+  resolved_commit: 501b11a5b3f92b9c78bbe9bd76442df0ad68dadf
+  resolved_ref: 501b11a5b3f92b9c78bbe9bd76442df0ad68dadf
+  version: unknown
+  virtual_path: plugins/ai/skills/building-pydantic-ai-agents
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/building-pydantic-ai-agents
+  - .agents/skills/building-pydantic-ai-agents/SKILL.md
+  - .agents/skills/building-pydantic-ai-agents/references/AGENTS-CORE.md
+  - .agents/skills/building-pydantic-ai-agents/references/ARCHITECTURE.md
+  - .agents/skills/building-pydantic-ai-agents/references/CAPABILITIES-AND-HOOKS.md
+  - .agents/skills/building-pydantic-ai-agents/references/COMMON-TASKS.md
+  - .agents/skills/building-pydantic-ai-agents/references/INPUT-AND-HISTORY.md
+  - .agents/skills/building-pydantic-ai-agents/references/NATIVE-TOOLS.md
+  - .agents/skills/building-pydantic-ai-agents/references/ON-DEMAND-CAPABILITIES.md
+  - .agents/skills/building-pydantic-ai-agents/references/ORCHESTRATION-AND-INTEGRATIONS.md
+  - .agents/skills/building-pydantic-ai-agents/references/TESTING-AND-DEBUGGING.md
+  - .agents/skills/building-pydantic-ai-agents/references/TOOLS-ADVANCED.md
+  - .agents/skills/building-pydantic-ai-agents/references/TOOLS-CORE.md
+  deployed_file_hashes:
+    .agents/skills/building-pydantic-ai-agents/SKILL.md: sha256:1f9231f777a70f3c304b905a14d10b6c56cb28fa9590f2eee64f2548974809ac
+    .agents/skills/building-pydantic-ai-agents/references/AGENTS-CORE.md: sha256:978742cce17d0795a1cbe75fa0db6a921bcaa6b3852e43addacbd9920edf6faa
+    .agents/skills/building-pydantic-ai-agents/references/ARCHITECTURE.md: sha256:3d250f0268eff69cd598c252f7bd413f4984cd87332cedc1e609b0d0a6e930f4
+    .agents/skills/building-pydantic-ai-agents/references/CAPABILITIES-AND-HOOKS.md: sha256:a85ae4f5a4e52c2a57bc31c7bd0f8cfd12423a9b8f3b3509b5be5c378eba985c
+    .agents/skills/building-pydantic-ai-agents/references/COMMON-TASKS.md: sha256:4d9ef2faeb4c92a5f9da1fe62a28007f48dd21469b7e3857ca3de319cff6420a
+    .agents/skills/building-pydantic-ai-agents/references/INPUT-AND-HISTORY.md: sha256:81ec77dfe6c61ada662386f92179ec00ae2376dcaff20df4364eb7feb5a3c107
+    .agents/skills/building-pydantic-ai-agents/references/NATIVE-TOOLS.md: sha256:7dd5fcfd8445eebe4f09d0a2da69f227dfa0b3cf900ff4bbe4d63d65177db434
+    .agents/skills/building-pydantic-ai-agents/references/ON-DEMAND-CAPABILITIES.md: sha256:9b84b9f903337fff6dd32fea40e505a08e2b367f7efe4fafa2331af7f67f9d70
+    .agents/skills/building-pydantic-ai-agents/references/ORCHESTRATION-AND-INTEGRATIONS.md: sha256:f803d8b32616119c9ef3458f075f997327183e112c609454c901c1c1ef9e3e63
+    .agents/skills/building-pydantic-ai-agents/references/TESTING-AND-DEBUGGING.md: sha256:a3b8bfc6e7b3776d99837840b88197d3a73e3df29cd54d223b76b831ad0391f0
+    .agents/skills/building-pydantic-ai-agents/references/TOOLS-ADVANCED.md: sha256:723a7499353e2386486b6c2950474a71e7cdb4758483a17a752ad7e7ef213bf9
+    .agents/skills/building-pydantic-ai-agents/references/TOOLS-CORE.md: sha256:d48d3823afe066b86737e4860e6ac1fe7c4595f43e7aaf9eb793009f485c4dc5
+  content_hash: sha256:1c998ec6d0a4a77e5018400c20231754566693977c7228af395c7e705b44be45
+- repo_url: shadcn-ui/ui
+  name: shadcn
+  host: github.com
+  resolved_commit: 2b3e6d4f8d9161fe5c19340dc383aade392012dd
+  resolved_ref: 2b3e6d4f8d9161fe5c19340dc383aade392012dd
+  version: unknown
+  virtual_path: skills/shadcn
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/shadcn
+  - .agents/skills/shadcn/SKILL.md
+  - .agents/skills/shadcn/agents/openai.yml
+  - .agents/skills/shadcn/assets/shadcn-small.png
+  - .agents/skills/shadcn/assets/shadcn.png
+  - .agents/skills/shadcn/cli.md
+  - .agents/skills/shadcn/customization.md
+  - .agents/skills/shadcn/evals/evals.json
+  - .agents/skills/shadcn/mcp.md
+  - .agents/skills/shadcn/registry.md
+  - .agents/skills/shadcn/rules/base-vs-radix.md
+  - .agents/skills/shadcn/rules/chat.md
+  - .agents/skills/shadcn/rules/composition.md
+  - .agents/skills/shadcn/rules/forms.md
+  - .agents/skills/shadcn/rules/icons.md
+  - .agents/skills/shadcn/rules/styling.md
+  deployed_file_hashes:
+    .agents/skills/shadcn/SKILL.md: sha256:deba6c5152d9835892fa7dffeb1fedbb689ddac7e59e14e57ec5eaf9463309e4
+    .agents/skills/shadcn/agents/openai.yml: sha256:35db91b1eef58b2abe01da9b88577de5a44e233b740cd93d692ddeeadd2afe4d
+    .agents/skills/shadcn/assets/shadcn-small.png: sha256:0ecc62d682727f68fc4937eed19960c706714fa084d44f63028d611ae02bf3d7
+    .agents/skills/shadcn/assets/shadcn.png: sha256:7d60ad6fec4d89a0d44ba5a3c9283d2fea0047af5467f9227040e20d927d39b7
+    .agents/skills/shadcn/cli.md: sha256:a381e35bf36fe7bb851952c13707e01e82434fd7a4a4e53f6df26c6370838904
+    .agents/skills/shadcn/customization.md: sha256:84c1d47168c4b8adb5840e4af30a4e373ae3377c1110478c8974f398dd63f5ba
+    .agents/skills/shadcn/evals/evals.json: sha256:58aca2760b0cc5265bb575f76cd8eed344b88544314b8cb2cd53e0b8007dc936
+    .agents/skills/shadcn/mcp.md: sha256:8d696b4e45b7d0e337367248513bd9acebe8f3bcfd7b748c775e5a337c8f38c8
+    .agents/skills/shadcn/registry.md: sha256:4f239be36bd2b58e17047db1ca80ab7da00e15a8b73242e5e4d50d113c4caa05
+    .agents/skills/shadcn/rules/base-vs-radix.md: sha256:2b2deb47d004285220c1fc6b38bb2edc2d0ccbcdafd031b0b189d5d8ed0d1ba8
+    .agents/skills/shadcn/rules/chat.md: sha256:de29c12524a27578a59ecf8c95ea939278c1a3572a3706bfc99f6f92cb770b7b
+    .agents/skills/shadcn/rules/composition.md: sha256:f282df828d83a91132a846ddb62eea149a7c7c94822e9ca88cfddf85af01aa41
+    .agents/skills/shadcn/rules/forms.md: sha256:29593e14381e34626f8e0e9c15c59f3394b92a0623af6a6ec94585400123853c
+    .agents/skills/shadcn/rules/icons.md: sha256:d4a58266648872d9ee07d0c2368843a1cb88b8253b7f528dd7bda9d68b6c2535
+    .agents/skills/shadcn/rules/styling.md: sha256:f88fbd72dff862805b786dc7d7e4c74c83030fc278c5b97c993e4e665001798c
+  content_hash: sha256:bfc2cdcbe8ca341e90d398f9f65eed5e7cd9d147c376554cfcb0d703e7872c41
+- repo_url: upstash/context7
+  name: context7-cli
+  host: github.com
+  resolved_commit: b653c3a07d7936bdc4c23fc1c88903120e0ece77
+  resolved_ref: b653c3a07d7936bdc4c23fc1c88903120e0ece77
+  version: unknown
+  virtual_path: skills/context7-cli
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/context7-cli
+  - .agents/skills/context7-cli/SKILL.md
+  - .agents/skills/context7-cli/references/docs.md
+  - .agents/skills/context7-cli/references/setup.md
+  - .agents/skills/context7-cli/references/skills.md
+  deployed_file_hashes:
+    .agents/skills/context7-cli/SKILL.md: sha256:d7b70ba126d9f55d7dc014f95a8264c6c402f351574317909b8c6d14b85c829d
+    .agents/skills/context7-cli/references/docs.md: sha256:144d463d5aa69c897395191d3509aec72d2e0fda0f03c0fdb20d6ab73210bd18
+    .agents/skills/context7-cli/references/setup.md: sha256:9dac029e280a6eeb67de528ddcd645983f98bb1fda1e08b5753490d03301d6bd
+    .agents/skills/context7-cli/references/skills.md: sha256:a31c9c56044424e07e764de7522fb542ce58b327259b582a1ba18223d13b26b5
+  content_hash: sha256:19a71ae4d7a65569a76ec5a6b41ab0cd148d825d8d39d114607a3af362ebdfac
+deployments:
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:1f9231f777a70f3c304b905a14d10b6c56cb28fa9590f2eee64f2548974809ac
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/AGENTS-CORE.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:978742cce17d0795a1cbe75fa0db6a921bcaa6b3852e43addacbd9920edf6faa
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/ARCHITECTURE.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:3d250f0268eff69cd598c252f7bd413f4984cd87332cedc1e609b0d0a6e930f4
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/CAPABILITIES-AND-HOOKS.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:a85ae4f5a4e52c2a57bc31c7bd0f8cfd12423a9b8f3b3509b5be5c378eba985c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/COMMON-TASKS.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:4d9ef2faeb4c92a5f9da1fe62a28007f48dd21469b7e3857ca3de319cff6420a
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/INPUT-AND-HISTORY.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:81ec77dfe6c61ada662386f92179ec00ae2376dcaff20df4364eb7feb5a3c107
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/NATIVE-TOOLS.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:7dd5fcfd8445eebe4f09d0a2da69f227dfa0b3cf900ff4bbe4d63d65177db434
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/ON-DEMAND-CAPABILITIES.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:9b84b9f903337fff6dd32fea40e505a08e2b367f7efe4fafa2331af7f67f9d70
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/ORCHESTRATION-AND-INTEGRATIONS.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:f803d8b32616119c9ef3458f075f997327183e112c609454c901c1c1ef9e3e63
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/TESTING-AND-DEBUGGING.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:a3b8bfc6e7b3776d99837840b88197d3a73e3df29cd54d223b76b831ad0391f0
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/TOOLS-ADVANCED.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:723a7499353e2386486b6c2950474a71e7cdb4758483a17a752ad7e7ef213bf9
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/building-pydantic-ai-agents/references/TOOLS-CORE.md
+  runtime: null
+  scope: project
+  owners:
+  - pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  active_owner: pydantic/skills/plugins/ai/skills/building-pydantic-ai-agents
+  content_hash: sha256:d48d3823afe066b86737e4860e6ac1fe7c4595f43e7aaf9eb793009f485c4dc5
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/context7-cli
+  runtime: null
+  scope: project
+  owners:
+  - upstash/context7/skills/context7-cli
+  active_owner: upstash/context7/skills/context7-cli
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/context7-cli/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - upstash/context7/skills/context7-cli
+  active_owner: upstash/context7/skills/context7-cli
+  content_hash: sha256:d7b70ba126d9f55d7dc014f95a8264c6c402f351574317909b8c6d14b85c829d
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/context7-cli/references/docs.md
+  runtime: null
+  scope: project
+  owners:
+  - upstash/context7/skills/context7-cli
+  active_owner: upstash/context7/skills/context7-cli
+  content_hash: sha256:144d463d5aa69c897395191d3509aec72d2e0fda0f03c0fdb20d6ab73210bd18
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/context7-cli/references/setup.md
+  runtime: null
+  scope: project
+  owners:
+  - upstash/context7/skills/context7-cli
+  active_owner: upstash/context7/skills/context7-cli
+  content_hash: sha256:9dac029e280a6eeb67de528ddcd645983f98bb1fda1e08b5753490d03301d6bd
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/context7-cli/references/skills.md
+  runtime: null
+  scope: project
+  owners:
+  - upstash/context7/skills/context7-cli
+  active_owner: upstash/context7/skills/context7-cli
+  content_hash: sha256:a31c9c56044424e07e764de7522fb542ce58b327259b582a1ba18223d13b26b5
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/emil-design-eng
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/emil-design-eng
+  active_owner: emilkowalski/skills/skills/emil-design-eng
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/emil-design-eng/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/emil-design-eng
+  active_owner: emilkowalski/skills/skills/emil-design-eng
+  content_hash: sha256:e71de849347050c2c573c1cf24d742d5a13459557ecffa6e562f08006f46b5b7
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:6a9439020db8f6ae5ea9053d9e9f003cec4d7bf763791a9c56bcfcede25ba62a
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/element-attributes.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/playwright-tests.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/pr-attachments.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/request-mocking.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/running-code.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:d95c539a5990b71d02d8bdf1d9414df16191eb6cff95b0063820518b7a13dcb2
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/session-management.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:a4f16271f95d3eec7bc56e659d8adbb8f6ad7d603a6fa15efdcdd071a50c6ce3
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/storage-state.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:9ac47f9ae4a1aedcd2077f8ac9ab1ba6bee1962cb83ff51adcd36fb6d83b5ec6
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/test-generation.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:12f54cfa718d9e559bad918120a4ca4f11c933167713d1b9c5f99872eddaf749
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/tracing.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:ef73e71bee792e341df9cd4f60529c929ade48b538ac76e033f4f20843e8dbda
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/playwright-cli/references/video-recording.md
+  runtime: null
+  scope: project
+  owners:
+  - microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  active_owner: microsoft/playwright/packages/playwright-core/src/tools/skills/playwright-cli
+  content_hash: sha256:66a1f83444f285282e590d3e0b2d9896a3394518ee7304c6d708bba6c0d9abc7
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:deba6c5152d9835892fa7dffeb1fedbb689ddac7e59e14e57ec5eaf9463309e4
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/agents/openai.yml
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:35db91b1eef58b2abe01da9b88577de5a44e233b740cd93d692ddeeadd2afe4d
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/assets/shadcn-small.png
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:0ecc62d682727f68fc4937eed19960c706714fa084d44f63028d611ae02bf3d7
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/assets/shadcn.png
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:7d60ad6fec4d89a0d44ba5a3c9283d2fea0047af5467f9227040e20d927d39b7
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/cli.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:a381e35bf36fe7bb851952c13707e01e82434fd7a4a4e53f6df26c6370838904
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/customization.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:84c1d47168c4b8adb5840e4af30a4e373ae3377c1110478c8974f398dd63f5ba
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:58aca2760b0cc5265bb575f76cd8eed344b88544314b8cb2cd53e0b8007dc936
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/mcp.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:8d696b4e45b7d0e337367248513bd9acebe8f3bcfd7b748c775e5a337c8f38c8
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/registry.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:4f239be36bd2b58e17047db1ca80ab7da00e15a8b73242e5e4d50d113c4caa05
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/base-vs-radix.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:2b2deb47d004285220c1fc6b38bb2edc2d0ccbcdafd031b0b189d5d8ed0d1ba8
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/chat.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:de29c12524a27578a59ecf8c95ea939278c1a3572a3706bfc99f6f92cb770b7b
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/composition.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:f282df828d83a91132a846ddb62eea149a7c7c94822e9ca88cfddf85af01aa41
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/forms.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:29593e14381e34626f8e0e9c15c59f3394b92a0623af6a6ec94585400123853c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/icons.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:d4a58266648872d9ee07d0c2368843a1cb88b8253b7f528dd7bda9d68b6c2535
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/shadcn/rules/styling.md
+  runtime: null
+  scope: project
+  owners:
+  - shadcn-ui/ui/skills/shadcn
+  active_owner: shadcn-ui/ui/skills/shadcn
+  content_hash: sha256:f88fbd72dff862805b786dc7d7e4c74c83030fc278c5b97c993e4e665001798c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/CREATION-LOG.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:808fc5717aa88ad65efff312b11c186294d3e6ee301afb584e2f86599b137787
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/condition-based-waiting-example.ts
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/condition-based-waiting.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/defense-in-depth.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/find-polluter.sh
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/root-cause-tracing.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:6b0622269e098ca1399e123e553fd385f0b6412d88ef0e9c4f5a8ea9cf1cec7b
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/test-academic.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/test-pressure-1.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/test-pressure-2.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/systematic-debugging/test-pressure-3.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/systematic-debugging
+  active_owner: obra/superpowers/skills/systematic-debugging
+  content_hash: sha256:96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/test-driven-development
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/test-driven-development
+  active_owner: obra/superpowers/skills/test-driven-development
+  content_hash: null
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/test-driven-development/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/test-driven-development
+  active_owner: obra/superpowers/skills/test-driven-development
+  content_hash: sha256:bf1b8216e523851a411e91d429a7c1c2a173e79d88957bc78e348218d50edd54
+- kind: project-relative
+  target: legacy
+  value: .agents/skills/test-driven-development/writing-good-tests.md
+  runtime: null
+  scope: project
+  owners:
+  - obra/superpowers/skills/test-driven-development
+  active_owner: obra/superpowers/skills/test-driven-development
+  content_hash: sha256:51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1

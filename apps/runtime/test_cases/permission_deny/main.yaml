@@ -1,0 +1,13 @@
+category: permissions
+description: >
+  An execute command matching a deny rule (data/permissions.json -> .zod/) is
+  auto-rejected without an approval prompt; the target file survives.
+mode: edit
+message: "delete target.txt"
+model:
+  - tool: execute
+    args: {command: "rm target.txt"}
+  - text: "could not delete it"
+expect:
+  files_contain: {target.txt: "keep me"}
+  state: IDLE

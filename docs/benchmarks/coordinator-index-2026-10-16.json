@@ -1,0 +1,243 @@
+{
+  "stable_version": "26.1009.2",
+  "measured_head": "99fc49ecfd7b377c06d77477ea38b2dc271f7309",
+  "index_source_sha256": "3f7ac35923f0122b545bbe8483b528f6fa6fa4f0be0121fdddb7f00fa01a33b5",
+  "shared_fts_source_sha256": "82b269dd01fb382d5693e152023b4647bbb1b496f9d39d656bc7e9f656492d46",
+  "source_chats": {
+    "active": 60,
+    "archived": 1
+  },
+  "segments": 71,
+  "source_bytes": 630672635,
+  "missing_segments": 0,
+  "changed_during_snapshot": 0,
+  "sqlite_version": "3.49.1",
+  "refresh": {
+    "cold": {
+      "runs": 1,
+      "median_ms": 135518.81,
+      "p95_ms": 135518.81,
+      "cpu_median_ms": 17778.87,
+      "history_reads": 60
+    },
+    "unchanged": {
+      "runs": 5,
+      "median_ms": 1654.34,
+      "p95_ms": 2153.18,
+      "cpu_median_ms": 160.04,
+      "history_reads": 0
+    },
+    "one_changed_chat": {
+      "runs": 1,
+      "median_ms": 1600.33,
+      "p95_ms": 1600.33,
+      "cpu_median_ms": 188.87,
+      "history_reads": 1
+    }
+  },
+  "search": {
+    "english_common": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 1047.87,
+        "p95_ms": 1633.93,
+        "cpu_median_ms": 124.57,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 1600.32,
+        "p95_ms": 2608.58,
+        "cpu_median_ms": 182.21,
+        "history_reads": 0,
+        "matches": 20
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 1073.76,
+        "p95_ms": 5618.18,
+        "cpu_median_ms": 294.33,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "english_phrase": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 1491.17,
+        "p95_ms": 3549.67,
+        "cpu_median_ms": 122.45,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 941.54,
+        "p95_ms": 1380.67,
+        "cpu_median_ms": 71.31,
+        "history_reads": 0,
+        "matches": 5
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 963.91,
+        "p95_ms": 2797.29,
+        "cpu_median_ms": 338.75,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "rare": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 367.04,
+        "p95_ms": 1100.01,
+        "cpu_median_ms": 80.24,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 157.68,
+        "p95_ms": 702.75,
+        "cpu_median_ms": 43.5,
+        "history_reads": 0,
+        "matches": 5
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 921.73,
+        "p95_ms": 1712.79,
+        "cpu_median_ms": 282.53,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "short_latin": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 1702.19,
+        "p95_ms": 5810.86,
+        "cpu_median_ms": 289.5,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 541.93,
+        "p95_ms": 2281.42,
+        "cpu_median_ms": 35.19,
+        "history_reads": 0,
+        "matches": 2
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 2336.33,
+        "p95_ms": 3952.7,
+        "cpu_median_ms": 289.13,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "cjk_two": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 78.84,
+        "p95_ms": 172.44,
+        "cpu_median_ms": 15.7,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 79.56,
+        "p95_ms": 280.8,
+        "cpu_median_ms": 15.84,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 836.0,
+        "p95_ms": 1356.24,
+        "cpu_median_ms": 207.15,
+        "history_reads": 0,
+        "matches": 0
+      }
+    },
+    "cjk_one": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 1158.81,
+        "p95_ms": 1526.14,
+        "cpu_median_ms": 115.1,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 473.36,
+        "p95_ms": 730.93,
+        "cpu_median_ms": 47.78,
+        "history_reads": 0,
+        "matches": 3
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 1843.82,
+        "p95_ms": 2121.63,
+        "cpu_median_ms": 323.78,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "no_match": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 79.41,
+        "p95_ms": 195.89,
+        "cpu_median_ms": 14.99,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 139.68,
+        "p95_ms": 403.36,
+        "cpu_median_ms": 18.64,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 1112.67,
+        "p95_ms": 1637.24,
+        "cpu_median_ms": 226.83,
+        "history_reads": 0,
+        "matches": 0
+      }
+    }
+  },
+  "coverage": {
+    "total_chats": 60,
+    "indexed_chats": 60,
+    "pending_chats": 0,
+    "failed_chats": 0
+  },
+  "incremental_coverage": {
+    "total_chats": 60,
+    "indexed_chats": 60,
+    "pending_chats": 0,
+    "failed_chats": 0
+  },
+  "positive_cjk_matches": 1,
+  "chunks": 5574,
+  "projected_bytes": 19803819,
+  "fts_enabled": true,
+  "index_bytes": 74207232,
+  "peak_rss_bytes": 196935680,
+  "machine": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "measured_at": "2026-10-16",
+  "load_note": "Production Desktop build and broad test suites were running concurrently; wall-clock results are not a controlled baseline comparison."
+}

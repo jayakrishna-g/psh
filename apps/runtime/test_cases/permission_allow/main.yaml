@@ -1,0 +1,13 @@
+category: permissions
+description: >
+  An allow rule (data/permissions.json -> .zod/) auto-approves write in edit
+  mode — no approval prompt — and the file is written.
+mode: edit
+message: "write report.txt"
+model:
+  - tool: write
+    args: {path: report.txt, content: "auto-allowed"}
+  - text: "wrote it"
+expect:
+  files: {report.txt: "auto-allowed"}
+  state: IDLE

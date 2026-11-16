@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:zod:schemas:runtime-bundle",
+  "title": "Zod Runtime Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "items"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/workspace_template"
+          },
+          {
+            "$ref": "#/$defs/skill"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "bundle_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._/-]+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "path"],
+      "properties": {
+        "type": {
+          "enum": ["gitlab", "github", "file"]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_url": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        }
+      }
+    },
+    "workspace_template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "version", "path", "metadata"],
+      "properties": {
+        "kind": {
+          "const": "workspace_template"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/bundle_path"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["display_name", "description", "location"],
+          "properties": {
+            "display_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "location": {
+              "$ref": "#/$defs/location"
+            }
+          }
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "version", "path", "metadata"],
+      "properties": {
+        "kind": {
+          "const": "skill"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/bundle_path"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["display_name", "description"],
+          "properties": {
+            "display_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

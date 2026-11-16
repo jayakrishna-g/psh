@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run lint typecheck test build
+
+  python:
+    name: Python (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: apps/runtime
+            sync: uv sync
+            pytest: -n auto -m "not cpu_engagement"
+          - project: packages/zod-sdk
+            sync: uv sync --extra dev
+            pytest: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      # apps/runtime resolves zod-ripgrep from dist/zod-ripgrep (find-links).
+      - name: Build ripgrep wheels
+        if: matrix.project == 'apps/runtime'
+        run: python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep
+      - name: Sync
+        working-directory: ${{ matrix.project }}
+        run: ${{ matrix.sync }}
+      - name: Test
+        working-directory: ${{ matrix.project }}
+        env:
+          LOAD_INFRA_ENV: "0"
+        run: uv run pytest -q ${{ matrix.pytest }}

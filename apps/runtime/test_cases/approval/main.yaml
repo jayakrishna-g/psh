@@ -1,0 +1,15 @@
+category: approval
+description: >
+  edit mode requires approval for write; the client approves
+  (approval_request -> resolve) and the file is written.
+mode: edit
+message: "write approved.txt"
+approve: true
+model:
+  - tool: write
+    args: {path: approved.txt, content: "yes"}
+  - text: "written after approval"
+expect:
+  wire_types: [approval_request, done]
+  files: {approved.txt: "yes"}
+  state: IDLE

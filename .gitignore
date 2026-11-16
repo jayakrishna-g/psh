@@ -1,0 +1,105 @@
+# Local env overrides (never commit). `.env.local` holds the Supabase Cloud
+# URL and anon key for development; infra.env holds only dev placeholders.
+.env
+.env.*
+!.env.example
+!*.env.example
+*.local
+
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+.npm-cache/
+.uv-cache/
+.uv/
+.turbo/
+.venv
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.cache
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+*.egg
+.eggs/
+
+# Build output
+build/
+!apps/desktop/build/
+apps/desktop/build/*
+!apps/desktop/build/electron-publisher-custom.cjs
+!apps/desktop/build/electron-publisher-buildlogs.cjs
+!apps/desktop/build/installer.nsh
+dist/
+dist-ssr/
+out/
+sdist/
+wheels/
+# Release outputs and test reports (scripts/release*.mjs, run-ci-tests.mjs).
+/artifacts/
+/apps/*/artifacts/
+/packages/*/artifacts/
+# PyInstaller / PyApp intermediate state
+.build-wheels/
+.build-venv/
+
+# Generated release payloads and secret pointers. Never commit them, and never
+# let one land outside these two lines.
+/.generated/
+/*/*/.generated/
+packages/runtime-bindings/runtime-bin/*
+!packages/runtime-bindings/runtime-bin/README.md
+apps/cli/variant.json
+apps/cli/scripts/runtime-bootstrap/
+packages/runtime-bindings/variant.json
+apps/vscode-extension/variant.json
+apps/vscode-extension/scripts/runtime-bootstrap/
+apps/runtime/local_runtime/variant.json
+apps/desktop/variant.json
+apps/desktop/release/
+
+# Per-workspace runtime data dropped by the desktop app when this repo is
+# opened as a Zod workspace, except repo-authored skills and agent docs.
+.zod/*
+!.zod/mcp.json
+!.zod/Agents.md
+!.zod/skills/
+!.zod/skills/**
+.zod/skills/**/__pycache__/
+
+# Logs and dev-stack state
+*.log
+logs/
+.dev-desktop-pids
+*.tmp
+*.temp
+.tmp/
+
+# CPU-engagement profile outputs (scripts/cpu_engagement_report.py)
+/cpu-reports/
+
+# Local tool / scratch artifacts
+.playwright-mcp/
+.playwright-cli
+apm_modules/
+
+# IDEs and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db

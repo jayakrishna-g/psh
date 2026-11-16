@@ -1,0 +1,21 @@
+{
+  "$comment": "Zod desktop localization — dialogs namespace (zh-CN)",
+  "continue": "继续",
+  "cancel": "取消",
+  "delete": "删除",
+  "archive": "归档",
+  "confirm_delete_title": "删除聊天？",
+  "confirm_delete_desc": "这将永久删除该聊天及其所有消息。",
+  "confirm_archive_title": "归档聊天？",
+  "confirm_archive_desc": "该聊天将从侧边栏隐藏，但可恢复。",
+  "confirm_kill_terminal_title": "终止运行中的终端？",
+  "confirm_kill_terminal_desc": "终止终端将停止所有正在运行的进程。",
+  "confirm_multi_line_paste_title": "检测到多行粘贴",
+  "confirm_multi_line_paste_desc": "你即将粘贴 {{line_count}} 行内容。是否继续？",
+  "unsaved_changes_title": "未保存的更改",
+  "unsaved_changes_desc": "你有未保存的更改。要放弃吗？",
+  "discard": "放弃",
+  "keep_editing": "继续编辑",
+  "overwrite": "覆盖",
+  "overwrite_desc": "同名文件已存在。是否覆盖？"
+}

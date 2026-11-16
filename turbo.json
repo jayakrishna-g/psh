@@ -1,0 +1,64 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "VERSION",
+    "variant.*.json",
+    "infra-urls.cjs"
+  ],
+  "globalPassThroughEnv": [
+    "ZOD_*",
+    "RUNTIME_*",
+    "VITE_*",
+    "ELECTRON_*",
+    "RELEASE_*",
+    "CHANNEL",
+    "WEB_CLIENT_URL"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        "out/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "dependsOn": [
+        "//#lint:eslint"
+      ],
+      "outputs": []
+    },
+    "//#lint:eslint": {
+      "cache": false
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "//#test:scripts": {
+      "cache": false
+    },
+    "clean": {
+      "cache": false
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

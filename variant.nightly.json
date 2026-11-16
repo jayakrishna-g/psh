@@ -1,0 +1,10 @@
+{
+  "variant": "nightly",
+  "appName": "Zod Nightly",
+  "appId": "com.zod.nightly",
+  "dataDir": "zod-nightly",
+  "runtimeCommand": "zod-local-runtime-nightly",
+  "cliCommand": "zod-nightly",
+  "cliPackageName": "zod-cli-nightly",
+  "electronUpdateChannel": "nightly"
+}

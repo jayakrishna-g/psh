@@ -1,0 +1,16 @@
+category: tool
+description: >
+  The LLM issues two write calls in a single step, then runs execute in a
+  second step. All tools run and all files appear on disk.
+message: "create a.txt and b.txt, then write c.txt via a command"
+model:
+  - tools:
+      - {tool: write, args: {path: a.txt, content: "AAA"}, call_id: "c1"}
+      - {tool: write, args: {path: b.txt, content: "BBB"}, call_id: "c2"}
+  - tool: execute
+    args: {command: "printf done > c.txt"}
+    call_id: "c3"
+  - text: "all done"
+expect:
+  files: {a.txt: "AAA", b.txt: "BBB", c.txt: "done"}
+  state: IDLE

@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: var(--vscode-editor-background);
+    --foreground: var(--vscode-editor-foreground);
+    --card: var(--vscode-editor-background);
+    --card-foreground: var(--vscode-editor-foreground);
+    --popover: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    --popover-foreground: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground));
+    --primary: var(--vscode-button-background);
+    --primary-foreground: var(--vscode-button-foreground);
+    --secondary: var(--vscode-button-secondaryBackground);
+    --secondary-foreground: var(--vscode-button-secondaryForeground);
+    --muted: var(--vscode-textBlockQuote-background);
+    --muted-foreground: var(--vscode-descriptionForeground);
+    --accent: var(--vscode-list-activeSelectionBackground);
+    --accent-foreground: var(--vscode-list-activeSelectionForeground);
+    --destructive: var(--vscode-errorForeground);
+    --destructive-foreground: var(--vscode-button-foreground);
+    --border: var(--vscode-editorWidget-border, var(--vscode-widget-border, var(--vscode-panel-border)));
+    --input: var(--vscode-input-background);
+    --input-foreground: var(--vscode-input-foreground);
+    --ring: var(--vscode-focusBorder);
+    --radius: 0.625rem;
+  }
+
+  *,
+  :before,
+  :after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--vscode-sideBar-background);
+    color: var(--vscode-sideBar-foreground);
+    overflow: hidden;
+  }
+
+  button,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  .vscode-default-font,
+  .vscode-default-font *,
+  .zod-composer-suggestion-menu,
+  .zod-composer-suggestion-menu * {
+    font-family: var(--vscode-font-family) !important;
+    font-size: var(--vscode-font-size, 13px) !important;
+    letter-spacing: 0 !important;
+  }
+}
+
+/* Streamdown theme overrides — adapt to VSCode fonts */
+@layer components {
+  [class*="streamdown"] {
+    font-family: var(--vscode-font-family);
+  }
+
+  [class*="streamdown"] code,
+  [class*="streamdown"] pre {
+    font-family: var(--vscode-editor-font-family);
+  }
+}
+
+/* Hide scrollbar utility */
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes text-shimmer {
+    0% {
+      background-position: -150% 0;
+    }
+    100% {
+      background-position: 250% 0;
+    }
+  }
+
+  @keyframes working-typewriter {
+    0%,
+    12% {
+      width: 0;
+    }
+    46%,
+    74% {
+      width: 10ch;
+    }
+    100% {
+      width: 0;
+    }
+  }
+
+  @keyframes working-typewriter-cursor {
+    0%,
+    49% {
+      border-right-color: currentColor;
+    }
+    50%,
+    100% {
+      border-right-color: transparent;
+    }
+  }
+
+  .animate-working-typewriter {
+    width: 0;
+    border-right: 1px solid currentColor;
+    animation:
+      working-typewriter 2.7s steps(10, end) infinite,
+      working-typewriter-cursor 700ms steps(1, end) infinite;
+  }
+
+  .animate-text-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: text-shimmer 2.4s linear infinite;
+  }
+
+  .animate-pulse-dot {
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
+
+  .animate-sweep {
+    animation: sweep 1.3s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-working-typewriter {
+      width: auto;
+      border-right: 0;
+      animation: none;
+    }
+
+    .animate-text-shimmer,
+    .animate-pulse-dot,
+    .animate-sweep {
+      animation: none;
+    }
+  }
+}

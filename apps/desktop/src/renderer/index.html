@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; connect-src 'self' zod-file: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://us.i.posthog.com https://eu.i.posthog.com; img-src 'self' data: blob: zod-file: https: http://127.0.0.1:* http://localhost:*; media-src 'self' zod-file: blob: http://127.0.0.1:* http://localhost:*; frame-src 'self' zod-file: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self';"
+    />
+    <title>Zod</title>
+    <script>
+      // The theme before the first paint (T3 Code's index.html does the same).
+      // lib/theme/store.ts caches every variable it set on the root with the
+      // selection it resolved them from; when that selection is still the
+      // stored one, the cache is painted as is, a Space's or custom theme
+      // included. Otherwise only light or dark is decided here and the app
+      // paints the rest on load. Keep the keys and bootKey() in step with
+      // the store.
+      (function () {
+        var root = document.documentElement;
+        function get(key) {
+          try { return localStorage.getItem(key); } catch (error) { return null; }
+        }
+        var mode = get('zod-desktop-theme-mode');
+        if (mode !== 'light' && mode !== 'dark') mode = 'system';
+        var systemDark = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var key = [
+          get('zod:theme') || '',
+          get('zod-desktop-theme-mode') || '',
+          get('zod:theme-halves:v1') || '',
+          get('zod:appearance-contrast') || '',
+          mode === 'system' ? (systemDark ? 'd' : 'l') : '',
+        ].join('|');
+        var dark = mode === 'dark' || (mode === 'system' && systemDark);
+        try {
+          var cache = JSON.parse(get('zod:theme-boot:v1') || 'null');
+          if (cache && cache.key === key && cache.tokens && typeof cache.tokens === 'object') {
+            for (var name in cache.tokens) {
+              if (/^--[a-z0-9-]+$/.test(name)) root.style.setProperty(name, String(cache.tokens[name]));
+            }
+            if (typeof cache.themeId === 'string' && cache.themeId) root.dataset.themeId = cache.themeId;
+            // Not in the Pet's see-through window (see applyTheme in lib/theme/store.ts).
+            var transparent = window.electronAPI && window.electronAPI.windowKind === 'pet';
+            if (typeof cache.background === 'string' && !transparent) root.style.backgroundColor = cache.background;
+            dark = cache.dark === true;
+          }
+        } catch (error) {}
+        root.classList.toggle('dark', dark);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+category: persistence
+description: >
+  In plan mode, write_plan emits a live plan_saved stream event, persists the
+  plan card into chat history, and leaves the chat ready for the next turn.
+mode: plan
+message: "draft an implementation plan"
+model:
+  - tool: write_plan
+    args:
+      name: "Runtime Event Refactor"
+      content: "1. Add state-machine tests\n2. Migrate stream subscribers"
+    call_id: "plan-write"
+  - text: "plan ready for review"
+expect:
+  wire_types: [tool_call, tool_result, plan_saved, text_delta, committed_message, done]
+  history_contains:
+    - "Runtime Event Refactor"
+    - "plan ready for review"
+  state: IDLE

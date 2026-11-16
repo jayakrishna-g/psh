@@ -1,0 +1,46 @@
+{
+  "base_commit": "36a4eb854146d61429d321d25314bce2d2c654bb",
+  "files": {
+    "apps/runtime/local_runtime/cli.py": "589c03216cf7d2e686dee408d40c97245448c24106cc49abfed154c90188cf4d",
+    "apps/runtime/tests/cli/test_daemon_control.py": "33e73978cba63f79921da80bc0f80a182ce89c05167519cdfa53f97c7e68db0f",
+    "apps/runtime/tests/cli/test_daemon_upgrade.py": "b02ef5bde1ffffeaae68fcbecc4ddd17eee784c57fc424f0370fadc1ddf047a2",
+    "apps/runtime/tests/cli/test_runtime_cli.py": "3b9f7303b983b07628cc657409ba2bfeb874e39d3e5a680878b985561afdba6c",
+    "apps/runtime/tests/runtime/test_daemon_control_e2e.py": "9bfe9a0816623263100922eeab3ea49a6c24d03908ed8a5ffaaed46dbb1cdfa3",
+    "apps/runtime/tests/runtime/test_ssh_upgrade_e2e.py": "29fce1b5552d66d907b193fc28fb9a49e1089aabb170c13a7790bda1eafdc6a3",
+    "docs/flows/desktop-runtime/auth-and-daemon-ownership.md": "20423d69c7b7ae69d4e80b7a45d4d7522087b05538d6737dd2995214c0abb037",
+    "docs/flows/desktop-runtime.md": "ddaaff82630c0c7800119a54baff94082fd69b88fa636c05e2c42b6efe3d44d1",
+    "docs/flows/desktop-runtime/ssh-upgrade-validation.md": "effb695bcfb3e3586c2d4140fd70267d71d60ce4194d84a4219bccbfd33dcaf2",
+    "docs/flows/desktop-runtime/runtime-lifecycle-unification.md": "7f7b7087b3ef0aa3889d9c530c2d7ce98010cbf83ad66626e87470d716adc92d"
+  },
+  "logs": {
+    "/private/tmp/zod-mr575-ship-unify-red.log": "635cf4c254ed3f2caf514c4a4b0edb72ca46e6faa2a68dece5ff177d37189a13",
+    "/private/tmp/zod-mr575-ship-unify-green.log": "0b4c39f96c741219d732b6ff1e90a0bf3be9a57cdc49e641345771cb0d1e5ffb",
+    "/private/tmp/zod-mr575-ship-unify-focused-final.log": "92675ab8fa2851bdf47a4e234544496cb5e3a37a61cde10eef6c45982f0ccc66",
+    "/private/tmp/zod-mr575-ship-unify-e2e.log": "305f780e9e9ed89f595e62eec023c859a684eaefbfe5e7c61a2b45aeb86177de",
+    "/private/tmp/zod-mr575-ship-unify-bindings.log": "30e9f61535c30c1032f0f2dbeceb9a0a684e3b1a7068aefa16ae914284b18733",
+    "/private/tmp/zod-mr575-ship-unify-desktop.log": "63865375253d7e79a280ea99eb760d3bade86059c07117e435a9a9478171ca79",
+    "/private/tmp/zod-unified-native.log": "4d07c45fd868b0351d1a669196740208df7ae79ddf8e485c1cee500ae22402b2",
+    "/private/tmp/zod-unified-ssh-session.log": "37cf256b5e93f318bd40fed495804c47beaf3905807705dce2e7b1cbf9653100"
+  },
+  "native_runtime_sources": {
+    "cli.py": "589c03216cf7d2e686dee408d40c97245448c24106cc49abfed154c90188cf4d",
+    "settings.py": "75c1e37aade68e124f3ff174e800d1115fdf4f757847c1ce8cbac48c3ad5ffd7"
+  },
+  "native_probe_archive_sha256": "41c3d8f640821d4ecb79339618e549ecd88e5f0001da7ceca20140f8484f5981",
+  "results": {
+    "initial_public_command_regressions": {
+      "failed": 10,
+      "passed": 8
+    },
+    "runtime_focused": 194,
+    "runtime_lifecycle_e2e": 12,
+    "bindings_with_real_cli_e2e": 61,
+    "desktop_focused": 54,
+    "native_linux_scenarios": 2,
+    "real_ssh_sessions_and_tunnel": "passed"
+  },
+  "limitations": [
+    "Linux upgrade versions are modeled with real processes and Beta 27 packaged dependencies.",
+    "No changes to installed daemon or real user data; no packaged release, installer, hosted login, Windows or final CI proof."
+  ]
+}

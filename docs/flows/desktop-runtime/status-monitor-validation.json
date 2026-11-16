@@ -1,0 +1,302 @@
+{
+  "base_commit": "f808aa9ea31e1af2cac38a3211ab1d0ecdac9fed",
+  "platform": "macOS 26.5.2 arm64; Python 3.12.11 wheel / Python 3.13.5 source E2E; Node 26.8.1; Electron 33.4.11",
+  "source_sha256": {
+    "apps/runtime/local_runtime/cli.py": "ac7614e9e21b0d5b45f11aa41554b96b86f86fa7bb3f09311927edd5f208b013",
+    "apps/runtime/tests/cli/test_runtime_cli.py": "5aeb077335bbb1cd1efd09291540dbabd26d49affc66fcdc21c722213ae0083a",
+    "apps/runtime/tests/cli/test_status_monitor.py": "fe25624d4e6047567c2f3d84b9bbdc4e6f57d161020d75c0ac9d2f0e633d4757",
+    "packages/runtime-bindings/src/node-runtime/runtime-cli.ts": "936d5f98cadf4679f91528dbef32929e22960fb9b5a6c70df39fb8e6bfc862bf",
+    "packages/runtime-bindings/src/node-runtime/lifecycle/status-monitor.ts": "8f3e08b527f112acbf06d6a1d2e041379d4906ffa2c3a846d6671917f03314a9",
+    "packages/runtime-bindings/tests/node-runtime/status-monitor.test.ts": "5f1773f8ed9642f2733bdec97cb410eb9c26f1da8b3a30fd0ce067b81ed89d09",
+    "packages/runtime-bindings/tests/node-runtime/runtime-cli-process-e2e.test.ts": "9aa1c439607d321856fcfc169968a173c62c8e89cc676739051c0a481515590c"
+  },
+  "wheel": {
+    "wheel_sha256": "565f0f54545b310a191b1d0c0655e38122041c3d52a590cb2678cb283cada985",
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "cli_bytes_verified": true
+  },
+  "before": {
+    "status_cpu_ms_median": 1592.91,
+    "status_wall_ms_median": 1642.44,
+    "samples": 6
+  },
+  "final_six_poll_measurement": {
+    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-watch-benchmark-kwbb0u_u",
+    "samples": 6,
+    "interval_seconds": 5,
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "one_shot": {
+      "median_cpu_ms": 294.4930000000001,
+      "median_wall_ms": 302.0090620047995
+    },
+    "watch_startup": {
+      "wall_ms": 246.42841599415988,
+      "cpu_ms": 239.135956
+    },
+    "watch_steady": {
+      "median_wall_ms": 4.140478995395824,
+      "max_wall_ms": 4.686416999902576,
+      "cpu_ms_total": 12.254796000000013,
+      "cpu_ms_mean_per_poll": 2.0424660000000023,
+      "elapsed_seconds": 25.04412020900054,
+      "monitor_rss_mib_first": 57.171875,
+      "monitor_rss_mib_last": 57.265625,
+      "daemon_rss_mib_first": 222.671875,
+      "daemon_rss_mib_last": 222.6875
+    },
+    "monitor_eof_exit": true,
+    "daemon_survives_monitor_exit": true,
+    "ok": true,
+    "stopped": true
+  },
+  "final_200_request_check": {
+    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-watch-benchmark-431xx8lc",
+    "samples": 200,
+    "interval_seconds": 0,
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "one_shot": {
+      "median_cpu_ms": 308.37999999999994,
+      "median_wall_ms": 319.93825000245124
+    },
+    "watch_startup": {
+      "wall_ms": 284.0240840014303,
+      "cpu_ms": 263.82249599999994
+    },
+    "watch_steady": {
+      "median_wall_ms": 3.0930624998291023,
+      "max_wall_ms": 12.8867919993354,
+      "cpu_ms_total": 303.8446720000001,
+      "cpu_ms_mean_per_poll": 1.5192233600000007,
+      "elapsed_seconds": 0.6572732080094283,
+      "monitor_rss_mib_first": 57.375,
+      "monitor_rss_mib_last": 57.609375,
+      "daemon_rss_mib_first": 222.890625,
+      "daemon_rss_mib_last": 223.109375
+    },
+    "memory_samples": [
+      {
+        "poll": 1,
+        "rss_mib": 57.390625
+      },
+      {
+        "poll": 21,
+        "rss_mib": 57.546875
+      },
+      {
+        "poll": 41,
+        "rss_mib": 57.546875
+      },
+      {
+        "poll": 61,
+        "rss_mib": 57.546875
+      },
+      {
+        "poll": 81,
+        "rss_mib": 57.578125
+      },
+      {
+        "poll": 101,
+        "rss_mib": 57.578125
+      },
+      {
+        "poll": 121,
+        "rss_mib": 57.578125
+      },
+      {
+        "poll": 141,
+        "rss_mib": 57.59375
+      },
+      {
+        "poll": 161,
+        "rss_mib": 57.59375
+      },
+      {
+        "poll": 181,
+        "rss_mib": 57.609375
+      }
+    ],
+    "monitor_eof_exit": true,
+    "daemon_survives_monitor_exit": true,
+    "ok": true,
+    "stopped": true
+  },
+  "python_tests": {
+    "tests": 169,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "validation_runs": {
+    "watch-runtime-final": {
+      "label": "watch-runtime-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime",
+      "command": [
+        ".venv-full/bin/python",
+        "-m",
+        "pytest",
+        "tests/cli",
+        "tests/runtime/test_daemon_control_e2e.py",
+        "tests/runtime/test_daemon_ownership_e2e.py",
+        "tests/runtime/test_daemon_upgrade_e2e.py",
+        "tests/runtime/test_daemon_shutdown_faults_e2e.py",
+        "tests/runtime/test_storage_ownership.py",
+        "-q",
+        "--junitxml=/private/tmp/zod-status-watch-runtime.xml"
+      ],
+      "exit_code": 0,
+      "seconds": 137.02,
+      "log": "/private/tmp/zod-mr575-ship-watch-runtime-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-runtime-final-hayf8sqa"
+    },
+    "watch-bindings-final": {
+      "label": "watch-bindings-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/packages/runtime-bindings",
+      "command": [
+        "env",
+        "ZOD_RUN_RUNTIME_CLI_E2E=1",
+        "npm",
+        "test"
+      ],
+      "exit_code": 0,
+      "seconds": 68.45,
+      "log": "/private/tmp/zod-mr575-ship-watch-bindings-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-bindings-final-f27zo5t_"
+    },
+    "watch-cli-final": {
+      "label": "watch-cli-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/packages/runtime-bindings",
+      "command": [
+        "env",
+        "ZOD_RUN_RUNTIME_CLI_E2E=1",
+        "node",
+        "--import",
+        "tsx",
+        "--test",
+        "tests/node-runtime/runtime-cli-process-e2e.test.ts",
+        "tests/node-runtime/status-monitor.test.ts"
+      ],
+      "exit_code": 0,
+      "seconds": 68.29,
+      "log": "/private/tmp/zod-mr575-ship-watch-cli-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-cli-final-00wwcold"
+    },
+    "watch-client-core": {
+      "label": "watch-client-core",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/client-core",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit_code": 0,
+      "seconds": 5.69,
+      "log": "/private/tmp/zod-mr575-ship-watch-client-core.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-client-core-v09xnkdp"
+    },
+    "watch-desktop": {
+      "label": "watch-desktop",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/desktop",
+      "command": [
+        "env",
+        "ZOD_RUN_DESKTOP_AUTH_E2E=1",
+        "ZOD_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1",
+        "node",
+        "--import",
+        "tsx",
+        "--test",
+        "tests/orchestrator-runtime-lifecycle.test.cjs",
+        "tests/desktop-stream-runtime-auth.test.mts",
+        "tests/runtime-auth-native.test.mts",
+        "tests/desktop-mcp-runtime-consumption.test.mts"
+      ],
+      "exit_code": 0,
+      "seconds": 10.79,
+      "log": "/private/tmp/zod-mr575-ship-watch-desktop.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-desktop-1yxppmdb"
+    },
+    "watch-reconnect": {
+      "label": "watch-reconnect",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/desktop-stack",
+      "command": [
+        "npm",
+        "run",
+        "test:reconnect"
+      ],
+      "exit_code": 0,
+      "seconds": 184.76,
+      "log": "/private/tmp/zod-mr575-ship-watch-reconnect.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-reconnect-x1rbvjp5"
+    },
+    "watch-build": {
+      "label": "watch-build",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/desktop-stack",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 61.7,
+      "log": "/private/tmp/zod-mr575-ship-watch-build.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-build-lowblz9u"
+    },
+    "watch-wheel-build-final": {
+      "label": "watch-wheel-build-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime",
+      "command": [
+        "env",
+        "ZOD_VARIANT_FILE=../variant.beta.json",
+        "uv",
+        "build",
+        "--wheel",
+        "--out-dir",
+        "../artifacts"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2,
+      "log": "/private/tmp/zod-mr575-ship-watch-wheel-build-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-wheel-build-final-f89bnme_"
+    },
+    "watch-wheel-smoke-final": {
+      "label": "watch-wheel-smoke-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "command": [
+        "node",
+        "/private/tmp/zod-status-watch-wheel-smoke.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 8.79,
+      "log": "/private/tmp/zod-mr575-ship-watch-wheel-smoke-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-wheel-smoke-final-7_dl8hs5"
+    },
+    "watch-benchmark-final": {
+      "label": "watch-benchmark-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "command": [
+        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
+        "/private/tmp/zod-status-watch-benchmark.py"
+      ],
+      "exit_code": 0,
+      "seconds": 56.75,
+      "log": "/private/tmp/zod-mr575-ship-watch-benchmark-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-benchmark-final-3sxcrnvm"
+    },
+    "watch-stress-final": {
+      "label": "watch-stress-final",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "command": [
+        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
+        "/private/tmp/zod-status-watch-stress.py"
+      ],
+      "exit_code": 0,
+      "seconds": 6.89,
+      "log": "/private/tmp/zod-mr575-ship-watch-stress-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-stress-final-t08l1l1l"
+    }
+  },
+  "not_verified": [
+    "native Windows/Linux",
+    "final PyApp extraction and installers",
+    "CI for the delivered commit",
+    "long-duration battery or memory behavior"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "variant": "prod",
+  "appName": "Zod",
+  "appId": "com.zod",
+  "dataDir": "zod",
+  "runtimeCommand": "zod-local-runtime",
+  "cliCommand": "zod",
+  "cliPackageName": "zod-cli",
+  "electronUpdateChannel": "latest"
+}

@@ -1,0 +1,95 @@
+{
+  "features/browser/components/BrowserPanel.tsx": [
+    "BrowserPanel"
+  ],
+  "features/chat/components/chat-input-composer.tsx": [
+    "ChatInputComposer"
+  ],
+  "features/chat/components/chat-shell/chat-shell.tsx": [
+    "ChatShellContent"
+  ],
+  "features/chat/components/chat-shell/mcp-app-panel.tsx": [
+    "McpAppPanel"
+  ],
+  "features/command-palette/components/CommandPalette.tsx": [
+    "CommandPalette"
+  ],
+  "features/desktop-pet/PetChatPanel.tsx": [
+    "PetChatPanel"
+  ],
+  "features/desktop-pet/PetSurface.tsx": [
+    "PetSurface"
+  ],
+  "features/files/components/CodeFileAnnotations.tsx": [
+    "AnnotationZone"
+  ],
+  "features/files/components/CodeFileViewer.tsx": [
+    "CodeFileViewer"
+  ],
+  "features/files/components/SpreadsheetViewer.tsx": [
+    "SpreadsheetGrid"
+  ],
+  "features/files/components/TreeSurface.tsx": [
+    "TreeSurface"
+  ],
+  "features/files/components/WorkspaceFilesPanel.tsx": [
+    "FilePreview"
+  ],
+  "features/git/components/GitSourceControlPanel.tsx": [
+    "WorkspaceSourceControl"
+  ],
+  "features/marketplace/components/MarketplacePage.tsx": [
+    "SpaceMarketplacePage"
+  ],
+  "features/mr-hub/components/MrCheckoutBar.tsx": [
+    "MrCheckoutBar"
+  ],
+  "features/mr-hub/hooks/use-mr-chat-context.ts": [
+    "useMrChatContext"
+  ],
+  "features/mr-hub/hooks/use-mr-space-query.ts": [
+    "useMrSpaceQuery"
+  ],
+  "features/notifications/hooks/use-chat-attention-items.ts": [
+    "useChatAttentionItems"
+  ],
+  "features/settings/components/CustomizationSection.tsx": [
+    "CustomizationSection"
+  ],
+  "features/settings/components/runtime/LogViewer.tsx": [
+    "LogViewer"
+  ],
+  "features/spaces/components/SpaceConnectionDialog.tsx": [
+    "SpaceConnectionDialog"
+  ],
+  "features/spaces/SpaceNavigationProvider.tsx": [
+    "SpaceNavigationProvider"
+  ],
+  "features/spaces/use-space-action-owner.ts": [
+    "useSpaceActionOwner"
+  ],
+  "features/terminal/components/TerminalSession.tsx": [
+    "TerminalSession"
+  ],
+  "features/workspace/hooks/use-workspace-restore.ts": [
+    "useWorkspaceRestore"
+  ],
+  "hooks/use-disposable-effect.ts": [
+    "useDisposableEffect"
+  ],
+  "hooks/use-structural-sharing.ts": [
+    "useStructuralSharing"
+  ],
+  "lib/render-trace.ts": [
+    "useRenderTrace"
+  ],
+  "providers/space-provider.tsx": [
+    "AccountSpaceProvider"
+  ],
+  "routes/_app/workspace/add/-components/gitlab-project-picker.tsx": [
+    "GitlabProjectPicker"
+  ],
+  "shell/desktop-titlebar-slot.tsx": [
+    "useDesktopTitleBarSlot"
+  ]
+}

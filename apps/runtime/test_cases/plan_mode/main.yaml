@@ -1,0 +1,12 @@
+category: permissions
+description: In plan mode the write tools are hidden; a write attempt creates no file.
+mode: plan
+message: "write a file"
+model:
+  - tool: write
+    args: {path: should_not_exist.txt, content: "x"}
+  - text: "write tools are unavailable in plan mode"
+  - text: "acknowledged"
+expect:
+  no_files: [should_not_exist.txt]
+  state: IDLE

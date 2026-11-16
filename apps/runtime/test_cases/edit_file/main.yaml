@@ -1,0 +1,10 @@
+category: tool
+description: The LLM edits a seed file (workspace/f.txt) via edit.
+message: "replace beta with BETA in f.txt"
+model:
+  - tool: edit
+    args: {path: f.txt, old_string: "beta", new_string: "BETA"}
+  - text: "edited"
+expect:
+  files_contain: {f.txt: "alpha BETA gamma"}
+  state: IDLE

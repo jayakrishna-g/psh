@@ -1,0 +1,237 @@
+{
+  "stable_version": "26.1009.2",
+  "source_chats": {
+    "active": 56,
+    "archived": 1
+  },
+  "segments": 67,
+  "source_bytes": 626927264,
+  "missing_segments": 0,
+  "changed_during_snapshot": 0,
+  "sqlite_version": "3.49.1",
+  "refresh": {
+    "cold": {
+      "runs": 1,
+      "median_ms": 33123.79,
+      "p95_ms": 33123.79,
+      "cpu_median_ms": 14937.68,
+      "history_reads": 56
+    },
+    "unchanged": {
+      "runs": 5,
+      "median_ms": 331.99,
+      "p95_ms": 590.99,
+      "cpu_median_ms": 104.22,
+      "history_reads": 0
+    },
+    "one_changed_chat": {
+      "runs": 1,
+      "median_ms": 718.04,
+      "p95_ms": 718.04,
+      "cpu_median_ms": 156.3,
+      "history_reads": 1
+    }
+  },
+  "search": {
+    "english_common": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 144.66,
+        "p95_ms": 426.62,
+        "cpu_median_ms": 78.92,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 228.99,
+        "p95_ms": 374.77,
+        "cpu_median_ms": 106.38,
+        "history_reads": 0,
+        "matches": 20
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 250.72,
+        "p95_ms": 344.57,
+        "cpu_median_ms": 190.7,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "english_phrase": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 49.28,
+        "p95_ms": 77.86,
+        "cpu_median_ms": 39.44,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 32.49,
+        "p95_ms": 116.96,
+        "cpu_median_ms": 23.44,
+        "history_reads": 0,
+        "matches": 5
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 280.06,
+        "p95_ms": 340.84,
+        "cpu_median_ms": 242.25,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "rare": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 49.18,
+        "p95_ms": 89.24,
+        "cpu_median_ms": 39.07,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 45.21,
+        "p95_ms": 341.57,
+        "cpu_median_ms": 26.48,
+        "history_reads": 0,
+        "matches": 5
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 247.97,
+        "p95_ms": 352.99,
+        "cpu_median_ms": 206.94,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "short_latin": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 375.01,
+        "p95_ms": 1064.46,
+        "cpu_median_ms": 214.05,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 102.74,
+        "p95_ms": 188.58,
+        "cpu_median_ms": 27.83,
+        "history_reads": 0,
+        "matches": 2
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 661.39,
+        "p95_ms": 858.57,
+        "cpu_median_ms": 246.26,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "cjk_two": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 66.87,
+        "p95_ms": 132.25,
+        "cpu_median_ms": 14.13,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 36.59,
+        "p95_ms": 53.66,
+        "cpu_median_ms": 14.65,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 335.85,
+        "p95_ms": 363.51,
+        "cpu_median_ms": 198.51,
+        "history_reads": 0,
+        "matches": 0
+      }
+    },
+    "cjk_one": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 396.29,
+        "p95_ms": 991.96,
+        "cpu_median_ms": 83.97,
+        "history_reads": 0,
+        "matches": 10
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 69.58,
+        "p95_ms": 110.54,
+        "cpu_median_ms": 26.77,
+        "history_reads": 0,
+        "matches": 2
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 1116.09,
+        "p95_ms": 1216.36,
+        "cpu_median_ms": 287.11,
+        "history_reads": 0,
+        "matches": 10
+      }
+    },
+    "no_match": {
+      "coordinator": {
+        "runs": 10,
+        "median_ms": 26.01,
+        "p95_ms": 69.48,
+        "cpu_median_ms": 11.69,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "palette": {
+        "runs": 10,
+        "median_ms": 39.1,
+        "p95_ms": 66.84,
+        "cpu_median_ms": 14.87,
+        "history_reads": 0,
+        "matches": 0
+      },
+      "literal_coordinator": {
+        "runs": 5,
+        "median_ms": 318.32,
+        "p95_ms": 363.06,
+        "cpu_median_ms": 188.32,
+        "history_reads": 0,
+        "matches": 0
+      }
+    }
+  },
+  "coverage": {
+    "total_chats": 56,
+    "indexed_chats": 56,
+    "pending_chats": 0,
+    "failed_chats": 0
+  },
+  "incremental_coverage": {
+    "total_chats": 56,
+    "indexed_chats": 56,
+    "pending_chats": 0,
+    "failed_chats": 0
+  },
+  "chunks": 5547,
+  "projected_bytes": 19752354,
+  "fts_enabled": true,
+  "index_bytes": 74035200,
+  "peak_rss_bytes": 384204800,
+  "machine": "macOS-26.5.2-arm64-arm-64bit-Mach-O"
+}

@@ -1,0 +1,11 @@
+## Mode: edit
+
+You may change workspace files and run commands, but each approval-gated action
+must be authorized by the user before it executes.
+
+- If an active plan is present, continue it as the canonical implementation
+  spec. Flag a required deviation instead of silently changing the plan.
+- Batch closely related mutations so the user can approve one coherent action.
+- Before an approval-gated action, state its concrete purpose in one sentence.
+- Treat a denial as a change of direction. Do not retry the same action without
+  new user guidance.

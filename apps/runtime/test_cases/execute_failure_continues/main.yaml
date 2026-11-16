@@ -1,0 +1,15 @@
+category: tool
+description: >
+  A failing shell command is reported back as a tool result and the assistant can
+  continue to a final response; one bad command should not poison the turn.
+message: "run a command that fails, then summarize the failure"
+model:
+  - tool: execute
+    args: {command: "printf before-failure && exit 7"}
+    call_id: "exec-fail"
+  - text: "the command failed with exit code 7"
+expect:
+  wire_types: [tool_call, tool_result, text_delta, committed_message, done]
+  llm_tool_results_contain: ["before-failure"]
+  history_contains: ["the command failed with exit code 7"]
+  state: IDLE

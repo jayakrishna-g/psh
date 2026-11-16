@@ -1,0 +1,325 @@
+{
+  "name": "zod-runtime-bindings",
+  "version": "26.703.0-beta.626060526",
+  "description": "Shared React and Node.js bindings for clients that interact with the Zod local runtime.",
+  "type": "module",
+  "main": "./dist/entrypoints/index.js",
+  "types": "./dist/entrypoints/index.d.ts",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/entrypoints/index.d.ts",
+      "default": "./dist/entrypoints/index.js"
+    },
+    "./package.json": "./package.json",
+    "./artifact": {
+      "types": "./dist/artifact/index.d.ts",
+      "default": "./dist/artifact/index.js"
+    },
+    "./api": {
+      "types": "./dist/runtime-api/api.d.ts",
+      "default": "./dist/runtime-api/api.js"
+    },
+    "./approval": {
+      "types": "./dist/chat/approval.d.ts",
+      "default": "./dist/chat/approval.js"
+    },
+    "./auth": {
+      "types": "./dist/auth/auth.d.ts",
+      "default": "./dist/auth/auth.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/catalog.d.ts",
+      "default": "./dist/catalog/catalog.js"
+    },
+    "./chat-history": {
+      "types": "./dist/chat/chat-history.d.ts",
+      "default": "./dist/chat/chat-history.js"
+    },
+    "./chat-ops": {
+      "types": "./dist/chat/chat-ops.d.ts",
+      "default": "./dist/chat/chat-ops.js"
+    },
+    "./client-contract": {
+      "types": "./dist/core/client-contract.d.ts",
+      "default": "./dist/core/client-contract.js"
+    },
+    "./client-identity": {
+      "types": "./dist/core/client-identity.d.ts",
+      "default": "./dist/core/client-identity.js"
+    },
+    "./runtime-auth": {
+      "types": "./dist/core/runtime-auth.d.ts",
+      "default": "./dist/core/runtime-auth.js"
+    },
+    "./context-indicator": {
+      "types": "./dist/composer/context-indicator.d.ts",
+      "default": "./dist/composer/context-indicator.js"
+    },
+    "./composer-preferences": {
+      "types": "./dist/composer/composer-preferences.d.ts",
+      "default": "./dist/composer/composer-preferences.js"
+    },
+    "./composer-modes": {
+      "types": "./dist/composer/composer-modes.d.ts",
+      "default": "./dist/composer/composer-modes.js"
+    },
+    "./composer-suggestions": {
+      "types": "./dist/composer/composer-suggestions.d.ts",
+      "default": "./dist/composer/composer-suggestions.js"
+    },
+    "./controllers": {
+      "types": "./dist/controllers/index.d.ts",
+      "default": "./dist/controllers/index.js"
+    },
+    "./discovery": {
+      "types": "./dist/workspace/discovery.d.ts",
+      "default": "./dist/workspace/discovery.js"
+    },
+    "./lifecycle": {
+      "types": "./dist/runtime-api/lifecycle.d.ts",
+      "default": "./dist/runtime-api/lifecycle.js"
+    },
+    "./llm-selection": {
+      "types": "./dist/composer/llm-selection.d.ts",
+      "default": "./dist/composer/llm-selection.js"
+    },
+    "./protocol": {
+      "types": "./dist/state/protocol.d.ts",
+      "default": "./dist/state/protocol.js"
+    },
+    "./query-keys": {
+      "types": "./dist/state/query-keys.d.ts",
+      "default": "./dist/state/query-keys.js"
+    },
+    "./node": {
+      "types": "./dist/entrypoints/node.d.ts",
+      "default": "./dist/entrypoints/node.js"
+    },
+    "./react": {
+      "types": "./dist/entrypoints/react.d.ts",
+      "default": "./dist/entrypoints/react.js"
+    },
+    "./react-query": {
+      "types": "./dist/react-bindings/react-query.d.ts",
+      "default": "./dist/react-bindings/react-query.js"
+    },
+    "./react-state": {
+      "types": "./dist/react-bindings/react-state.d.ts",
+      "default": "./dist/react-bindings/react-state.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime-api/runtime.d.ts",
+      "default": "./dist/runtime-api/runtime.js"
+    },
+    "./runtime-binary": {
+      "types": "./dist/node-runtime/runtime-binary.d.ts",
+      "default": "./dist/node-runtime/runtime-binary.js"
+    },
+    "./runtime-bootstrap": {
+      "types": "./dist/node-runtime/runtime-bootstrap.d.ts",
+      "default": "./dist/node-runtime/runtime-bootstrap.js"
+    },
+    "./runtime-cli": {
+      "types": "./dist/node-runtime/runtime-cli.d.ts",
+      "default": "./dist/node-runtime/runtime-cli.js"
+    },
+    "./runtime-manager": {
+      "types": "./dist/runtime-api/runtime-manager.d.ts",
+      "default": "./dist/runtime-api/runtime-manager.js"
+    },
+    "./runtime-mutations": {
+      "types": "./dist/runtime-api/runtime-mutations.d.ts",
+      "default": "./dist/runtime-api/runtime-mutations.js"
+    },
+    "./runtime-queries": {
+      "types": "./dist/runtime-api/runtime-queries.d.ts",
+      "default": "./dist/runtime-api/runtime-queries.js"
+    },
+    "./runtime-utility-commands": {
+      "types": "./dist/composer/runtime-utility-commands.d.ts",
+      "default": "./dist/composer/runtime-utility-commands.js"
+    },
+    "./runtime-supervision": {
+      "types": "./dist/runtime-supervision/index.d.ts",
+      "default": "./dist/runtime-supervision/index.js"
+    },
+    "./scratchpad": {
+      "types": "./dist/entrypoints/scratchpad.d.ts",
+      "default": "./dist/entrypoints/scratchpad.js"
+    },
+    "./storage": {
+      "types": "./dist/entrypoints/storage.d.ts",
+      "default": "./dist/entrypoints/storage.js"
+    },
+    "./session": {
+      "types": "./dist/streaming-core/session.d.ts",
+      "default": "./dist/streaming-core/session.js"
+    },
+    "./socket": {
+      "types": "./dist/streaming-core/socket.d.ts",
+      "default": "./dist/streaming-core/socket.js"
+    },
+    "./socket-acks": {
+      "types": "./dist/streaming-core/socket-acks.d.ts",
+      "default": "./dist/streaming-core/socket-acks.js"
+    },
+    "./stream-manager": {
+      "types": "./dist/streaming-core/stream-manager.d.ts",
+      "default": "./dist/streaming-core/stream-manager.js"
+    },
+    "./streams": {
+      "types": "./dist/chat/streams.d.ts",
+      "default": "./dist/chat/streams.js"
+    },
+    "./streaming": {
+      "types": "./dist/entrypoints/streaming.d.ts",
+      "default": "./dist/entrypoints/streaming.js"
+    },
+    "./structured": {
+      "types": "./dist/chat/structured.d.ts",
+      "default": "./dist/chat/structured.js"
+    },
+    "./sub-agent": {
+      "types": "./dist/chat/sub-agent.d.ts",
+      "default": "./dist/chat/sub-agent.js"
+    },
+    "./timeline": {
+      "types": "./dist/chat/timeline.d.ts",
+      "default": "./dist/chat/timeline.js"
+    },
+    "./inline-html": {
+      "types": "./dist/chat/inline-html.d.ts",
+      "default": "./dist/chat/inline-html.js"
+    },
+    "./tool-labels": {
+      "types": "./dist/chat/tool-labels.d.ts",
+      "default": "./dist/chat/tool-labels.js"
+    },
+    "./toolchain": {
+      "types": "./dist/node-runtime/toolchain/index.d.ts",
+      "default": "./dist/node-runtime/toolchain/index.js"
+    },
+    "./tabs": {
+      "types": "./dist/chat/tabs.d.ts",
+      "default": "./dist/chat/tabs.js"
+    },
+    "./tools": {
+      "types": "./dist/composer/tools.d.ts",
+      "default": "./dist/composer/tools.js"
+    },
+    "./transcript": {
+      "types": "./dist/chat/transcript.d.ts",
+      "default": "./dist/chat/transcript.js"
+    },
+    "./types": {
+      "types": "./dist/core/types.d.ts",
+      "default": "./dist/core/types.js"
+    },
+    "./wire": {
+      "types": "./dist/wire/index.d.ts",
+      "default": "./dist/wire/index.js"
+    },
+    "./view-state": {
+      "types": "./dist/state/view-state.d.ts",
+      "default": "./dist/state/view-state.js"
+    },
+    "./facades": {
+      "types": "./dist/facades/index.d.ts",
+      "default": "./dist/facades/index.js"
+    },
+    "./git": {
+      "types": "./dist/workspace/git.d.ts",
+      "default": "./dist/workspace/git.js"
+    },
+    "./handoff": {
+      "types": "./dist/workspace/handoff.d.ts",
+      "default": "./dist/workspace/handoff.js"
+    },
+    "./filesystem": {
+      "types": "./dist/workspace/filesystem.d.ts",
+      "default": "./dist/workspace/filesystem.js"
+    },
+    "./workspace-context": {
+      "types": "./dist/workspace/workspace-context.d.ts",
+      "default": "./dist/workspace/workspace-context.js"
+    },
+    "./workspace-session": {
+      "types": "./dist/workspace/workspace-session.d.ts",
+      "default": "./dist/workspace/workspace-session.js"
+    },
+    "./http": {
+      "types": "./dist/core/http.d.ts",
+      "default": "./dist/core/http.js"
+    },
+    "./image-upload": {
+      "types": "./dist/image-upload/index.d.ts",
+      "default": "./dist/image-upload/index.js"
+    },
+    "./image-upload/react": {
+      "types": "./dist/image-upload/react.d.ts",
+      "default": "./dist/image-upload/react.js"
+    }
+  },
+  "files": [
+    "README.md",
+    "dist",
+    "prereqs.lock.json",
+    "runtime-bin/manifest.json",
+    "scripts/runtime-bootstrap",
+    "variant.json"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm run clean && tsc -p tsconfig.json",
+    "generate:runtime-types": "cd ../../apps/runtime && uv run --extra typegen zod-local-runtime-types",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --import tsx --test tests/*/*.test.ts",
+    "prepack": "pnpm run build",
+    "pack:dry-run": "pnpm pack --dry-run"
+  },
+  "dependencies": {
+    "cmd-shim": "^8.0.0",
+    "execa": "^5.1.1",
+    "extract-zip": "^2.0.1",
+    "ky": "catalog:",
+    "semver": "^7.7.4",
+    "socket.io-client": "^4.8.0",
+    "tar": "^7.5.16",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "5.95.2",
+    "@uppy/aws-s3": "^5.1.0",
+    "@uppy/core": "^5.2.0",
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-query": {
+      "optional": true
+    },
+    "@uppy/aws-s3": {
+      "optional": true
+    },
+    "@uppy/core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "5.95.2",
+    "@types/node": "^24.5.0",
+    "@types/react": "catalog:",
+    "@uppy/aws-s3": "^5.1.0",
+    "@uppy/core": "^5.2.0",
+    "react": "catalog:",
+    "socket.io": "^4.8.3",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

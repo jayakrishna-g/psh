@@ -1,0 +1,12 @@
+category: history
+description: >
+  A prior assistant turn was interrupted (its partial response persisted as
+  history). The follow-up turn's LLM still sees that interrupted response.
+  (The live stop mechanism itself is covered by tests/integration/test_stop_resume.py.)
+message: "second question"
+model:
+  - text: "second answer"
+expect:
+  llm_user_prompts: ["first question", "second question"]
+  llm_assistant_contains: ["the assistant was interrupted right here"]
+  state: IDLE

@@ -1,0 +1,11 @@
+{
+  "name": "zod-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workspace wrapper for the desktop copy of the Python zod-sdk (a uv project). Python dependencies live in pyproject.toml and uv.lock.",
+  "scripts": {
+    "sync": "uv sync --extra dev",
+    "test:py": "uv run --extra dev pytest -q tests",
+    "lint:py": "uv run --extra dev ruff check zod_sdk"
+  }
+}
