@@ -73,7 +73,7 @@ def _continue_prompt(record: GoalRecord, reason: str) -> str:
         # legible while it happens instead of only once it stops. Beta
         # feedback asked for exactly this, comparing it with harnesses that
         # keep a visible checklist.
-        "Keep your todo list current as you go: one item per step, marked "
+        "If you have a todo list, keep your todo list current as you go: one item per step, marked "
         "done as you finish it, so progress is visible without being asked "
         "for.\n"
         # And say what the wait is for. "Polling every minute for up to 40"

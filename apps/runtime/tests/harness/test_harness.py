@@ -14,8 +14,6 @@ import pytest
 from local_runtime.chat.stream.stream import ChatStream, TurnOutcome
 from local_runtime.chat.stream.turn_context import bind_turn_stream, reset_turn_stream
 from local_runtime.harness.capabilities.registry import get_harness_capability
-from local_runtime.harness.capabilities.todo.provider import TodoCapabilityContext
-from local_runtime.harness.capabilities.todo.storage import ChatTodoStorage
 from local_runtime.harness.context_tokens import count_runtime_context_tokens
 from local_runtime.harness.deps import HarnessDeps
 from local_runtime.harness.execute_policy import normalize_workspace_root
@@ -48,6 +46,7 @@ from pydantic_ai.tools import RunContext
 from pydantic_ai.toolsets import FilteredToolset, FunctionToolset
 from pydantic_ai.usage import RunUsage
 from pydantic_ai_summarization import ContextManagerCapability
+from tests.builtin_plugins import builtin_snapshot
 
 
 def _decode_base64_header(value: str) -> str:
@@ -60,7 +59,7 @@ def _make_agent(mode: str, tmp_path: Path):
     deps = HarnessDeps(backend=backend)
     capabilities, _permissions = build_capabilities(
         mode,
-        todo_context=TodoCapabilityContext(storage=ChatTodoStorage()),
+        plugins=builtin_snapshot(),
     )
     agent = Agent(
         TestModel(),
@@ -89,7 +88,7 @@ def test_resolve_mode_accepts_known_values() -> None:
 
 
 def test_build_capabilities_includes_core_and_web() -> None:
-    caps, _ = build_capabilities("edit")
+    caps, _ = build_capabilities("edit", plugins=builtin_snapshot())
     names = {type(c).__name__ for c in caps}
     assert names == {
         "HarnessConsoleCapability",
@@ -108,9 +107,8 @@ def test_build_capabilities_includes_core_and_web() -> None:
 
 
 def test_core_capability_providers_are_registered() -> None:
-    assert get_harness_capability("todo").name == "todo"
     assert get_harness_capability("memory").name == "memory"
-    assert get_harness_capability("plan").name == "plan"
+    assert get_harness_capability("web").name == "web"
 
 
 def test_runtime_default_mcp_registry_serializes_metadata() -> None:
@@ -370,7 +368,7 @@ def test_hidden_desktop_mcp_cancel_url_and_context_headers() -> None:
 
 def test_web_fetch_and_search_in_every_mode() -> None:
     for mode in ("edit", "plan", "dangerous-edit"):
-        caps, _ = build_capabilities(mode)
+        caps, _ = build_capabilities(mode, plugins=builtin_snapshot())
         names = {type(c).__name__ for c in caps}
         assert "RuntimeWebFetchCapability" in names, f"web_fetch missing in {mode}"
         assert "WebSearch" in names, f"WebSearch missing in {mode}"
@@ -632,7 +630,7 @@ async def _observed_tool_names(mode: str, tmp_path: Path) -> set[str]:
     deps = HarnessDeps(backend=backend)
     # Drop WebSearch — ``TestModel`` rejects builtin tools, and it is not the
     # subject of these mode-gating tests.
-    raw_caps, _ = build_capabilities(mode)
+    raw_caps, _ = build_capabilities(mode, plugins=builtin_snapshot())
     capabilities = [
         c
         for c in raw_caps

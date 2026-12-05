@@ -25,6 +25,7 @@ from local_runtime.harness.capabilities.builder import (
 )
 from local_runtime.persistence.artifact.artifact_store import ArtifactStore
 from pydantic_ai import ModelRetry
+from tests.builtin_plugins import builtin_snapshot
 
 
 def _tools(tmp_path: Path, workspace_id: str = "ws_1") -> tuple[dict, ArtifactStore]:
@@ -143,7 +144,7 @@ def test_auto_mode_treats_create_artifact_as_an_in_project_write(tmp_path: Path)
 
 def _capability_names(mode: str, **context: Any) -> list[str]:
     result = (
-        HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, **context))
+        HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, plugins=builtin_snapshot(), **context))
         .add_standard_stack()
         .build()
     )

@@ -11,9 +11,9 @@ from local_runtime.harness.capabilities.core.compaction_context import (
     collect_compaction_context,
 )
 from local_runtime.harness.capabilities.todo.capability import RuntimeTodoCapability
-from local_runtime.harness.capabilities.todo.provider import TodoCapabilityContext
 from local_runtime.harness.capabilities.todo.storage import ChatTodoStorage
 from local_runtime.harness.factory import build_capabilities
+from local_runtime.plugins.capability import offers_tool
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
     ModelMessage,
@@ -25,6 +25,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai_todo import Todo
+from tests.builtin_plugins import builtin_snapshot
 
 
 class _bind_emit:
@@ -216,17 +217,29 @@ async def test_chat_todo_storage_preserves_concurrent_updates_from_two_instances
     assert final == {"a": "completed", "b": "in_progress"}
 
 
-def test_build_capabilities_wires_chat_todo_storage() -> None:
-    storage = ChatTodoStorage()
+async def test_the_plugin_binds_the_list_to_the_agents_chat() -> None:
+    chat_service = FakeChatService()
+    todo = Todo(id="a", content="A", status="pending", active_form="Doing A")
+    chat_service.extra = {"todos": [todo.model_dump()]}
     caps, _ = build_capabilities(
         "edit",
-        todo_context=TodoCapabilityContext(storage=storage),
+        chat_id="chat-1",
+        user_id="user-1",
+        chat=SimpleNamespace(chat_id="chat-1", extra=dict(chat_service.extra)),
+        plugins=builtin_snapshot(chat_service),
     )
-    todo_capability = next(
-        c for c in caps if type(c).__name__ == "RuntimeTodoCapability"
-    )
-    assert todo_capability.storage is storage
-    assert todo_capability.async_storage is storage
+    [capability] = [c for c in caps if isinstance(c, RuntimeTodoCapability)]
+
+    await capability.async_storage.update_todo("a", status="completed")
+
+    assert [todo["status"] for todo in chat_service.extra["todos"]] == ["completed"]
+
+
+def test_without_the_plugin_there_are_no_todo_tools() -> None:
+    caps, _ = build_capabilities("edit")
+    assert not offers_tool(caps, "write_todos")
+    caps, _ = build_capabilities("edit", plugins=builtin_snapshot())
+    assert offers_tool(caps, "write_todos")
 
 
 @pytest.mark.asyncio

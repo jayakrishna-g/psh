@@ -296,6 +296,22 @@ async def test_a_changed_input_rebuilds_without_any_invalidate_call(
 
 
 @pytest.mark.asyncio
+async def test_a_plugin_added_to_the_config_rebuilds_once(tmp_path: Path) -> None:
+    from local_runtime.plugins.manager import PluginManager
+
+    agent, _ = await _built_agent(tmp_path, _FakeWorkspace({}))
+    agent._runtime_builder._plugins = PluginManager(tmp_path, discover=lambda: [])
+    agent._built_inputs = await agent._runtime_builder.read_inputs(workspace=agent.workspace)
+    assert not await _turn_rebuilds(agent)
+
+    (tmp_path / "config.toml").write_text('[plugins]\ncapabilities = ["Thinking"]')
+
+    assert await _turn_rebuilds(agent)
+    agent._built_inputs = await agent._runtime_builder.read_inputs(workspace=agent.workspace)
+    assert not await _turn_rebuilds(agent)
+
+
+@pytest.mark.asyncio
 async def test_a_bound_plan_edited_in_place_rebuilds(tmp_path: Path) -> None:
     # Same slug, new text: the prompt carries the text, so the text is what's compared.
     agent, stored = await _built_agent(tmp_path, _FakeWorkspace({}))

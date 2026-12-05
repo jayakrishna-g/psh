@@ -37,6 +37,7 @@ from local_runtime.scratchpad.service import ScratchpadService
 from pydantic_ai import Agent, DeferredToolRequests
 from pydantic_ai.messages import ModelRequest
 
+from tests.builtin_plugins import builtin_snapshot
 from tests.integration.conftest import SeededStore
 from tests.integration.llm_mock import ScriptedLLM, text_step, tool_step
 
@@ -103,6 +104,7 @@ def _build_turn_agent(
         scratchpad_service=scratchpad,
         subagent_model=subagent_model,
         supports_image_input=supports_image_input,
+        plugins=builtin_snapshot(),
     )
     backend = build_backend(workspace_root, scratchpad=scratchpad_scope)
     real_agent = Agent(

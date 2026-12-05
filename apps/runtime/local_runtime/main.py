@@ -69,9 +69,6 @@ from local_runtime.git.http_router import catalog_router as git_catalog_router
 from local_runtime.git.http_router import router as git_router
 from local_runtime.handoff.http_router import router as handoff_router
 from local_runtime.harness.capabilities.artifact.router import router as artifacts_router
-from local_runtime.harness.capabilities.memory.router import router as memory_router
-from local_runtime.harness.capabilities.plan.router import router as plans_router
-from local_runtime.harness.capabilities.todo.router import router as todo_router
 from local_runtime.llm.http_router import router as llm_router
 from local_runtime.manager.context import is_manager_chat_id
 from local_runtime.manager.events import (
@@ -102,6 +99,8 @@ from local_runtime.persistence.sql.stream_session_store import (
     CachedStreamSessionStore,
     SqliteStreamSessionStore,
 )
+from local_runtime.plugins.api import CHATS
+from local_runtime.plugins.http_router import router as plugins_router
 from local_runtime.profile.http_router import router as profile_router
 from local_runtime.prompts.http_router import router as prompts_router
 from local_runtime.runtime.http_router import activity_router
@@ -396,6 +395,9 @@ def create_runtime_app(
             start_runtime_turn=sio_server.start_runtime_turn,
         )
         resources.push_async_callback(manager.close_all)
+        await manager.plugins.start(
+            resources, _app, dependencies=auth_deps, services={CHATS: manager.chat_service}
+        )
         await resources.enter_async_context(acp_tools.running())
         manager.harnesses.tool_bridge = acp_tools
         await manager.bots.initialize()
@@ -819,9 +821,6 @@ def create_runtime_app(
     fastapi_app.include_router(all_chats_router, dependencies=auth_deps)
     fastapi_app.include_router(chat_recovery_router, dependencies=auth_deps)
     fastapi_app.include_router(customization_router, dependencies=auth_deps)
-    fastapi_app.include_router(memory_router, dependencies=auth_deps)
-    fastapi_app.include_router(todo_router, dependencies=auth_deps)
-    fastapi_app.include_router(plans_router, dependencies=auth_deps)
     fastapi_app.include_router(artifacts_router, dependencies=auth_deps)
     fastapi_app.include_router(workspaces_router, dependencies=auth_deps)
     fastapi_app.include_router(filesystem_router, dependencies=auth_deps)
@@ -832,6 +831,7 @@ def create_runtime_app(
     fastapi_app.include_router(manager_thread_router, dependencies=auth_deps)
     fastapi_app.include_router(scratchpad_router, dependencies=auth_deps)
     fastapi_app.include_router(mr_hub_router, dependencies=auth_deps)
+    fastapi_app.include_router(plugins_router, dependencies=auth_deps)
 
     # Install CORS after runtime-specific middleware so it stays outermost.
     # The desktop dev renderer runs on Vite (localhost:5173) while the runtime

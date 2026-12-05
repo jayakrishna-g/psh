@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -33,12 +33,9 @@ from local_runtime.harness.capabilities.core.capability import (
 )
 from local_runtime.harness.capabilities.core.events import emit_context_usage_nowait
 from local_runtime.harness.capabilities.image import ImageCapability, ImageModelFactory
-from local_runtime.harness.capabilities.inline_html import InlineHtmlCapability
-from local_runtime.harness.capabilities.memory.provider import MemoryCapabilityContext
 from local_runtime.harness.capabilities.personalization import (
     PersonalizationCapability,
 )
-from local_runtime.harness.capabilities.plan.provider import PlanCapabilityContext
 from local_runtime.harness.capabilities.registry import get_harness_capability
 from local_runtime.harness.capabilities.runtime_mcp.capability import (
     RuntimeDefaultMCPCapability,
@@ -61,9 +58,6 @@ from local_runtime.harness.capabilities.subagent.provider import (
     workspace_root_toolset,
 )
 from local_runtime.harness.capabilities.time import TimeCapability
-from local_runtime.harness.capabilities.todo.provider import TodoCapabilityContext
-from local_runtime.harness.capabilities.transcript import TranscriptCapability
-from local_runtime.harness.capabilities.web.provider import WebCapabilityContext
 from local_runtime.harness.context_manager import DurableContextManagerCapability
 from local_runtime.harness.context_tokens import count_runtime_context_tokens
 from local_runtime.harness.modes import HarnessMode, ModeProfile, resolve_profile
@@ -74,6 +68,14 @@ from local_runtime.persistence.artifact.artifact_store import ArtifactStore
 from local_runtime.persistence.chat.chat_metadata import ChatMetadataFileStore as ChatMetaStore
 from local_runtime.persistence.chat.chat_plans import ChatPlanFileStore as PlanStore
 from local_runtime.persistence.chat.message_store import MessageStore
+from local_runtime.plugins.api import AgentInfo
+from local_runtime.plugins.builtin import BEFORE_ARTIFACTS
+from local_runtime.plugins.capability import (
+    PluginCapability,
+    ToolNames,
+    reserve_tool_names,
+)
+from local_runtime.plugins.manager import PluginSnapshot
 from local_runtime.scratchpad.service import ScratchpadService
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.models import Model
@@ -123,7 +125,9 @@ class CapabilityBuildContext:
     desktop_mcp: list[tuple[str, Any, str | None]] | None = None
     enabled_runtime_default_mcp_server_ids: set[str] | None = None
 
-    todo_context: TodoCapabilityContext | None = None
+    user_id: str | None = None
+    # The chat's record, for the plugins that keep state in it.
+    chat: Any = None
     scratchpad_service: ScratchpadService | None = None
     # Auto mode: a review model stands in for the user on approvals it judges
     # routine. Off unless the user turned it on for this run.
@@ -137,6 +141,13 @@ class CapabilityBuildContext:
     # into the workspace.
     incognito: bool = False
     bot_interactions: BotInteractions | None = None
+    # Built-in and installed plugins (local_runtime/plugins); None loads none.
+    plugins: PluginSnapshot | None = None
+
+    @property
+    def can_see_images(self) -> bool:
+        """Whether the model can look at an image, itself or through ``ask_image``."""
+        return self.supports_image_input or self.image_model_factory is not None
 
 
 @dataclass(frozen=True)
@@ -239,67 +250,31 @@ class HarnessCapabilityBuilder:
             incognito=self.context.incognito,
         )
 
-    def add_todo(self) -> HarnessCapabilityBuilder:
-        self.capabilities.extend(
-            get_harness_capability("todo").build(
-                self.context.todo_context or TodoCapabilityContext()
+    def add_builtin_plugins(
+        self, *, only: Collection[str] | None = None, skip: Collection[str] = ()
+    ) -> HarnessCapabilityBuilder:
+        if self.context.plugins is not None:
+            self.capabilities.extend(
+                self.context.plugins.builtin_capabilities(self._agent_info(), only=only, skip=skip)
             )
-        )
         return self
+
+    def _agent_info(self) -> AgentInfo:
+        return AgentInfo(
+            chat_id=self.context.chat_id,
+            workspace_id=self.context.workspace_id,
+            workspace_root=self.context.workspace_root,
+            mode=self.profile.name,
+            incognito=self.context.incognito,
+            user_id=self.context.user_id,
+            chat=self.context.chat,
+            runtime=self.context,
+        )
 
     def add_scratchpad(self) -> HarnessCapabilityBuilder:
         if self.context.scratchpad_service is None:
             return self
         self.capabilities.append(ScratchpadCapability())
-        return self
-
-    def add_time(self) -> HarnessCapabilityBuilder:
-        # A read-only current_time tool for every agent.
-        self.capabilities.append(TimeCapability(user_timezone=self.context.user_timezone))
-        return self
-
-    def add_transcript(self) -> HarnessCapabilityBuilder:
-        message_store, workspace_id, chat_id = (
-            self.context.message_store, self.context.workspace_id, self.context.chat_id,
-        )
-        if message_store is None or workspace_id is None or chat_id is None:
-            return self
-
-        async def segments() -> list[Path]:
-            return await message_store.transcript_files(workspace_id=workspace_id, chat_id=chat_id)
-
-        self.capabilities.append(TranscriptCapability(segments=segments))
-        return self
-
-    def add_web(self) -> HarnessCapabilityBuilder:
-        self.capabilities.extend(get_harness_capability("web").build(WebCapabilityContext()))
-        return self
-
-    def add_memory(self) -> HarnessCapabilityBuilder:
-        self.capabilities.extend(
-            get_harness_capability("memory").build(
-                MemoryCapabilityContext(
-                    repository=self.context.memory_repository,
-                    store=self.context.memory_store,
-                    writable=not self.profile.hide_mutating_tools,
-                )
-            )
-        )
-        return self
-
-    def add_plan(self) -> HarnessCapabilityBuilder:
-        self.capabilities.extend(
-            get_harness_capability("plan").build(
-                PlanCapabilityContext(
-                    workspace_id=self.context.workspace_id,
-                    chat_id=self.context.chat_id,
-                    plan_store=self.context.plan_store,
-                    meta_store=self.context.meta_store,
-                    message_store=self.context.message_store,
-                    expose_writer=self.profile.expose_plan_writer,
-                )
-            )
-        )
         return self
 
     def add_artifacts(self) -> HarnessCapabilityBuilder:
@@ -334,29 +309,8 @@ class HarnessCapabilityBuilder:
         )
         return self
 
-    def add_inline_html(self) -> HarnessCapabilityBuilder:
-        # Inline pages are drawn by the desktop app inside the chat, so they
-        # are offered in a chat with the desktop attached. They write nothing
-        # and live in the chat's history, so plan mode and incognito keep them.
-        context = self.context
-        desktop = next(iter(context.desktop_mcp or []), None)
-        if context.chat_id is None or desktop is None:
-            return self
-        self.capabilities.append(
-            InlineHtmlCapability(
-                renderer=DesktopArtifactRenderer(desktop[1]),
-                can_see_images=self._can_see_images(),
-            )
-        )
-        return self
-
     def _can_see_images(self) -> bool:
-        """Whether the model can look at an image, itself or through ``ask_image``."""
-        return self.context.supports_image_input or self.context.image_model_factory is not None
-
-    def add_personalization(self) -> HarnessCapabilityBuilder:
-        self.capabilities.append(PersonalizationCapability())
-        return self
+        return self.context.can_see_images
 
     def add_usage_and_retry(self) -> HarnessCapabilityBuilder:
         self.capabilities.extend(
@@ -421,8 +375,8 @@ class HarnessCapabilityBuilder:
         if self.context.subagent_model is None:
             return self
 
-        # Sub-agents get the read-only current_time tool (added by add_time
-        # earlier in the stack); it degrades to absent if missing.
+        # Sub-agents get the read-only current_time tool (from the built-in
+        # time plugin); they go without it when that plugin is off.
         time_cap = next(
             (c for c in self.capabilities if isinstance(c, TimeCapability)),
             None,
@@ -470,6 +424,9 @@ class HarnessCapabilityBuilder:
                 subagents=[
                     build_general_purpose_subagent(
                         subagent_model=self.context.subagent_model,
+                        personalization=any(
+                            isinstance(c, PersonalizationCapability) for c in self.capabilities
+                        ),
                         context_window=self.context.context_window,
                         compact_threshold=self.context.compact_threshold,
                         supports_image_input=self.context.supports_image_input,
@@ -529,6 +486,19 @@ class HarnessCapabilityBuilder:
             ))
         return self
 
+    def add_plugins(self) -> HarnessCapabilityBuilder:
+        """The user's plugins. Main agent only: subagents do not get them."""
+        if self.context.plugins is None:
+            return self
+        self.capabilities.extend(
+            self.context.plugins.capabilities(
+                self._agent_info(),
+                reviewer=self._console_auto_reviewer(),
+                names=ToolNames(),
+            )
+        )
+        return self
+
     def add_tool_error_shield(self) -> HarnessCapabilityBuilder:
         self.capabilities.append(ToolErrorShield())
         return self
@@ -546,25 +516,24 @@ class HarnessCapabilityBuilder:
         return (
             self.add_console()
             .add_scratchpad()
-            .add_time()
-            .add_todo()
-            .add_web()
-            .add_memory()
-            .add_plan()
+            .add_builtin_plugins(only=BEFORE_ARTIFACTS)
             .add_artifacts()
-            .add_inline_html()
-            .add_transcript()
-            .add_personalization()
+            .add_builtin_plugins(skip=BEFORE_ARTIFACTS)
             .add_usage_and_retry()
             .add_runtime_default_mcp()
             .add_bots()
             .add_hidden_desktop_mcp()
             .add_subagents()
+            .add_plugins()
             .add_tool_error_shield()
             .add_image()
         )
 
     def build(self) -> CapabilityBuildResult:
+        if self.context.plugins is not None:
+            for capability in self.capabilities:
+                if not isinstance(capability, PluginCapability):
+                    reserve_tool_names(self.capabilities, capability.get_toolset())
         return CapabilityBuildResult(
             capabilities=list(self.capabilities),
             permissions=self.permissions,

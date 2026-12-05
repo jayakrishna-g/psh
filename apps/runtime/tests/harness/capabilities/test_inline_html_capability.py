@@ -29,6 +29,7 @@ from local_runtime.harness.capabilities.inline_html import (
 from local_runtime.persistence.artifact.artifact_store import ArtifactStore
 from pydantic_ai import ModelRetry
 from pydantic_ai.messages import BinaryContent
+from tests.builtin_plugins import builtin_snapshot
 
 BINDINGS_CHAT = Path(__file__).resolve().parents[5] / "packages" / "runtime-bindings" / "src" / "chat"
 BINDINGS_THEME = BINDINGS_CHAT / "inline-html.ts"
@@ -42,7 +43,7 @@ CHART = """<!doctype html>
 
 def _names(mode: str = "edit", **kwargs: Any) -> list[str]:
     result = (
-        HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, **kwargs))
+        HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, plugins=builtin_snapshot(), **kwargs))
         .add_standard_stack()
         .build()
     )
@@ -215,7 +216,9 @@ def test_preview_is_offered_only_with_a_renderer() -> None:
 
 def test_desktop_chats_preview_through_the_desktop(tmp_path: Path) -> None:
     result = (
-        HarnessCapabilityBuilder(CapabilityBuildContext(mode="plan", **_desktop_chat(tmp_path)))
+        HarnessCapabilityBuilder(
+            CapabilityBuildContext(mode="plan", plugins=builtin_snapshot(), **_desktop_chat(tmp_path))
+        )
         .add_standard_stack()
         .build()
     )

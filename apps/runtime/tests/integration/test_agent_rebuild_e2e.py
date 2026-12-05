@@ -20,6 +20,7 @@ import os
 import sys
 import textwrap
 import time
+from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,6 +38,7 @@ from local_runtime.llm.schemas import (
     LlmProviderCreateRequest,
     LlmProviderUpdateRequest,
 )
+from local_runtime.plugins.api import CHATS
 from local_runtime.schemas.chat import ChatUpdateRequest
 from local_runtime.schemas.common import ComposerPreferences
 from local_runtime.workspace.watch import ConfigChangeKind
@@ -84,6 +86,7 @@ class _Rig:
     # rebuilding the agent is the point — so its behaviour is steered through
     # this state rather than by swapping the model between turns.
     call_tool_on: str | None = None  # prompt on which the model calls probe_ping
+    todos_on: str | None = None  # prompt on which the model calls write_todos
     hold: asyncio.Event | None = None  # a turn parks here until it is set
     entered: asyncio.Event = field(default_factory=asyncio.Event)
 
@@ -166,6 +169,9 @@ async def rig(
         )
         if probe and prompt == rig.call_tool_on and not returned:
             yield {0: DeltaToolCall(name=probe, json_args="{}")}
+        elif prompt == rig.todos_on and not returned:
+            todo = {"content": "Ship it", "status": "pending", "active_form": "Shipping it"}
+            yield {0: DeltaToolCall(name="write_todos", json_args=json.dumps({"todos": [todo]}))}
         else:
             yield f"answer to {prompt}"
 
@@ -337,6 +343,117 @@ async def test_a_new_active_plan_rebuilds(rig: _Rig, seeded: SeededStore) -> Non
 
     assert len(rig.builds) == 3
     assert "2. Add tests." in rig.seen[2].instructions
+
+
+_PLUGIN_MODULE = """
+from dataclasses import dataclass
+from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.toolsets import FunctionToolset
+
+@dataclass
+class Probe(AbstractCapability):
+    tool: str = "probe_ping"
+
+    def get_instructions(self):
+        return "PLUGIN INSTRUCTIONS"
+
+    def get_toolset(self):
+        async def ping() -> str:
+            return "pong from the plugin"
+        toolset = FunctionToolset()
+        toolset.add_function(ping, name=self.tool)
+        return toolset
+
+@dataclass
+class Clash(Probe):
+    def __post_init__(self):
+        self.id = "clash"
+"""
+
+
+async def test_a_plugin_added_mid_chat_reaches_the_model_and_runs(
+    rig: _Rig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "e2e_probe_plugin.py").write_text(_PLUGIN_MODULE)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    config = rig.manager.settings.resolved_data_dir / "config.toml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    (rig.workspace_root / "AGENTS.md").write_text("Always use pnpm.")
+    await rig.turn("before")
+
+    config.write_text('[plugins]\ncapabilities = ["e2e_probe_plugin:Probe"]')
+    rig.call_tool_on = "ping please"
+    events = await rig.turn("ping please")
+
+    assert len(rig.builds) == 2
+    assert "pong from the plugin" in json.dumps(events, default=str)
+    assert rig.seen[-1].tools - rig.seen[0].tools == {"probe_ping"}
+    # Shared by every chat, so it comes before the per-chat tail (prompt cache).
+    instructions = rig.seen[-1].instructions
+    assert instructions.index("PLUGIN INSTRUCTIONS") < instructions.index("Always use pnpm.")
+
+    await rig.turn("again")
+    assert len(rig.builds) == 2
+
+    config.unlink()
+    await rig.turn("removed")
+    assert len(rig.builds) == 3
+    assert rig.seen[-1].tools == rig.seen[0].tools
+
+
+async def _start_plugins(rig: _Rig, resources: AsyncExitStack) -> None:
+    await rig.manager.plugins.start(resources, services={CHATS: rig.manager.chat_service})
+
+
+async def test_the_todo_plugin_saves_the_list_to_the_chat(rig: _Rig) -> None:
+    async with AsyncExitStack() as resources:
+        await _start_plugins(rig, resources)
+        rig.todos_on = "plan it"
+        events = await rig.turn("plan it")
+
+        assert "todo_state" in [event["type"] for event in events]
+        chat = await rig.manager.store.get_chat_by_id(CHAT)
+        assert [todo["content"] for todo in chat.extra["todos"]] == ["Ship it"]
+        assert "then the todo list" in rig.seen[-1].instructions
+
+
+async def test_a_chat_without_the_todo_plugin_is_not_told_about_a_list(rig: _Rig) -> None:
+    config = rig.manager.settings.resolved_data_dir / "config.toml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text('[plugins]\ndisabled = ["todo"]')
+    async with AsyncExitStack() as resources:
+        await _start_plugins(rig, resources)
+        await rig.turn("hi")
+
+    assert "write_todos" not in rig.seen[-1].tools
+    assert "todo list" not in rig.seen[-1].instructions
+
+
+async def test_broken_and_clashing_plugins_leave_the_chat_working(
+    rig: _Rig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "e2e_probe_plugin.py").write_text(_PLUGIN_MODULE)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    config = rig.manager.settings.resolved_data_dir / "config.toml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    resources = AsyncExitStack()
+    await _start_plugins(rig, resources)
+    await rig.turn("before")
+
+    config.write_text(
+        "[plugins]\ncapabilities = ["
+        '"no_such_package:Thing", "pydantic_ai_todo:TodoCapability",'
+        '{ spec = "e2e_probe_plugin:Clash", options = { tool = "one" } },'
+        '{ spec = "e2e_probe_plugin:Clash", options = { tool = "two" } }]'
+    )
+    await rig.turn("after")
+
+    assert rig.seen[-1].tools - rig.seen[0].tools == {"one"}
+    problems = rig.manager.plugins.status()["problems"]
+    assert set(problems) == {
+        "no_such_package:Thing", "pydantic_ai_todo:TodoCapability", "e2e_probe_plugin:Clash",
+    }
+    await resources.aclose()
 
 
 # ── a real MCP server, killed and healed ─────────────────────────────────────

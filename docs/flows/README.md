@@ -9,3 +9,4 @@
   runtime, CLI and VS Code artifacts.
 - `goal-mode.md` - goal mode.
 - `hooks.md` - runtime hooks.
+- `plugins.md` - plugins: capabilities from config and pip packages.

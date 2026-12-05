@@ -18,6 +18,7 @@ from local_runtime.persistence.chat.message_store import MessageStore
 from local_runtime.persistence.chat.request_recovery import RecoveryStore
 from local_runtime.persistence.sql.chat_store import SqliteChatStore
 from local_runtime.persistence.sql.workspace_store import WorkspaceStore
+from local_runtime.plugins.manager import PluginManager
 from local_runtime.scratchpad.service import ScratchpadService
 from local_runtime.settings import RuntimeSettings, get_settings
 
@@ -59,6 +60,7 @@ class ChatServices:
     bot_interactions: BotInteractions | None = None
     # SDK sessions can't answer approval requests.
     non_interactive: bool = False
+    plugins: PluginManager | None = None
     recovery_store: RecoveryStore | None = None
     # Identifies this runtime process as the owner of the model requests it
     # checkpoints; ``None`` gives each agent its own.

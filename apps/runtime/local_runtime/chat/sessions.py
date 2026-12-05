@@ -110,6 +110,7 @@ from local_runtime.persistence.chat.request_recovery import (
 )
 from local_runtime.persistence.sql.chat_store import SqliteChatStore
 from local_runtime.persistence.sql.workspace_store import WorkspaceStore
+from local_runtime.plugins.manager import PluginManager
 from local_runtime.runtime.periodic import PeriodicTask
 from local_runtime.scratchpad.contracts import ScratchpadConversationSnapshot
 from local_runtime.scratchpad.conversation_snapshot import render_conversation_snapshot
@@ -243,6 +244,8 @@ class SessionManager:
 
         self.harnesses = HarnessRegistry(settings.acp_harnesses, data_dir=settings.resolved_data_dir)
         self.global_mcp = global_mcp
+        # Inert until the app starts it (main.py).
+        self.plugins = PluginManager(settings.resolved_data_dir)
         self.db = db
         self.session_factory = session_factory
         self._workspace_lifecycle_locks: dict[str, asyncio.Lock] = {}
@@ -1798,6 +1801,7 @@ class SessionManager:
             lifecycle_snapshot_reader=self._lifecycle_snapshot_reader,
             defaults_mcp=(self.global_mcp.defaults if self.global_mcp is not None else None),
             scratchpad=self.scratchpad,
+            plugins=self.plugins,
             **chat_resources,
         )
 

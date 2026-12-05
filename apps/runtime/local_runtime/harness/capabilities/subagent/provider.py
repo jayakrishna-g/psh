@@ -340,15 +340,20 @@ def build_general_purpose_subagent(
     compact_threshold: float,
     supports_image_input: bool = False,
     image_model_factory: ImageModelFactory | None = None,
+    personalization: bool = True,
 ) -> SubAgentConfig:
-    """Mirror the package default general-purpose config with tracing hooks."""
+    """Mirror the package default general-purpose config with tracing hooks.
+
+    ``personalization``: apply the user's tone and custom instructions, as the
+    main agent does while the personalization plugin is on.
+    """
 
     # Subagents inherit the already-filtered run scope through HarnessDeps, so
     # they can see the permitted projection. No service is supplied here:
     # restricted child runs never receive the publication tool.
     capabilities: list[AbstractCapability[Any]] = [
         ScratchpadCapability(),
-        PersonalizationCapability(),
+        *([PersonalizationCapability()] if personalization else []),
         SubAgentInternalsCapability(),
         ToolRetryFloorCapability(),
         ToolErrorShield(),

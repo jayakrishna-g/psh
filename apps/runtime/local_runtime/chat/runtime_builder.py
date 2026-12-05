@@ -32,7 +32,6 @@ from local_runtime.customization.context_compaction import (
 )
 from local_runtime.handoff.chat_bundle import handoff_prompt_section
 from local_runtime.harness.auto_review import guard_external_toolset
-from local_runtime.harness.capabilities.todo.provider import TodoCapabilityContext
 from local_runtime.harness.deps import HarnessDeps
 from local_runtime.harness.factory import build_backend, build_capabilities, resolve_mode
 from local_runtime.harness.hooks import HooksCapability, load_hooks
@@ -47,6 +46,8 @@ from local_runtime.persistence.artifact.artifact_store import ArtifactStore
 from local_runtime.persistence.chat.chat_plans import ChatPlanFileStore as PlanStore
 from local_runtime.persistence.files.file_layout import global_memory_dir
 from local_runtime.persistence.sql.models import ChatModel
+from local_runtime.plugins.capability import drop_unusable, offers_tool, reserve_tool_names
+from local_runtime.plugins.manager import PluginSnapshot
 from local_runtime.prompts.system_prompt import (
     ChatContextLast,
     SystemPromptParts,
@@ -237,6 +238,8 @@ class BuildInputs:
     # Full preferences; fields outside ``preferences_key`` (the thinking
     # level, ids the build never reads) are adopted without a rebuild.
     preferences: ComposerPreferences
+    # The user's plugins (config.toml and installed packages).
+    plugins: PluginSnapshot | None = None
 
     def rebuild_differences(self, other: BuildInputs) -> list[str]:
         """Names of the baked-in inputs that differ from ``other``."""
@@ -265,7 +268,6 @@ class ChatRuntimeBuilder:
     ) -> None:
         self._chat_id = chat_id
         self._chat_store = services.chat_store
-        self._chat_service = services.chat_service
         self._workspace_store = services.workspace_store
         self._workspace_registry = services.workspace_registry
         self._message_store = services.message_store
@@ -290,6 +292,7 @@ class ChatRuntimeBuilder:
         self._non_interactive = services.non_interactive
         self._bot_interactions = services.bot_interactions
         self._manager_service = services.manager_service
+        self._plugins = services.plugins
 
     async def close(self) -> None:
         """Release this chat's desktop MCP connection (the chat agent is closing)."""
@@ -505,13 +508,11 @@ class ChatRuntimeBuilder:
             auto_review_model=self._settings.auto_review_llm_id or None,
             auto_review_log=self._auto_review_log,
             incognito=composer_prefs.incognito,
-            todo_context=TodoCapabilityContext.from_chat(
-                chat=chat,
-                chat_service=self._chat_service,
-                user_id=user_id,
-            ),
+            user_id=user_id,
+            chat=chat,
             scratchpad_service=self._scratchpad,
             bot_interactions=self._bot_interactions,
+            plugins=inputs.plugins,
         )
         # Per-chat reasoning effort applies to the main agent only, and per
         # run: the ChatAgent passes ``reasoning_profile.capability(level)`` as a
@@ -549,6 +550,7 @@ class ChatRuntimeBuilder:
             harness_mode=harness_mode,
             agents_md=inputs.agents_md,
             active_plan=inputs.active_plan,
+            todo_list=offers_tool(capabilities, "write_todos"),
             extra_sections=[
                 section for section in (inputs.handoff_section, inputs.sdk_instructions) if section
             ],
@@ -571,6 +573,8 @@ class ChatRuntimeBuilder:
             return guard_external_toolset(toolset, auto_review)
 
         toolsets: list[Any] = [guard(t) for t in workspace.get_builtin_toolsets()]
+        for toolset in toolsets:
+            reserve_tool_names(capabilities, toolset)
         # Per-chat disable: the composer's disabled_mcp_server_ids doubles as
         # config-pool aliases to omit from THIS chat's toolset (runtime-default ids in
         # the same list are handled separately by the defaults acquisition).
@@ -581,12 +585,14 @@ class ChatRuntimeBuilder:
         toolsets.extend(guard(t) for t in mcp_toolsets)
         skills = workspace.capabilities.skills_toolset
         if skills is not None:
+            reserve_tool_names(capabilities, skills)
             # find-skills' install script needs approval (or the auto
             # reviewer's yes); every other skill script runs as before.
             toolsets.append(guard(with_install_approval(skills, interactive=not self._non_interactive)))
         scheduler = await self._scheduler_toolset(workspace_id)
         if scheduler is not None:
             toolsets.append(guard(scheduler))
+            reserve_tool_names(capabilities, scheduler)
 
         agent_kwargs: dict[str, Any] = {
             # Head first, everything chats share, then the per-chat tail, which
@@ -597,11 +603,13 @@ class ChatRuntimeBuilder:
             # Per-category budgets (pydantic-ai v2 drops `output_retries=`).
             "retries": {"tools": AGENT_RETRY_LIMIT, "output": AGENT_OUTPUT_RETRY_LIMIT},
             "output_type": [str, DeferredToolRequests],
-            "capabilities": [*capabilities, ChatContextLast()],
             "deps_type": HarnessDeps,
         }
 
-        agent = Agent(model, **agent_kwargs)
+        agent = drop_unusable(
+            lambda usable: Agent(model, capabilities=[*usable, ChatContextLast()], **agent_kwargs),
+            capabilities,
+        )
 
         await self._message_store.init_chat(
             workspace_id=workspace_id,
@@ -713,6 +721,7 @@ class ChatRuntimeBuilder:
                 self._settings.resolved_data_dir
             ),
             preferences=preferences,
+            plugins=(await asyncio.to_thread(self._plugins.snapshot) if self._plugins is not None else None),
         )
 
     def _default_mcp_fingerprints(
@@ -767,6 +776,7 @@ class ChatRuntimeBuilder:
         agents_md: str | None,
         active_plan: str | None,
         extra_sections: list[str],
+        todo_list: bool = True,
     ) -> SystemPromptParts:
         """The system prompt, from values the caller already holds.
 
@@ -779,7 +789,7 @@ class ChatRuntimeBuilder:
         # workspace root, the client) is in the environment block, which comes
         # last; a template that asked for it would fail here (StrictUndefined)
         # instead of putting a chat-specific line in front of the shared prompt.
-        template_ctx: dict[str, object] = {"harness_mode": harness_mode}
+        template_ctx: dict[str, object] = {"harness_mode": harness_mode, "todo_list": todo_list}
         identity = render_identity_prompt(**template_ctx)
         mode_prompt = render_mode_prompt(harness_mode, **template_ctx)
         # A plan that's still bound while the chat is in a mutating mode was

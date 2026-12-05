@@ -33,6 +33,7 @@ def test_runtime_tests_are_grouped_by_runtime_package() -> None:
         "memory",
         "mr_hub",
         "network",
+        "plugins",
         "profile",
         "prompts",
         "runtime",

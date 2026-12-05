@@ -14,7 +14,6 @@ from local_runtime.harness.capabilities.builder import (
     HarnessCapabilityBuilder,
 )
 from local_runtime.harness.capabilities.image import ImageModelFactory
-from local_runtime.harness.capabilities.todo.provider import TodoCapabilityContext
 from local_runtime.harness.modes import HarnessMode, resolve_profile
 from local_runtime.harness.permissions import PermissionEvaluator, load_permissions
 from local_runtime.managed_projects import is_managed_project
@@ -23,6 +22,7 @@ from local_runtime.persistence.artifact.artifact_store import ArtifactStore
 from local_runtime.persistence.chat.chat_metadata import ChatMetadataFileStore as ChatMetaStore
 from local_runtime.persistence.chat.chat_plans import ChatPlanFileStore as PlanStore
 from local_runtime.persistence.chat.message_store import MessageStore
+from local_runtime.plugins.manager import PluginSnapshot
 from local_runtime.scratchpad.schema import LocalPathTarget, ScratchpadRunScope
 from local_runtime.scratchpad.service import ScratchpadService
 from pydantic_ai.capabilities import AbstractCapability
@@ -161,13 +161,15 @@ def build_capabilities(
     runtime_default_mcp: list[tuple[str, Any, str | None]] | None = None,
     desktop_mcp: list[tuple[str, Any, str | None]] | None = None,
     enabled_runtime_default_mcp_server_ids: set[str] | None = None,
-    todo_context: TodoCapabilityContext | None = None,
+    user_id: str | None = None,
+    chat: Any | None = None,
     scratchpad_service: ScratchpadService | None = None,
     auto_mode: bool = False,
     auto_review_model: str | Model | ReviewModel | None = None,
     auto_review_log: AutoReviewLog | None = None,
     incognito: bool = False,
     bot_interactions: Any | None = None,
+    plugins: PluginSnapshot | None = None,
 ) -> tuple[list[AbstractCapability[Any]], PermissionEvaluator | None]:
     """Return ``(capabilities, permissions)`` for the requested mode."""
     result = (
@@ -196,13 +198,15 @@ def build_capabilities(
                 runtime_default_mcp=runtime_default_mcp,
                 desktop_mcp=desktop_mcp,
                 enabled_runtime_default_mcp_server_ids=(enabled_runtime_default_mcp_server_ids),
-                todo_context=todo_context,
+                user_id=user_id,
+                chat=chat,
                 scratchpad_service=scratchpad_service,
                 auto_mode=auto_mode,
                 auto_review_model=auto_review_model,
                 auto_review_log=auto_review_log,
                 incognito=incognito,
                 bot_interactions=bot_interactions,
+                plugins=plugins,
             ),
             permissions_loader=load_permissions,
         )

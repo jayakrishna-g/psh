@@ -154,12 +154,15 @@ def _main_agent_instructions(tmp_path) -> str:
     from local_runtime.memory import MarkdownMemoryStore
     from local_runtime.prompts.system_prompt import render_identity_prompt, render_mode_prompt
 
+    from tests.builtin_plugins import builtin_snapshot
+
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     capabilities, _ = build_capabilities(
         "edit",
         workspace_root=workspace,
         memory_store=MarkdownMemoryStore(tmp_path / "memory"),
+        plugins=builtin_snapshot(),
     )
     parts = compose_system_prompt_parts(
         identity=render_identity_prompt(harness_mode="edit"),

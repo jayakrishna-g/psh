@@ -18,6 +18,7 @@ from local_runtime.event_bus.app import RuntimeEventApp
 from local_runtime.llm.schemas import LlmModelConfig
 from local_runtime.persistence.sql.engine import open_db
 from local_runtime.persistence.sql.models import ChatModel, WorkspaceModel
+from local_runtime.plugins.api import CHATS
 from local_runtime.settings import RuntimeSettings
 from local_runtime.workspace.capabilities import CapabilityRegistry
 from local_runtime.workspace.watch import WorkspaceWatchLoop
@@ -61,6 +62,9 @@ async def open_admission_manager(
             session_factory=seeded.session_factory,
             runtime_events=events,
         )
+
+        # The built-in plugins, started as the runtime starts them.
+        await manager.plugins.start(cleanup, services={CHATS: manager.chat_service})
 
         async def close_manager() -> None:
             # Bounded so a turn that never ends fails the test instead of stalling the run.

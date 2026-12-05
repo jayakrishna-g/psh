@@ -90,6 +90,7 @@ from pydantic_ai.messages import (
 )
 from zod_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
+from tests.builtin_plugins import builtin_snapshot
 from tests.integration.conftest import SeededStore, build_seeded_manager, close_seeded_store
 from tests.integration.llm_mock import (
     ScriptedLLM,
@@ -207,6 +208,7 @@ def _build_agent(
         message_store=message_store,
         workspace_id=_WS_ID,
         chat_id=_CHAT_ID,
+        plugins=builtin_snapshot(),
     )
     backend = build_backend(workspace_root)
     real_agent = Agent(

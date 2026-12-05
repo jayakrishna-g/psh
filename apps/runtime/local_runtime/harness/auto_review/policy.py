@@ -151,6 +151,15 @@ class TrustBoundary:
     trust_workspace_commands: bool = True
 
 
+# Built-in plugins' tools that are never reviewed. With their plugin off,
+# another plugin can have these names, so from outside they are reviewed like
+# any other (``classify_action``).
+TODO_TOOLS = frozenset(
+    {"read_todos", "write_todos", "add_todo", "update_todo_status", "remove_todo"}
+)
+PLAN_READ_TOOLS = frozenset({"read_active_plan", "list_plans"})
+BUILTIN_PLUGIN_TOOLS = TODO_TOOLS | PLAN_READ_TOOLS
+
 # Tools that only observe. Reviewing these would spend a model call to learn
 # nothing: they cannot change state or leave the machine.
 #
@@ -165,13 +174,6 @@ READ_ONLY_TOOLS = frozenset(
         "ls",
         "glob",
         "grep",
-        "read_todos",
-        "write_todos",
-        "add_todo",
-        "update_todo_status",
-        "remove_todo",
-        "read_active_plan",
-        "list_plans",
         "list_artifacts",
         # Renders an artifact in the desktop's sandbox to look at it: the same
         # page the Artifacts panel shows, nothing written anywhere.
@@ -186,7 +188,7 @@ READ_ONLY_TOOLS = frozenset(
         "task_listen",
         "task_listeners",
     }
-)
+) | BUILTIN_PLUGIN_TOOLS
 
 # Tools whose effect is a file in the workspace: every console mutation tool.
 # Leaving one out would skip the write-floor *and* keep its content out of the
@@ -876,7 +878,7 @@ def classify_action(
     if findings:
         return Tier.FLOOR, findings
 
-    if not console and tool_name in CONSOLE_FILE_TOOLS:
+    if not console and tool_name in CONSOLE_FILE_TOOLS | BUILTIN_PLUGIN_TOOLS:
         return Tier.REVIEWABLE, []
 
     # A credential file inside the workspace no longer hits the floor, but it

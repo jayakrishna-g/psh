@@ -145,3 +145,25 @@ def test_chat_todos_route_reads_explicit_empty_snapshot(runtime_settings: Any) -
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_disabling_the_plugin_removes_the_route_and_leaves_chats_working(runtime_settings: Any) -> None:
+    data_dir = runtime_settings.resolved_data_dir
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "config.toml").write_text('[plugins]\ndisabled = ["todo"]')
+
+    with TestClient(create_runtime_app(runtime_settings)) as client:
+        workspace_id, chat_id = _create_workspace_chat(client, runtime_settings)
+        chat = f"/api/workspaces/{workspace_id}/chats/{chat_id}"
+        assert client.get(f"{chat}/todos").status_code == 404
+        assert client.get(chat).status_code == 200
+        status = client.get("/api/plugins").json()
+
+    assert status["disabled"] == ["todo"]
+    assert status["problems"] == {}
+    assert "todo" not in [plugin["name"] for plugin in status["plugins"]]
+
+
+def test_the_route_needs_the_token(runtime_settings: Any) -> None:
+    with TestClient(create_runtime_app(runtime_settings, auth_token="t")) as client:
+        assert client.get("/api/workspaces/w/chats/c/todos").status_code == 401

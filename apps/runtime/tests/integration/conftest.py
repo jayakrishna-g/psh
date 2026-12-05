@@ -32,6 +32,7 @@ from local_runtime.settings import RuntimeSettings
 from pydantic_ai import Agent, DeferredToolRequests
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from tests.builtin_plugins import builtin_snapshot
 from tests.integration.llm_mock import ScriptedLLM
 
 
@@ -66,7 +67,7 @@ def workspace_dir(tmp_path: Path) -> Path:
 def harness_world(workspace_dir: Path) -> HarnessWorld:
     backend = build_backend(workspace_dir)
     capabilities, _permissions = build_capabilities(
-        "dangerous-edit", workspace_root=workspace_dir
+        "dangerous-edit", workspace_root=workspace_dir, plugins=builtin_snapshot()
     )
     return HarnessWorld(
         workspace_dir=workspace_dir,

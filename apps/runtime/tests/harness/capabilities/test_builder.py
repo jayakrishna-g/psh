@@ -18,11 +18,14 @@ from local_runtime.memory import MarkdownMemoryStore
 from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
+from tests.builtin_plugins import builtin_snapshot
 
 
 def _build_names(mode: str, **kwargs: object) -> list[str]:
     result = (
-        HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, **kwargs))
+        HarnessCapabilityBuilder(
+            CapabilityBuildContext(mode=mode, plugins=builtin_snapshot(), **kwargs)
+        )
         .add_standard_stack()
         .build()
     )
@@ -51,7 +54,7 @@ def test_builder_default_stack_order_in_every_mode() -> None:
 
 async def test_builder_uses_runtime_web_fetch_tool() -> None:
     result = (
-        HarnessCapabilityBuilder(CapabilityBuildContext(mode="edit")).add_standard_stack().build()
+        HarnessCapabilityBuilder(CapabilityBuildContext(mode="edit", plugins=builtin_snapshot())).add_standard_stack().build()
     )
 
     web_fetch = next(
@@ -96,7 +99,7 @@ def test_builder_exposes_plan_writer_only_in_plan_mode() -> None:
         ("dangerous-edit", False),
     ):
         result = (
-            HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode)).add_standard_stack().build()
+            HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, plugins=builtin_snapshot())).add_standard_stack().build()
         )
         plan = next(
             capability
@@ -119,7 +122,7 @@ def test_builder_gives_plan_mode_read_only_memory(tmp_path: Path) -> None:
         ("dangerous-edit", True),
     ):
         result = (
-            HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, memory_store=store))
+            HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, memory_store=store, plugins=builtin_snapshot()))
             .add_standard_stack()
             .build()
         )
