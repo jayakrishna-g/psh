@@ -40,7 +40,7 @@ export function registerPtyIpc(
     try {
       if (opts.type === 'ssh') {
         if (opts.sessionMode === 'authentication') {
-          if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be authenticated before connecting SSH workspaces.');
+          if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be ready before connecting SSH workspaces.');
           return { ok: true, ...sshAuthenticationViews.attach(id, opts) };
         }
       }

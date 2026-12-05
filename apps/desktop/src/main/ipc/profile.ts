@@ -96,19 +96,19 @@ function normalizeUser(raw: unknown): DesktopProfileUser | null {
   };
 }
 
-/** The signed-in user, as the runtime's whoami reports it from Supabase. */
-async function fetchAuthUser(runtimeUrl: string): Promise<DesktopProfileUser | null> {
-  const response = await desktopHttp(`${stripTrailingSlash(runtimeUrl)}/api/auth/whoami`, {
+/** The local profile: the app's user, independent of any Zod Cloud sign-in. */
+async function fetchLocalProfileUser(runtimeUrl: string): Promise<DesktopProfileUser | null> {
+  const response = await desktopHttp(`${stripTrailingSlash(runtimeUrl)}/api/profile`, {
     headers: {
       ...runtimeAuthHeaders(),
       Accept: 'application/json',
     },
   });
-  if (response.status === 401) return null;
   if (!response.ok) {
-    throw new Error(`runtime whoami returned ${response.status}`);
+    throw new Error(`runtime profile returned ${response.status}`);
   }
-  return normalizeUser(await response.json());
+  const user = normalizeUser(await response.json());
+  return user ? { ...user, username: user.username ?? user.id, name: user.name ?? user.display_name } : null;
 }
 
 function normalizeTotals(raw: unknown): DesktopUsageTotals {
@@ -190,21 +190,19 @@ async function fetchUsageMetrics(runtimeUrl: string): Promise<DesktopUsageMetric
 export function registerProfileIpc(orchestrator: Orchestrator): void {
   ipcMain.handle(IPC.getProfile, async (): Promise<DesktopProfile> => {
     let runtimeUrl: string | null = null;
-    let runtimeAuthenticated = false;
     try {
       const runtime = await orchestrator.ensureAppRuntime();
       runtimeUrl = runtime.runtimeUrl;
-      runtimeAuthenticated = runtime.authenticated;
     } catch (error) {
       log.warn('[profile] failed to ensure local runtime:', error instanceof Error ? error.message : String(error));
     }
 
     let user: DesktopProfileUser | null = null;
-    if (runtimeAuthenticated && runtimeUrl) {
+    if (runtimeUrl) {
       try {
-        user = await fetchAuthUser(runtimeUrl);
+        user = await fetchLocalProfileUser(runtimeUrl);
       } catch (error) {
-        log.warn('[profile] failed to fetch the signed-in user:', error instanceof Error ? error.message : String(error));
+        log.warn('[profile] failed to fetch the local profile:', error instanceof Error ? error.message : String(error));
       }
     }
 

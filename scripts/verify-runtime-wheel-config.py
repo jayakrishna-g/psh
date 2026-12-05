@@ -23,13 +23,14 @@ _REQUIRED_VARIANT_FIELDS = frozenset(
         "electronUpdateChannel",
     }
 )
-_REQUIRED_RELEASE_ENV: dict[str, tuple[str, ...]] = {
+# Zod Cloud endpoints are optional: the wheel must carry exactly the ones the
+# release environment set, and none it did not.
+_OPTIONAL_RELEASE_ENV: dict[str, tuple[str, ...]] = {
     "api_gateway_url": ("RUNTIME_API_GATEWAY_URL",),
     "registry_url": ("RUNTIME_REGISTRY_URL",),
     "supabase_url": ("RUNTIME_SUPABASE_URL", "SUPABASE_URL"),
     "supabase_anon_key": ("RUNTIME_SUPABASE_ANON_KEY", "SUPABASE_ANON_KEY"),
     "web_client_bff_url": ("WEB_CLIENT_BFF_URL",),
-    "zod_mesh_secret": ("ZOD_MESH_SECRET",),
 }
 
 
@@ -47,13 +48,10 @@ def _first_env_value(names: tuple[str, ...]) -> str:
 
 def _expected_config() -> dict[str, str]:
     expected: dict[str, str] = {}
-    for field_name, env_names in _REQUIRED_RELEASE_ENV.items():
+    for field_name, env_names in _OPTIONAL_RELEASE_ENV.items():
         value = _first_env_value(env_names)
-        if not value:
-            raise VerificationError(
-                f"release environment is missing required wheel config field {field_name}"
-            )
-        expected[field_name] = value
+        if value:
+            expected[field_name] = value
     return expected
 
 

@@ -628,7 +628,7 @@ test('early runtime asset warmup is shared with normal daemon startup', async ()
   warmupResult.resolve();
   await earlyWarmup;
   assert.deepEqual(await startup, {
-    authenticated: false,
+    authenticated: true,
     runtimeUrl: 'http://127.0.0.1:7040',
   });
   assert.equal(workspaceManager.warmRuntimeAssetsCalls, 1);
@@ -663,36 +663,211 @@ test('failed automatic warmup is terminal until explicit user repair', async () 
   assert.equal(issueStore.issues.length, 2, 'each failed automatic startup is classified for the user');
 });
 
-test('successful login without a runtime restart enables SSH immediately', async () => {
+test('runtime ready without Zod Cloud makes the local profile the user and enables SSH', async () => {
   const { orchestrator, workspaceManager } = createHarness();
-  let runtimeStarts = 0;
-
-
-  workspaceManager.ensureRuntimeImpl = async () => {
-    runtimeStarts += 1;
-    return { runtimeUrl: 'http://127.0.0.1:7050' };
-  };
+  const navigations = [];
+  orchestrator.postNavigate = (to) => navigations.push(to);
+  workspaceManager.ensureRuntimeImpl = async () => ({
+    runtimeUrl: 'http://127.0.0.1:7050',
+    profile: { id: 'ada', display_name: 'Ada', email: null, avatar_url: null },
+    user: null,
+    cloudConfigured: false,
+    userFetchFailed: false,
+  });
 
   assert.deepEqual(await orchestrator.ensureAppRuntime(), {
-    authenticated: false,
+    authenticated: true,
     runtimeUrl: 'http://127.0.0.1:7050',
   });
-  assert.equal(orchestrator.isSshAvailable(), false);
 
-  // An unscoped runtime returns restart_required=false after login.
-  orchestrator.promoteRuntimeToUserScope = async () => {};
-  await orchestrator.handleAuthenticatedUser({ id: 'user-1', username: 'test-user' });
-
-  assert.equal(runtimeStarts, 1);
+  assert.equal(orchestrator.state.user.id, 'ada');
+  assert.equal(orchestrator.state.user.name, 'Ada');
+  assert.equal(orchestrator.state.cloudAccount, null);
+  assert.equal(orchestrator.state.cloudAvailable, false);
+  assert.equal(orchestrator.state.lifecycle.phase, 'ready');
+  assert.equal(orchestrator.getAuthenticatedUserId(), 'ada');
+  assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada', 'the local id is the account id for local data and SSH');
   assert.equal(orchestrator.isSshAvailable(), true);
   assert.equal(orchestrator.desktopState.sshAvailable, true);
-
-  await orchestrator.applyLoginRequiredState('http://127.0.0.1:7050');
-  assert.equal(orchestrator.isSshAvailable(), false);
-  assert.equal(orchestrator.desktopState.sshAvailable, false);
+  assert.deepEqual(navigations, [], 'nothing navigates to a sign-in screen');
 });
 
-test('composer auth verification signs out only after forced whoami confirms session loss', async () => {
+test('a connected cloud account is kept apart from the local user', async () => {
+  const { orchestrator, workspaceManager } = createHarness();
+  workspaceManager.ensureRuntimeImpl = async () => ({
+    runtimeUrl: 'http://127.0.0.1:7056',
+    profile: { id: 'ada', display_name: 'Ada' },
+    user: { id: 'supabase-uuid', email: 'ada@example.com' },
+    cloudConfigured: true,
+    userFetchFailed: false,
+  });
+
+  await orchestrator.ensureAppRuntime();
+
+  assert.equal(orchestrator.state.user.id, 'ada');
+  assert.equal(orchestrator.state.cloudAccount.id, 'supabase-uuid');
+  assert.equal(orchestrator.state.cloudAvailable, true);
+  assert.equal(orchestrator.isCloudConnected(), true);
+  assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada', 'ownership never follows the cloud account');
+});
+
+test('without a local profile response the OS user name is the local user', async () => {
+  const { orchestrator, workspaceManager } = createHarness();
+  workspaceManager.ensureRuntimeImpl = async () => ({ runtimeUrl: 'http://127.0.0.1:7057', profile: null, user: null });
+
+  const result = await orchestrator.ensureAppRuntime();
+
+  assert.equal(result.authenticated, true);
+  assert.ok(orchestrator.state.user?.id, 'a local user is always set once the runtime is ready');
+  assert.equal(workspaceManager.getAuthenticatedUserId(), orchestrator.state.user.id);
+});
+
+test('a missing local profile response keeps the owner id the runtime reported last time', async () => {
+  const { orchestrator, workspaceManager } = createHarness();
+  workspaceManager.setAuthenticatedUserId('5f0c2d9e7a1b4c3d');
+  workspaceManager.ensureRuntimeImpl = async () => ({ runtimeUrl: 'http://127.0.0.1:7059', profile: null, user: null });
+
+  await orchestrator.ensureAppRuntime();
+
+  assert.equal(orchestrator.state.user.id, '5f0c2d9e7a1b4c3d');
+  assert.notEqual(orchestrator.state.user.name, '5f0c2d9e7a1b4c3d', 'the opaque id is never shown as a name');
+  assert.equal(workspaceManager.getAuthenticatedUserId(), '5f0c2d9e7a1b4c3d');
+});
+
+test('messages dispatch with no Zod Cloud account', async () => {
+  const { orchestrator, workspaceManager } = createHarness();
+  workspaceManager.ensureRuntimeImpl = async () => ({
+    runtimeUrl: 'http://127.0.0.1:7058',
+    profile: { id: 'ada', display_name: 'Ada' },
+    user: null,
+    cloudConfigured: true,
+    userFetchFailed: false,
+  });
+  await orchestrator.ensureAppRuntime();
+  const navigations = [];
+  orchestrator.postNavigate = (to) => navigations.push(to);
+  let restarts = 0;
+  orchestrator.restartRuntimeAndReload = async () => { restarts += 1; };
+  const refreshes = [];
+  orchestrator.refreshRuntimeMetadata = async (runtimeUrl, reason) => { refreshes.push(reason); return null; };
+
+  await orchestrator.handleMessage({ type: 'ready' });
+  await orchestrator.handleMessage({ type: 'restartRuntime' });
+  await orchestrator.handleMessage({ type: 'newChat' });
+
+  assert.equal(restarts, 1);
+  assert.deepEqual(refreshes, ['renderer ready']);
+  assert.equal(orchestrator.state.user.id, 'ada', 'no message clears the local user');
+  assert.equal(orchestrator.state.notice, null, 'no login-required notice is published');
+  assert.deepEqual(navigations, []);
+});
+
+test('connecting Zod Cloud records the cloud account without touching the local user or SSH', async () => {
+  const { orchestrator, workspaceManager } = createHarness();
+  orchestrator.localRuntimeUrl = 'http://127.0.0.1:7059';
+  orchestrator.state = {
+    ...orchestrator.state,
+    runtimeUrl: orchestrator.localRuntimeUrl,
+    runtimeStatus: 'ready',
+    user: { id: 'ada' },
+    cloudAvailable: true,
+  };
+  workspaceManager.setAuthenticatedUserId('ada');
+  let resets = 0;
+  orchestrator.setRemoteConnectionResetter(async () => { resets += 1; });
+  let tokenHandOuts = 0;
+  orchestrator.setSessionTokenRefreshedListener(async () => { tokenHandOuts += 1; });
+
+  await orchestrator.handleAuthenticatedUser({ id: 'supabase-uuid', email: 'ada@example.com' });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(orchestrator.state.cloudAccount.id, 'supabase-uuid');
+  assert.equal(orchestrator.state.user.id, 'ada');
+  assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada');
+  assert.equal(resets, 0, 'connecting the cloud never resets SSH connections');
+  assert.equal(tokenHandOuts, 1, 'connected SSH remotes are handed the new cloud session');
+  await orchestrator.patchState({ cloudAccount: null });
+});
+
+test('a confirmed cloud 401 disconnects only the cloud account', async (t) => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (input, init) => {
+    const req = new Request(input, init);
+    requests.push(`${req.method} ${new URL(req.url).pathname}`);
+    if (new URL(req.url).pathname === '/api/auth/whoami') {
+      return new Response(JSON.stringify({ code: 'unauthorized', message: 'Not authenticated' }), {
+        status: 401, headers: { 'content-type': 'application/json' },
+      });
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json' } });
+  });
+  const { orchestrator, workspaceManager } = createHarness();
+  const navigations = [];
+  orchestrator.postNavigate = (to) => navigations.push(to);
+  orchestrator.clearWebClientAuthCookie = async () => {};
+  let resets = 0;
+  orchestrator.setRemoteConnectionResetter(async () => { resets += 1; });
+  orchestrator.localRuntimeUrl = 'http://127.0.0.1:7060';
+  orchestrator.activeWorkspace = { kind: 'local', workspaceId: 'ws_aaaaaaaaaaaa', workspacePath: '/repo' };
+  orchestrator.state = {
+    ...orchestrator.state,
+    runtimeUrl: orchestrator.localRuntimeUrl,
+    runtimeStatus: 'ready',
+    activeWorkspaceId: 'ws_aaaaaaaaaaaa',
+    user: { id: 'ada' },
+    cloudAccount: { id: 'supabase-uuid' },
+    cloudAvailable: true,
+  };
+  workspaceManager.setAuthenticatedUserId('ada');
+
+  await orchestrator.handleMessage({ type: 'verifyAuth' });
+
+  assert.ok(requests.includes('GET /api/auth/whoami'));
+  assert.ok(requests.includes('POST /api/auth/logout'), 'the runtime cloud tokens are cleared');
+  assert.equal(orchestrator.state.cloudAccount, null);
+  assert.equal(orchestrator.state.user.id, 'ada', 'the local user stays signed in');
+  assert.equal(orchestrator.state.activeWorkspaceId, 'ws_aaaaaaaaaaaa', 'the active workspace is kept');
+  assert.notEqual(orchestrator.activeWorkspace, null);
+  assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada');
+  assert.equal(resets, 0, 'SSH connections are kept');
+  assert.deepEqual(navigations, [], 'nothing navigates to /login');
+});
+
+test('disconnecting Zod Cloud keeps the local user, workspace and SSH', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ ok: true }), {
+    status: 200, headers: { 'content-type': 'application/json' },
+  }));
+  const { orchestrator, workspaceManager } = createHarness();
+  const navigations = [];
+  orchestrator.postNavigate = (to) => navigations.push(to);
+  let cookieCleared = 0;
+  orchestrator.clearWebClientAuthCookie = async () => { cookieCleared += 1; };
+  let resets = 0;
+  orchestrator.setRemoteConnectionResetter(async () => { resets += 1; });
+  orchestrator.localRuntimeUrl = 'http://127.0.0.1:7061';
+  orchestrator.state = {
+    ...orchestrator.state,
+    runtimeUrl: orchestrator.localRuntimeUrl,
+    runtimeStatus: 'ready',
+    activeWorkspaceId: 'ws_aaaaaaaaaaaa',
+    user: { id: 'ada' },
+    cloudAccount: { id: 'supabase-uuid' },
+  };
+  workspaceManager.setAuthenticatedUserId('ada');
+
+  await orchestrator.handleMessage({ type: 'logout' });
+
+  assert.equal(orchestrator.state.cloudAccount, null);
+  assert.equal(cookieCleared, 1);
+  assert.equal(orchestrator.state.user.id, 'ada');
+  assert.equal(orchestrator.state.activeWorkspaceId, 'ws_aaaaaaaaaaaa');
+  assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada');
+  assert.equal(resets, 0);
+  assert.equal(orchestrator.isSshAvailable(), true, 'SSH stays available without Zod Cloud');
+  assert.deepEqual(navigations, []);
+});
+
+test('composer auth verification disconnects Zod Cloud only after forced whoami confirms session loss', async () => {
   const originalFetch = globalThis.fetch;
   const requests = [];
   globalThis.fetch = async (input) => {
@@ -711,7 +886,8 @@ test('composer auth verification signs out only after forced whoami confirms ses
       ...orchestrator.state,
       runtimeUrl: orchestrator.localRuntimeUrl,
       runtimeStatus: 'ready',
-      user: { id: 'user-1', username: 'test-user' },
+      user: { id: 'ada' },
+      cloudAccount: { id: 'user-1', username: 'test-user' },
     };
     let forceLogoutCalls = 0;
     orchestrator.forceLogoutFromUser = async () => {
@@ -746,7 +922,8 @@ test('composer auth verification keeps the session when whoami succeeds', async 
       ...orchestrator.state,
       runtimeUrl: orchestrator.localRuntimeUrl,
       runtimeStatus: 'ready',
-      user: { id: 'user-1', username: 'test-user' },
+      user: { id: 'ada' },
+      cloudAccount: { id: 'user-1', username: 'test-user' },
     };
     let forceLogoutCalls = 0;
     orchestrator.forceLogoutFromUser = async () => {
@@ -756,8 +933,9 @@ test('composer auth verification keeps the session when whoami succeeds', async 
     await orchestrator.handleMessage({ type: 'verifyAuth' });
 
     assert.equal(forceLogoutCalls, 0);
-    assert.equal(orchestrator.state.user.id, 'user-1');
-    assert.equal(orchestrator.state.user.session_expires_at, sessionExpiresAt);
+    assert.equal(orchestrator.state.cloudAccount.id, 'user-1');
+    assert.equal(orchestrator.state.cloudAccount.session_expires_at, sessionExpiresAt);
+    assert.equal(orchestrator.state.user.id, 'ada');
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -782,15 +960,16 @@ async function verifyWithWhoami(previousExpiresAt, nextExpiresAt, listener) {
       ...orchestrator.state,
       runtimeUrl: orchestrator.localRuntimeUrl,
       runtimeStatus: 'ready',
-      user: { id: 'user-1', username: 'test-user', session_expires_at: previousExpiresAt },
+      user: { id: 'ada' },
+      cloudAccount: { id: 'user-1', username: 'test-user', session_expires_at: previousExpiresAt },
     };
     orchestrator.forceLogoutFromUser = async () => assert.fail('a valid session must not be signed out');
     orchestrator.setSessionTokenRefreshedListener(listener);
 
     await orchestrator.handleMessage({ type: 'verifyAuth' });
     await new Promise((resolve) => setImmediate(resolve));
-    const user = orchestrator.state.user;
-    await orchestrator.patchState({ user: null });
+    const user = orchestrator.state.cloudAccount;
+    await orchestrator.patchState({ cloudAccount: null });
     return { user, logs };
   } finally {
     globalThis.fetch = originalFetch;
@@ -870,7 +1049,7 @@ test('near-expiry session metadata schedules authentication verification', async
   };
 
   await orchestrator.patchState({
-    user: {
+    cloudAccount: {
       id: 'user-1',
       session_expires_at: new Date(Date.now() + 1_000).toISOString(),
     },
@@ -878,7 +1057,7 @@ test('near-expiry session metadata schedules authentication verification', async
   await new Promise((resolve) => setTimeout(resolve, 10));
 
   assert.equal(verificationCalls, 1);
-  await orchestrator.patchState({ user: null });
+  await orchestrator.patchState({ cloudAccount: null });
 });
 
 test('expired cached deadline does not spin proactive verification while auth is offline', async () => {
@@ -900,13 +1079,13 @@ test('expired cached deadline does not spin proactive verification while auth is
     const { orchestrator } = createHarness();
     orchestrator.localRuntimeUrl = 'http://127.0.0.1:7054';
     await orchestrator.patchState({
-      user: { id: 'user-1', session_expires_at: sessionExpiresAt },
+      cloudAccount: { id: 'user-1', session_expires_at: sessionExpiresAt },
     });
 
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     assert.equal(fetchCalls, 1);
-    await orchestrator.patchState({ user: null });
+    await orchestrator.patchState({ cloudAccount: null });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -923,7 +1102,8 @@ test('composer auth verification keeps the session on transient runtime failures
       ...orchestrator.state,
       runtimeUrl: orchestrator.localRuntimeUrl,
       runtimeStatus: 'ready',
-      user: { id: 'user-1', username: 'test-user' },
+      user: { id: 'ada' },
+      cloudAccount: { id: 'user-1', username: 'test-user' },
     };
     let forceLogoutCalls = 0;
     orchestrator.forceLogoutFromUser = async () => {
@@ -933,7 +1113,7 @@ test('composer auth verification keeps the session on transient runtime failures
     await orchestrator.handleMessage({ type: 'verifyAuth' });
 
     assert.equal(forceLogoutCalls, 0);
-    assert.equal(orchestrator.state.user.id, 'user-1');
+    assert.equal(orchestrator.state.cloudAccount.id, 'user-1');
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -1457,8 +1637,8 @@ test('onboarding fresh runtime setup coalesces concurrent attempts', async () =>
 
   freshInstallResult.resolve({ runtimeUrl: 'http://127.0.0.1:7301' });
 
-  assert.deepEqual(await first, { authenticated: false, runtimeUrl: 'http://127.0.0.1:7301' });
-  assert.deepEqual(await second, { authenticated: false, runtimeUrl: 'http://127.0.0.1:7301' });
+  assert.deepEqual(await first, { authenticated: true, runtimeUrl: 'http://127.0.0.1:7301' });
+  assert.deepEqual(await second, { authenticated: true, runtimeUrl: 'http://127.0.0.1:7301' });
   assert.equal(freshInstallCalls, 1);
   assert.deepEqual(supervisorStarts, ['http://127.0.0.1:7301']);
   assert.equal(issueStore.issues.length, 0);

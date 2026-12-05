@@ -64,7 +64,7 @@ async def test_local_model_assistance_persists_and_patch_can_clear(runtime_setti
                 if m.enabled
             ]
 
-    store = LlmProviderStore(tmp_path / "providers.sqlite3")
+    store = LlmProviderStore(tmp_path / "llm-providers.json")
     await store.save(
         LlmProviderConfig(
             id="local",
@@ -86,7 +86,7 @@ async def test_local_model_assistance_persists_and_patch_can_clear(runtime_setti
     await registry.update_model(
         "local", "local:text", LlmModelUpdateRequest(display_name="Renamed")
     )
-    reloaded = await LlmProviderStore(tmp_path / "providers.sqlite3").get("local")
+    reloaded = await LlmProviderStore(tmp_path / "llm-providers.json").get("local")
     assert reloaded.models[-1].image_assistance_model_id == "local:vision"
     await registry.update_model(
         "local", "local:text", LlmModelUpdateRequest(image_assistance_model_id=None)

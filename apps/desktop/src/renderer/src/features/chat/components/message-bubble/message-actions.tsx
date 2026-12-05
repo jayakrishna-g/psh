@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { captureAnalytics } from "@/lib/analytics";
 import { runtimeJson } from "zod-runtime-bindings/api";
 import {
   CheckIcon,
@@ -14,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { FeedbackModal } from "./feedback-modal";
 import type { StructuredMessage } from "zod-runtime-bindings/structured";
 import { settle } from "@/lib/settle";
+import { useCloudAccount } from "@/providers/cloud-account";
 
 type FeedbackRating = "positive" | "negative";
 
@@ -46,6 +46,8 @@ export function MessageActions({
   );
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [feedbackRating, setFeedbackRating] = useState<FeedbackRating>("negative");
+  // Message feedback goes to Zod Cloud; offer it only while connected.
+  const cloudConnected = Boolean(useCloudAccount());
   const messageId = message.messageId ?? message.id;
 
   const handleCopy = useCallback(() => {
@@ -72,24 +74,6 @@ export function MessageActions({
       const previousFeedback = feedback;
       setFeedback(apiRating);
 
-      const feedbackPayload = {
-        rating: apiRating,
-        reasons: data.reasons,
-        // Not data.details: the free-text comment is user content and stays
-        // out of analytics (zero data retention); it goes to the runtime only.
-        chat_id: chatId,
-        message_id: messageId,
-        parent_message_id: message.parentMessageId,
-        message_role: message.role,
-        model_name: message.modelName,
-        variant_count: message.variantCount,
-        variant_position: message.variantPosition,
-        content_length: (textContent || message.content || "").length,
-        content_part_types: message.contentParts?.map((part) => part.type),
-        feedback_source: "message_actions",
-        surface: "desktop",
-      };
-
       const sent = await settle(async () => {
         if (runtimeUrl && workspaceId && chatId && messageId) {
           const path = `/api/workspaces/${encodeURIComponent(workspaceId)}/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(messageId)}/feedback`;
@@ -113,8 +97,6 @@ export function MessageActions({
             },
           });
         }
-
-        captureAnalytics("conversation_message_feedback", feedbackPayload);
       });
       if (!sent.ok) {
         setFeedback(previousFeedback);
@@ -126,7 +108,7 @@ export function MessageActions({
 
   return (
     <div className="flex items-center gap-0.5">
-      {isAssistant && (
+      {isAssistant && cloudConnected && (
         <>
           <Tooltip>
             <TooltipTrigger

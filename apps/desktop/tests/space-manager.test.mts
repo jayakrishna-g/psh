@@ -372,9 +372,9 @@ test('machine-only reconnect IPC validates requests and preserves SSH authentica
   } });
   const store = fakeStore();
   const ssh = new FakeSshService();
-  let signedIn = true;
+  let runtimeReady = true;
   const orchestrator = {
-    isSshAvailable: () => signedIn,
+    isSshAvailable: () => runtimeReady,
     ...localRuntime('http://local.test'),
     activateWorkspace: async () => assert.fail('Retry must not change focus'),
   };
@@ -387,11 +387,11 @@ test('machine-only reconnect IPC validates requests and preserves SSH authentica
     assert.throws(() => reconnect(null, request), /valid Space id/);
     assert.throws(() => forceRestart(null, request), /valid Space id/);
   }
-  signedIn = false;
-  assert.throws(() => reconnect(null, { spaceId: REMOTE_SPACE_ID }), /must be authenticated/);
-  assert.throws(() => forceRestart(null, { spaceId: REMOTE_SPACE_ID }), /must be authenticated/);
+  runtimeReady = false;
+  assert.throws(() => reconnect(null, { spaceId: REMOTE_SPACE_ID }), /must be ready/);
+  assert.throws(() => forceRestart(null, { spaceId: REMOTE_SPACE_ID }), /must be ready/);
   assert.equal(ssh.connected, false);
-  signedIn = true;
+  runtimeReady = true;
   for (const request of [{}, { accountId: 'alice', generation: -1, forceStopId: 'failure' }, { accountId: 'alice', generation: 1.5, forceStopId: 'failure' }, { accountId: 'alice', generation: 1 }]) {
     assert.throws(() => forceRestart(null, { spaceId: REMOTE_SPACE_ID, ...request }), /confirmed account and connection/);
   }
@@ -438,7 +438,7 @@ test('SSH selection stays on its machine when local Runtime readiness refuses th
   const manager = new SpaceManager(store as never, ssh as never, orchestrator as never);
   module.exports.registerSpacesIpc(manager, orchestrator);
   const activate = handlers.get('spaces:activate')!;
-  await assert.rejects(async () => activate(null, { spaceId: REMOTE_SPACE_ID }), /must be authenticated/);
+  await assert.rejects(async () => activate(null, { spaceId: REMOTE_SPACE_ID }), /must be ready/);
   assert.equal(manager.getSnapshot().activeSpaceId, REMOTE_SPACE_ID, 'A failed connection must not render the remote route on This Mac');
   assert.deepEqual(focused, [null], 'The old project loses focus before connection admission');
   assert.equal(manager.getSnapshot().spaces.find(space => space.id === REMOTE_SPACE_ID)?.runtimeUrl, null);

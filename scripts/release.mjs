@@ -355,25 +355,30 @@ function releaseEnvEntry(env, label, keys, defaultValue, fallbackKeys = []) {
   };
 }
 
+function optionalEntry(entry) {
+  return { ...entry, optional: true };
+}
+
 function releaseEnvEntries(env) {
+  // Zod Cloud is optional: a release built without any of these still runs
+  // fully locally, and users connect to Zod Cloud only if they want it.
   return [
-    releaseEnvEntry(env, 'RUNTIME_API_GATEWAY_URL', ['RUNTIME_API_GATEWAY_URL'], defaultRuntimeApiGatewayUrl(env)),
-    releaseEnvEntry(env, 'RUNTIME_REGISTRY_URL', ['RUNTIME_REGISTRY_URL'], defaultRuntimeRegistryUrl(env)),
-    // Sign-in: the deployment's Supabase project. The anon key is a public
-    // client key; never put the service-role key here.
-    releaseEnvEntry(env, 'RUNTIME_SUPABASE_URL', ['RUNTIME_SUPABASE_URL', 'SUPABASE_URL'], ''),
-    releaseEnvEntry(env, 'RUNTIME_SUPABASE_ANON_KEY', ['RUNTIME_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY'], ''),
-    releaseEnvEntry(env, 'WEB_CLIENT_URL', ['WEB_CLIENT_URL', 'ZOD_WEB_CLIENT_URL'], defaultWebClientUrl(env)),
-    releaseEnvEntry(env, 'WEB_CLIENT_BFF_URL', ['WEB_CLIENT_BFF_URL'], ''),
+    optionalEntry(releaseEnvEntry(env, 'RUNTIME_API_GATEWAY_URL', ['RUNTIME_API_GATEWAY_URL'], defaultRuntimeApiGatewayUrl(env))),
+    optionalEntry(releaseEnvEntry(env, 'RUNTIME_REGISTRY_URL', ['RUNTIME_REGISTRY_URL'], defaultRuntimeRegistryUrl(env))),
+    // Zod Cloud sign-in: the deployment's Supabase project. The anon key is a
+    // public client key; never put the service-role key here.
+    optionalEntry(releaseEnvEntry(env, 'RUNTIME_SUPABASE_URL', ['RUNTIME_SUPABASE_URL', 'SUPABASE_URL'], '')),
+    optionalEntry(releaseEnvEntry(env, 'RUNTIME_SUPABASE_ANON_KEY', ['RUNTIME_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY'], '')),
+    optionalEntry(releaseEnvEntry(env, 'WEB_CLIENT_URL', ['WEB_CLIENT_URL', 'ZOD_WEB_CLIENT_URL'], defaultWebClientUrl(env))),
+    optionalEntry(releaseEnvEntry(env, 'WEB_CLIENT_BFF_URL', ['WEB_CLIENT_BFF_URL'], '')),
     releaseEnvEntry(env, 'PYPI_INDEX_URL', ['PYPI_INDEX_URL', 'ZOD_PYPI_INDEX_URL'], DEFAULT_PYPI_INDEX_URL),
-    releaseEnvEntry(env, 'ZOD_MESH_SECRET', ['ZOD_MESH_SECRET'], ''),
-    releaseEnvEntry(env, 'ZOD_DESKTOP_SECRETS_KEY', [
-      'ZOD_DESKTOP_SECRETS_KEY',
-      'DESKTOP_SECRETS_KEY',
-      'ZOD_DESKTOP_UPDATE_SECRETS_KEY',
-      'DESKTOP_UPDATE_SECRETS_KEY',
-      'SECRETS_KEY',
-    ], ''),
+    // Desktop app updates come from GitHub Releases; the owner defaults to the
+    // `OWNER` placeholder until the project has a public repository. The
+    // gateway feed is used only when DESKTOP_UPDATE_GATEWAY_URL is set. See
+    // apps/desktop/electron-builder.config.cjs.
+    optionalEntry(releaseEnvEntry(env, 'ZOD_UPDATE_GITHUB_OWNER', ['ZOD_UPDATE_GITHUB_OWNER', 'ZOD_GITHUB_RELEASE_OWNER'], 'OWNER')),
+    optionalEntry(releaseEnvEntry(env, 'ZOD_UPDATE_GITHUB_REPO', ['ZOD_UPDATE_GITHUB_REPO', 'ZOD_GITHUB_RELEASE_REPO'], 'zod')),
+    optionalEntry(releaseEnvEntry(env, 'DESKTOP_UPDATE_GATEWAY_URL', ['DESKTOP_UPDATE_GATEWAY_URL'], '')),
   ];
 }
 
@@ -397,8 +402,9 @@ function allowDefaultReleaseEnv(env) {
 
 function checkReleaseEnv(env, options = {}) {
   const entries = releaseEnvEntries(env);
-  const missing = entries.filter((entry) => entry.missing && !entry.defaulted).map((entry) => entry.required);
-  const defaults = entries.filter((entry) => entry.defaulted).map((entry) => entry.label);
+  const required = entries.filter((entry) => !entry.optional);
+  const missing = required.filter((entry) => entry.missing && !entry.defaulted).map((entry) => entry.required);
+  const defaults = required.filter((entry) => entry.defaulted).map((entry) => entry.label);
   const allowDefaults = allowDefaultReleaseEnv(env);
   if ((missing.length > 0 || defaults.length > 0) && !allowDefaults) {
     const parts = [];
@@ -779,6 +785,43 @@ function withMacMinimumSystemVersion(metadata) {
   return `${metadata.replace(/\n*$/, '\n')}${line}\n`;
 }
 
+/**
+ * Which feed the packaged desktop reads, mirroring electron-builder.config.cjs:
+ * the Zod Cloud gateway only when DESKTOP_UPDATE_GATEWAY_URL opts in, GitHub
+ * Releases otherwise.
+ */
+function desktopUpdateFeedProvider(env) {
+  return String(env.DESKTOP_UPDATE_GATEWAY_URL || '').trim() ? 'generic' : 'github';
+}
+
+function updaterMetadataFilesBlock(lines) {
+  const start = lines.findIndex((line) => /^files:\s*$/.test(line));
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && /^\s+\S/.test(lines[end])) end += 1;
+  return { start, end };
+}
+
+/**
+ * Append the x64 `files:` entries to the ARM64 metadata. electron-updater's
+ * MacUpdater picks the arm64 file on Apple silicon and the other on Intel
+ * from one list, which is what a GitHub Releases feed needs: it has no
+ * `?arch=x64` query to route Intel installs to a separate file.
+ */
+function mergeMacUpdaterMetadata(arm64Metadata, x64Metadata) {
+  const x64Lines = x64Metadata.split(/\r?\n/);
+  const x64Files = updaterMetadataFilesBlock(x64Lines);
+  if (!x64Files) return arm64Metadata;
+  const armLines = arm64Metadata.split(/\r?\n/);
+  const armFiles = updaterMetadataFilesBlock(armLines);
+  if (!armFiles) return arm64Metadata;
+  return [
+    ...armLines.slice(0, armFiles.end),
+    ...x64Lines.slice(x64Files.start + 1, x64Files.end),
+    ...armLines.slice(armFiles.end),
+  ].join('\n');
+}
+
 function writeMacUpdaterMetadataSnapshots(electronUpdateChannel, snapshots, options = {}) {
   const releaseDir = options.releaseDir || join(PATHS.desktop, 'release');
   if (snapshots.size === 0) return;
@@ -800,9 +843,14 @@ function writeMacUpdaterMetadataSnapshots(electronUpdateChannel, snapshots, opti
     rmSync(x64MetadataPath, { force: true });
   }
   if (arm64Metadata != null) {
-    // Keep the established channel filename ARM64-only for existing clients.
-    // Intel packages opt into the x86 metadata through the Marketplace feed.
-    writeFileSync(standardMetadataPath, withMacMinimumSystemVersion(arm64Metadata));
+    // The gateway feed keeps the established channel filename ARM64-only for
+    // existing clients; Intel packages ask it for the x86 metadata with
+    // `?arch=x64`. GitHub Releases has no such routing, so for that feed
+    // (options.mergeArchitectures) the standard file lists both.
+    const standardMetadata = options.mergeArchitectures && x64Metadata != null
+      ? mergeMacUpdaterMetadata(arm64Metadata, x64Metadata)
+      : arm64Metadata;
+    writeFileSync(standardMetadataPath, withMacMinimumSystemVersion(standardMetadata));
   } else {
     // electron-builder always writes the standard filename, including for an
     // x64-only job. Remove it so an Intel manifest can never replace the
@@ -936,7 +984,9 @@ async function packageDesktopNative(env, platforms, signal) {
   const macUpdaterMetadataSnapshots = macJobs.length > 0
     ? await packageMacJobsConcurrently(macJobs, env, signal)
     : new Map();
-  writeMacUpdaterMetadataSnapshots(env.ELECTRON_UPDATE_CHANNEL, macUpdaterMetadataSnapshots);
+  writeMacUpdaterMetadataSnapshots(env.ELECTRON_UPDATE_CHANNEL, macUpdaterMetadataSnapshots, {
+    mergeArchitectures: desktopUpdateFeedProvider(env) === 'github',
+  });
   await verifyMacDesktopCodeSign(platforms, signal);
   normalizeDesktopReleaseArtifacts(env);
 }
@@ -1538,6 +1588,7 @@ export {
   verifyRuntimeWheelConfig,
   validateBuildSelection,
   writeMacUpdaterMetadataSnapshots,
+  desktopUpdateFeedProvider,
   packageMacJobsConcurrently,
   run,
   selectDesktopPublishFiles,

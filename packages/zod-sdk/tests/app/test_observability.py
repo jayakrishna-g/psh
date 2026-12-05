@@ -144,7 +144,7 @@ def test_metrics_can_be_disabled_via_field(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("ENVIRONMENT", "production")
     app = ZodService(
         title="MetricsOff",
-        observability=ObservabilityConfig(metrics_enabled=False, tracing_enabled=False),
+        observability=ObservabilityConfig(metrics_enabled=False),
     )
     client = TestClient(app)
     assert client.get("/metrics").status_code == 404
@@ -154,9 +154,9 @@ def test_metrics_can_be_disabled_via_field(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_no_trace_context_leaves_even_when_otlp_is_configured(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Zero data retention: tracing is gone. A stray OTLP endpoint, forced
-    observability and ``tracing_enabled=True`` still install no
-    instrumentation, so outbound SDK calls carry no ``traceparent``."""
+    """Zero data retention: there is no tracing. A stray OTLP endpoint and forced
+    observability still install no instrumentation, so outbound SDK calls carry
+    no ``traceparent``."""
     import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -165,7 +165,7 @@ def test_no_trace_context_leaves_even_when_otlp_is_configured(monkeypatch: pytes
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("ZOD_OBSERVABILITY", "force")
     monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318")
-    ZodService(title="NoTrace", observability=ObservabilityConfig(tracing_enabled=True))
+    ZodService(title="NoTrace", observability=ObservabilityConfig())
     seen: list[str | None] = []
 
     class Registry(BaseHTTPRequestHandler):

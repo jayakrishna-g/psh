@@ -678,7 +678,7 @@ function BotConversation({
           role="log"
           aria-label={t("conversation_with", { name: bot.name })}
           aria-live="polite"
-          className="ph-no-capture px-4 pb-[calc(var(--bots-composer-overlap)+1rem)] pt-4 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring sm:px-5 lg:px-6"
+          className="px-4 pb-[calc(var(--bots-composer-overlap)+1rem)] pt-4 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring sm:px-5 lg:px-6"
         >
           <MessageScrollerContent
             role="presentation"
@@ -770,7 +770,7 @@ function BotConversation({
       <form
         onSubmit={submit}
         aria-busy={composerBusy}
-        className="bots-composer ph-no-capture flex shrink-0 flex-col gap-2 px-4 pb-4 pt-2 sm:px-5 lg:px-6"
+        className="bots-composer flex shrink-0 flex-col gap-2 px-4 pb-4 pt-2 sm:px-5 lg:px-6"
       >
         <div className="mx-auto flex w-full max-w-chat flex-col gap-2">
           {deliveryError && (

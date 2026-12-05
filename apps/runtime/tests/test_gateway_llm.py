@@ -535,3 +535,18 @@ def test_unreadable_gateway_settings_keep_compression_on(runtime_settings):
     data_dir.mkdir(parents=True, exist_ok=True)
     (data_dir / SETTINGS_FILE).write_text("{not json")
     assert GatewaySettingsStore(data_dir).load().request_compression is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("incognito", [False, True])
+async def test_without_a_configured_gateway_only_your_own_providers_are_listed(runtime_settings, incognito) -> None:
+    runtime_settings.api_gateway_url = None
+    gateway = _Gateway([_catalog()])
+    registry = _registry(runtime_settings, gateway)
+    try:
+        providers = await registry.list_providers(incognito=incognito)
+
+        assert [p.id for p in providers if p.id == "zod_gateway"] == []
+        assert gateway.calls == []
+    finally:
+        await registry.aclose()

@@ -53,7 +53,6 @@ async def test_restore_in_actual_coordinator_turn_rechecks_authority(
     # Only the external identity provider and model are scripted. Persistence,
     # auth transitions, tool dispatch, cancellation and the workspace lock run.
     monkeypatch.setattr(runtime.auth.supabase, "_http_client_factory", fake_supabase.client_factory)
-    runtime.settings.default_user_id = "offline-fixture-user"
     runtime.settings.auto_review_llm_id = None
     workspace, target = await worker(runtime, tmp_path)
     await runtime.chat_repository.archive_chat(target.chat_id)
@@ -124,10 +123,11 @@ async def test_restore_in_actual_coordinator_turn_rechecks_authority(
             )
             assert response.status_code == 200
             await asyncio.gather(*signals)
-            assert (await runtime.auth.effective_identity())[0] == "another-user"
+            # A Zod Cloud account switch never changes who owns local work.
+            assert (await runtime.auth.effective_identity())[0] == "test-user"
             assert tracker.state == AuthState.AUTHENTICATED
 
-        if transition in {"disabled", "logged_out"}:
+        if transition == "disabled":
             # These controls must still cancel the real tool while it waits.
             await asyncio.wait_for(asyncio.gather(turn, return_exceptions=True), 10)
         lock.release()
@@ -138,7 +138,8 @@ async def test_restore_in_actual_coordinator_turn_rechecks_authority(
                 RuntimeMetadataModel.key.startswith("manager-action:"),
             ))).all()
         [receipt] = [json.loads(row.value) for row in rows]
-        if transition == "unchanged":
+        if transition != "disabled":
+            # Zod Cloud sign-out or account switch is not a local authority change.
             assert status == "active"
             assert receipt["state"] == "succeeded"
             assert receipt["result"]["chat_id"] == target.chat_id

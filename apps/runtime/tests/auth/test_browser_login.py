@@ -158,7 +158,6 @@ def test_browser_routes_do_not_expose_client_auth_apis(browser_login):
             ("POST", "/api/auth/logout"),
             ("POST", "/api/auth/reload-session"),
             ("POST", "/api/auth/stage-session"),
-            ("POST", "/api/auth/finalize-scope"),
             ("GET", "/api/workspaces"),
         ):
             response = browser.request(method, path, headers=headers)

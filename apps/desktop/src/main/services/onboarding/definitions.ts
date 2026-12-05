@@ -8,8 +8,8 @@ export const ONBOARDING_STEPS: OnboardingStepDefinition[] = [
   },
   {
     id: 'login',
-    label: 'Login',
-    description: "Sign in with your account so we can connect this desktop session.",
+    label: 'Zod Cloud',
+    description: "Optionally connect to Zod Cloud for hosted models, sharing and the store.",
   },
 ];
 
@@ -26,8 +26,9 @@ export const ONBOARDING_ITEMS: OnboardingItemDefinition[] = [
     id: 'account-login',
     stepId: 'login',
     serviceId: 'account-login',
-    label: 'Account',
-    description: "We'll open a browser window so you can sign in securely.",
-    required: true,
+    label: 'Zod Cloud (optional)',
+    description: "Connect to Zod Cloud now, or skip and connect later in Settings.",
+    // Zod works without any account; the cloud only adds cloud features.
+    required: false,
   },
 ];

@@ -11,6 +11,7 @@ import { Share2Icon } from 'lucide-react';
 import { deleteChatShare, fetchChatShare, shareChat } from 'zod-runtime-bindings/api';
 
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
+import { useCloudAccount } from '@/providers/cloud-account';
 import { shareChatErrorKey } from '@/features/share/share-error';
 import { ShareLinkPopover } from '@/features/share/share-link-popover';
 import { Button } from '@/ui/button';
@@ -32,6 +33,9 @@ export function chatShareQueryKey(runtimeUrl: string | null, workspaceId: string
 export function ShareChatButton({ workspaceId, chatId, isStreaming = false, variant = 'button' }: ShareChatButtonProps) {
   const { t, i18n } = useTranslation('chat');
   const runtimeUrl = useRuntimeUrlForWorkspace(workspaceId);
+  // Share links are hosted by Zod Cloud; hide sharing while not connected.
+  const cloudConnected = Boolean(useCloudAccount());
+  if (!cloudConnected) return null;
 
   return (
     <ShareLinkPopover

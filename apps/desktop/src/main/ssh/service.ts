@@ -9,7 +9,7 @@ import electron from 'electron';
 import type Store from 'electron-store';
 import {
   configureRuntimeAuthToken,
-  fetchWhoami,
+  fetchLocalProfile,
   fetchRuntimeHealth,
   isCompatibleRuntime,
   isRuntimeError,
@@ -364,7 +364,7 @@ export function assertRemoteRuntimeValidation(options: {
   }
   const { remoteUserId, expectedUserId } = options;
   if (!remoteUserId) {
-    const diagnosticMessage = 'Remote runtime did not accept the desktop session.';
+    const diagnosticMessage = 'Remote runtime did not report its owner.';
     throw new RemoteHostConnectionError(
       toRemoteHostFailure('auth', {
         code: 'runtime_session_rejected',
@@ -375,7 +375,7 @@ export function assertRemoteRuntimeValidation(options: {
     );
   }
   if (remoteUserId !== expectedUserId) {
-    const diagnosticMessage = `Remote runtime authenticated as a different user (${remoteUserId}).`;
+    const diagnosticMessage = `Remote runtime is owned by a different local profile (${remoteUserId}).`;
     throw new RemoteHostConnectionError(
       toRemoteHostFailure('auth', {
         code: 'runtime_user_mismatch',
@@ -556,6 +556,11 @@ export class SSHService extends EventEmitter {
     return super.emit(event, payload);
   }
 
+  /**
+   * The owner id for remote runtimes (`--user-id`): the desktop's local account
+   * id, so ownership is the same on every machine. It never depends on a Zod
+   * Cloud sign-in.
+   */
   private getBootstrapUserId(): string {
     const authenticatedUserId = this.store.get('authenticatedUserId');
     if (authenticatedUserId?.trim()) {
@@ -629,11 +634,11 @@ export class SSHService extends EventEmitter {
       variant: variant.variant,
     });
 
-    // Endpoint publication is an auth trust boundary. Bypass the runtime's
-    // short identity cache so a same-user session replacement cannot leave a
-    // connected host using a revoked opaque session for up to one cache TTL.
-    const remoteUser = await fetchWhoami(runtimeUrl, { force: true });
-    const remoteUserId = typeof remoteUser?.id === 'string' ? remoteUser.id.trim() : '';
+    // The remote runtime runs under `--user-id <local account id>` and owns its
+    // data as that id; its local profile reports it. A Zod Cloud sign-in is not
+    // required, so the cloud identity is not part of this check.
+    const remoteProfile = await fetchLocalProfile(runtimeUrl);
+    const remoteUserId = typeof remoteProfile?.id === 'string' ? remoteProfile.id.trim() : '';
     assertRemoteRuntimeValidation({ compatible, remoteUserId, expectedUserId });
   }
 
@@ -1014,24 +1019,16 @@ export class SSHService extends EventEmitter {
     if (!this.isCurrentConnectionOperation(entry, operationGeneration)) {
       throw new Error('SSH connection attempt was superseded.');
     }
+    // Zod Cloud is optional: stage its session on the remote only when the
+    // user is connected. Without it the remote runtime still starts and works
+    // with local providers and BYO keys.
     const sessionToken = await this.dependencies.getSessionToken();
-    if (!sessionToken) {
-      const diagnosticMessage = 'Local runtime session is unavailable for remote authentication.';
-      throw new RemoteHostConnectionError(
-        toRemoteHostFailure('auth', {
-          code: 'runtime_session_unavailable',
-          message: diagnosticMessage,
-          retryable: false,
-        }),
-        diagnosticMessage,
-      );
-    }
     const bootstrap = await this.dependencies.bootstrapRemoteRuntime({
       host: config.host,
       user: config.user,
       sshPort: config.port,
       userId: entry.authScope,
-      sessionToken,
+      ...(sessionToken ? { sessionToken } : {}),
       identityFile: config.identityFile,
       configAlias: config.configAlias,
       onProgress: (progress) => {

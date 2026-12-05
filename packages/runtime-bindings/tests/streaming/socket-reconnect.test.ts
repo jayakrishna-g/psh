@@ -419,25 +419,4 @@ for (const [name, SocketClass] of [['runtime-bindings', ChatSocket]] as const) {
 		assert.equal(fake.emissions.filter(e => e.event === 'unwatch_workspace_files').length, 1);
 		client.close();
 	});
-
-	test(`${name}: scheduler metric samples are forwarded without joining a chat`, () => {
-		const fake = new FakeSocket();
-		const received: unknown[] = [];
-		new SocketClass({
-			url: 'http://runtime.test',
-			onSchedulerMetric: (payload) => received.push(payload),
-			socketFactory: () => fake as unknown as Socket<ServerEvents, ClientEvents>,
-		});
-
-		const sample = {
-			kind: 'counter',
-			name: 'zod.scheduler.job',
-			value: 1,
-			tags: { job_id: 'runtime.log_pruning', status: 'succeeded' },
-		};
-		fake.simulateServerEvent('scheduler_metric', sample);
-		fake.simulateServerEvent('scheduler_metric', {});
-
-		assert.deepEqual(received, [sample]);
-	});
 }

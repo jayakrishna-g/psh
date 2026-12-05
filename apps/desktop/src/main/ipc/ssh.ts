@@ -64,7 +64,7 @@ export function registerSshIpc(orchestrator: Orchestrator, sshService: SSHServic
   ipcMain.handle(IPC.connectRemoteHost, async (_e, request: unknown) => {
     const { id } = parseSshIdRequest(request);
     if (!orchestrator.isSshAvailable()) {
-      throw new Error('Local runtime must be authenticated before connecting SSH hosts.');
+      throw new Error('Local runtime must be ready before connecting SSH hosts.');
     }
     return sshService.connectHost(id);
   });
@@ -82,7 +82,7 @@ export function registerSshIpc(orchestrator: Orchestrator, sshService: SSHServic
   ipcMain.handle(IPC.connectRemoteWorkspace, async (_e, request: unknown) => {
     const { id } = parseSshIdRequest(request);
     if (!orchestrator.isSshAvailable()) {
-      throw new Error('Local runtime must be authenticated before connecting SSH workspaces.');
+      throw new Error('Local runtime must be ready before connecting SSH workspaces.');
     }
     const {
       config,
@@ -108,13 +108,13 @@ export function registerSshIpc(orchestrator: Orchestrator, sshService: SSHServic
 
   ipcMain.handle(IPC.sshPickerConnect, async (_e, request: unknown) => {
     if (!orchestrator.isSshAvailable()) {
-      throw new Error('Local runtime must be authenticated before connecting SSH workspaces.');
+      throw new Error('Local runtime must be ready before connecting SSH workspaces.');
     }
     return sshService.connectPickerSession(parseSshPickerConnectRequest(request));
   });
   ipcMain.handle(IPC.sshPickerSave, async (_e, request: unknown) => {
     if (!orchestrator.isSshAvailable()) {
-      throw new Error('Local runtime must be authenticated before saving SSH workspaces.');
+      throw new Error('Local runtime must be ready before saving SSH workspaces.');
     }
     return sshService.savePickerSession(parseSshPickerSaveRequest(request));
   });

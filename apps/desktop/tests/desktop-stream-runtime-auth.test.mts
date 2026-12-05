@@ -422,30 +422,3 @@ test('reconnect reloads an idle chat record from the workspace it was opened in'
   assert.equal(await load('never-opened'), null, 'Only chats this client watches are reloaded');
 });
 
-test('scheduler metric samples reach listeners tagged with their runtime', () => {
-  const managers: FakeStreamManager[] = [];
-  const registry = new DesktopStreamRegistry({
-    autoConnectRemote: false,
-    createStreamManager: (options) => {
-      const manager = new FakeStreamManager(options);
-      managers.push(manager);
-      return manager as never;
-    },
-  });
-  const received: unknown[] = [];
-  const unsubscribe = registry.onSchedulerMetric((event) => received.push(event));
-
-  registry.setLocalRuntimeUrl(`${RUNTIME_ONE}/`);
-  const sample = {
-    kind: 'histogram' as const,
-    name: 'zod.scheduler.job.e2e_ms',
-    value: 12.5,
-    tags: { job_id: 'runtime.log_pruning', status: 'succeeded' },
-  };
-  managers[0]!.options.onSchedulerMetric?.(sample);
-  unsubscribe();
-  managers[0]!.options.onSchedulerMetric?.(sample);
-
-  assert.deepEqual(received, [{ ...sample, runtimeUrl: RUNTIME_ONE, runtimeScope: 'local' }]);
-  registry.disconnectAll();
-});

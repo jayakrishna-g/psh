@@ -393,21 +393,8 @@ places Codex writes a failure to:
   succeeded / failed / unchanged) and a `zod.scheduler.job.e2e_ms`
   histogram, both tagged `job_id` — the shape of Codex's
   `codex.memory.phase1`. They go to the `SchedulerMetrics` sink passed to
-  `configure(metrics=...)`; a broken sink never fails a job. The runtime
-  may not start hosted telemetry itself (`main.py`), so `main.py` passes
-  `SchedulerMetricsPublisher` (`scheduler/metrics.py`), which forwards **one
-  sample per finished run** — the duration of a succeeded or failed run, or
-  the counter of an unchanged skip — as a `scheduler.metric` fact on the
-  runtime bus, broadcast over Socket.IO as `scheduler_metric`. The desktop
-  (`zod-runtime-bindings` socket → the renderer's stream registry →
-  `SchedulerMetricsCapture` in `main.tsx`, main window only) captures it in
-  PostHog as one `scheduler_job_run` event, snake_case like the app's other
-  events, with `job_id`, `status`, `duration_ms` (when the run has one) and
-  `runtime_scope` (local or SSH). The renderer allowlists those fields and
-  values (`schedulerMetricCapture`), since a remote runtime can send
-  anything. With no desktop connected, samples are not delivered. Volume is
-  one event per run per connected desktop; sampling can wait until a job
-  runs often enough to need it.
+  `configure(metrics=...)`; a broken sink never fails a job. The runtime passes
+  none: the app has no telemetry, so no counter leaves the process.
 
 **APScheduler's store is in memory; only outcomes are persisted.** Every
 start re-adds each job from code with `replace_existing`, and catch-up works

@@ -290,7 +290,7 @@ parent shell exported one.
 ### Cost
 
 Attached mode: **~300KB** — `zod.db` (94KB), `stream-sessions.db` (20KB),
-`llm-registry.sqlite3` (16KB), `auth-store/`, `logs/`, `memory/`, ownership locks.
+`llm-providers.json` (LLM providers and API keys), `auth-store/`, `logs/`, `memory/`, ownership locks.
 
 MANAGED mode would add **~440MB**: a prereq toolchain (`toolchain/versions` 304MB of
 python/uv/node) plus `cache/downloads` (139MB). Attached mode disables prereqs entirely
@@ -348,7 +348,7 @@ produce an answer, report `UNKNOWN` — never skip silently.
 │   ├── runtime.pid  desktop.pid                # for scoped stop
 │   └── runtime.log  desktop.log                # for logs / status parsing
 └── dev-home/<suffix>/                          # ZOD_HOME — all stack state (~300KB)
-    ├── zod.db  stream-sessions.db  llm-registry.sqlite3   (+ -wal/-shm)
+    ├── zod.db  stream-sessions.db (+ -wal/-shm)  llm-providers.json
     ├── auth-store/                             # survives restarts, keeps login
     ├── logs/  memory/  workspaces/  mcp.json
     ├── data-meta.json

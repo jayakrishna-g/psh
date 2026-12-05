@@ -82,7 +82,7 @@ export function createRuntimeService(context: OnboardingServiceContext): Onboard
           return {
             ok: true,
             message: result.chat_recovery_deferred
-              ? 'Database rebuilt. Sign in, then use Settings > Chat history recovery.'
+              ? 'Database rebuilt. Use Settings > Chat history recovery to restore chats.'
               : `Database rebuilt. Recovered ${result.recovered_chat_count} chat${result.recovered_chat_count === 1 ? '' : 's'}.`,
           };
         } catch (error) {

@@ -33,8 +33,7 @@ F = TypeVar("F", bound=TaskFunc)
 
 class SchedulerMetrics(Protocol):
     """Where job counters go. Nothing is sent anywhere by default: the
-    runtime must not start hosted telemetry itself (see ``main.py``), so a
-    sink that forwards upstream is handed in through
+    runtime has no telemetry, and passes no sink to
     :meth:`AppScheduler.configure`.
 
     Samples are recorded on the scheduler's thread. Given the runtime's

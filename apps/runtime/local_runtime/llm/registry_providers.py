@@ -50,13 +50,16 @@ class LlmRegistryProviders(LlmRegistryBase):
         include_system: bool = True,
         incognito: bool = False,
     ) -> list[LlmProviderResponse]:
+        # The hosted gateway is a Zod Cloud service: list it only when this
+        # runtime has one configured.
+        include_gateway = include_system and bool(self._settings.api_gateway_url)
         if incognito:
-            return [await self._incognito_provider_response()] if include_system else []
+            return [await self._incognito_provider_response()] if include_gateway else []
 
         responses: list[LlmProviderResponse] = []
         await self._provider_preset_payload()
         price_map = await self._pricing_map()
-        if include_system:
+        if include_gateway:
             responses.append(await self._gateway_provider_response(price_map=price_map))
         for provider in await self._store.list():
             responses.append(self._provider_response(provider, price_map=price_map))

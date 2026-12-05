@@ -46,8 +46,9 @@ Module._load = originalLoad;
 const WEB_CLIENT_URL = 'https://chat.example.test/app/chat/new?embed=desktop';
 const ORIGIN = 'https://chat.example.test';
 
-function fakeOrchestrator({ webClientUrl = WEB_CLIENT_URL, token = 'access-token-2' } = {}) {
+function fakeOrchestrator({ webClientUrl = WEB_CLIENT_URL, token = 'access-token-2', cloudConnected = true } = {}) {
   return {
+    isCloudConnected: () => cloudConnected,
     getWebClientUrl: () => webClientUrl,
     getSessionToken: async () => token,
   };
@@ -100,4 +101,13 @@ test('a signed-out runtime leaves the existing cookie alone', async () => {
 
   assert.deepEqual(jar.sets, []);
   assert.deepEqual(jar.cookies.map((entry) => entry.value), ['access-token-1']);
+});
+
+test('the web-client cookie is left alone while Zod Cloud is not connected', async () => {
+  const jar = webClientJar();
+  jar.cookies.push({ url: ORIGIN, name: AUTH_COOKIE_NAME, value: 'access-token-1' });
+
+  await refreshWebClientAuthCookie(fakeOrchestrator({ cloudConnected: false }));
+
+  assert.equal(jar.sets.length, 0);
 });

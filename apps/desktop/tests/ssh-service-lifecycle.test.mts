@@ -1657,45 +1657,60 @@ test('an incompatible remote runtime fails once without connection retries', asy
   await service.shutdownConnections();
 });
 
-test('a missing local runtime session fails before SSH bootstrap', async () => {
+test('SSH connects without a Zod Cloud session and skips cloud auth staging', async (t) => {
   const workspace = remoteWorkspace('ws_eeeeeeeeeeee', '/workspace/project');
   const store = createStore([workspace]);
+  store.values.authenticatedUserId = 'ada';
   const tunnels = new FakeTunnelManager();
-  let bootstrapCalls = 0;
+  const bootstraps: Array<{ userId?: string; sessionToken?: string }> = [];
+  const validations: string[] = [];
+  let stageCalls = 0;
   const service = new SSHService(
     store as never,
     tunnels as never,
     createWorkspaceManager(store) as never,
     {
-      bootstrapRemoteRuntime: async () => {
-        bootstrapCalls += 1;
-        assert.fail('SSH bootstrap must not start without a local session');
+      bootstrapRemoteRuntime: async (options) => {
+        bootstraps.push({ userId: options.userId, sessionToken: options.sessionToken });
+        return { ok: true, platform: 'linux', shell: '/bin/bash', runtimePort: 8_000, runtimeTransportToken: 'transport-token' };
+      },
+      stageRemoteRuntimeAuth: async () => {
+        stageCalls += 1;
+        return { ok: true };
       },
       getSessionToken: async () => null,
-      validateRemoteRuntime: async () => {},
-      retrySleep: async () => assert.fail('missing local session must not back off'),
+      validateRemoteRuntime: async (_runtimeUrl, expectedUserId) => {
+        validations.push(expectedUserId);
+        assertRemoteRuntimeValidation({ compatible: true, remoteUserId: 'ada', expectedUserId });
+      },
+      configureRuntimeTransportAuth: () => {},
+      retrySleep: async () => assert.fail('a connect without Zod Cloud must not back off'),
       retryBaseDelayMs: 0,
       quietRetryDelayMs: () => 1,
     },
   );
+  t.after(() => service.shutdownConnections());
 
-  await assert.rejects(
-    service.connectHost(buildRemoteHostId(workspace)),
-    /could not authenticate/i,
+  await service.connectHost(buildRemoteHostId(workspace));
+
+  assert.deepEqual(bootstraps, [{ userId: 'ada', sessionToken: undefined }],
+    'the remote runtime runs under the local account id with no cloud token');
+  assert.deepEqual(validations, ['ada']);
+  assert.equal(service.listHosts()[0]?.connected, true);
+
+  await service.restageSessionToken();
+  assert.equal(stageCalls, 0, 'cloud auth is never staged while Zod Cloud is not connected');
+});
+
+test('a remote runtime owned by another local profile is rejected', () => {
+  assert.throws(
+    () => assertRemoteRuntimeValidation({ compatible: true, remoteUserId: 'bob', expectedUserId: 'ada' }),
+    (error: { failure?: { code?: string }; diagnosticMessage?: string }) =>
+      error.failure?.code === 'runtime_user_mismatch' && /different local profile/.test(error.diagnosticMessage ?? ''),
   );
-  await new Promise((resolve) => setTimeout(resolve, 10));
-
-  assert.equal(bootstrapCalls, 0);
-  assert.equal(tunnels.connectCalls, 0);
-  assert.equal(service.listHosts()[0]?.status, 'runtime_failed');
-  assert.deepEqual(service.listHosts()[0]?.failure, {
-    kind: 'runtime_authentication',
-    code: 'runtime_session_unavailable',
-    phase: 'auth',
-    message: 'The remote runtime could not authenticate.',
-    retryable: false,
-  });
-  await service.shutdownConnections();
+  assert.doesNotThrow(
+    () => assertRemoteRuntimeValidation({ compatible: true, remoteUserId: 'ada', expectedUserId: 'ada' }),
+  );
 });
 
 test('picker save publishes only the registered workspace id and rolls back atomically', async () => {

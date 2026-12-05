@@ -36,8 +36,6 @@ from local_runtime.network.failures import (
     is_network_transport_failure,
 )
 from local_runtime.schemas.auth import (
-    FinalizeAuthScopeRequest,
-    FinalizeAuthScopeResponse,
     StagedSessionRequest,
 )
 
@@ -365,19 +363,3 @@ async def logout(auth: AuthFacadeDep) -> dict[str, bool]:
     await auth.logout()
     _clear_last_callback_error()
     return {"ok": True}
-
-
-@router.post(
-    "/finalize-scope",
-    response_model=FinalizeAuthScopeResponse,
-    operation_id="auth_finalize_scope",
-)
-async def finalize_auth_scope(
-    auth: AuthFacadeDep,
-    body: FinalizeAuthScopeRequest,
-) -> FinalizeAuthScopeResponse:
-    try:
-        finalized = await auth.finalize_authenticated_scope(body.user_id)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return FinalizeAuthScopeResponse.model_validate(finalized)

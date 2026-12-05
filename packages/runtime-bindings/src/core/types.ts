@@ -605,6 +605,32 @@ export type AuthUser = {
   session_expires_at?: string | number | null;
 };
 
+/**
+ * The local profile: who uses Zod on this machine (`GET /api/profile`).
+ * Its `id` owns local chats, workspaces and tasks; it never changes when a
+ * Zod Cloud account is connected or disconnected.
+ */
+export type LocalProfile = {
+  id: string;
+  display_name: string;
+  email?: string | null;
+  avatar_url?: string | null;
+};
+
+export type LocalProfileUpdate = {
+  display_name?: string | null;
+  avatar_url?: string | null;
+};
+
+/**
+ * The Zod Cloud account as seen by the runtime (`GET /api/auth/whoami`).
+ * `configured` is false when this build has no cloud sign-in configured (503).
+ */
+export type CloudAccountStatus = {
+  configured: boolean;
+  user: AuthUser | null;
+};
+
 /** Approximate, display-only model pricing in USD per 1M tokens. */
 export type LlmModelPricing = {
   input_per_mtok?: number | null;

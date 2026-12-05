@@ -6,7 +6,7 @@ import type { ForceRestartSpaceRequest, SpaceLifecycleRequest, SpaceAppearanceMi
 
 export function registerSpacesIpc(spaceManager: SpaceManager, orchestrator: Orchestrator): void {
   ipcMain.handle(IPC.createSshSpace, (_event, request: unknown) => {
-    if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be authenticated before adding SSH Spaces.');
+    if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be ready before adding SSH Spaces.');
     return spaceManager.createSshSpace(request);
   });
   ipcMain.handle(IPC.updateSpacePreferences, (_event, request: unknown) => {
@@ -18,7 +18,7 @@ export function registerSpacesIpc(spaceManager: SpaceManager, orchestrator: Orch
   });
   ipcMain.handle(IPC.listSpaces, (_event, appearance?: SpaceAppearanceMigration) => spaceManager.getSnapshot(appearance));
   const assertRuntimeReady = () => {
-    if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be authenticated before connecting SSH Spaces.');
+    if (!orchestrator.isSshAvailable()) throw new Error('Local runtime must be ready before connecting SSH Spaces.');
   };
   const connectionRequest = (request: unknown, requireRuntimeReady = true): string => {
     if (

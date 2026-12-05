@@ -1,7 +1,9 @@
-import { useFeatureFlagEnabled } from 'posthog-js/react';
+import { useCloudAccount } from '@/providers/cloud-account';
 
-export const DESKTOP_CHAT_MODE_FEATURE_FLAG = 'desktop-chat-mode';
-
+/**
+ * Chat mode embeds the hosted Zod web client, a Zod Cloud service, so it is
+ * available exactly while a Zod Cloud account is connected.
+ */
 export function useChatModeEnabled(): boolean {
-  return useFeatureFlagEnabled(DESKTOP_CHAT_MODE_FEATURE_FLAG) === true;
+  return Boolean(useCloudAccount());
 }

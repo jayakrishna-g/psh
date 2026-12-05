@@ -15,8 +15,8 @@ import {
   useGatewayReachable,
   useRuntimeStatus,
   useRuntimeUrl,
-  useUser,
 } from '@/providers/host-state-provider';
+import { useCloudAccount, useCloudAvailable } from '@/providers/cloud-account';
 import {
   isNetworkError,
   loginAvailability,
@@ -27,9 +27,14 @@ import {
 } from '@/features/connectivity/connectivity-state';
 import type { OnboardingStepComponentProps } from '../types';
 
+/**
+ * Optional "Connect to Zod Cloud" step. Zod works without an account; the
+ * cloud only adds hosted models, sharing, feedback and the store.
+ */
 export function LoginStep({ items }: OnboardingStepComponentProps) {
   const { t } = useTranslation('onboarding');
-  const user = useUser();
+  const user = useCloudAccount();
+  const cloudAvailable = useCloudAvailable();
   const authFlow = useAuthFlow();
   const connectivity = useConnectivityStatus();
   const gatewayReachable = useGatewayReachable();
@@ -72,8 +77,18 @@ export function LoginStep({ items }: OnboardingStepComponentProps) {
     );
   }
 
+  if (runtimeReady && !cloudAvailable) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-6 text-center">
+        <div className="text-sm font-medium">{t('cloud_not_available')}</div>
+        <div className="max-w-sm text-sm text-muted-foreground">{t('cloud_optional_hint')}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center gap-5 py-4 text-center">
+      <div className="max-w-sm text-sm text-muted-foreground">{t('cloud_optional_hint')}</div>
       {availability === 'runtime_required' ? (
         <>
           <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">

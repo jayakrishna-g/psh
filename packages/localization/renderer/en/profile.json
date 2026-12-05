@@ -51,5 +51,18 @@
   "import_chrome_cookies_unknown_error": "The Chrome cookie import did not finish.",
   "log_out": "Log out",
   "logout_confirm_title": "Log out of Zod?",
-  "logout_confirm_body": "Any running turns will stop and you'll return to the sign-in screen."
+  "logout_confirm_body": "Any running turns will stop and you'll return to the sign-in screen.",
+  "local_profile_hint": "Your local profile. It owns your chats on this machine and needs no account.",
+  "zod_cloud_title": "Zod Cloud",
+  "zod_cloud_desc": "Optional. Adds hosted models, sharing, feedback and the store.",
+  "zod_cloud_not_connected": "Not connected",
+  "zod_cloud_connected_as": "Connected as {{name}}",
+  "zod_cloud_connect": "Connect",
+  "zod_cloud_connecting": "Waiting for sign-in…",
+  "zod_cloud_disconnect": "Disconnect",
+  "zod_cloud_disconnect_confirm_title": "Disconnect Zod Cloud?",
+  "zod_cloud_disconnect_confirm_body": "Hosted models, sharing and the store will be unavailable until you connect again. Your local chats and projects stay as they are.",
+  "zod_cloud_required_title": "Connect to Zod Cloud",
+  "zod_cloud_required_desc": "This feature needs Zod Cloud. Everything else works without it.",
+  "zod_cloud_unavailable_desc": "This feature needs Zod Cloud, which is not available in this build."
 }

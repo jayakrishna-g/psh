@@ -6,7 +6,8 @@ import { getElectronAPI } from '@/lib/rpc';
 import { useHostedChatNavigationStore } from '@/features/chat-mode/state/hosted-chat-navigation';
 import { applyMode } from '@/lib/themes';
 import { hslComponents } from '@/lib/theme/hsl-components';
-import { postMessage, useAuthFlow, useUser } from '@/providers/host-state-provider';
+import { postMessage, useAuthFlow } from '@/providers/host-state-provider';
+import { useCloudAccount } from '@/providers/cloud-account';
 import { settleSync } from '@/lib/settle';
 
 /** Cooldown after syncing the hosted webview cookie — prevents auth redirect loops. */
@@ -236,7 +237,8 @@ export function ChatWebview({ webClientUrl, onSwitchToCode, onOpenSettings }: Ch
   const desktopLoginReachedBrowserRef = useRef(false);
   const lastHostedAuthTriggerAtRef = useRef(0);
   const hostedSessionSyncAttemptsRef = useRef(0);
-  const user = useUser();
+  // The hosted web client signs in with the Zod Cloud account, not the local user.
+  const user = useCloudAccount();
   const [status, setStatus] = useState<WebviewStatus>('preparing');
   const [error, setError] = useState<string | null>(null);
   const [bridgePreloadPath, setBridgePreloadPath] = useState<string | null>(null);

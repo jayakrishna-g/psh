@@ -126,7 +126,7 @@ async def test_resume_lifts_hold(tmp_path) -> None:
 
 @pytest.mark.parametrize("auth_first", [False, True])
 @pytest.mark.parametrize("recover_auth_first", [False, True])
-async def test_network_facts_never_release_auth_hold_or_create_a_network_hold(
+async def test_losing_zod_cloud_or_network_never_holds_new_turns(
     tmp_path, auth_first, recover_auth_first,
 ) -> None:
     from local_runtime.auth.events_router import on_auth_transitioned
@@ -149,19 +149,14 @@ async def test_network_facts_never_release_auth_hold_or_create_a_network_hold(
         down.reverse()
     for handler, state in down:
         await handler(1, state)
+        assert mgr.holding_new_turns is False
 
     recovered = [(auth, AuthState.AUTHENTICATED), (network, NetworkState.ONLINE)]
     if not recover_auth_first:
         recovered.reverse()
-    first, second = recovered
-    await first[0](2, first[1])
-    assert mgr.holding_new_turns is (not recover_auth_first)
-    if not recover_auth_first:
-        with pytest.raises(RuntimeError, match="held|hold|offline|session|auth"):
-            async for _ in mgr.run_prompt("chat", prompt="must remain blocked"):
-                pass
-    await second[0](2, second[1])
-    assert mgr.holding_new_turns is False
+    for handler, state in recovered:
+        await handler(2, state)
+        assert mgr.holding_new_turns is False
 
 
 async def test_recovery_during_shutdown_cannot_reopen_prompt_admission(tmp_path) -> None:

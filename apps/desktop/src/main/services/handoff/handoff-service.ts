@@ -96,7 +96,7 @@ export class HandoffService extends EventEmitter {
     try {
       accountIsCurrent = this.deps.orchestrator.captureWorkspaceAttachmentScope(space.kind, accountId);
     } catch {
-      throw new HandoffError('Your account changed. Sign in again and retry the hand-off.');
+      throw new HandoffError('Your account changed. Retry the hand-off.');
     }
     const isCurrent = () => {
       const live = find();

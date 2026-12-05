@@ -11,9 +11,7 @@ Two concerns, two submodules, one orchestration entry-point:
 
 There is no tracing. Zero data retention: no prompts, completions, tool
 inputs/outputs, file contents or other user content leave the process for
-observability, so no span exporter is ever started. The ``tracing_*`` /
-``otlp_endpoint`` / ``instrument_*`` fields of ``ObservabilityConfig`` are kept
-for API compatibility and are ignored.
+observability, so no span exporter is ever started.
 
 Both are default-on at ``ZodService`` construction. Pass
 ``observability=ObservabilityConfig(enabled=False)`` to fully disable
@@ -89,14 +87,6 @@ class ObservabilityConfig:
         default_factory=lambda: ["/health", "/ready", "/metrics"]
     )
 
-    # Tracing -- removed (zero data retention). Accepted and ignored so
-    # existing callers keep working; nothing is ever exported.
-    tracing_enabled: bool = False
-    service_name: str | None = None
-    otlp_endpoint: str | None = None
-    instrument_httpx: bool = False
-    instrument_aiohttp: bool = False
-
     # Logging
     logging_enabled: bool = True
     log_level: str | None = None  # falls back to LOG_LEVEL or INFO
@@ -129,7 +119,6 @@ class ObservabilityConfig:
         return cls(
             enabled=False,
             metrics_enabled=False,
-            tracing_enabled=False,
             logging_enabled=False,
         )
 

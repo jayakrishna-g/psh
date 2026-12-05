@@ -10,10 +10,6 @@ from local_runtime.chatlifecycle.schema import (
     ChatLifecycleTransition,
 )
 from local_runtime.network.schema import NetworkTransitioned
-from local_runtime.schemas.auth import (
-    FinalizeAuthScopeRequest,
-    FinalizeAuthScopeResponse,
-)
 from local_runtime.schemas.auth_events import AuthTransitioned
 from local_runtime.schemas.chat import (
     ChatCreateRequest,
@@ -104,8 +100,6 @@ RUNTIME_SCHEMA_MODELS: tuple[type[Any], ...] = (
     ComposerPreferences,
     ClientContext,
     LocalToolSummary,
-    FinalizeAuthScopeRequest,
-    FinalizeAuthScopeResponse,
     CustomizationSettings,
     UpdateCustomizationRequest,
     RuntimeEvent,

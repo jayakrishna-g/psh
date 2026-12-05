@@ -65,30 +65,13 @@ def traceparent_from_trace_id(trace_id: str | None, *, span_id: str = "000000000
     return f"00-{normalized_trace_id}-{normalized_span_id}-01"
 
 
-def current_otel_trace_id() -> str | None:
-    """Return the active OTel trace id, if this code is inside a span."""
-    try:
-        from opentelemetry import trace
-    except ImportError:  # pragma: no cover - dep in core images
-        return None
-
-    span = trace.get_current_span()
-    if span is None:
-        return None
-    ctx = span.get_span_context()
-    if not ctx or not ctx.is_valid:
-        return None
-    return format(ctx.trace_id, "032x")
-
-
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Attach request/trace context and bind it to structlog contextvars.
 
     Round-trips ``X-Request-ID`` (preserves caller's id when present) and clears
     contextvars in ``finally`` so they don't leak across requests on the same
-    asyncio task. ``X-Trace-ID`` mirrors the active OTel trace when available,
-    or the inbound W3C ``traceparent`` header when this middleware is outside
-    the OTel span.
+    asyncio task. ``X-Trace-ID`` mirrors the inbound
+    W3C ``traceparent`` header.
     """
 
     def __init__(
@@ -108,7 +91,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             or request.headers.get(ZOD_REQUEST_ID_HEADER)
             or self._request_id_factory()
         )
-        trace_id = current_otel_trace_id() or trace_id_from_headers(request.headers)
+        trace_id = trace_id_from_headers(request.headers)
         setattr(request.state, REQUEST_ID_STATE_ATTR, request_id)
         setattr(request.state, TRACE_ID_STATE_ATTR, trace_id)
         context: dict[str, str] = {"request_id": request_id}
@@ -120,7 +103,6 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         finally:
             structlog.contextvars.clear_contextvars()
         response.headers.setdefault(self._header, request_id)
-        trace_id = trace_id or current_otel_trace_id()
         if trace_id:
             setattr(request.state, TRACE_ID_STATE_ATTR, trace_id)
             response.headers.setdefault(TRACE_ID_HEADER, trace_id)
@@ -144,10 +126,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             logger.exception(
                 "request failed",
                 request_id=getattr(request.state, REQUEST_ID_STATE_ATTR, None),
-                trace_id=(
-                    getattr(request.state, TRACE_ID_STATE_ATTR, None)
-                    or current_otel_trace_id()
-                ),
+                trace_id=getattr(request.state, TRACE_ID_STATE_ATTR, None),
                 method=request.method,
                 path=request.url.path,
                 duration_ms=duration_ms,
@@ -157,10 +136,7 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         logger.info(
             "request completed",
             request_id=getattr(request.state, REQUEST_ID_STATE_ATTR, None),
-            trace_id=(
-                getattr(request.state, TRACE_ID_STATE_ATTR, None)
-                or current_otel_trace_id()
-            ),
+            trace_id=getattr(request.state, TRACE_ID_STATE_ATTR, None),
             method=request.method,
             path=request.url.path,
             status_code=response.status_code,
@@ -177,7 +153,6 @@ __all__ = [
     "ZOD_REQUEST_ID_HEADER",
     "AccessLogMiddleware",
     "RequestContextMiddleware",
-    "current_otel_trace_id",
     "trace_id_from_headers",
     "trace_id_from_traceparent",
     "traceparent_from_trace_id",

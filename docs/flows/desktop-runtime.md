@@ -744,9 +744,11 @@ chats: Ask Permission, Auto, Plan, or Bypass Permission. This renderer-owned
 preference seeds the new chat composer; existing chats retain their own mode.
 The LLM page also exposes automatic fallback and both ordered fallback models
 for the selected Runtime host, independently of custom provider support.
-Custom LLM provider management is hidden unless the Desktop host starts with
-`ZOD_ENABLE_CUSTOM_LLM_PROVIDERS=true` (or `1`). This host environment flag
-controls the settings UI; it does not disable Runtime provider APIs.
+Below them, LLM providers lists the selected Runtime's providers (your own API
+keys, OpenAI-compatible endpoints, local servers) and their models. The Runtime
+keeps them in `<data dir>/llm-providers.json`, written owner-only because it
+holds API keys; older runtimes' `llm-registry.sqlite3` is imported once and
+renamed to `llm-registry.sqlite3.migrated`.
 Auto maps to Runtime `mode: edit` with `auto_mode: true`. During an actual
 review-model call, Runtime emits `auto_review` started/finished events with a
 unique review ID. Stream snapshots retain active reviews for reconnects, and

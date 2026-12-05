@@ -30,6 +30,7 @@ import { RunContextStrip } from "./chat-shell/run-context-strip";
 import { OpenInMenu } from "./chat-shell/open-in-menu";
 import { SidebarReopenControl } from "@/shell/SidebarReopenControl";
 import { ChatWebview } from "@/features/chat-mode/components/ChatWebview";
+import { ZodCloudGate } from "@/features/auth/components/ZodCloudSection";
 import { useChatModeEnabled } from "@/features/chat-mode/hooks/use-chat-mode-enabled";
 import {
   DropdownMenu,
@@ -1468,11 +1469,14 @@ export function NewChatPage({
               : "pointer-events-none -translate-y-1 opacity-0",
           )}
         >
-          <ChatWebview
-            webClientUrl={webClientUrl}
-            onSwitchToCode={handleSwitchToCodeMode}
-            onOpenSettings={handleOpenDesktopSettings}
-          />
+          {/* Hosted chat mode is a Zod Cloud feature. */}
+          <ZodCloudGate>
+            <ChatWebview
+              webClientUrl={webClientUrl}
+              onSwitchToCode={handleSwitchToCodeMode}
+              onOpenSettings={handleOpenDesktopSettings}
+            />
+          </ZodCloudGate>
         </div>
       )}
     </div>

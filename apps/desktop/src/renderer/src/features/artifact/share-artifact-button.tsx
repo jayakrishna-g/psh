@@ -23,6 +23,7 @@ import {
 import type { ArtifactShare, ArtifactVisibility } from 'zod-runtime-bindings/types';
 
 import { notify } from '@/features/notifications/notification-toast';
+import { useCloudAccount } from '@/providers/cloud-account';
 import { shareArtifactErrorKey } from '@/features/share/share-error';
 import { ShareLinkPopover } from '@/features/share/share-link-popover';
 import { Button } from '@/ui/button';
@@ -43,6 +44,9 @@ export function ShareArtifactButton({ runtimeUrl, artifactId, compact = false }:
   const queryKey = artifactShareQueryKey(runtimeUrl, artifactId);
   // The choice for a link that does not exist yet; an existing link's switch changes it directly.
   const [listFirst, setListFirst] = useState(false);
+  // Share links are hosted by Zod Cloud; hide sharing while not connected.
+  const cloudConnected = Boolean(useCloudAccount());
+  if (!cloudConnected) return null;
 
   return (
     <ShareLinkPopover

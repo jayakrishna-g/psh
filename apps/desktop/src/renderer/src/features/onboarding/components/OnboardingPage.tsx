@@ -14,6 +14,7 @@ import {
 import { changeAppLanguage } from '@/lib/i18n';
 import { getElectronAPI } from '@/lib/rpc';
 import { useUser } from '@/providers/host-state-provider';
+import { useCloudAccount } from '@/providers/cloud-account';
 import { shouldUseCustomTitleBar } from '@/shell/custom-title-bar';
 import { useDesktopTitleBarSlot } from '@/shell/desktop-titlebar-slot';
 import {
@@ -116,16 +117,17 @@ export function OnboardingPage({ preview = false, returnTo }: OnboardingPageProp
     void loadSession();
   }, [loadSession]);
 
-  // Refresh the session when the user signs in (OAuth callback).
-  // Without this, the cached session still has account-login as pending
-  // even though the host state already has the user, leaving Continue disabled.
-  const prevUser = useRef(user);
+  // Refresh the session when the local user loads or Zod Cloud connects
+  // (OAuth callback). Without this, the cached session keeps stale item status.
+  const cloudAccount = useCloudAccount();
+  const sessionIdentity = `${user?.id ?? ''}:${cloudAccount?.id ?? ''}`;
+  const prevIdentity = useRef(sessionIdentity);
   useEffect(() => {
-    if (!prevUser.current && user) {
+    if (prevIdentity.current !== sessionIdentity) {
       void loadSession();
     }
-    prevUser.current = user;
-  }, [user, loadSession]);
+    prevIdentity.current = sessionIdentity;
+  }, [sessionIdentity, loadSession]);
 
   const renderableSteps = useMemo(
     () => (session?.steps ?? []).filter((s) => getOnboardingStepRenderer(s.id) !== null),

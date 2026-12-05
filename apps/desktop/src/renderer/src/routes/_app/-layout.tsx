@@ -23,7 +23,6 @@ import {
   requestCommandPaletteOpen,
 } from "@/features/command-palette/components/CommandPalette";
 import { forgetWorkspaceRecentChats } from "@/features/chat/state/recent-chats";
-import { LoginPage } from "@/features/auth/components/LoginPage";
 import { DesktopPetActivityBridge } from "@/features/desktop-pet/DesktopPetActivityBridge";
 import { installDefaultCommands } from "@/features/command-palette/lib/default-commands";
 import {
@@ -36,7 +35,6 @@ import {
   useRuntimeUrl,
   useSshAvailable,
   useUser,
-  useWorkspacePath,
   useWorkspaceRuntimeUrls,
 } from "@/providers/host-state-provider";
 import { desktopStreamRegistry } from "@/lib/desktop-stream-manager";
@@ -196,11 +194,13 @@ export default function AppLayout() {
   const workspaceRuntimeUrls = useWorkspaceRuntimeUrls();
   const activeWorkspaceId = useActiveWorkspaceId();
   const disconnectedRemoteWorkspaceIds = useDisconnectedRemoteWorkspaceIds();
-  const workspacePath = useWorkspacePath();
   const runtimeSetupProgress = useRuntimeSetupProgress();
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
+  // The local user is set as soon as the runtime is ready; Zod Cloud sign-in
+  // is optional and never gates the app. `isAuthenticated` keeps its name for
+  // the Sidebar prop but only means "the local session is ready".
   const isAuthenticated = Boolean(user);
   const sshAvailable = useSshAvailable();
   const managerThreadEnabled = useExperimentalFeature("manager_thread");
@@ -217,10 +217,6 @@ export default function AppLayout() {
   );
   const clearActiveChat = useActiveChatStore((state) => state.clear);
 
-  // Main owns auth-driven navigation; this render-time guard prevents protected
-  // surfaces from mounting during the state-patch -> navigate IPC handoff.
-  const shouldShowLoginGate = !isAuthenticated && runtimeStatus === "ready";
-
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isChatRoute = useRouterState({
     select: (s) =>
@@ -232,12 +228,9 @@ export default function AppLayout() {
   });
   const runtimeLoadingCopy =
     runtimeLoadingCopyFromSetupProgress(runtimeSetupProgress);
-  // Once signed in, machine recovery belongs to its Space. Keep retained pages
-  // and docks mounted while the local supervisor restarts.
-  const showRuntimeLoading = !isAuthenticated && (
-    runtimeStatus === "starting" ||
-    (runtimeStatus !== "ready" && runtimeStatus !== "error" && Boolean(workspacePath))
-  );
+  // Once the local session is ready, machine recovery belongs to its Space.
+  // Keep retained pages and docks mounted while the local supervisor restarts.
+  const showRuntimeLoading = !isAuthenticated && runtimeStatus !== "error";
 
   const [historyState, setHistoryState] = useState({
     canGoBack: false,
@@ -518,10 +511,7 @@ export default function AppLayout() {
 
   const handleSelectFolder = useCallback(
     async (path: string) => {
-      if (!isAuthenticated) {
-        navigate({ to: "/login" });
-        return;
-      }
+      if (!isAuthenticated) return;
       setIsWorkspaceSwitching(true);
       const settled = await settle(async () => {
         const result = await getElectronAPI().initWorkspace(path, null, { restoreArchived: true });
@@ -544,10 +534,7 @@ export default function AppLayout() {
   }, []);
 
   const handleNewChat = useCallback(() => {
-    if (!isAuthenticated) {
-      navigate({ to: "/login" });
-      return;
-    }
+    if (!isAuthenticated) return;
     if (!spacesReady) return;
     const workspaceId = resolveSpaceWorkspaceId(activeSpace, highlightedWorkspaceId, activeWorkspaceId);
     if (workspaceId) {
@@ -580,10 +567,7 @@ export default function AppLayout() {
 
   const handleNewChatInWorkspace = useCallback(
     (workspaceId: string) => {
-      if (!isAuthenticated) {
-        navigate({ to: "/login" });
-        return;
-      }
+      if (!isAuthenticated) return;
       navigate({
         to: "/workspace/$workspaceId/chat/new",
         params: { workspaceId },
@@ -594,10 +578,7 @@ export default function AppLayout() {
 
   const handleOpenChat = useCallback(
     (workspaceId: string, chatId: string) => {
-      if (!isAuthenticated) {
-        navigate({ to: "/login" });
-        return;
-      }
+      if (!isAuthenticated) return;
       navigate({
         to: "/workspace/$workspaceId/chat/$chatId",
         params: { workspaceId, chatId },
@@ -612,10 +593,7 @@ export default function AppLayout() {
   // `useFocusedChatUrlSync`.
   const handleOpenChatInSplit = useCallback(
     (workspaceId: string, chatId: string) => {
-      if (!isAuthenticated) {
-        navigate({ to: "/login" });
-        return;
-      }
+      if (!isAuthenticated) return;
       // Make sure we're on a chat route so the Space's dock is visible.
       if (!isChatRoute) {
         navigate({
@@ -879,10 +857,6 @@ export default function AppLayout() {
     });
     return dispose;
   }, [navigate]);
-
-  if (shouldShowLoginGate) {
-    return <LoginPage />;
-  }
 
   return (
     <SidebarProvider defaultOpen>

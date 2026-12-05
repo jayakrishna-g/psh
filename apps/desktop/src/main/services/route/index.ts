@@ -46,7 +46,7 @@ export class RouteService {
     const requestedRoute = this.nextInitialRoute;
     this.nextInitialRoute = null;
     if (!this.deps.isOnboardingComplete()) return '/onboarding';
-    if (!this.deps.store.get('authenticatedUserId')) return '/login';
+    // Zod Cloud sign-in is optional, so it never decides the entry route.
     return requestedRoute ?? '/workspace';
   }
 
@@ -58,7 +58,7 @@ export class RouteService {
   /**
    * Push a navigation command to the renderer.
    *
-   * @param to - target path (e.g. `/login`, `/workspace`)
+   * @param to - target path (e.g. `/settings`, `/workspace`)
    * @param reason - optional debug tag, surfaced in logs
    */
   navigateTo(to: string, reason?: string): void {

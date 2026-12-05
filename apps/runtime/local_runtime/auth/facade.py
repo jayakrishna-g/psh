@@ -31,9 +31,7 @@ from local_runtime.auth.ports import BaseAuthStore
 from local_runtime.network import errors as http_errors
 from local_runtime.network.http import make_http_client, make_local_http_client
 from local_runtime.persistence.auth.kv_store import KeyValueAuthStore, build_filetree_kv
-from local_runtime.persistence.scope_migration import RuntimeScopeMigrator
 from local_runtime.persistence.sql.auth_token_store import SqliteAuthTokenStore
-from local_runtime.persistence.sql.engine import open_db
 from local_runtime.settings import RuntimeSettings, data_dir
 
 logger = structlog.get_logger(__name__)
@@ -539,114 +537,11 @@ class AuthFacade:
         user_id: str | None = None,
         user_email: str | None = None,
     ) -> tuple[str, str | None]:
-        auth_user = await self.get_authenticated_user() or {}
-        effective_user_id = user_id or auth_user.get("id") or self.settings.default_user_id
-        effective_user_email = (
-            user_email or auth_user.get("email") or self.settings.default_user_email
-        )
+        """The local owner of chats, workspaces and tasks.
+
+        Ownership is local: it never follows a Zod Cloud sign-in, so connecting,
+        disconnecting or switching cloud accounts never hides anyone's chats.
+        """
+        effective_user_id = user_id or self.settings.default_user_id
+        effective_user_email = user_email or self.settings.default_user_email
         return str(effective_user_id), effective_user_email
-
-    async def _copy_user_scoped_rows(
-        self,
-        target_db: aiosqlite.Connection,
-        user_id: str,
-        *,
-        source_data_dir: Path,
-        target_data_dir: Path,
-        migrate_unowned_memory: bool,
-    ) -> dict[str, int]:
-        """Delegate domain persistence to the runtime-scope migration module."""
-
-        migrator = RuntimeScopeMigrator(
-            self.db,
-            source_data_dir=source_data_dir,
-            target_data_dir=target_data_dir,
-        )
-        return await migrator.migrate_user(
-            target_db,
-            user_id,
-            migrate_unowned_memory=migrate_unowned_memory,
-        )
-
-    async def finalize_authenticated_scope(
-        self, target_user_id: str | None = None
-    ) -> dict[str, Any]:
-        auth_payload = await self.load_auth_payload()
-        if auth_payload is None:
-            raise RuntimeError("Not authenticated")
-
-        auth_user = (
-            await self.refresh_authenticated_user()
-            or await self.get_authenticated_user()
-            or auth_payload.get("user")
-            or {}
-        )
-        resolved_target = target_user_id or auth_user.get("id")
-        if not isinstance(resolved_target, str) or not resolved_target.strip():
-            raise RuntimeError("Authenticated user is missing an id")
-
-        resolved_target = resolved_target.strip()
-        if self.settings.scope_user_id is None:
-            return {
-                "current_scope_user_id": self.settings.default_user_id,
-                "target_user_id": resolved_target,
-                "restart_required": False,
-                "staged_auth": False,
-                "migrated": {
-                    "chats": 0,
-                    "segments": 0,
-                    "scratchpad_chats": 0,
-                    "scratchpad_drafts": 0,
-                    "global_memory_files": 0,
-                    "workspace_memory_files": 0,
-                    "customization_files": 0,
-                },
-            }
-
-        current_scope_user_id = str(self.settings.scope_user_id or self.settings.default_user_id)
-        if resolved_target == current_scope_user_id:
-            return {
-                "current_scope_user_id": current_scope_user_id,
-                "target_user_id": resolved_target,
-                "restart_required": False,
-                "staged_auth": False,
-                "migrated": {
-                    "chats": 0,
-                    "segments": 0,
-                    "scratchpad_chats": 0,
-                    "scratchpad_drafts": 0,
-                    "global_memory_files": 0,
-                    "workspace_memory_files": 0,
-                    "customization_files": 0,
-                },
-            }
-
-        source_data_dir = data_dir(self.settings.scope_user_id)
-        target_data_dir = data_dir(resolved_target)
-        from local_runtime.runtime.ownership import StorageOwner
-
-        with StorageOwner(data_root=target_data_dir, database=target_data_dir / "zod.db") as owner:
-            await stage_scoped_auth_payload(resolved_target, auth_payload, storage_owner=owner)
-            target_db = await open_db(target_data_dir / "zod.db")
-            try:
-                migrated = await self._copy_user_scoped_rows(
-                    target_db,
-                    resolved_target,
-                    source_data_dir=source_data_dir,
-                    target_data_dir=target_data_dir,
-                    # Chats and Scratchpad objects carry owner identity. Memory
-                    # and customization files do not, so they can follow the first
-                    # bootstrap scope into an authenticated scope but never cross
-                    # accounts.
-                    migrate_unowned_memory=(current_scope_user_id == self.settings.default_user_id),
-                )
-            finally:
-                await target_db.close()
-
-        return {
-            "current_scope_user_id": current_scope_user_id,
-            "target_user_id": resolved_target,
-            "restart_required": True,
-            "staged_auth": True,
-            "migrated": migrated,
-        }

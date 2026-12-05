@@ -25,7 +25,7 @@
     "test:desktop-reconnect": "node --import tsx --test tests/desktop-reconnect.e2e.test.mts",
     "test:handoff": "node --import tsx --test tests/handoff.e2e.test.mts",
     "test:reconnect": "node --import tsx --test --test-concurrency=1 tests/*.test.mts",
-    "dev:runtime:attached": "cd apps/runtime && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_MESH_SECRET=dev-mesh-secret-CHANGE-ME MR_HUB_PROXY_URL=http://127.0.0.1:8003 MR_HUB_MCP_URL=http://127.0.0.1:8003/mcp uv run python -m local_runtime serve --reload --port 54321",
+    "dev:runtime:attached": "cd apps/runtime && ZOD_VARIANT_FILE=../../variant.dev.json uv run python -m local_runtime serve --reload --port 54321",
     "dev:cli": "pnpm --filter zod-runtime-bindings run build && cd apps/cli && ZOD_VARIANT_FILE=../../variant.dev.json pnpm run dev",
     "dev:desktop:updater": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_DEV_UPDATER_SIMULATOR=1 pnpm run dev",
     "dev:desktop:attached": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_RUNTIME_URL=http://127.0.0.1:54321 VITE_ZOD_FORCE_CHAT_MODE=code pnpm run dev",

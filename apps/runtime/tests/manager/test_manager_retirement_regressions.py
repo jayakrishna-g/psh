@@ -164,7 +164,7 @@ async def test_admitted_prompt_still_runs_hooks_and_persists_the_transformed_pro
 
 
 @pytest.mark.parametrize("hook_fails", [False, True])
-async def test_account_switch_during_prompt_hook_cannot_start_old_users_chat(runtime, tmp_path, monkeypatch, hook_fails):
+async def test_owner_change_during_prompt_hook_cannot_start_old_owners_chat(runtime, tmp_path, monkeypatch, hook_fails):
     workspace, chat = await worker(runtime, tmp_path)
     entered, release = asyncio.Event(), asyncio.Event()
 
@@ -183,7 +183,7 @@ async def test_account_switch_during_prompt_hook_cannot_start_old_users_chat(run
     turn = asyncio.create_task(consume())
     try:
         await asyncio.wait_for(entered.wait(), 2)
-        await runtime.auth.save_auth_payload({"session_token": "fixture-session", "user": {"id": "new-user"}})
+        runtime.settings.default_user_id = "new-user"
         release.set()
         with pytest.raises(PermissionError, match="different authenticated user"):
             await asyncio.wait_for(turn, 5)
@@ -194,15 +194,13 @@ async def test_account_switch_during_prompt_hook_cannot_start_old_users_chat(run
         await asyncio.gather(turn, return_exceptions=True)
 
 
-async def test_account_switch_in_before_turn_cannot_execute_prompt_hooks(runtime, tmp_path, monkeypatch):
+async def test_owner_change_in_before_turn_cannot_execute_prompt_hooks(runtime, tmp_path, monkeypatch):
     workspace, chat = await worker(runtime, tmp_path)
     hooks = AsyncMock(side_effect=lambda _chat_id, prompt: prompt)
     monkeypatch.setattr(runtime, "_apply_user_prompt_submit_hooks", hooks)
 
     async def switch_account():
-        await runtime.auth.save_auth_payload({
-            "session_token": "fixture-session", "user": {"id": "new-user"},
-        })
+        runtime.settings.default_user_id = "new-user"
 
     with pytest.raises(PermissionError, match="different authenticated user"):
         _ = [event async for event in runtime.run_prompt(

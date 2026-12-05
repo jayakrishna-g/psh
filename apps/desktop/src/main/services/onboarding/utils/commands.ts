@@ -2,7 +2,6 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import which from 'which';
 import { isBetaReleaseSignal } from './release-channel.js';
-import { desktopHttp } from '../../../net/desktop-fetch.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -10,22 +9,6 @@ export type InstallCommand = {
   command: string;
   args: string[];
   display: string;
-};
-
-export type ClientManifest = {
-  cli?: {
-    package_name?: string;
-    command_name?: string;
-    version?: string;
-    npx_package_name?: string;
-    download_url?: string;
-  };
-  vscode?: {
-    package_name?: string;
-    command_name?: string;
-    version?: string;
-    download_url?: string;
-  };
 };
 
 export type CommandInstallStatus = 'installed' | 'not_installed' | 'outdated';
@@ -70,28 +53,6 @@ export function npmRegistry(): string {
     || process.env.NPM_REGISTRY_URL
     || 'https://registry.npmjs.org/'
   );
-}
-
-export function gatewayUrl(): string | null {
-  return (
-    process.env.RUNTIME_API_GATEWAY_URL
-    || process.env.ZOD_RUNTIME_API_GATEWAY_URL
-    || null
-  );
-}
-
-export async function fetchClientManifest(): Promise<ClientManifest | null> {
-  const base = gatewayUrl();
-  if (!base) return null;
-  try {
-    const response = await desktopHttp(`${base.replace(/\/+$/, '')}/client-manifest`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) return null;
-    return await response.json() as ClientManifest;
-  } catch {
-    return null;
-  }
 }
 
 export async function findCommand(command: string): Promise<string | null> {

@@ -102,6 +102,7 @@ from local_runtime.persistence.sql.stream_session_store import (
 from local_runtime.plugins.api import CHATS
 from local_runtime.plugins.http_router import router as plugins_router
 from local_runtime.profile.http_router import router as profile_router
+from local_runtime.profile.owner import resolve_local_owner
 from local_runtime.prompts.http_router import router as prompts_router
 from local_runtime.runtime.http_router import activity_router
 from local_runtime.runtime.http_router import router as health_router
@@ -118,7 +119,6 @@ from local_runtime.scheduled_tasks.publisher import SchedulerPublisher
 from local_runtime.scheduled_tasks.service import SchedulerService
 from local_runtime.scheduler import scheduler as app_scheduler
 from local_runtime.scheduler.events_router import scheduler_routers
-from local_runtime.scheduler.metrics import SchedulerMetricsPublisher
 from local_runtime.scheduler.startup import SchedulerStartup
 from local_runtime.scratchpad.http_router import router as scratchpad_router
 from local_runtime.settings import RuntimeSettings, data_dir, get_settings
@@ -395,6 +395,11 @@ def create_runtime_app(
             start_runtime_turn=sio_server.start_runtime_turn,
         )
         resources.push_async_callback(manager.close_all)
+        # Settle the data's owner before anything reads chats by owner.
+        stored_auth = await manager.auth.load_auth_payload() or {}
+        await asyncio.to_thread(
+            resolve_local_owner, settings, cloud_user_id=(stored_auth.get("user") or {}).get("id"),
+        )
         await manager.plugins.start(
             resources, _app, dependencies=auth_deps, services={CHATS: manager.chat_service}
         )
@@ -470,7 +475,7 @@ def create_runtime_app(
         runtime_events.include_router(scheduler_events)
         # A finished turn, the network or sign-in coming back re-check the
         # scheduler's "every" jobs that asked (wake_on); a no-op until the
-        # scheduler starts further down. Also forwards job metrics to clients.
+        # scheduler starts further down.
         for router in scheduler_routers:
             runtime_events.include_router(router)
         await runtime_events.start()
@@ -555,12 +560,9 @@ def create_runtime_app(
                 # The same mapping, not a copy: a job's Depends(get_session_manager)
                 # resolves exactly as an event handler's does.
                 dependency_overrides=events.dependency_overrides,
-                # Job counters leave as runtime facts, broadcast to the desktop,
-                # which captures them in PostHog; the runtime sends nothing itself.
-                metrics=SchedulerMetricsPublisher(events),
                 # Jobs are tasks on the scheduler's own event loop, on its own
-                # thread. This loop, the runtime's, is where their metrics are
-                # delivered, on_runtime calls land and the watchdog timer runs.
+                # thread. This loop, the runtime's, is where on_runtime calls
+                # land and the watchdog timer runs.
                 loop=runtime_loop,
             )
             app_scheduler.start()

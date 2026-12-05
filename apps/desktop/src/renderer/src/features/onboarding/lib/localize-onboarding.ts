@@ -34,6 +34,10 @@ const EXACT_MESSAGES: Record<string, string> = {
   'Login status refreshed.': 'message_login_refreshed',
   'Already signed in.': 'message_already_signed_in',
   'Sign in using the button below.': 'message_sign_in_below',
+  'Already connected to Zod Cloud.': 'message_already_connected',
+  'Connect to Zod Cloud using the button below.': 'message_connect_below',
+  'Connect to Zod Cloud, or skip and connect later in Settings.': 'item_account_desc',
+  'Zod Cloud is not available in this build.': 'cloud_not_available',
   'Could not reach the authentication server. Check your network connection and try again.': 'message_auth_server_unreachable',
   'Runtime status refreshed.': 'message_runtime_refreshed',
   'Runtime setup did not complete.': 'message_runtime_setup_incomplete',
@@ -72,6 +76,8 @@ const ACTION_LABELS: Record<string, string> = {
   Login: 'login',
   'Signed in': 'signed_in',
   'Sign in': 'sign_in',
+  Connect: 'connect',
+  Connected: 'connected',
 };
 
 export function onboardingStepLabel(step: OnboardingStep, t: OnboardingTranslate): string {
@@ -121,6 +127,9 @@ export function localizeOnboardingMessage(
 
   const signedIn = /^You're signed in as (.+)\.$/.exec(trimmed);
   if (signedIn) return t('message_signed_in_as', { name: signedIn[1] });
+
+  const connected = /^You're connected to Zod Cloud as (.+)\.$/.exec(trimmed);
+  if (connected) return t('message_connected_as', { name: connected[1] });
 
   const cliRefreshed = /^(Zod CLI|VS Code extension|GitLab CLI) status refreshed\.$/.exec(trimmed);
   if (cliRefreshed) return t('message_cli_status_refreshed', { name: localizeKnownName(cliRefreshed[1], t) });

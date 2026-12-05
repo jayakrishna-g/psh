@@ -1,4 +1,4 @@
-"""Network facts wake recovery without cancelling work; auth retains its hold saga."""
+"""Network facts wake recovery without cancelling work; losing Zod Cloud never pauses local turns."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ async def test_network_back_online_wakes_model_recovery() -> None:
         await app.close()
 
 
-async def test_auth_lost_pauses_and_holds() -> None:
+async def test_zod_cloud_loss_does_not_pause_or_hold_local_turns() -> None:
     manager = _manager_mock()
     app = await _app_with(auth_events, manager)
 
@@ -128,8 +128,8 @@ async def test_auth_lost_pauses_and_holds() -> None:
         )
         await app.dispatch_complete()
 
-        manager.hold_new_turns.assert_called_once()
-        manager.pause_active_turns.assert_awaited_once()
+        manager.hold_new_turns.assert_not_called()
+        manager.pause_active_turns.assert_not_awaited()
     finally:
         await app.close()
 

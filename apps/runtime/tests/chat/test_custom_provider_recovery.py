@@ -10,7 +10,7 @@ from local_runtime.settings import RuntimeSettings
 
 @pytest.mark.asyncio
 async def test_custom_recovery_fingerprint_tracks_credentials_endpoint_and_model(tmp_path):
-    store = LlmProviderStore(tmp_path / "providers.db")
+    store = LlmProviderStore(tmp_path / "llm-providers.json")
     registry = LlmRegistry(settings=RuntimeSettings(default_cwd=tmp_path),
                            gateway=MagicMock(), auth=MagicMock(), store=store)
     provider = LlmProviderConfig(id="custom", kind="openai", display_name="Custom",

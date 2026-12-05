@@ -8,7 +8,6 @@ import {
   Cpu,
   Hash,
   Info,
-  LogOut,
   Mail,
   MessageSquare,
   RefreshCw,
@@ -28,6 +27,7 @@ import {
   type DesktopUsageMetrics,
 } from '@/lib/rpc';
 import { useUser } from '@/providers/host-state-provider';
+import { ZodCloudSettingsSection } from '@/features/auth/components/ZodCloudSection';
 import { settle } from '@/lib/settle';
 import { UsageHeatmap, UsageHeatmapSkeleton } from './usage-heatmap';
 import { formatTokens, parseDate } from '../lib/usage-format';
@@ -181,18 +181,6 @@ export function ProfileSettingsSection() {
   const [cookieImporting, setCookieImporting] = useState(false);
   const [cookieImportResult, setCookieImportResult] = useState<ChromeCookieImportResult | null>(null);
 
-  const handleLogout = useCallback(async () => {
-    const confirmed = await confirm({
-      title: t('logout_confirm_title'),
-      description: t('logout_confirm_body'),
-      confirmLabel: t('log_out'),
-      variant: 'destructive',
-    });
-    // Main owns the actual logout side-effects (revoke token, clear cookie,
-    // navigate back to the login gate). We only fire the intent.
-    if (confirmed) getElectronAPI().sendMessage({ type: 'logout' });
-  }, [confirm, t]);
-
   const handleImportChromeCookies = useCallback(async () => {
     const confirmed = await confirm({
       title: t('import_chrome_cookies_confirm_title'),
@@ -294,16 +282,6 @@ export function ProfileSettingsSection() {
                 )}
               </div>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={() => void handleLogout()}
-            >
-              <LogOut data-icon="inline-start" aria-hidden />
-              {t('log_out')}
-            </Button>
           </div>
           {cookieImportSupported && (
             <SettingsRow
@@ -335,6 +313,8 @@ export function ProfileSettingsSection() {
             </SettingsRow>
           )}
         </SettingsSection>
+
+        <ZodCloudSettingsSection />
 
         {profileQuery.isError && (
           <Alert variant="destructive">

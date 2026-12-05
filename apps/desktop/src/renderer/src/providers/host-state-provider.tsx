@@ -130,17 +130,17 @@ class HostStateManager {
       desktopStreamRegistry.configureLocalRuntimeConnection(msg.runtimeUrl, msg.transportToken);
       return;
     } else if (msg.type === 'initState') {
-      const prevUser = this.state.user?.id ?? null;
+      const prevCloud = this.state.cloudAccount?.id ?? null;
       this.state = normalizeViewState(msg.state);
-      const nextUser = this.state.user?.id ?? null;
-      if (nextUser && nextUser !== prevUser) markSessionEstablished();
-      if (!nextUser && prevUser) clearSessionEstablished();
+      const nextCloud = this.state.cloudAccount?.id ?? null;
+      if (nextCloud && nextCloud !== prevCloud) markSessionEstablished();
+      if (!nextCloud && prevCloud) clearSessionEstablished();
     } else if (msg.type === 'statePatch') {
-      const prevUser = this.state.user?.id ?? null;
+      const prevCloud = this.state.cloudAccount?.id ?? null;
       this.state = normalizeViewState({ ...this.state, ...msg.patch });
-      const nextUser = this.state.user?.id ?? null;
-      if (nextUser && nextUser !== prevUser) markSessionEstablished();
-      if (!nextUser && prevUser) clearSessionEstablished();
+      const nextCloud = this.state.cloudAccount?.id ?? null;
+      if (nextCloud && nextCloud !== prevCloud) markSessionEstablished();
+      if (!nextCloud && prevCloud) clearSessionEstablished();
     } else if (msg.type === 'streamEvent') {
       this.state = normalizeViewState({ ...this.state, lines: msg.lines });
     } else if (msg.type === 'messageUpdate') {
@@ -222,7 +222,6 @@ class DesktopStateManager {
   private state: DesktopExtendedState = {
     lifecyclePhase: 'uninitialized',
     experimentalFeatures: { ...DEFAULT_EXPERIMENTAL_FEATURES },
-    customLlmProvidersSupported: false,
     sshAvailable: false,
     isFullScreen: false,
     runtimeSupervisorStatus: 'idle',
@@ -407,9 +406,9 @@ function scheduleUpdateVisibilityReset(): void {
   // renderer-side API call. Main owns compatibility routing so packaged local
   // mismatches can self-repair before any update-required blocker appears.
   //
-  // Also detects unauthenticated runtime responses (401) and triggers
-  // a navigate to /login. Without this hook, the renderer would surface
-  // a generic API error instead of routing the user to re-authenticate.
+  // Also detects unauthenticated runtime responses (401) and asks main to
+  // re-check the Zod Cloud account. A confirmed loss only disconnects the
+  // cloud account; the local user and the app stay as they are.
   const runtimeInterceptor: Parameters<typeof addRuntimeInterceptor>[0] = {
     onError(error, requestUrl) {
       if (!isRequestForRuntime(requestUrl, manager.getSnapshot().runtimeUrl)) {
@@ -426,14 +425,15 @@ function scheduleUpdateVisibilityReset(): void {
         return;
       }
       // Only typed session-invalidating 401s warrant verification. Main owns
-      // the authoritative whoami check and redirects after confirmed expiry;
-      // feature/provider 401s and all 403s remain scoped to their request.
+      // the authoritative whoami check and disconnects Zod Cloud after a
+      // confirmed expiry; feature/provider 401s and all 403s remain scoped to
+      // their request.
       if (
         isRuntimeUnauthorizedError(error)
         && shouldTriggerSessionLogoutFromUnauthorized(error, requestUrl)
       ) {
-        // Main confirms the local app-runtime session before applying logout
-        // side-effects, so feature/provider 401s cannot clear Desktop auth.
+        // Main confirms the cloud session before disconnecting it, so
+        // feature/provider 401s cannot clear the cloud account.
         api.sendMessage({ type: 'verifyAuth' });
       }
     },
@@ -442,7 +442,7 @@ function scheduleUpdateVisibilityReset(): void {
 
   registerSessionLogoutContext(() => ({
     authFlow: desktopManager.getSnapshot().authFlow,
-    hasUser: Boolean(manager.getSnapshot().user),
+    hasCloudAccount: Boolean(manager.getSnapshot().cloudAccount),
     lifecyclePhase: desktopManager.getSnapshot().lifecyclePhase,
   }));
 
@@ -527,6 +527,7 @@ export const useActiveWorkspaceId = () => useHostState(selectActiveWorkspaceId);
 export const useActiveWorkspaceKind = () => useHostState(selectActiveWorkspaceKind);
 export const useWorkspaceRuntimeUrls = () => useHostState(selectWorkspaceRuntimeUrls);
 export const useDisconnectedRemoteWorkspaceIds = () => useHostState(selectDisconnectedRemoteWorkspaceIds);
+/** The local user (from the runtime's local profile); set once the runtime is ready. */
 export const useUser = () => useHostState(selectUser);
 export const useWorkspacePath = () => useHostState(selectWorkspacePath);
 export const useWorkspaceLabel = () => useHostState(selectWorkspaceLabel);
@@ -558,8 +559,6 @@ function useDesktopState<T>(selector: (s: DesktopExtendedState) => T): T {
     useCallback(() => selector(desktopManager.getSnapshot()), [selector]),
   );
 }
-const selectCustomLlmProvidersSupported = (s: DesktopExtendedState) => s.customLlmProvidersSupported === true;
-export const useCustomLlmProvidersSupported = () => useDesktopState(selectCustomLlmProvidersSupported);
 
 const selectLifecyclePhase = (s: DesktopExtendedState) => s.lifecyclePhase;
 const selectSshAvailable = (s: DesktopExtendedState) => s.sshAvailable;

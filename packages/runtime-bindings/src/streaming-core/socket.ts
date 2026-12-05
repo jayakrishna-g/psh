@@ -120,15 +120,6 @@ export type SchedulerTaskEventPayload = SchedulerTaskFactPayload & {
 // Server → Client event types
 // ---------------------------------------------------------------------------
 
-/** One metric sample from a runtime scheduler run (`zod.scheduler.job`, …). */
-export type SchedulerMetricPayload = {
-	kind: 'counter' | 'histogram';
-	name: string;
-	value: number;
-	/** Always `job_id` and `status`; never job data or error text. */
-	tags: Record<string, string>;
-};
-
 // ---------------------------------------------------------------------------
 // Server → Client event types
 // ---------------------------------------------------------------------------
@@ -331,7 +322,6 @@ export interface ServerEvents {
 	scheduler_run_completed: (data: SchedulerRunCompletedPayload) => void;
 	scheduler_run_input_required: (data: SchedulerRunInputRequiredPayload) => void;
 	scheduler_task_event: (data: SchedulerTaskEventPayload) => void;
-	scheduler_metric: (data: SchedulerMetricPayload) => void;
 	chat_title_updated: (data: ChatTitleUpdatedPayload) => void;
 	chat_preferences_updated: (data: ChatPreferencesUpdatedPayload) => void;
 	stream_snapshot: (data: StreamSnapshotPayload) => void;
@@ -486,8 +476,6 @@ export type ChatSocketOptions = {
 	/** Called when a scheduled run's turn suspends waiting for user input. */
 	onSchedulerRunInputRequired?: (data: SchedulerRunInputRequiredPayload) => void;
 	onSchedulerTaskEvent?: (data: SchedulerTaskEventPayload) => void;
-	/** Called for each metric sample from a runtime scheduler job run. */
-	onSchedulerMetric?: (data: SchedulerMetricPayload) => void;
 	/** Called after the runtime names a chat from its first prompt. */
 	onChatTitleUpdated?: (data: ChatTitleUpdatedPayload) => void;
 	/** Canonical settings changed outside this client, such as from another client. */
@@ -650,9 +638,6 @@ export class ChatSocket {
 		});
 		this.socket.on('scheduler_run_input_required', (data) => {
 			options.onSchedulerRunInputRequired?.(data ?? {});
-		});
-		this.socket.on('scheduler_metric', (data) => {
-			if (data?.name) options.onSchedulerMetric?.(data);
 		});
 		this.socket.on('chat_title_updated', (data) => {
 			options.onChatTitleUpdated?.(data);

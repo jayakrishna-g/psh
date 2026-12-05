@@ -6,10 +6,11 @@
  */
 import type { RuntimeCliAdapter } from '../node-runtime/runtime-cli.js';
 import {
+  fetchCloudAccount,
+  fetchLocalProfile,
   fetchModels,
   fetchStoreLlms,
   fetchStoreMcpServers,
-  fetchWhoami,
   isVersionIncompatibleError,
   resolveComposerPreferences,
 } from './api.js';
@@ -17,6 +18,7 @@ import { configureRuntimeAuthToken } from '../core/runtime-auth.js';
 import type {
   AuthUser,
   ComposerPreferences,
+  LocalProfile,
   ModelInfo,
   ResolveComposerPayload,
   StoreLlm,
@@ -25,10 +27,15 @@ import type {
 
 export type RuntimeInitResult = {
   runtimeUrl: string;
+  /** The local profile (`GET /api/profile`): the identity that owns local data.
+   *  Null only when the request failed. */
+  profile: LocalProfile | null;
+  /** The connected Zod Cloud account, or null when not connected. */
   user: AuthUser | null;
-  /** True when `fetchWhoami` rejected (network error), false when it fulfilled
-   *  (401 → null, or 200 → user). Callers use this to distinguish "gateway down"
-   *  from "not logged in". */
+  /** False when this build has no Zod Cloud sign-in configured. */
+  cloudConfigured: boolean;
+  /** True when the cloud account request rejected (network error), false when
+   *  it fulfilled (401 → null, 503 → not configured, or 200 → user). */
   userFetchFailed: boolean;
   resolved: ResolveComposerPayload | null;
   models: ModelInfo[];
@@ -96,13 +103,14 @@ export class RuntimeManager {
     // Fetch metadata in parallel. Gateway-dependent calls (models, llms,
     // mcp-servers, composer resolve) may fail if the gateway is unavailable.
     // Use allSettled so a gateway outage doesn't block desktop initialization.
-    const [resolvedR, modelsR, llmsR, mcpServersR, userR] =
+    const [resolvedR, modelsR, llmsR, mcpServersR, cloudR, profileR] =
       await Promise.allSettled([
         resolveComposerPreferences(runtimeUrl, composerPreferences),
         fetchModels(runtimeUrl),
         fetchStoreLlms(runtimeUrl),
         fetchStoreMcpServers(runtimeUrl),
-        fetchWhoami(runtimeUrl),
+        fetchCloudAccount(runtimeUrl),
+        fetchLocalProfile(runtimeUrl),
       ]);
 
     const pick = <T>(r: PromiseSettledResult<T>, fallback: T): T =>
@@ -111,7 +119,7 @@ export class RuntimeManager {
     // Version-incompatible errors must NOT be silently swallowed — they
     // indicate the desktop app is out of date and the user needs the
     // UpdateRequired overlay, not a "login required" screen.
-    const allResults = [resolvedR, modelsR, llmsR, mcpServersR, userR];
+    const allResults = [resolvedR, modelsR, llmsR, mcpServersR, cloudR, profileR];
     for (const r of allResults) {
       if (r.status === 'rejected' && isVersionIncompatibleError(r.reason)) {
         throw r.reason;
@@ -123,10 +131,13 @@ export class RuntimeManager {
       this.log('warn', `${failedCalls.length} metadata call(s) failed during init (gateway may be unavailable)`);
     }
 
+    const cloud = pick(cloudR, { configured: true, user: null });
     return {
       runtimeUrl,
-      user: pick(userR, null),
-      userFetchFailed: userR.status === 'rejected',
+      profile: pick(profileR, null),
+      user: cloud.user,
+      cloudConfigured: cloud.configured,
+      userFetchFailed: cloudR.status === 'rejected',
       resolved: pick(resolvedR, null),
       models: pick(modelsR, []),
       llms: pick(llmsR, []),

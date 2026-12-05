@@ -1,4 +1,4 @@
-"""1B.3 — Auth domain router: session loss pauses+holds, re-auth resumes."""
+"""Auth domain router: losing Zod Cloud never pauses local work; re-auth resumes."""
 
 from __future__ import annotations
 
@@ -50,12 +50,14 @@ async def _drain_until(predicate, *, ticks: int = 50) -> None:
 
 
 @pytest.mark.asyncio
-async def test_session_expired_pauses_and_holds() -> None:
+@pytest.mark.parametrize("lost", [AuthState.EXPIRED, AuthState.UNAUTHENTICATED])
+async def test_losing_zod_cloud_neither_pauses_nor_holds_turns(lost: AuthState) -> None:
     mgr = FakeManager()
     pub = AuthPublisher(_app(mgr))
-    pub.transitioned(from_state=AuthState.AUTHENTICATED, to_state=AuthState.EXPIRED)
-    await _drain_until(lambda: "pause" in mgr.calls)
-    assert mgr.calls == ["clear_credentials", "hold", "pause"]
+    pub.transitioned(from_state=AuthState.AUTHENTICATED, to_state=lost)
+    await _drain_until(lambda: "clear_credentials" in mgr.calls)
+    await _drain_until(lambda: False, ticks=20)
+    assert mgr.calls == ["clear_credentials"]
 
 
 @pytest.mark.asyncio

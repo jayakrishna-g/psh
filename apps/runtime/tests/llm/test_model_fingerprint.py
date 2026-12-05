@@ -66,7 +66,7 @@ async def registry(runtime_settings, tmp_path: Path):
         settings=runtime_settings,
         gateway=SimpleNamespace(),
         auth=SimpleNamespace(),
-        store=LlmProviderStore(tmp_path / "providers.sqlite3"),
+        store=LlmProviderStore(tmp_path / "llm-providers.json"),
     )
     registry.gateway_catalog = []
     await registry._store.save(_provider())

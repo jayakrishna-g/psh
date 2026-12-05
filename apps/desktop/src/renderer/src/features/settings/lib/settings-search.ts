@@ -20,7 +20,6 @@ export type SettingsSearchItem = {
   readonly keywords?: string;
   readonly target?: false;
   /** Shown only where custom LLM providers are available. */
-  readonly customLlmProvidersOnly?: boolean;
 };
 
 const item = (
@@ -32,7 +31,8 @@ const item = (
 ): SettingsSearchItem => ({ id, section, title, description, keywords });
 
 export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
-  item('account', 'account-profile', 'profile:title', undefined, 'account email sign out log out avatar'),
+  item('account', 'account-profile', 'profile:title', undefined, 'account email profile avatar local'),
+  item('account', 'account-zod-cloud', 'profile:zod_cloud_title', 'profile:zod_cloud_desc', 'zod cloud connect disconnect sign in sign out log in log out account'),
   item('account', 'account-browser-data', 'profile:browser_data', 'profile:import_chrome_cookies_confirm_body', 'chrome cookies import'),
   item('account', 'account-usage', 'profile:usage', 'profile:disclaimer', 'tokens activity heatmap statistics'),
 
@@ -53,7 +53,7 @@ export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   item('llms', 'goal-mode-rounds', 'goal_mode_rounds', 'goal_mode_rounds_desc', 'goal mode rounds budget bound limit autonomous'),
   item('llms', 'goal-mode-tokens', 'goal_mode_tokens', 'goal_mode_tokens_desc', 'goal mode token budget spend bound limit autonomous'),
   item('llms', 'goal-mode-checkin', 'goal_mode_checkin', 'goal_mode_checkin_desc', 'goal mode check in interval waiting background work stuck'),
-  { ...item('llms', 'llm-providers', 'llm_providers', 'llm_providers_desc', 'api key openai anthropic openrouter custom'), customLlmProvidersOnly: true },
+  item('llms', 'llm-providers', 'llm_providers', 'llm_providers_desc', 'api key openai anthropic openrouter custom'),
 
   item('appearance', 'theme', 'theme_heading', undefined, 'dark light mode color palette'),
   item('appearance', 'appearance-contrast', 'theme_contrast'),

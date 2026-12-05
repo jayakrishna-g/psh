@@ -296,7 +296,7 @@ export class GhostModeController {
   ): Promise<void> {
     if (!this.isCurrent(context)) return;
     if (!context.userId) {
-      await this.showSnapshot({ status: 'error', message: 'Sign in to Zod to use Pet.' }, context);
+      await this.showSnapshot({ status: 'error', message: 'Zod is still starting. Try Pet again in a moment.' }, context);
       return;
     }
 
@@ -382,7 +382,7 @@ export class GhostModeController {
 
   async ensureNoProjectWorkspace(signal?: AbortSignal) {
     const userId = this.orchestrator.getAuthenticatedUserId();
-    if (!userId) throw new Error('Sign in to use no-project chats.');
+    if (!userId) throw new Error('Zod is still starting. Try again in a moment.');
     const workspacePath = join(runtimeHomePaths().zodHome, PROJECTLESS_WORKSPACE_FOLDER);
     await mkdir(workspacePath, { recursive: true });
     signal?.throwIfAborted();

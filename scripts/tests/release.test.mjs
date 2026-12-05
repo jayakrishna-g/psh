@@ -38,6 +38,7 @@ import {
   validateBuildSelection,
   verifyStagedRuntimeBinaries,
   writeMacUpdaterMetadataSnapshots,
+  desktopUpdateFeedProvider,
 } from '../release.mjs';
 import {
   SUPPORTED_PREREQ_TARGETS,
@@ -171,8 +172,7 @@ function validReleaseEnv(overrides = {}) {
     WEB_CLIENT_BFF_URL: 'https://bff.example.test',
     PYPI_INDEX_URL: 'https://pypi-primary.example.test/simple/',
     ARTIFACT_BASE_URL: 'https://artifacts.example.test/ai_tools',
-    ZOD_MESH_SECRET: 'mesh-secret-value',
-    ZOD_DESKTOP_SECRETS_KEY: 'desktop-secrets-key-value',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
     ...overrides,
   };
 }
@@ -1838,7 +1838,6 @@ test('runtime wheel embeds release config and variant, vendors zod_sdk, and omit
       RUNTIME_SUPABASE_URL: 'https://supabase.embedded.example',
       RUNTIME_SUPABASE_ANON_KEY: 'embedded-supabase-anon-key',
       WEB_CLIENT_BFF_URL: 'https://bff.embedded.example',
-      ZOD_MESH_SECRET: 'embedded-mesh-secret-for-test',
       ZOD_VARIANT_FILE: join(root, 'variant.prod.json'),
     };
     execFileSync('uv', ['build', '--wheel', '--out-dir', outDir], {
@@ -1858,13 +1857,13 @@ test('runtime wheel embeds release config and variant, vendors zod_sdk, and omit
       python,
       [join(root, 'scripts', 'verify-runtime-wheel-config.py'), wheelPath],
       {
-        env: { ...wheelEnv, ZOD_MESH_SECRET: 'different-test-secret' },
+        env: { ...wheelEnv, RUNTIME_SUPABASE_ANON_KEY: 'different-anon-key' },
         stdio: 'pipe',
       },
     ));
     const mismatchOutput = `${String(mismatch.stdout || '')}${String(mismatch.stderr || '')}`;
-    assert.match(mismatchOutput, /values do not match release environment for: zod_mesh_secret/);
-    assert.doesNotMatch(mismatchOutput, /embedded-mesh-secret-for-test|different-test-secret/);
+    assert.match(mismatchOutput, /values do not match release environment for: supabase_anon_key/);
+    assert.doesNotMatch(mismatchOutput, /embedded-supabase-anon-key|different-anon-key/);
     const variantMismatch = captureThrown(() => execFileSync(
       python,
       [join(root, 'scripts', 'verify-runtime-wheel-config.py'), wheelPath],
@@ -2406,20 +2405,15 @@ test('release env check accepts complete infra values and summarizes secrets red
       source: 'RUNTIME_API_GATEWAY_URL',
     },
   );
+  assert.equal(summary.find((entry) => entry.key === 'ZOD_MESH_SECRET'), undefined);
+  // The encrypted secrets bundle only carried the private update feed's token.
+  assert.equal(summary.find((entry) => entry.key === 'ZOD_DESKTOP_SECRETS_KEY'), undefined);
   assert.deepEqual(
-    summary.find((entry) => entry.key === 'ZOD_MESH_SECRET'),
+    summary.find((entry) => entry.key === 'ZOD_UPDATE_GITHUB_OWNER'),
     {
-      key: 'ZOD_MESH_SECRET',
-      value: '<redacted>',
-      source: 'ZOD_MESH_SECRET',
-    },
-  );
-  assert.deepEqual(
-    summary.find((entry) => entry.key === 'ZOD_DESKTOP_SECRETS_KEY'),
-    {
-      key: 'ZOD_DESKTOP_SECRETS_KEY',
-      value: '<redacted>',
-      source: 'ZOD_DESKTOP_SECRETS_KEY',
+      key: 'ZOD_UPDATE_GITHUB_OWNER',
+      value: 'example-org',
+      source: 'ZOD_UPDATE_GITHUB_OWNER',
     },
   );
   assert.deepEqual(
@@ -2450,31 +2444,22 @@ test('release env check accepts complete infra values and summarizes secrets red
   assert.equal(summary.find((entry) => entry.key === 'OSS_ACCESS_KEY_SECRET'), undefined);
 });
 
-test('release env check rejects missing required URLs', () => {
-  const env = validReleaseEnv({ RUNTIME_REGISTRY_URL: '' });
+test('release env check accepts a release with no Zod Cloud settings', () => {
+  const env = { PYPI_INDEX_URL: 'https://pypi-primary.example.test/simple/' };
 
-  assert.throws(
-    () => checkReleaseEnv(env, { log: false }),
-    /RUNTIME_REGISTRY_URL/,
+  assert.doesNotThrow(() => checkReleaseEnv(env, { log: false }));
+  const summary = releaseEnvSummary(env);
+  for (const key of ['RUNTIME_SUPABASE_URL', 'RUNTIME_SUPABASE_ANON_KEY', 'WEB_CLIENT_BFF_URL', 'DESKTOP_UPDATE_GATEWAY_URL']) {
+    assert.equal(summary.find((entry) => entry.key === key).value, '<missing>');
+  }
+  // Desktop updates fall back to the placeholder GitHub repository, shown as
+  // such in the summary rather than failing the release.
+  assert.deepEqual(
+    summary.find((entry) => entry.key === 'ZOD_UPDATE_GITHUB_OWNER'),
+    { key: 'ZOD_UPDATE_GITHUB_OWNER', value: 'OWNER', source: 'default' },
   );
-});
-
-test('release env check rejects runtime wheel fields missing before the build', () => {
-  assert.throws(
-    () => checkReleaseEnv(validReleaseEnv({ WEB_CLIENT_BFF_URL: '' }), { log: false }),
-    /WEB_CLIENT_BFF_URL/,
-  );
-});
-
-test('release env check requires the Supabase project, with no hosted default', () => {
-  assert.throws(
-    () => checkReleaseEnv(validReleaseEnv({ RUNTIME_SUPABASE_URL: '' }), { log: false }),
-    /RUNTIME_SUPABASE_URL or SUPABASE_URL/,
-  );
-  assert.throws(
-    () => checkReleaseEnv(validReleaseEnv({ RUNTIME_SUPABASE_ANON_KEY: '' }), { log: false }),
-    /RUNTIME_SUPABASE_ANON_KEY or SUPABASE_ANON_KEY/,
-  );
+  assert.equal(desktopUpdateFeedProvider(env), 'github');
+  assert.equal(desktopUpdateFeedProvider({ DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test' }), 'generic');
 });
 
 test('release env check accepts the unprefixed Supabase aliases', () => {
@@ -2494,45 +2479,19 @@ test('release env check accepts the unprefixed Supabase aliases', () => {
   assert.equal(summary.find((entry) => entry.key === 'RUNTIME_SUPABASE_ANON_KEY').source, 'SUPABASE_ANON_KEY');
 });
 
-test('release env check rejects missing desktop secrets key', () => {
-  const env = validReleaseEnv();
-  delete env.ZOD_DESKTOP_SECRETS_KEY;
+test('release env check accepts the older GitHub release owner spelling', () => {
+  const env = validReleaseEnv({ ZOD_UPDATE_GITHUB_OWNER: '', ZOD_GITHUB_RELEASE_OWNER: 'legacy-org' });
 
-  assert.throws(
-    () => checkReleaseEnv(env, { log: false }),
-    /ZOD_DESKTOP_SECRETS_KEY.*SECRETS_KEY/,
+  assert.doesNotThrow(() => checkReleaseEnv(env, { log: false }));
+  assert.deepEqual(
+    releaseEnvSummary(env).find((entry) => entry.key === 'ZOD_UPDATE_GITHUB_OWNER'),
+    { key: 'ZOD_UPDATE_GITHUB_OWNER', value: 'legacy-org', source: 'ZOD_GITHUB_RELEASE_OWNER' },
   );
-});
-
-test('release env check accepts desktop secrets key aliases', () => {
-  const aliases = [
-    'ZOD_DESKTOP_SECRETS_KEY',
-    'DESKTOP_SECRETS_KEY',
-    'ZOD_DESKTOP_UPDATE_SECRETS_KEY',
-    'DESKTOP_UPDATE_SECRETS_KEY',
-    'SECRETS_KEY',
-  ];
-
-  for (const alias of aliases) {
-    const env = validReleaseEnv();
-    for (const key of aliases) delete env[key];
-    env[alias] = 'desktop-secrets-key-value';
-
-    assert.doesNotThrow(() => checkReleaseEnv(env, { log: false }));
-    assert.deepEqual(
-      releaseEnvSummary(env).find((entry) => entry.key === 'ZOD_DESKTOP_SECRETS_KEY'),
-      {
-        key: 'ZOD_DESKTOP_SECRETS_KEY',
-        value: '<redacted>',
-        source: alias,
-      },
-    );
-  }
 });
 
 test('release env check rejects fallback defaults unless explicitly bypassed', () => {
   assert.throws(
-    () => checkReleaseEnv({ ZOD_MESH_SECRET: 'mesh-secret-value' }, { log: false }),
+    () => checkReleaseEnv({}, { log: false }),
     /ZOD_ALLOW_DEFAULT_RELEASE_ENV=1/,
   );
 
@@ -3023,27 +2982,14 @@ test('updater channel handling refuses prereleases on the stable channel', () =>
   // stable users so electron-updater rejects the prerelease anyway.
   // This is the second line of defense.
   const updater = readFileSync(join(root, 'apps', 'desktop', 'src', 'main', 'updater', 'index.ts'), 'utf8');
-  const policy = readFileSync(join(root, 'apps', 'desktop', 'src', 'main', 'updater', 'channel-policy.ts'), 'utf8');
   assert.match(
     updater,
     /applyUpdaterChannelPolicy\(autoUpdater, updateChannel\)/,
     'updater setup must apply the configured channel policy',
   );
-  assert.match(
-    policy,
-    /updater\.allowPrerelease = channel !== 'latest'/,
-    'updater must set allowPrerelease=false for stable channel',
-  );
-  assert.match(
-    policy,
-    /updater\.channel = channel/,
-    'updater channel must follow the configured updateChannel',
-  );
-  assert.match(
-    policy,
-    /updater\.allowDowngrade = false/,
-    'updater must reject older releases after the channel setter runs',
-  );
+  // What the policy sets for each channel, and which GitHub release that
+  // makes electron-updater pick, is driven in
+  // apps/desktop/tests/updater-channel-policy.test.mts.
 });
 
 test('nightly normalizes to its own updater feed but beta\'s storage and version line', () => {
@@ -3195,7 +3141,8 @@ test('desktop main applies variant identity before persistent Electron state', (
   assert.match(builderConfig, /productName: variant\.appName/);
   assert.match(builderConfig, /afterPack/);
   assert.match(builderConfig, /await patchMacHelperBundleNames\(context\)/);
-  assert.match(builderConfig, /writeMarketplaceUpdateConfig\(context\)/);
+  // The packaged app-update.yml afterPack writes is exercised by
+  // apps/desktop/tests/electron-builder-config.test.cjs.
   assert.match(builderConfig, /info\.CFBundleName = helperName/);
   assert.match(window, /title: variant\.appName/);
   assert.match(window, /mainWindow\.on\('page-title-updated'/);
@@ -3363,6 +3310,51 @@ test('mac updater metadata fails closed for an x64-only build', () => {
 
     assert.equal(existsSync(join(releaseDir, 'latest-mac.yml')), false);
     assert.equal(existsSync(join(releaseDir, 'latest-mac-x86.yml')), true);
+  });
+});
+
+test('mac updater metadata lists both architectures in one file for the GitHub feed', () => {
+  const arm64 = [
+    'version: 26.814.5',
+    'files:',
+    '  - url: Zod-26.814.5-arm64-mac.zip',
+    '    sha512: arm-zip',
+    '    size: 10',
+    '  - url: Zod-26.814.5-arm64.dmg',
+    '    sha512: arm-dmg',
+    '    size: 11',
+    'path: Zod-26.814.5-arm64-mac.zip',
+    'sha512: arm-zip',
+    "releaseDate: '2026-11-19T00:00:00.000Z'",
+    '',
+  ].join('\n');
+  const x64 = [
+    'version: 26.814.5',
+    'files:',
+    '  - url: Zod-26.814.5-mac.zip',
+    '    sha512: x64-zip',
+    '    size: 12',
+    'path: Zod-26.814.5-mac.zip',
+    'sha512: x64-zip',
+    '',
+  ].join('\n');
+  withTempReleaseDir([], (releaseDir) => {
+    writeMacUpdaterMetadataSnapshots('latest', new Map([['arm64', arm64], ['x64', x64]]), {
+      releaseDir,
+      mergeArchitectures: true,
+    });
+
+    const merged = readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8');
+    const urls = [...merged.matchAll(/^ {2}- url: (.+)$/gm)].map((match) => match[1]);
+    assert.deepEqual(urls, ['Zod-26.814.5-arm64-mac.zip', 'Zod-26.814.5-arm64.dmg', 'Zod-26.814.5-mac.zip']);
+    assert.match(merged, /^path: Zod-26\.814\.5-arm64-mac\.zip$/m);
+    assert.match(merged, /^minimumSystemVersion: 22\.0\.0$/m);
+    // The gateway's separate Intel file is still written.
+    assert.match(readFileSync(join(releaseDir, 'latest-mac-x86.yml'), 'utf8'), /Zod-26\.814\.5-mac\.zip/);
+  });
+  withTempReleaseDir([], (releaseDir) => {
+    writeMacUpdaterMetadataSnapshots('latest', new Map([['arm64', arm64], ['x64', x64]]), { releaseDir });
+    assert.doesNotMatch(readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8'), /Zod-26\.814\.5-mac\.zip/);
   });
 });
 

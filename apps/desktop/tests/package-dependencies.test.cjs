@@ -60,7 +60,6 @@ const rendererOnlyDependencies = [
   'lucide-react',
   'monaco-editor',
   'pele',
-  'posthog-js',
   'pptxviewjs',
   'react-colorful',
   'react-icons',

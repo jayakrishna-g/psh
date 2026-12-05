@@ -21,13 +21,13 @@ import { cn } from '@/lib/utils';
 import {
   postMessage,
   useConnectivityStatus,
-  useGatewayReachable,
   useRuntimeError,
   useRuntimeStatus,
   useUpdateRequired,
   useUpdaterSnapshot,
   useUser,
 } from '@/providers/host-state-provider';
+import { useCloudGatewayReachable } from '@/providers/cloud-account';
 import { useActiveSpace } from '@/providers/space-provider';
 import { IssueRecoveryActions } from '@/features/issues/IssueRecoveryActions';
 import { dismissIssue, useIssues, useIssuesHydrated } from '@/features/issues/issue-store';
@@ -76,7 +76,7 @@ const TOASTER_STYLE = {
 
 export function AppNotificationCenter() {
   const { toasts } = useSonner();
-  const gatewayReachable = useGatewayReachable();
+  const gatewayReachable = useCloudGatewayReachable();
   const { activeSpace, isReady: spacesReady } = useActiveSpace();
   const user = useUser();
   const runtimeStatus = useRuntimeStatus();
@@ -202,7 +202,7 @@ function showPublishedToast(item: PublishedNotificationToast): void {
 function IssueToastBridge() {
   const issues = useIssues();
   const hydrated = useIssuesHydrated();
-  const gatewayReachable = useGatewayReachable();
+  const gatewayReachable = useCloudGatewayReachable();
   const updateRequired = useUpdateRequired();
   const runtimeStatus = useRuntimeStatus();
   const runtimeError = useRuntimeError();
@@ -269,7 +269,7 @@ function issueAction(issue: AppIssue): ExternalToast['action'] {
 }
 
 function NetworkStatusToastBridge() {
-  const gatewayReachable = useGatewayReachable();
+  const gatewayReachable = useCloudGatewayReachable();
   const connectivity = useConnectivityStatus();
   const connectivityKey = connectivityState(connectivity, gatewayReachable, 'gateway');
   const [visible, setVisible] = useState(false);
@@ -383,7 +383,7 @@ function GlobalBlockerSurface() {
   const runtimeStatus = useRuntimeStatus();
   const runtimeError = useRuntimeError();
   const user = useUser();
-  const gatewayReachable = useGatewayReachable();
+  const gatewayReachable = useCloudGatewayReachable();
   const issues = useIssues();
   const { confirm, confirmDialog } = useConfirmDialog();
 

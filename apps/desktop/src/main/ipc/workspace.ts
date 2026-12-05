@@ -89,7 +89,7 @@ export function registerWorkspaceIpc(
 
     const bootstrap = await orchestrator.ensureAppRuntime();
     if (!bootstrap.authenticated) {
-      return { status: 'failed' as const, error: 'Authentication required.' };
+      return { status: 'failed' as const, error: 'The Zod runtime is not ready.' };
     }
 
     const workspacePath = pendingOpenWorkspacePath ?? workspace!.workspaceRoot;

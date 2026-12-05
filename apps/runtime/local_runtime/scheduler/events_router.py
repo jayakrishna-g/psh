@@ -23,7 +23,6 @@ from local_runtime.network.schema import NETWORK_DOMAIN, NetworkTransitioned
 from local_runtime.network.states import NetworkState
 from local_runtime.scheduler.app_scheduler import scheduler
 from local_runtime.scheduler.constants import AUTH_RESTORED, NETWORK_ONLINE, TURN_FINISHED
-from local_runtime.scheduler.metrics import scheduler_metric_events
 from local_runtime.schemas.auth_events import AUTH_DOMAIN, AuthTransitioned
 from local_runtime.state_machines.auth.states import AuthState
 
@@ -31,13 +30,11 @@ scheduler_turn_events = EventRouter(domain=CHATLIFECYCLE_DOMAIN)
 scheduler_network_events = EventRouter(domain=NETWORK_DOMAIN)
 scheduler_auth_events = EventRouter(domain=AUTH_DOMAIN)
 
-#: Everything ``main.py`` includes: the wake signals, and the forwarding of
-#: job metrics to the desktop (``scheduler/metrics.py``).
+#: The wake signals ``main.py`` includes.
 scheduler_routers = (
     scheduler_turn_events,
     scheduler_network_events,
     scheduler_auth_events,
-    scheduler_metric_events,
 )
 
 

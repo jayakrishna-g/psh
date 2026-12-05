@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Literal
 
 from cachetools.func import ttl_cache
-from pydantic import AliasChoices, Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -459,31 +459,12 @@ class RuntimeSettings(BaseSettings):
             return value
         return _EMBEDDED_ZOD_MESH_SECRET
 
-    @model_validator(mode="after")
-    def _require_production_vars(self) -> RuntimeSettings:
-        """Fail fast on misconfigured non-dev runtime builds.
-
-        The runtime is per-user-per-machine but deploys as a packaged binary —
-        we want CI to catch a missing Supabase config before shipping a runtime
-        that can't sign anyone in.
-        """
-        if self.environment.lower() == "development" or self.dev_mode:
-            return self
-        missing: list[str] = []
-        if not self.zod_mesh_secret:
-            missing.append("ZOD_MESH_SECRET")
-        if not self.supabase_url:
-            missing.append("SUPABASE_URL")
-        if not self.supabase_anon_key:
-            missing.append("SUPABASE_ANON_KEY")
-        if missing:
-            raise RuntimeError(
-                f"local-runtime: required env vars missing in environment={self.environment!r}: "
-                f"{', '.join(missing)}"
-            )
-        return self
-
     def model_post_init(self, __context: object) -> None:
+        if self.scope_user_id and "default_user_id" not in self.model_fields_set and not os.getenv("CLI_USER_ID"):
+            # A scoped runtime (an SSH remote started with --user-id) owns its
+            # data as the desktop's local user, not as the remote OS account,
+            # so the same id owns chats on every machine.
+            self.default_user_id = self.scope_user_id
         service_defaults: dict[str, str | None] = {
             "api_gateway_url": _PROD_API_GATEWAY_URL,
             "registry_url": _PROD_REGISTRY_URL,

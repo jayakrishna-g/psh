@@ -605,9 +605,8 @@ export type ChatStreamManagerOptions = {
 	onDisconnect?: (reason: string) => void;
 	onMcpError?: (data: { workspace_id?: string; server?: string; error?: string }) => void;
 	onWorkspaceConfigChanged?: (data: WorkspaceConfigChangedPayload) => void;
-	onSchedulerMetric?: (data: import('./socket.js').SchedulerMetricPayload) => void;
 	// The socket has carried these three since the scheduler landed, but the
-	// manager only ever forwarded the metric, so nothing reached the app: the
+	// manager never forwarded them, so nothing reached the app: the
 	// task list did not refresh on its own, a finished run raised no
 	// notification, and a run suspended on a question never announced itself.
 	// Every one of those is an absence, which is why it went unnoticed.
@@ -1131,7 +1130,6 @@ export class ChatStreamManager {
 					for (const listener of this.fileListeners.get(data.workspace_id) ?? []) listener(data);
 				},
 				onWorkspaceConfigChanged: (data) => this.handleWorkspaceConfigChanged(data),
-				onSchedulerMetric: (data) => this.options.onSchedulerMetric?.(data),
 				onSchedulerRunCompleted: (data) => this.options.onSchedulerRunCompleted?.(data),
 				onSchedulerRunInputRequired: (data) =>
 					this.options.onSchedulerRunInputRequired?.(data),

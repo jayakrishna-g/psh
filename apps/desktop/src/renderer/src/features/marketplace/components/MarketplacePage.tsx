@@ -27,10 +27,10 @@ import { queryKeys } from '@/lib/query-keys';
 import { getElectronAPI, type RemoteWorkspaceWithStatus } from '@/lib/rpc';
 import {
   useActiveWorkspaceId,
-  useGatewayReachable,
   useRuntimeStatus,
   useUser,
 } from '@/providers/host-state-provider';
+import { useCloudGatewayReachable } from '@/providers/cloud-account';
 import { useActiveSpace } from '@/providers/space-provider';
 import { useSpaceMarketplaceView } from '@/features/spaces/use-space-page-view';
 import { useWorkspaces } from '@/features/workspace/hooks/use-workspaces';
@@ -145,7 +145,8 @@ function SpaceMarketplacePage({ accountId }: { accountId: string | null }) {
   const queryClient = useQueryClient();
   const focusedWorkspaceId = useActiveWorkspaceId();
   const { activeSpace, runtimeUrl } = useActiveSpace();
-  const gatewayReachable = useGatewayReachable();
+  // The public catalogs don't need the gateway; it only matters once Zod Cloud is connected.
+  const gatewayReachable = useCloudGatewayReachable();
   const runtimeStatus = useRuntimeStatus();
   const [view, updateView] = useSpaceMarketplaceView(activeSpace);
   const { kindFilter, search } = view;

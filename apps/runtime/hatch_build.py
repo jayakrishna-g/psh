@@ -33,7 +33,6 @@ _EMBEDDED_RELEASE_ENV: dict[str, tuple[str, ...]] = {
     "supabase_url": ("RUNTIME_SUPABASE_URL", "SUPABASE_URL"),
     "supabase_anon_key": ("RUNTIME_SUPABASE_ANON_KEY", "SUPABASE_ANON_KEY"),
     "web_client_bff_url": ("WEB_CLIENT_BFF_URL",),
-    "zod_mesh_secret": ("ZOD_MESH_SECRET",),
 }
 
 

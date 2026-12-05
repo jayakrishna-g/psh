@@ -759,7 +759,6 @@ app
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       await read(`Promise.all(${chipPreview}.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})))`);
       assert.equal(await read(`${chipPreview}.textContent`), 'Retry this comment');
-      assert.equal(await read(`${chipPreview}.classList.contains('ph-no-capture')`), true, 'The portal must retain composer privacy protection');
       assert.equal(await read(`${chipPreview}.dataset.side`), 'top');
       assert.equal(await read(`${chipPreview}.querySelector('textarea')`), null);
       const bounds = await read(`(() => {

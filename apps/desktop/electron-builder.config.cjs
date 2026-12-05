@@ -7,9 +7,6 @@ const {
   prepareLinuxDiagnosticsPayload,
   prepareMacDiagnosticsPayload,
 } = require('./scripts/desktop-diagnostics-payload.cjs');
-const {
-  defaultRuntimeApiGatewayUrl,
-} = require('../../infra-urls.cjs');
 
 function parseEnvValue(raw) {
   const value = raw.trim();
@@ -63,7 +60,7 @@ const explicitElectronUpdateChannel =
 loadInfraEnv();
 
 // release.mjs packages the macOS architectures concurrently, one run per arch.
-// Every config load rewrites the diagnostics payloads and the secrets pointer,
+// Every config load rewrites the diagnostics payloads,
 // so each run stages its own copy here; one shared copy could be packaged
 // half-written while the other run rewrites it. Unset: <repo>/.generated.
 const stagingDir = process.env.ZOD_DESKTOP_STAGING_DIR
@@ -161,90 +158,91 @@ function joinUrl(baseUrl, relpath) {
   return `${normalizeBaseUrl(baseUrl)}/${String(relpath).replace(/^\/+/, '')}`;
 }
 
-function marketplaceFeedBaseUrl() {
-  const variant = loadVariant();
-  const env = {
-    ...process.env,
-    ZOD_VARIANT: variant.variant,
-    RELEASE_CHANNEL: resolveElectronUpdateChannel(variant),
-    ELECTRON_UPDATE_CHANNEL: resolveElectronUpdateChannel(variant),
-    CHANNEL: resolveElectronUpdateChannel(variant),
-  };
-  return normalizeBaseUrl(
-    process.env.DESKTOP_UPDATE_GATEWAY_URL ||
-      process.env.API_GATEWAY_URL ||
-      process.env.RUNTIME_API_GATEWAY_URL ||
-      defaultRuntimeApiGatewayUrl(env),
-  );
+// App updates come from GitHub Releases by default (electron-updater's
+// `github` provider). The repository has no public GitHub remote yet, so the
+// owner defaults to the placeholder `OWNER` (the same placeholder AGENTS.md
+// uses for `OWNER/zod`); set the real one before shipping a release:
+//
+//   ZOD_UPDATE_GITHUB_OWNER   repository owner (default: OWNER)
+//   ZOD_UPDATE_GITHUB_REPO    stable repository (default: zod)
+//   ZOD_UPDATE_GITHUB_REPO_BETA / ZOD_UPDATE_GITHUB_REPO_NIGHTLY
+//                             prerelease channel repositories
+//                             (default: <stable repo>-beta / -nightly)
+//
+// ZOD_GITHUB_RELEASE_OWNER / ZOD_GITHUB_RELEASE_REPO are accepted as older
+// spellings of the first two.
+//
+// Each channel is its own app (Zod, ZodBeta, Zod Nightly: different bundle ids
+// and install directories), so each reads its own repository. electron-updater
+// cannot keep them apart inside one repository: with prereleases allowed, a
+// beta install takes whichever stable-or-beta tag is newest and would be
+// offered the stable `Zod` bundle, and nightly versions carry `-beta.N` tags.
+//
+// Beta publishes GitHub prereleases. Nightly publishes ordinary releases in
+// its own repository, because its `-beta.N` tags would never match the
+// `nightly` channel through electron-updater's prerelease lookup; the updater
+// reads its newest release (`/releases/latest`) and then `nightly*.yml`.
+//
+// The Zod Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
+// an explicit opt-in: set DESKTOP_UPDATE_GATEWAY_URL to package against it.
+const GITHUB_UPDATE_OWNER_PLACEHOLDER = 'OWNER';
+const GITHUB_UPDATE_REPO_DEFAULT = 'zod';
+
+function firstEnv(...names) {
+  for (const name of names) {
+    const value = String(process.env[name] || '').trim();
+    if (value) return value;
+  }
+  return '';
 }
 
-function marketplaceFeedUrl(channel, context = null) {
+function githubUpdateRepository(channel) {
+  const owner = firstEnv('ZOD_UPDATE_GITHUB_OWNER', 'ZOD_GITHUB_RELEASE_OWNER')
+    || GITHUB_UPDATE_OWNER_PLACEHOLDER;
+  const stableRepo = firstEnv('ZOD_UPDATE_GITHUB_REPO', 'ZOD_GITHUB_RELEASE_REPO')
+    || GITHUB_UPDATE_REPO_DEFAULT;
+  const repo = channel === 'latest'
+    ? stableRepo
+    : firstEnv(`ZOD_UPDATE_GITHUB_REPO_${channel.toUpperCase()}`) || `${stableRepo}-${channel}`;
+  return { owner, repo };
+}
+
+function resolveUpdateFeed(channel) {
+  const gatewayBaseUrl = normalizeBaseUrl(firstEnv('DESKTOP_UPDATE_GATEWAY_URL'));
+  if (gatewayBaseUrl) {
+    return { provider: 'generic', gatewayBaseUrl };
+  }
+  return { provider: 'github', ...githubUpdateRepository(channel) };
+}
+
+function gatewayFeedUrl(feed, channel, context = null) {
   const track = channel === 'latest' ? 'stable' : channel;
-  const feedUrl = joinUrl(packagedMarketplaceFeedBaseUrl, `v1/store/desktop-updates/${track}`);
+  const feedUrl = joinUrl(feed.gatewayBaseUrl, `v1/store/desktop-updates/${track}`);
   const isMacX64 = context?.electronPlatformName === 'darwin'
     && runtimeBinArchName(context.arch) === 'x64';
   return isMacX64 ? `${feedUrl}?arch=x64` : feedUrl;
 }
 
-// No publish target by default: `electron-builder` only packages. Setting
-// ZOD_GITHUB_RELEASE_OWNER and ZOD_GITHUB_RELEASE_REPO (with GH_TOKEN in the
-// environment) publishes to that repository's GitHub Releases instead.
-function resolvePublishConfig(channel) {
-  const owner = String(process.env.ZOD_GITHUB_RELEASE_OWNER || '').trim();
-  const repo = String(process.env.ZOD_GITHUB_RELEASE_REPO || '').trim();
-  if (!owner || !repo) return null;
+// electron-builder writes the `<channel>*.yml` updater metadata only when a
+// publish provider is configured, so there always is one. `release.mjs` runs
+// with `--publish never`; uploading is a separate, explicit step (see
+// RELEASING.md). The token comes from GH_TOKEN at publish time and is never
+// part of this config.
+function resolvePublishConfig(feed, channel) {
+  if (feed.provider === 'generic') {
+    return {
+      provider: 'generic',
+      url: gatewayFeedUrl(feed, channel),
+      channel,
+    };
+  }
   return {
     provider: 'github',
-    owner,
-    repo,
+    owner: feed.owner,
+    repo: feed.repo,
     channel,
-    releaseType: channel === 'latest' ? 'release' : 'prerelease',
+    releaseType: channel === 'beta' ? 'prerelease' : 'release',
     publishAutoUpdate: true,
-  };
-}
-
-function desktopUpdateSecretsUrl() {
-  const explicit = process.env.ZOD_DESKTOP_SECRETS_URL ||
-    process.env.DESKTOP_SECRETS_URL ||
-    process.env.ZOD_DESKTOP_UPDATE_SECRETS_URL ||
-    process.env.DESKTOP_UPDATE_SECRETS_URL;
-  if (explicit) return explicit;
-  return joinUrl(marketplaceFeedBaseUrl(), 'v1/store/secrets');
-}
-
-function desktopUpdateSecretsKey() {
-  return process.env.ZOD_DESKTOP_SECRETS_KEY ||
-    process.env.DESKTOP_SECRETS_KEY ||
-    process.env.ZOD_DESKTOP_UPDATE_SECRETS_KEY ||
-    process.env.DESKTOP_UPDATE_SECRETS_KEY ||
-    process.env.SECRETS_KEY ||
-    '';
-}
-
-function desktopUpdateSecretsResource() {
-  const encryptionKey = desktopUpdateSecretsKey();
-  if (!encryptionKey) return null;
-
-  // <repo>/.generated: gitignored, and removed by
-  // `release-cli clean-generated`. The pointer file carries the encryption key,
-  // so it must never sit somewhere git can see it.
-  const generatedDir = stagingDir
-    ? path.join(stagingDir, 'desktop-secrets')
-    : path.resolve(__dirname, '..', '..', '.generated', 'desktop-secrets');
-  const generatedFile = path.join(generatedDir, 'app-secrets.json');
-  fs.mkdirSync(generatedDir, { recursive: true });
-  fs.writeFileSync(
-    generatedFile,
-    `${JSON.stringify({
-      version: 1,
-      secretsUrl: desktopUpdateSecretsUrl(),
-      encryptionKey,
-      keyEncoding: 'base64',
-    }, null, 2)}\n`,
-  );
-  return {
-    from: generatedFile,
-    to: 'app-secrets.json',
   };
 }
 
@@ -252,15 +250,17 @@ function yamlScalar(value) {
   return JSON.stringify(String(value));
 }
 
-function marketplaceUpdateConfig(channel, context = null) {
+function packagedUpdateConfig(channel, context = null) {
   const appInfo = context?.packager?.appInfo;
   const appFilename = appInfo?.productFilename || appInfo?.sanitizedProductName || appInfo?.productName || loadVariant().appName;
   // Stable and beta share one package.json name, so electron-builder's default
   // cache name would collide. Derive it from the variant product filename.
   const updaterCacheDirName = `${appFilename}-updater`;
+  const providerLines = updateFeed.provider === 'generic'
+    ? ['provider: generic', `url: ${yamlScalar(gatewayFeedUrl(updateFeed, channel, context))}`]
+    : ['provider: github', `owner: ${yamlScalar(updateFeed.owner)}`, `repo: ${yamlScalar(updateFeed.repo)}`];
   return [
-    'provider: generic',
-    `url: ${yamlScalar(marketplaceFeedUrl(channel, context))}`,
+    ...providerLines,
     `channel: ${yamlScalar(channel)}`,
     `updaterCacheDirName: ${yamlScalar(updaterCacheDirName)}`,
     '',
@@ -276,10 +276,13 @@ function resourcesDirForContext(context) {
   return path.join(context.appOutDir, 'resources');
 }
 
-function writeMarketplaceUpdateConfig(context) {
+// Runs after electron-builder's own app-update.yml writer, so this is the file
+// the packaged app reads: it pins the per-variant updater cache directory and,
+// for the gateway feed, the Intel Mac `?arch=x64` query.
+function writePackagedUpdateConfig(context) {
   const resourcesDir = resourcesDirForContext(context);
   fs.mkdirSync(resourcesDir, { recursive: true });
-  fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), marketplaceUpdateConfig(channel, context));
+  fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), packagedUpdateConfig(channel, context));
 }
 
 async function patchMacHelperBundleNames(context) {
@@ -346,7 +349,7 @@ function copyDiagnosticsPayload(context) {
 
 async function afterPack(context) {
   await patchMacHelperBundleNames(context);
-  writeMarketplaceUpdateConfig(context);
+  writePackagedUpdateConfig(context);
   copyDiagnosticsPayload(context);
   // Bundle ONLY the arch being packed plus its manifest. Runs per-arch,
   // so a single electron-builder invocation that builds e.g. mac arm64+x64 lays
@@ -365,10 +368,9 @@ async function afterPack(context) {
 
 const variant = loadVariant();
 const channel = resolveElectronUpdateChannel(variant);
-const packagedMarketplaceFeedBaseUrl = marketplaceFeedBaseUrl();
-const publish = resolvePublishConfig(channel);
+const updateFeed = resolveUpdateFeed(channel);
+const publish = resolvePublishConfig(updateFeed, channel);
 const signingRequired = process.env.RELEASE_SIGNING_REQUIRED === '1';
-const updateSecretsResource = desktopUpdateSecretsResource();
 // The payload module picks its .generated paths unless a run stages its own.
 const diagnosticsDestDir = (name) => (stagingDir
   ? { destDir: path.join(stagingDir, 'desktop-diagnostics', name) }
@@ -496,9 +498,8 @@ module.exports = {
       from: '../../release/prereqs.lock.json',
       to: 'prereqs.lock.json',
     },
-    ...(updateSecretsResource ? [updateSecretsResource] : []),
   ],
-  publish: publish ? [publish] : null,
+  publish: [publish],
   afterPack,
   generateUpdatesFilesForAllChannels: process.env.ELECTRON_GENERATE_ALL_CHANNELS === '1',
   mac: {

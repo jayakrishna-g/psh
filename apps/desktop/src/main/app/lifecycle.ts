@@ -16,7 +16,6 @@ import { desktopFetch } from '../net/desktop-fetch.js';
 import type { DesktopStoreSchema } from '../config/store.js';
 import { normalizeIssue } from '../issues/issue-normalizer.js';
 import type { IssueStore } from '../issues/issue-store.js';
-import { createElectronStoreSecretPayloadCache } from '../services/secret-cache.js';
 import type { FilesystemService } from '../services/filesystem.js';
 import type { RouteService } from '../services/route/index.js';
 import { ptyManager } from '../pty/pty-manager.js';
@@ -525,7 +524,6 @@ export function setupAppLifecycle(deps: LifecycleDeps): AppLifecycleController {
     try {
       await setupUpdater({
         getMainWindow,
-        secretPayloadCache: createElectronStoreSecretPayloadCache(store),
         reportIssue: (error, title) => {
           issueStore.add(normalizeIssue(error, {
             dedupeKey: `update:${title}`,

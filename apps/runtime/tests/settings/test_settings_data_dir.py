@@ -358,22 +358,18 @@ def test_service_overrides_win_over_packaged_defaults(
     assert settings.RuntimeSettings(_env_file=None, dev_mode=dev_mode).supabase_anon_key == "override-anon-key"
 
 
-def test_non_dev_runtime_requires_supabase_config(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_release_runtime_starts_without_any_cloud_config(monkeypatch: pytest.MonkeyPatch) -> None:
     import local_runtime.embedded_release as embedded_release
 
     _clear_runtime_service_env(monkeypatch)
     monkeypatch.setattr(embedded_release, "EMBEDDED_RELEASE_CONFIG", {})
     settings = _fresh_settings_module()
-    required = {"_env_file": None, "environment": "production", "dev_mode": False, "zod_mesh_secret": "mesh"}
 
-    with pytest.raises(RuntimeError, match="SUPABASE_URL, SUPABASE_ANON_KEY"):
-        settings.RuntimeSettings(**required)
+    runtime_settings = settings.RuntimeSettings(_env_file=None, environment="production", dev_mode=False)
 
-    monkeypatch.setenv("SUPABASE_URL", "https://project.supabase.example")
-    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon")
-    configured = settings.RuntimeSettings(**required)
-    assert configured.supabase_url == "https://project.supabase.example"
-    assert configured.supabase_anon_key == "anon"
+    assert runtime_settings.supabase_url is None
+    assert runtime_settings.supabase_anon_key is None
+    assert not runtime_settings.zod_mesh_secret
 
 
 def test_packaged_dev_partial_service_config_does_not_invent_hosted_defaults(
@@ -842,3 +838,15 @@ def test_historical_instance_fingerprint_ignores_current_desktop_log_override(mo
     monkeypatch.setenv("ZOD_RUNTIME_LOG_ID", "custom-current-id")
     assert settings.runtime_instance_log_id(scope) == "custom-current-id"
     assert settings.runtime_instance_log_id(scope, runtime_version="26.909.0-beta.30") == older
+
+
+def test_scoped_runtime_owns_data_as_its_scope_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CLI_USER_ID", raising=False)
+    monkeypatch.setenv("USER", "remote-os-account")
+    settings = _fresh_settings_module()
+
+    scoped = settings.RuntimeSettings(_env_file=None, scope_user_id="desktop-user")
+    unscoped = settings.RuntimeSettings(_env_file=None)
+
+    assert scoped.default_user_id == "desktop-user"
+    assert unscoped.default_user_id == "remote-os-account"

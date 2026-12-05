@@ -9,7 +9,7 @@ import test from 'node:test';
  * The socket has carried `scheduler_run_completed`,
  * `scheduler_run_input_required` and `scheduler_task_event` since the
  * scheduler landed, and the desktop passed handlers for all three — but the
- * manager forwarded only `onSchedulerMetric`, so the other three were
+ * manager forwarded none of them, so they were
  * declared, accepted, and dropped. Nothing threw: the socket calls
  * `options.onX?.(data)`, and an option nobody set is simply a no-op.
  *
@@ -33,7 +33,7 @@ function declaredSchedulerHandlers(): string[] {
 
 test('every scheduler handler the manager declares is forwarded to the socket', () => {
   const declared = declaredSchedulerHandlers();
-  assert.ok(declared.length >= 4, `expected the scheduler handlers, found ${declared}`);
+  assert.ok(declared.length >= 3, `expected the scheduler handlers, found ${declared}`);
   for (const name of declared) {
     assert.match(
       SOURCE,

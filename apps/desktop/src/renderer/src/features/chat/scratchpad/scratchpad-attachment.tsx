@@ -40,7 +40,7 @@ function AnnotationCommentPreview({ comment, displayName }: { comment: string; d
         align="start"
         sideOffset={6}
         collisionPadding={12}
-        className="ph-no-capture w-72 max-w-[calc(100vw-2rem)] max-h-[min(14rem,var(--available-height))] overflow-y-auto p-3"
+        className="w-72 max-w-[calc(100vw-2rem)] max-h-[min(14rem,var(--available-height))] overflow-y-auto p-3"
         aria-label={t('annotation_view_comment')}
         data-annotation-chip-preview
       >

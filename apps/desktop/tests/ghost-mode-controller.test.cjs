@@ -323,7 +323,7 @@ test('no-project selection prepares Pet storage without opening a panel or creat
   assert.equal(windows.length, 1, 'only the hidden companion host exists');
   assert.equal(windows[0].isVisible(), false);
   f.setUser(null);
-  await assert.rejects(() => f.controller.ensureNoProjectWorkspace(), /Sign in/);
+  await assert.rejects(() => f.controller.ensureNoProjectWorkspace(), /still starting/);
 });
 
 test('shortcut reopens the history chat selected by the user', async (t) => {
@@ -690,12 +690,12 @@ test('always-show leaves the mascot visible when the chat loses focus', async (t
   assert.equal(win.bounds.height, 176);
 });
 
-test('sign-in is required before chat bootstrap', async (t) => {
+test('a ready local user is required before chat bootstrap', async (t) => {
   const f = fixture(t);
   f.setUser(null);
   f.controller.invoke();
   await until(() => f.controller.getSnapshot().status === 'error');
-  assert.match(f.controller.getSnapshot().message, /Sign in/);
+  assert.match(f.controller.getSnapshot().message, /still starting/);
   assert.equal(f.workspaceRequests.length, 0);
   assert.equal(createCalls, 0);
 });

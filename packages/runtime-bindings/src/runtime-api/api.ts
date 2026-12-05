@@ -12,6 +12,9 @@ import type {
   PublicArtifactDetail,
   PublicArtifactPage,
   AuthUser,
+  CloudAccountStatus,
+  LocalProfile,
+  LocalProfileUpdate,
   ChatHistoryPage,
   ChatMessageRecord,
   ChatRecord,
@@ -77,23 +80,6 @@ export type FilesystemBrowseResult = {
   entries: Array<{ name: string; is_dir: boolean }>;
 };
 
-export type FinalizeAuthScopeResult = {
-  current_scope_user_id: string;
-  target_user_id: string;
-  restart_required: boolean;
-  staged_auth?: boolean;
-  migrated?: {
-    chats?: number;
-    messages?: number;
-    workspaces?: number;
-    segments?: number;
-    scratchpad_chats?: number;
-    scratchpad_drafts?: number;
-    global_memory_files?: number;
-    workspace_memory_files?: number;
-    customization_files?: number;
-  };
-};
 
 // ---------------------------------------------------------------------------
 // Typed runtime error envelope
@@ -1760,16 +1746,52 @@ export async function logoutUser(runtimeUrl: string): Promise<void> {
   });
 }
 
-export async function finalizeAuthScope(
+/**
+ * The Zod Cloud account, if connected. A 503 means this build has no cloud
+ * sign-in configured; that is a normal state, not an error.
+ */
+export async function fetchCloudAccount(
   runtimeUrl: string,
-  userId?: string | null,
-): Promise<FinalizeAuthScopeResult> {
-  return await runtimeJson<FinalizeAuthScopeResult>(runtimeUrl, '/api/auth/finalize-scope', {
-    method: 'POST',
-    body: {
-      user_id: userId ?? null,
-    },
+  options: { force?: boolean } = {},
+): Promise<CloudAccountStatus> {
+  try {
+    return { configured: true, user: await fetchWhoami(runtimeUrl, options) };
+  } catch (err) {
+    if (isRuntimeError(err) && err.status === 503) {
+      return { configured: false, user: null };
+    }
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Local profile
+// ---------------------------------------------------------------------------
+
+export async function fetchLocalProfile(runtimeUrl: string): Promise<LocalProfile> {
+  return await runtimeJson<LocalProfile>(runtimeUrl, '/api/profile');
+}
+
+export async function updateLocalProfile(
+  runtimeUrl: string,
+  update: LocalProfileUpdate,
+): Promise<LocalProfile> {
+  return await runtimeJson<LocalProfile>(runtimeUrl, '/api/profile', {
+    method: 'PATCH',
+    body: update,
   });
+}
+
+/** Map the local profile into the user shape the clients already consume. */
+export function localProfileToUser(profile: LocalProfile): AuthUser {
+  return {
+    id: profile.id,
+    username: profile.display_name,
+    name: profile.display_name,
+    display_name: profile.display_name,
+    email: profile.email ?? null,
+    avatar_url: profile.avatar_url ?? null,
+  };
 }
 
 export async function shutdownRuntime(runtimeUrl: string): Promise<void> {

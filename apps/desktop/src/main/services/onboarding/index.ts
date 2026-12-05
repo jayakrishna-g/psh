@@ -55,8 +55,9 @@ function nowIso(): string {
 }
 
 function hasExistingUse(store: Store<DesktopStoreSchema>): boolean {
-  return Boolean(store.get('authenticatedUserId'))
-    || (store.get('workspaces') ?? []).length > 0
+  // `authenticatedUserId` is the local account id, set by any runtime start,
+  // so it is not evidence of earlier use. Cloud sign-in never counts either.
+  return (store.get('workspaces') ?? []).length > 0
     || (store.get('recentFolders') ?? []).length > 0;
 }
 

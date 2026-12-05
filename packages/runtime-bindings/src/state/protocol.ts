@@ -62,9 +62,9 @@ export type AppLifecycleState =
   | { phase: 'onboarding' }
   /** Runtime daemon is starting / attaching. */
   | { phase: 'bootstrapping'; substep: 'install' | 'start' | 'attach'; attempt: number }
-  /** Runtime is reachable; user needs to sign in. */
+  /** Runtime is reachable; the local profile has not been loaded yet. */
   | { phase: 'authenticating'; substep: 'opening_browser' | 'waiting' | 'finalizing' }
-  /** Steady state: runtime ready and user signed in. */
+  /** Steady state: runtime ready and the local profile loaded. */
   | { phase: 'ready'; userId: string; runtimeUrl: string }
   /** Non-recoverable failure with a structured recovery action. */
   | {
@@ -106,7 +106,15 @@ export type ClientViewState = {
   runtimeUrl: string | null;
   /** Set iff `lifecycle.phase === 'error'`. */
   runtimeError: string | null;
+  /**
+   * The local user (from the runtime's local profile). Set whenever the
+   * runtime is ready; it never depends on a Zod Cloud sign-in.
+   */
   user: AuthUser | null;
+  /** The connected Zod Cloud account, or null when not connected. */
+  cloudAccount: AuthUser | null;
+  /** Whether this build can connect to Zod Cloud at all. */
+  cloudAvailable: boolean;
   chat: ChatSummary | null;
   chatUsage: ChatUsageSummary | null;
   recentChats: ChatSummary[];
@@ -149,6 +157,8 @@ export function createEmptyClientViewState(): ClientViewState {
     runtimeUrl: null,
     runtimeError: null,
     user: null,
+    cloudAccount: null,
+    cloudAvailable: false,
     chat: null,
     chatUsage: null,
     recentChats: [],

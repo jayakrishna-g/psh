@@ -1,34 +1,26 @@
 import { readFile } from 'node:fs/promises';
-import type { OutgoingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
-import { SecretService, packagedSecretsPath, type SecretPayloadCache } from '../services/secret-service.js';
 
-export type UpdateAuthConfig = {
+/**
+ * The fields of the packaged `app-update.yml` the desktop reads itself.
+ *
+ * electron-updater reads the whole file; the desktop only needs the channel
+ * (to pick the updater channel policy) and, for the VS Code extension
+ * downloader, the legacy GitLab package-registry fields. Release builds write
+ * a GitHub Releases or gateway feed and carry no token, so the updater sends
+ * no auth headers of its own.
+ */
+export type PackagedUpdateConfig = {
   provider?: string;
+  owner?: string;
+  repo?: string;
   host?: string;
   projectId?: string;
   token?: string;
   channel?: string;
 };
 
-export type UpdaterRequestHeaderTarget = {
-  requestHeaders: OutgoingHttpHeaders | null;
-};
-
-export type ApplyUpdateAuthResult =
-  | { configured: true; headerNames: string[] }
-  | {
-      configured: false;
-      reason: 'missing_config' | 'not_gitlab' | 'missing_token' | 'secret_error';
-      errorMessage?: string;
-    };
-
-export type ApplyPackagedGitLabUpdateAuthOptions = {
-  configPath?: string;
-  secretService?: Pick<SecretService, 'getGitLabUpdateToken'>;
-  secretsConfigPath?: string;
-  secretPayloadCache?: SecretPayloadCache;
-};
+const PACKAGED_UPDATE_CONFIG_KEYS = ['provider', 'owner', 'repo', 'host', 'projectId', 'token', 'channel'] as const;
 
 function stripInlineComment(value: string): string {
   const trimmed = value.trim();
@@ -59,40 +51,24 @@ function readTopLevelScalar(raw: string, key: string): string | undefined {
   return undefined;
 }
 
-export function parseUpdateAuthConfig(raw: string): UpdateAuthConfig {
-  return {
-    provider: readTopLevelScalar(raw, 'provider'),
-    host: readTopLevelScalar(raw, 'host'),
-    projectId: readTopLevelScalar(raw, 'projectId'),
-    token: readTopLevelScalar(raw, 'token'),
-    channel: readTopLevelScalar(raw, 'channel'),
-  };
+export function parsePackagedUpdateConfig(raw: string): PackagedUpdateConfig {
+  const config: PackagedUpdateConfig = {};
+  for (const key of PACKAGED_UPDATE_CONFIG_KEYS) {
+    const value = readTopLevelScalar(raw, key);
+    if (value !== undefined) config[key] = value;
+  }
+  return config;
 }
 
-export function gitLabAuthHeaders(token: string): OutgoingHttpHeaders {
+/**
+ * Auth headers for a GitLab package-registry download. Only the VS Code
+ * extension downloader still uses this; the desktop updater sends none.
+ */
+export function gitLabAuthHeaders(token: string): Record<string, string> {
   if (/^Bearer\s+/i.test(token)) {
     return { authorization: token };
   }
   return { 'PRIVATE-TOKEN': token };
-}
-
-export function applyUpdateAuthHeaders(
-  updater: UpdaterRequestHeaderTarget,
-  config: UpdateAuthConfig,
-): ApplyUpdateAuthResult {
-  if (config.provider !== 'gitlab') {
-    return { configured: false, reason: 'not_gitlab' };
-  }
-  if (!config.token) {
-    return { configured: false, reason: 'missing_token' };
-  }
-
-  const authHeaders = gitLabAuthHeaders(config.token);
-  updater.requestHeaders = {
-    ...(updater.requestHeaders ?? {}),
-    ...authHeaders,
-  };
-  return { configured: true, headerNames: Object.keys(authHeaders) };
 }
 
 export function packagedUpdateConfigPath(resourcesPath = process.resourcesPath): string {
@@ -101,53 +77,11 @@ export function packagedUpdateConfigPath(resourcesPath = process.resourcesPath):
 
 export async function readPackagedUpdateConfig(
   configPath = packagedUpdateConfigPath(),
-): Promise<UpdateAuthConfig | null> {
+): Promise<PackagedUpdateConfig | null> {
   try {
-    return parseUpdateAuthConfig(await readFile(configPath, 'utf8'));
+    return parsePackagedUpdateConfig(await readFile(configPath, 'utf8'));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
-  }
-}
-
-export function applyPackagedGitLabUpdateAuth(
-  updater: UpdaterRequestHeaderTarget,
-  options: ApplyPackagedGitLabUpdateAuthOptions | string = {},
-): Promise<ApplyUpdateAuthResult> {
-  return applyPackagedGitLabUpdateAuthAsync(updater, options);
-}
-
-async function applyPackagedGitLabUpdateAuthAsync(
-  updater: UpdaterRequestHeaderTarget,
-  options: ApplyPackagedGitLabUpdateAuthOptions | string = {},
-): Promise<ApplyUpdateAuthResult> {
-  const configPath = typeof options === 'string'
-    ? options
-    : options.configPath ?? packagedUpdateConfigPath();
-  const config = await readPackagedUpdateConfig(configPath);
-  if (config?.token) {
-    return applyUpdateAuthHeaders(updater, { provider: 'gitlab', token: config.token });
-  }
-
-  try {
-    const secretService = typeof options === 'string' || !options.secretService
-      ? new SecretService({
-          configPath: typeof options === 'string'
-            ? packagedSecretsPath()
-            : options.secretsConfigPath ?? packagedSecretsPath(),
-          payloadCache: typeof options === 'string' ? undefined : options.secretPayloadCache,
-        })
-      : options.secretService;
-    const token = await secretService.getGitLabUpdateToken();
-    if (!token) {
-      return { configured: false, reason: config ? 'missing_token' : 'missing_config' };
-    }
-    return applyUpdateAuthHeaders(updater, { provider: 'gitlab', token });
-  } catch (error) {
-    return {
-      configured: false,
-      reason: 'secret_error',
-      errorMessage: error instanceof Error ? error.message : String(error),
-    };
   }
 }

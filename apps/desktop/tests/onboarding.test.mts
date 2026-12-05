@@ -24,6 +24,7 @@ import {
   shouldPersistMergedOnboardingItemProgress,
 } from '../src/main/services/onboarding/state.ts';
 import { createRuntimeService } from '../src/main/services/onboarding/services/runtime.ts';
+import { createAccountLoginService } from '../src/main/services/onboarding/services/account-login.ts';
 import type { OnboardingServiceContext } from '../src/main/services/onboarding/types.ts';
 
 function testItems(statuses: Partial<Record<string, OnboardingItemStatus>>): OnboardingItem[] {
@@ -113,16 +114,17 @@ test('completed legacy state backfills required items', () => {
   });
 
   assert.equal(state.items['runtime-ready']?.status, 'complete');
-  assert.equal(state.items['account-login']?.status, 'complete');
+  // Zod Cloud is optional, so a legacy completion leaves it skipped.
+  assert.equal(state.items['account-login']?.status, 'skipped');
   assert.equal(state.items['theme-choice'], undefined);
 });
 
-test('createCompletedOnboardingState marks the two required items complete', () => {
+test('createCompletedOnboardingState completes the runtime and skips optional Zod Cloud', () => {
   const state = createCompletedOnboardingState({ optionalStatus: 'skipped' });
 
   assert.ok(state.completedAt);
   assert.equal(state.items['runtime-ready']?.status, 'complete');
-  assert.equal(state.items['account-login']?.status, 'complete');
+  assert.equal(state.items['account-login']?.status, 'skipped');
   assert.equal(state.items['theme-choice'], undefined);
 });
 
@@ -149,11 +151,12 @@ test('deriveOnboardingSession only blocks completion on required incomplete item
 
   assert.equal(blocked.canComplete, false);
   assert.equal(blocked.completedAt, null);
-  assert.deepEqual(blocked.blockingItemIds, ['runtime-ready', 'account-login']);
+  // Zod Cloud sign-in never blocks onboarding; only the runtime does.
+  assert.deepEqual(blocked.blockingItemIds, ['runtime-ready']);
 
   const ready = deriveOnboardingSession(state, testItems({
     'runtime-ready': 'complete',
-    'account-login': 'complete',
+    'account-login': 'pending',
   }));
 
   assert.equal(ready.canComplete, true);
@@ -485,4 +488,43 @@ test('runtime onboarding only exposes and runs database rebuild after explicit c
   });
   assert.deepEqual(rebuilt, { ok: true, message: 'Database rebuilt. Recovered 2 chats.' });
   assert.equal(rebuildCalls, 1);
+});
+
+function accountLoginContext(options: { runtimeReady: boolean; available: boolean; account: { id: string; username?: string } | null }) {
+  return {
+    orchestrator: {
+      getDebugInfo: () => ({
+        runtime: {
+          runtimeStatus: options.runtimeReady ? 'ready' : 'starting',
+          runtimeUrl: options.runtimeReady ? 'http://127.0.0.1:7000' : null,
+        },
+        user: options.runtimeReady ? { id: 'ada', username: 'ada' } : null,
+      }),
+      getCloudAccountStatus: () => ({ available: options.available, account: options.account }),
+      isCloudConnected: () => Boolean(options.account),
+      ensureAppRuntime: async () => ({ authenticated: options.runtimeReady, runtimeUrl: null }),
+    },
+  } as unknown as OnboardingServiceContext;
+}
+
+test('the Zod Cloud onboarding item is optional and never blocks onboarding', async () => {
+  const definition = ONBOARDING_ITEMS.find((item) => item.id === 'account-login')!;
+  assert.equal(definition.required, false);
+
+  const notConnected = await createAccountLoginService(accountLoginContext({ runtimeReady: true, available: true, account: null })).getStatus();
+  assert.equal(notConnected.status, 'pending');
+  assert.equal(notConnected.actions?.[0]?.disabled, false);
+
+  const noCloudBuild = await createAccountLoginService(accountLoginContext({ runtimeReady: true, available: false, account: null })).getStatus();
+  assert.equal(noCloudBuild.status, 'skipped');
+  assert.equal(noCloudBuild.actions?.[0]?.disabled, true);
+
+  const connected = await createAccountLoginService(accountLoginContext({ runtimeReady: true, available: true, account: { id: 'cloud-1', username: 'ada' } })).getStatus();
+  assert.equal(connected.status, 'complete');
+
+  const session = deriveOnboardingSession(createDefaultOnboardingState(), testItems({
+    'runtime-ready': 'complete',
+    'account-login': 'pending',
+  }));
+  assert.equal(session.canComplete, true, 'a ready runtime alone completes onboarding');
 });

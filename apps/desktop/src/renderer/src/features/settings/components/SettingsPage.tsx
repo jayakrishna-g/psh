@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useAnalytics } from '@/lib/analytics';
 import {
   ArchiveIcon,
   BookOpenIcon,
@@ -99,7 +98,6 @@ import { RuntimeManagerSection } from '@/features/settings/components/runtime/Ru
 import { RemoteRuntimeManagerSection } from '@/features/settings/components/runtime/RemoteRuntimeManagerSection';
 import { LogsSection, type LogsTarget } from '@/features/settings/components/runtime/LogsSection';
 import { StorageSection } from '@/features/settings/components/runtime/StorageSection';
-import { useCustomLlmProvidersSupported } from '@/providers/host-state-provider';
 import { useExperimentalFeature, useRuntimeUrl } from '@/providers/host-state-provider';
 import { useActiveSpace } from '@/providers/space-provider';
 import { SpaceContentBoundary } from '@/features/spaces/components/SpaceContentBoundary';
@@ -149,7 +147,6 @@ type ChatRecoveryResult = {
 export function SettingsPage({ initialSection = 'customization' }: { initialSection?: SettingsSection }) {
   const { t } = useTranslation('settings');
   const navigate = useNavigate();
-  const customLlmProvidersSupported = useCustomLlmProvidersSupported();
   const {
     activeSpace,
     spaces,
@@ -219,10 +216,7 @@ export function SettingsPage({ initialSection = 'customization' }: { initialSect
   const [navQuery, setNavQuery] = useState('');
   const [activeResult, setActiveResult] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchItems = useMemo(
-    () => SETTINGS_SEARCH_ITEMS.filter((item) => !item.customLlmProvidersOnly || customLlmProvidersSupported),
-    [customLlmProvidersSupported],
-  );
+  const searchItems = SETTINGS_SEARCH_ITEMS;
   const results = useMemo(
     () => searchSettings(navQuery, searchItems, (key) => t(key as never), sectionLabel),
     [navQuery, searchItems, sectionLabel, t],
@@ -441,7 +435,7 @@ export function SettingsPage({ initialSection = 'customization' }: { initialSect
           'mx-auto w-full px-6 pt-6 pb-12',
           section === 'logs'
             ? 'flex h-full min-h-0 max-w-none flex-col pb-6'
-            : section === 'llms' && customLlmProvidersSupported
+            : section === 'llms'
               ? 'max-w-5xl'
               : 'max-w-4xl',
         )}>
@@ -483,22 +477,18 @@ export function SettingsPage({ initialSection = 'customization' }: { initialSect
                   space={remoteSpace}
                 />
               )}
-              {customLlmProvidersSupported && (
-                <>
-                  {selectedRuntimeUrl ? (
-                    <LlmProvidersSection
-                      runtimeUrl={selectedRuntimeUrl}
-                      reconnecting={connectingActiveSpace}
-                      onReconnect={remoteSpace ? async () => { await reconnectActiveSpace(); } : undefined}
-                    />
-                  ) : (
-                    <RuntimeTargetUnavailable
-                      title={t('llm_providers')}
-                      description={t('llm_providers_desc')}
-                      space={remoteSpace}
-                    />
-                  )}
-                </>
+              {selectedRuntimeUrl ? (
+                <LlmProvidersSection
+                  runtimeUrl={selectedRuntimeUrl}
+                  reconnecting={connectingActiveSpace}
+                  onReconnect={remoteSpace ? async () => { await reconnectActiveSpace(); } : undefined}
+                />
+              ) : (
+                <RuntimeTargetUnavailable
+                  title={t('llm_providers')}
+                  description={t('llm_providers_desc')}
+                  space={remoteSpace}
+                />
               )}
             </div>
           )}
@@ -1316,14 +1306,12 @@ function ExperimentalFeatureRow({
   feature: (typeof EXPERIMENTAL_FEATURE_SETTINGS)[number];
 }) {
   const { t } = useTranslation('settings');
-  const posthog = useAnalytics();
   const managerRuntimeUrl = useRuntimeUrl();
   const enabled = useExperimentalFeature(feature.id);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const setEnabled = async (nextEnabled: boolean) => {
-    const enabledProperty = `experimental_feature_${feature.id}_enabled`;
     setSaving(true);
     setError(null);
     const settled = await settle(async () => {
@@ -1332,13 +1320,6 @@ function ExperimentalFeatureRow({
         await synchronizeManagerFeature(managerRuntimeUrl, nextEnabled);
       }
       await getElectronAPI().setExperimentalFeature(feature.id, nextEnabled);
-      posthog?.capture('desktop_experimental_feature_toggled', {
-        feature_id: feature.id,
-        enabled: nextEnabled,
-        $set: {
-          [enabledProperty]: nextEnabled,
-        },
-      });
     });
     if (!settled.ok) {
       const updateError = settled.error;

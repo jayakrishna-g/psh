@@ -262,3 +262,20 @@ test('notification routes are consumed once by a recreated renderer window', () 
   assert.equal(routeService.getInitialRoute(), '/workspace/workspace-1/chat/chat-1');
   assert.equal(routeService.getInitialRoute(), '/workspace');
 });
+
+test('the initial route never sends a user without Zod Cloud to /login', () => {
+  const routeService = new RouteService({
+    store: { get: () => null } as never,
+    isOnboardingComplete: () => true,
+  });
+
+  assert.equal(routeService.getInitialRoute(), '/workspace');
+  routeService.setNextInitialRoute('/workspace/workspace-1/chat/chat-1');
+  assert.equal(routeService.getInitialRoute(), '/workspace/workspace-1/chat/chat-1');
+
+  const onboarding = new RouteService({
+    store: { get: () => null } as never,
+    isOnboardingComplete: () => false,
+  });
+  assert.equal(onboarding.getInitialRoute(), '/onboarding');
+});

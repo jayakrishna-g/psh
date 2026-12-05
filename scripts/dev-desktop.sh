@@ -67,15 +67,19 @@ load_env() {
     set +a
   fi
 
-  export RUNTIME_API_GATEWAY_URL="${caller_runtime_api_gateway_url:-http://127.0.0.1:$API_GATEWAY_PORT}"
-  export RUNTIME_REGISTRY_URL="${caller_runtime_registry_url:-http://127.0.0.1:$REGISTRY_PORT}"
-  # Sign-in: the caller's settings, then RUNTIME_SUPABASE_* / SUPABASE_* from
-  # .env.local or infra.env, then a local Supabase on its default dev port.
-  export RUNTIME_SUPABASE_URL="${caller_runtime_supabase_url:-${RUNTIME_SUPABASE_URL:-${SUPABASE_URL:-http://127.0.0.1:55321}}}"
-  export RUNTIME_SUPABASE_ANON_KEY="${caller_runtime_supabase_anon_key:-${RUNTIME_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-}}}"
-  export WEB_CLIENT_URL="${caller_web_client_url:-http://127.0.0.1:$WEB_CLIENT_PORT}"
+  # Zod Cloud is optional. Point the app at hosted services only when the
+  # caller, .env.local or infra.env names them; otherwise it runs fully local.
+  export_if_set RUNTIME_API_GATEWAY_URL "${caller_runtime_api_gateway_url:-${RUNTIME_API_GATEWAY_URL:-}}"
+  export_if_set RUNTIME_REGISTRY_URL "${caller_runtime_registry_url:-${RUNTIME_REGISTRY_URL:-}}"
+  export_if_set RUNTIME_SUPABASE_URL "${caller_runtime_supabase_url:-${RUNTIME_SUPABASE_URL:-${SUPABASE_URL:-}}}"
+  export_if_set RUNTIME_SUPABASE_ANON_KEY "${caller_runtime_supabase_anon_key:-${RUNTIME_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-}}}"
+  export_if_set WEB_CLIENT_URL "${caller_web_client_url:-${WEB_CLIENT_URL:-}}"
   export ZOD_RUNTIME_URL="${caller_zod_runtime_url:-http://127.0.0.1:$DESKTOP_RUNTIME_PORT}"
-  export ZOD_MESH_SECRET="${ZOD_MESH_SECRET:-dev-mesh-secret-CHANGE-ME}"
+}
+
+export_if_set() {
+  # Empty means "not configured"; the runtime and desktop treat it as unset.
+  export "$1=$2"
 }
 
 ensure_commands() {
@@ -179,7 +183,7 @@ start_runtime() {
         RUNTIME_REGISTRY_URL="$RUNTIME_REGISTRY_URL" \
         RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
         RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
-        ZOD_MESH_SECRET="$ZOD_MESH_SECRET" \
+        ZOD_MESH_SECRET="${ZOD_MESH_SECRET:-}" \
         pnpm run dev:runtime:attached
     return
   fi
@@ -190,7 +194,7 @@ start_runtime() {
       RUNTIME_REGISTRY_URL="$RUNTIME_REGISTRY_URL" \
       RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
       RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
-      ZOD_MESH_SECRET="$ZOD_MESH_SECRET" \
+      ZOD_MESH_SECRET="${ZOD_MESH_SECRET:-}" \
       ZOD_VARIANT_FILE="$PWD/variant.dev.json" \
       uv run python -m local_runtime serve --reload --port "$DESKTOP_RUNTIME_PORT"
 }
@@ -204,7 +208,7 @@ start_desktop() {
         RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
         RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
         WEB_CLIENT_URL="$WEB_CLIENT_URL" \
-        ZOD_MESH_SECRET="$ZOD_MESH_SECRET" \
+        ZOD_MESH_SECRET="${ZOD_MESH_SECRET:-}" \
         pnpm run dev:desktop:attached
     return
   fi
@@ -217,7 +221,7 @@ start_desktop() {
       RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
       WEB_CLIENT_URL="$WEB_CLIENT_URL" \
       ZOD_RUNTIME_URL="$ZOD_RUNTIME_URL" \
-      ZOD_MESH_SECRET="$ZOD_MESH_SECRET" \
+      ZOD_MESH_SECRET="${ZOD_MESH_SECRET:-}" \
       ZOD_VARIANT_FILE="$PWD/variant.dev.json" \
       pnpm --filter zod-desktop-client run dev
 }

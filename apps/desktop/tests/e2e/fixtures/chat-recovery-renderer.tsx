@@ -5,7 +5,6 @@ import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet
 import { createEmptyClientViewState } from 'zod-runtime-bindings/protocol';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { PostHogProvider } from 'posthog-js/react';
 import chat from '../../../../../packages/localization/renderer/en/chat.json';
 import common from '../../../../../packages/localization/renderer/en/common.json';
 import sidebar from '../../../../../packages/localization/renderer/en/sidebar.json';
@@ -31,9 +30,6 @@ const capabilitiesMode = location.hash === '#composer-capabilities' || harnessCo
 const petChatMode = location.hash === '#pet-chat';
 const petMode = petChatMode;
 const shellMode = location.hash === '#health' || recoverySettingsMode || gitlabSettingsMode;
-// The production feature-flag hook remains real; only its external SDK client
-// is replaced, without initializing analytics or sending events.
-const flags = { isFeatureEnabled: () => false, onFeatureFlags: () => () => {} };
 const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false }, mutations: { retry: false } } });
 const requests: string[] = [];
 const nativeMessages: unknown[] = [];
@@ -735,6 +731,6 @@ async function boot() {
   const routerOptions = { routeTree: root.addChildren(shellMode ? [layout.addChildren([page])] : [page]), history: createMemoryHistory({ initialEntries: [shellMode ? '/settings' : newChatMode ? '/workspace/local-project/chat/new' : '/workspace/remote-project/chat/remote-chat'] }) };
   const router = createRouter(routerOptions);
   Object.assign((window as any).chatRecovery, { navigate: (href: string) => router.navigate({ href }), href: () => router.state.location.href });
-  createRoot(document.getElementById('root')!).render(<React.StrictMode><PostHogProvider client={flags as any}><QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider></PostHogProvider></React.StrictMode>);
+  createRoot(document.getElementById('root')!).render(<React.StrictMode><QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider></React.StrictMode>);
 }
 void boot();

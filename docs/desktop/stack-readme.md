@@ -79,14 +79,6 @@ pnpm --filter zod-vscode-extension-beta run watch:webview
 The runtime owns auth and gateway calls. The desktop app, CLI, and VS Code
 extension should talk to the runtime, not directly to the gateway or Supabase.
 
-## Analytics
-
-The renderer sends product analytics to PostHog Cloud only when built with
-`VITE_POSTHOG_PROJECT_TOKEN` set; without it analytics is off and no PostHog
-requests are made. `VITE_POSTHOG_HOST` defaults to `https://us.i.posthog.com`
-(EU: `https://eu.i.posthog.com`, the only other host the renderer CSP allows).
-Autocapture and session recording are off; only allowlisted events leave.
-
 ## Auth Notes
 
 Sign-in is Supabase Auth. The runtime runs the PKCE flow itself: its

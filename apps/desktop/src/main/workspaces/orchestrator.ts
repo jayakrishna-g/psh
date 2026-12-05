@@ -1,4 +1,3 @@
-import { customLlmProvidersEnabled } from '../config/llm-providers';
 /**
  * Orchestrator — thin system coordinator for the Electron desktop.
  *
@@ -17,6 +16,7 @@ import { Mutex } from 'async-mutex';
 import Store from 'electron-store';
 import log from 'electron-log/main.js';
 import { randomUUID } from 'node:crypto';
+import { userInfo } from 'node:os';
 import { buildChatDeepLink, parseChatDeepLink, parseChatRoute, type ChatNavigationReference,
   type OpenChatDeepLinkRequest, type OpenChatDeepLinkResult } from '../../shared/chat-route.js';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
@@ -25,7 +25,8 @@ import { isDeepStrictEqual } from 'node:util';
 
 import {
   AuthManager,
-  finalizeAuthScope,
+  fetchCloudAccount,
+  fetchLocalProfile,
   fetchModels,
   fetchStoreLlms,
   fetchStoreMcpServers,
@@ -36,6 +37,7 @@ import {
   runtimeAuthHeaders,
   runtimeJson,
   isRuntimeError,
+  localProfileToUser,
   createEmptyClientViewState,
   type AppLifecycleState,
   type ClientViewState,
@@ -43,6 +45,7 @@ import {
   type HostToUiMessage,
   type AuthUser,
   type ComposerPreferences,
+  type LocalProfile,
   RuntimeProbe,
   RuntimeSupervisor,
   RuntimeInstallError,
@@ -130,7 +133,6 @@ export type RuntimeSetupProgress = {
 export type DesktopExtendedState = {
   lifecyclePhase: AppLifecyclePhase;
   experimentalFeatures: ExperimentalFeaturesSnapshot;
-  customLlmProvidersSupported: boolean;
   sshAvailable: boolean;
   isFullScreen: boolean;
   runtimeSupervisorStatus: RuntimeSupervisorStatus;
@@ -390,7 +392,7 @@ function deriveLifecycle(
     };
   }
 
-  // Steady state: runtime ready and a user is signed in.
+  // Steady state: runtime ready and the local profile loaded.
   if (snapshot.runtimeStatus === 'ready' && snapshot.runtimeUrl && snapshot.user?.id) {
     return {
       phase: 'ready',
@@ -399,7 +401,7 @@ function deriveLifecycle(
     };
   }
 
-  // Runtime is up but no user yet → authenticating.
+  // Runtime is up but the local profile has not loaded yet.
   if (snapshot.runtimeStatus === 'ready' && !snapshot.user) {
     return { phase: 'authenticating', substep: 'waiting' };
   }
@@ -417,6 +419,31 @@ function deriveLifecycle(
         ? 'start'
         : 'attach';
   return { phase: 'bootstrapping', substep, attempt: 0 };
+}
+
+function osUserName(): string {
+  try {
+    return userInfo().username;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The local user shown in the app and used as the account id for local data.
+ * Built from the runtime's local profile; when that request fails, fall back to
+ * the id it reported last time, and only then to the OS user name.
+ */
+export function localUserFromProfile(
+  profile: LocalProfile | null | undefined,
+  lastKnownId?: string | null,
+): AuthUser {
+  if (profile && typeof profile.id === 'string' && profile.id.trim()) {
+    return localProfileToUser({ ...profile, id: profile.id.trim() });
+  }
+  const name = process.env.USER?.trim() || osUserName().trim() || 'local-user';
+  const id = lastKnownId?.trim() || name;
+  return { id, username: name, name, display_name: name, email: null, avatar_url: null };
 }
 
 /* ─── Orchestrator ─── */
@@ -481,8 +508,23 @@ export class Orchestrator {
 
   private readonly authenticatedUserListeners = new Set<() => void>();
 
+  /**
+   * The local account id (the runtime's local profile id). Despite the name,
+   * it never depends on a Zod Cloud sign-in; it is set whenever the runtime is
+   * ready.
+   */
   getAuthenticatedUserId(): string | null {
     return this.state.user?.id ?? null;
+  }
+
+  /** Whether a Zod Cloud account is connected. Cloud features check this. */
+  isCloudConnected(): boolean {
+    return Boolean(this.state.cloudAccount);
+  }
+
+  /** Zod Cloud status: whether this build can connect, and the account if connected. */
+  getCloudAccountStatus(): { available: boolean; account: AuthUser | null } {
+    return { available: this.state.cloudAvailable, account: this.state.cloudAccount };
   }
 
   onAuthenticatedUserChanged(listener: () => void): () => void {
@@ -632,7 +674,6 @@ export class Orchestrator {
   private desktopState: DesktopExtendedState = {
     lifecyclePhase: 'uninitialized',
     experimentalFeatures: { ...DEFAULT_EXPERIMENTAL_FEATURES },
-    customLlmProvidersSupported: customLlmProvidersEnabled(process.env),
     sshAvailable: false,
     isFullScreen: false,
     runtimeSupervisorStatus: 'idle',
@@ -738,8 +779,7 @@ export class Orchestrator {
   }
 
   private currentSshAvailability(): boolean {
-    return Boolean(this.state.user)
-      && this.isRuntimeTrulyReady();
+    return this.isRuntimeTrulyReady();
   }
 
   private syncSshAvailability(): void {
@@ -800,7 +840,7 @@ export class Orchestrator {
     const target = typeof request?.url === 'string' && (parseChatDeepLink(request.url) ?? parseChatRoute(request.url));
     if (!target) throw new Error('Invalid chat link.');
     const userId = this.state.user?.id;
-    if (!userId) throw new Error('Sign in before opening this chat.');
+    if (!userId) throw new Error('The Zod runtime must be ready before opening this chat.');
     const sequence = ++this.chatLinkResolutionSequence;
     const accountGeneration = this.authenticatedSessionGeneration;
     const accountIsCurrent = () => sequence === this.chatLinkResolutionSequence
@@ -1525,8 +1565,8 @@ export class Orchestrator {
         }
       }
     }
-    if (Object.prototype.hasOwnProperty.call(nextPatch, 'user')) {
-      this.scheduleAuthExpiryVerification(this.state.user);
+    if (Object.prototype.hasOwnProperty.call(nextPatch, 'cloudAccount')) {
+      this.scheduleAuthExpiryVerification(this.state.cloudAccount);
     }
     this.postMessage({ type: 'statePatch', patch: { ...nextPatch, lifecycle } });
   }
@@ -1710,17 +1750,12 @@ export class Orchestrator {
   }
 
   private async _dispatchMessage(message: UiToHostMessage): Promise<void> {
-    if (!this.state.user && message.type !== 'ready' && message.type !== 'login' && message.type !== 'logout' && message.type !== 'restartRuntime') {
-      await this.applyLoginRequiredState(this.state.runtimeUrl);
-      return;
-    }
-
     switch (message.type) {
       case 'ready':
         this.webviewReady = true;
         this.postMessage({ type: 'initState', state: this.state });
         this.postDesktopState();
-        if (this.state.runtimeUrl && this.state.user) {
+        if (this.state.runtimeUrl) {
           void this.refreshRuntimeMetadata(this.state.runtimeUrl, 'renderer ready').catch((error) => {
             if (isVersionIncompatibleError(error)) {
               void this.handleVersionIncompatible(error.message);
@@ -1843,50 +1878,36 @@ export class Orchestrator {
         if (freshInstall) {
           writeOnboardingLog('info', 'runtime.bootstrap.ready', {
             runtimeUrl: initResult.runtimeUrl,
-            authenticated: Boolean(initResult.user),
+            cloudConnected: Boolean(initResult.user),
             userFetchFailed: initResult.userFetchFailed === true,
           });
-        }
-
-        if (!initResult.user) {
-          if (!this.isCurrentLocalRuntimeOperation(generation)) {
-            return this.currentRuntimeInitResult();
-          }
-          if (initResult.userFetchFailed) {
-            // Network error (not a 401). The gateway health check hasn't had
-            // time to report yet (15-20s). Show a transient "checking network"
-            // notice instead of jumping straight to the login screen.
-            this.log('warn', 'whoami failed (network) — waiting for gateway health check');
-            await this.patchState({
-              runtimeStatus: 'ready',
-              runtimeUrl: initResult.runtimeUrl,
-              workspaceRuntimeUrls: this.getWorkspaceRuntimeUrlSnapshot(),
-              notice: 'Checking network connectivity…',
-            });
-          } else {
-            await this.applyLoginRequiredState(initResult.runtimeUrl);
-          }
-          return { authenticated: false, runtimeUrl: initResult.runtimeUrl };
         }
 
         if (!this.isCurrentLocalRuntimeOperation(generation)) {
           return this.currentRuntimeInitResult();
         }
+        // The local profile is the app's user; Zod Cloud is optional and only
+        // affects cloud features, so a missing cloud account never gates startup.
+        const user = localUserFromProfile(initResult.profile, this.ws.getAuthenticatedUserId());
+        this.adoptLocalUser(user);
         this.setLifecyclePhase('authenticated');
         await this.patchState({
           runtimeStatus: 'ready',
           runtimeUrl: initResult.runtimeUrl,
           workspaceRuntimeUrls: this.getWorkspaceRuntimeUrlSnapshot(),
           runtimeError: null,
-          user: initResult.user,
-          models: initResult.models,
-          llms: initResult.llms,
-          mcpServers: initResult.mcpServers,
-          resolved: initResult.resolved,
+          user,
+          cloudAccount: initResult.user
+            ?? (initResult.userFetchFailed ? this.state.cloudAccount : null),
+          cloudAvailable: initResult.cloudConfigured !== false,
+          models: initResult.models ?? [],
+          llms: initResult.llms ?? [],
+          mcpServers: initResult.mcpServers ?? [],
+          resolved: initResult.resolved ?? null,
           notice: null,
           workspaces: this.ws.listLocalWorkspaces(),
         });
-        this.handleLlmMetadataResult(initResult.runtimeUrl, initResult.llms, 'initial runtime metadata');
+        this.handleLlmMetadataResult(initResult.runtimeUrl, initResult.llms ?? [], 'initial runtime metadata');
         this.syncSshAvailability();
         this.scheduleLocalWorkspaceReconcile(initResult.runtimeUrl);
         return { authenticated: true, runtimeUrl: initResult.runtimeUrl };
@@ -2041,7 +2062,7 @@ export class Orchestrator {
   captureWorkspaceAttachmentScope(kind: 'local' | 'ssh', expectedUserId: string): () => boolean {
     const userId = this.state.user?.id;
     if (!userId || this.ws.getAuthenticatedUserId() !== userId) {
-      throw new Error('Authentication required before importing a project.');
+      throw new Error('The Zod runtime must be ready before importing a project.');
     }
     if (userId !== expectedUserId) throw new Error('Project import account was superseded.');
     const session = this.authenticatedSessionGeneration;
@@ -2129,7 +2150,7 @@ export class Orchestrator {
 
       const appRuntime = await this.ensureAppRuntime(force);
       if (!appRuntime.authenticated || !appRuntime.runtimeUrl) {
-        throw new Error('Authentication required before activating a workspace.');
+        throw new Error('The Zod runtime must be ready before activating a workspace.');
       }
 
       const binding = await activate(appRuntime.runtimeUrl);
@@ -2158,7 +2179,7 @@ export class Orchestrator {
   ): Promise<WorkspaceSessionResult> {
     const appRuntime = await this.ensureAppRuntime();
     if (!appRuntime.authenticated || !appRuntime.runtimeUrl) {
-      throw new Error('Sign in to Zod before using Pet.');
+      throw new Error('The Zod runtime must be ready before using Pet.');
     }
     const binding = await this.activateLocalFolder(workspacePath, appRuntime.runtimeUrl, label, options);
     this.workspaceRuntimeUrls.set(binding.workspaceId, appRuntime.runtimeUrl);
@@ -2252,20 +2273,6 @@ export class Orchestrator {
     if (!localWorkspace && !remoteWorkspace) {
       throw new Error(`Workspace ${workspaceId} is not available. Reopen it from the workspace list.`);
     }
-    if (!this.state.user) {
-      await this.applyLoginRequiredState(this.localRuntimeUrl);
-      return {
-        workspaceId,
-        kind: localWorkspace ? 'local' : 'ssh',
-        hostId: null,
-        runtimeUrl: null,
-        runtimeTransportToken: null,
-        generation: 0,
-        workspaceIds: [workspaceId],
-        connected: false,
-      };
-    }
-
     if (localWorkspace) {
       if (!this.localRuntimeUrl) {
         const appRuntime = await this.ensureAppRuntime();
@@ -2312,7 +2319,7 @@ export class Orchestrator {
     }
 
     if (!remoteWorkspace || !this.isSshAvailable()) {
-      throw new Error('Local runtime must be healthy and authenticated before connecting SSH workspaces.');
+      throw new Error('Local runtime must be healthy before connecting SSH workspaces.');
     }
 
     // Registration belongs to the focused folder, never to Space connection.
@@ -2464,6 +2471,11 @@ export class Orchestrator {
     this.armAuthVerification(delayMs);
   }
 
+  /**
+   * Re-check the connected Zod Cloud account. A confirmed loss of the cloud
+   * session disconnects only the cloud account; the local user, workspaces and
+   * SSH connections stay as they are.
+   */
   private async verifyAuthenticatedSession(): Promise<void> {
     if (this.authVerificationPromise) {
       await this.authVerificationPromise;
@@ -2471,25 +2483,20 @@ export class Orchestrator {
     }
 
     const runtimeUrl = this.localRuntimeUrl;
-    const authenticatedUser = this.state.user;
-    if (!runtimeUrl || !authenticatedUser) return;
+    const cloudAccount = this.state.cloudAccount;
+    if (!runtimeUrl || !cloudAccount) return;
 
     const verification = (async () => {
       try {
         const user = await fetchWhoami(runtimeUrl, { force: true });
         if (user) {
-          if (this.localRuntimeUrl !== runtimeUrl || this.state.user !== authenticatedUser) return;
-          await this.patchState({ user });
+          if (this.localRuntimeUrl !== runtimeUrl || this.state.cloudAccount !== cloudAccount) return;
+          await this.patchState({ cloudAccount: user });
           // The runtime refreshes the Supabase access token shortly before it
           // expires; a new expiry means a new token, which every other holder
           // (SSH remote runtimes, the embedded web-client) must be given.
-          if (user.session_expires_at !== authenticatedUser.session_expires_at && this.sessionTokenRefreshed) {
-            void this.sessionTokenRefreshed().catch((error) => {
-              this.log(
-                'warn',
-                `Failed to hand out the refreshed session token: ${error instanceof Error ? error.message : String(error)}`,
-              );
-            });
+          if (user.session_expires_at !== cloudAccount.session_expires_at) {
+            this.notifySessionTokenRefreshed();
           }
           // If the absolute lifetime prevented renewal, wait until the actual
           // deadline instead of spinning forced validation inside the lead window.
@@ -2500,15 +2507,15 @@ export class Orchestrator {
         if (isVersionIncompatibleError(error)) throw error;
         this.log(
           'warn',
-          `Auth verification failed; keeping the current session: ${error instanceof Error ? error.message : String(error)}`,
+          `Zod Cloud verification failed; keeping the current connection: ${error instanceof Error ? error.message : String(error)}`,
         );
         this.armAuthVerification(AUTH_VERIFICATION_RETRY_MS);
         return;
       }
 
-      // Ignore a stale response if the runtime or authenticated-user snapshot
+      // Ignore a stale response if the runtime or cloud-account snapshot
       // changed while the forced validation was in flight.
-      if (this.localRuntimeUrl !== runtimeUrl || this.state.user !== authenticatedUser) return;
+      if (this.localRuntimeUrl !== runtimeUrl || this.state.cloudAccount !== cloudAccount) return;
       await this.forceLogoutFromUser();
     })();
 
@@ -2522,14 +2529,40 @@ export class Orchestrator {
     }
   }
 
+  /** Hand the current cloud session token to SSH remotes and the web client. */
+  private notifySessionTokenRefreshed(): void {
+    if (!this.sessionTokenRefreshed) return;
+    void this.sessionTokenRefreshed().catch((error) => {
+      this.log(
+        'warn',
+        `Failed to hand out the refreshed session token: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+  }
+
+  /**
+   * Record the local account id (the runtime's local profile id). Ownership of
+   * local data and of SSH remote runtimes follows this id, never the cloud.
+   */
+  private adoptLocalUser(user: AuthUser): void {
+    const userId = typeof user.id === 'string' ? user.id.trim() : '';
+    if (!userId) return;
+    const previousUserId = this.state.user?.id ?? null;
+    this.ws.setAuthenticatedUserId(userId);
+    if (previousUserId && previousUserId !== userId) {
+      void this.resetRemoteConnectionsForAuthChange('the local profile changed');
+    }
+  }
+
   private async refreshRuntimeMetadata(runtimeUrl: string, reason = 'metadata refresh'): Promise<AuthUser | null> {
-    const [resolvedR, modelsR, llmsR, mcpServersR, userR] =
+    const [resolvedR, modelsR, llmsR, mcpServersR, cloudR, profileR] =
       await Promise.allSettled([
         resolveComposerPreferences(runtimeUrl, AUTO_PREFERENCES),
         fetchModels(runtimeUrl),
         fetchStoreLlms(runtimeUrl),
         fetchStoreMcpServers(runtimeUrl),
-        fetchWhoami(runtimeUrl),
+        fetchCloudAccount(runtimeUrl),
+        fetchLocalProfile(runtimeUrl),
       ]);
 
     const pick = <T,>(r: PromiseSettledResult<T>, fallback: T): T =>
@@ -2537,8 +2570,8 @@ export class Orchestrator {
 
     // Version-incompatible errors must surface immediately — they indicate
     // the desktop app is out of date and needs the UpdateRequired overlay,
-    // not a confusing "login required" or silent fallback.
-    const allResults = [resolvedR, modelsR, llmsR, mcpServersR, userR];
+    // not a silent fallback.
+    const allResults = [resolvedR, modelsR, llmsR, mcpServersR, cloudR, profileR];
     for (const r of allResults) {
       if (r.status === 'rejected' && isVersionIncompatibleError(r.reason)) {
         throw r.reason;
@@ -2550,46 +2583,35 @@ export class Orchestrator {
       ['models', modelsR],
       ['llms', llmsR],
       ['mcp servers', mcpServersR],
-      ['whoami', userR],
+      ['cloud account', cloudR],
+      ['local profile', profileR],
     ]);
 
-    const user = pick(userR, null as AuthUser | null);
-    if (!user) {
-      // whoami failed — but if it's a network/gateway error (not a 401),
-      // and we already have an authenticated user, keep that state instead
-      // of dropping the user to the login screen. The background supervisor
-      // will retry and the gateway overlay will show if needed.
-      if (userR.status === 'rejected' && this.state.user) {
-        this.log('warn', `${reason}: whoami failed but keeping existing user session (likely gateway-down)`);
-        // Still apply whatever metadata we did get
-        const llms = pick(llmsR, []);
-        const partialPatch: Partial<ClientViewState> = {};
-        if (resolvedR.status === 'fulfilled') partialPatch.resolved = resolvedR.value;
-        if (modelsR.status === 'fulfilled') partialPatch.models = modelsR.value;
-        if (llmsR.status === 'fulfilled') partialPatch.llms = llms;
-        if (mcpServersR.status === 'fulfilled') partialPatch.mcpServers = mcpServersR.value;
-        if (Object.keys(partialPatch).length > 0) {
-          await this.patchState(partialPatch);
-        }
-        this.handleLlmMetadataResult(runtimeUrl, llms, reason);
-        return this.state.user;
-      }
-      await this.applyLoginRequiredState(runtimeUrl);
-      return null;
-    }
-
-    const llms = pick(llmsR, []);
-    await this.patchState({
+    // The local user never depends on the cloud. Keep the current one when the
+    // profile request fails, so a transient failure cannot change ownership.
+    const user = profileR.status === 'fulfilled'
+      ? localUserFromProfile(profileR.value)
+      : this.state.user ?? localUserFromProfile(null, this.ws.getAuthenticatedUserId());
+    this.adoptLocalUser(user);
+    const patch: Partial<ClientViewState> = {
       runtimeStatus: 'ready',
       runtimeUrl,
       runtimeError: null,
       user,
-      resolved: pick(resolvedR, null),
-      models: pick(modelsR, []),
-      llms,
-      mcpServers: pick(mcpServersR, []),
       notice: null,
-    });
+    };
+    // A network failure leaves the cloud connection as it was; a 401 means
+    // not connected and a 503 means this build has no cloud sign-in.
+    if (cloudR.status === 'fulfilled') {
+      patch.cloudAccount = cloudR.value.user;
+      patch.cloudAvailable = cloudR.value.configured;
+    }
+    const llms = pick(llmsR, []);
+    if (resolvedR.status === 'fulfilled') patch.resolved = resolvedR.value;
+    if (modelsR.status === 'fulfilled') patch.models = modelsR.value;
+    if (llmsR.status === 'fulfilled') patch.llms = llms;
+    if (mcpServersR.status === 'fulfilled') patch.mcpServers = mcpServersR.value;
+    await this.patchState(patch);
     this.handleLlmMetadataResult(runtimeUrl, llms, reason);
     if (runtimeUrl === this.localRuntimeUrl) this.scheduleLocalWorkspaceReconcile(runtimeUrl);
     return user;
@@ -2696,33 +2718,6 @@ export class Orchestrator {
       });
   }
 
-  private buildLoginRequiredState(runtimeUrl: string | null): Partial<ClientViewState> {
-    return {
-      activeWorkspaceId: null,
-      activeWorkspaceKind: null,
-      workspaceLabel: null,
-      workspacePath: null,
-      workspaceRuntimeUrls: this.getWorkspaceRuntimeUrlSnapshot(),
-      workspaces: this.ws.listLocalWorkspaces(),
-      runtimeStatus: 'ready',
-      runtimeUrl,
-      runtimeError: null,
-      user: null,
-      notice: 'login_required',
-    };
-  }
-
-  private async applyLoginRequiredState(runtimeUrl: string | null): Promise<void> {
-    this.activeWorkspace = null;
-    this.activeRemoteWorkspaceId = null;
-    this.workspaceActivationSequence += 1;
-    await this.patchState(this.buildLoginRequiredState(runtimeUrl));
-    this.syncSshAvailability();
-    // Drive the renderer to /login from the main process — keeps routing
-    // decisions out of component-level effects.
-    this.postNavigate('/login', 'auth_cleared');
-  }
-
   private async resetRemoteConnectionsForAuthChange(reason = 'the authenticated user changed'): Promise<void> {
     this.authenticatedSessionGeneration += 1;
     this.workspaceActivationSequence += 1;
@@ -2750,20 +2745,14 @@ export class Orchestrator {
     }
   }
 
+  /**
+   * Zod Cloud connected. This only records the cloud account: the local user,
+   * the active workspace and SSH connections are untouched.
+   */
   private async handleAuthenticatedUser(user: AuthUser): Promise<void> {
-    // Run inside `authMutex` so a concurrent logout (e.g. user double-clicked,
-    // or Supabase revoked the session) can't interleave with the
-    // finalize-scope path. `promoteRuntimeToUserScope` may restart the
-    // runtime — that's the riskiest race we're guarding against here.
     await this.authMutex.runExclusive(async () => {
-      const userId = typeof user.id === 'string' ? user.id.trim() : '';
-      if (this.ws.getAuthenticatedUserId() !== (userId || null)) {
-        await this.resetRemoteConnectionsForAuthChange();
-      }
-      if (userId) this.ws.setAuthenticatedUserId(userId);
-      this.setAuthFlowStatus('idle'); // Auth complete — user is the source of truth now
-      this.setLifecyclePhase('authenticated');
-      await this.patchState({ user, notice: null });
+      this.setAuthFlowStatus('idle');
+      await this.patchState({ cloudAccount: user, cloudAvailable: true });
 
       // Bring Electron window to foreground after OAuth login in browser
       if (this.win && !this.win.isDestroyed()) {
@@ -2772,63 +2761,21 @@ export class Orchestrator {
         this.win.focus();
       }
 
-      await this.promoteRuntimeToUserScope(user);
-      this.syncSshAvailability();
+      // Connected SSH remotes and the web client get the new cloud session.
+      this.notifySessionTokenRefreshed();
     });
-  }
 
-  private async promoteRuntimeToUserScope(user: AuthUser): Promise<void> {
+    // Hosted models and other cloud catalog entries appear once connected.
     const runtimeUrl = this.state.runtimeUrl;
-    const userId = typeof user.id === 'string' ? user.id.trim() : '';
-    if (!runtimeUrl || !userId) return;
-
-    let finalization;
-    try {
-      finalization = await finalizeAuthScope(runtimeUrl, userId);
-    } catch (error) {
+    if (!runtimeUrl) return;
+    void this.refreshRuntimeMetadata(runtimeUrl, 'post-connect metadata').catch((error) => {
       if (isVersionIncompatibleError(error)) {
-        await this.handleVersionIncompatible(error.message);
+        void this.handleVersionIncompatible(error.message);
         return;
       }
-      this.log('warn', `Failed to finalize user scope: ${error instanceof Error ? error.message : String(error)}`);
-      return;
-    }
-
-    if (!finalization.restart_required) {
-      // Metadata refresh is non-blocking after initial auth — the user is
-      // already authenticated and can start working while metadata loads.
-      void this.refreshRuntimeMetadata(runtimeUrl, 'post-auth metadata').catch((error) => {
-        if (isVersionIncompatibleError(error)) {
-          void this.handleVersionIncompatible(error.message);
-          return;
-        }
-        this.log('warn', `Post-auth metadata refresh failed: ${error instanceof Error ? error.message : String(error)}`);
-        this.scheduleMetadataRetry(runtimeUrl, 'post-auth metadata');
-      });
-      return;
-    }
-
-    const switchingText = 'Switching to your user-scoped session…';
-    await this.patchState({ runtimeStatus: 'starting', runtimeError: null, notice: switchingText });
-
-    await this.ws.getRuntimeCli().stop();
-
-    // Local-runtime scope changes never reconnect SSH themselves. The
-    // renderer's focused route will explicitly reactivate a remote workspace
-    // after SSH availability is published again.
-    const workspacePath = this.activeWorkspace?.kind === 'local'
-      ? this.activeWorkspace.workspacePath
-      : null;
-    if (workspacePath) {
-      try {
-        await this.initializeForWorkspace(workspacePath, true);
-      } catch (error) {
-        // Already moved to the recycle bin; the new session starts without it.
-        if (!isWorkspaceArchivedError(error)) throw error;
-      }
-      return;
-    }
-    await this.ensureAppRuntime(true);
+      this.log('warn', `Post-connect metadata refresh failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.scheduleMetadataRetry(runtimeUrl, 'post-connect metadata');
+    });
   }
 
   private async clearAuthBeforeFreshLogin(runtimeUrl: string): Promise<void> {
@@ -2847,8 +2794,7 @@ export class Orchestrator {
         this.log('warn', `Fresh login: web client cookie cleanup failed; continuing: ${msg}`);
       }
 
-      await this.resetRemoteConnectionsForAuthChange();
-      this.ws.setAuthenticatedUserId(null);
+      await this.patchState({ cloudAccount: null });
     });
   }
 
@@ -2987,6 +2933,10 @@ export class Orchestrator {
     }
   }
 
+  /**
+   * Disconnect Zod Cloud. Clears the runtime's cloud tokens and the web-client
+   * cookie; the local user, the active workspace and SSH connections stay.
+   */
   private async runLogoutFlow(): Promise<void> {
     // Cancel any in-flight login polling BEFORE acquiring the mutex. The
     // login flow's polling loop watches `loginAbort.signal` and returns
@@ -2994,67 +2944,36 @@ export class Orchestrator {
     // tries to acquire it. Without this, a logout request issued during
     // a 5-minute OAuth wait would deadlock until the polling timed out.
     if (this.loginAbort) {
-      this.log('info', 'Logout requested — aborting in-flight login polling');
+      this.log('info', 'Disconnect requested — aborting in-flight login polling');
       this.loginAbort.abort();
     }
-    // Logout touches three places: the runtime token store, the
-    // `persist:webclient` cookie partition, and electron-store's
-    // `authenticatedUserId`. A partial failure leaves them divergent — the
-    // runtime thinks you're logged out while the web client still holds a
-    // cookie, or vice versa. Run them inside `authMutex` and snapshot before
-    // mutating so a partial failure can roll back to a consistent state.
     await this.authMutex.runExclusive(async () => {
       const runtimeUrl = this.state.runtimeUrl;
-      // Snapshot for rollback. Cookies live in Electron's session partition
-      // and aren't trivially restorable, so we capture only the bits we
-      // can safely reinstate without re-fetching from Supabase.
-      const checkpoint = {
-        authenticatedUserId: this.ws.getAuthenticatedUserId(),
-        user: this.state.user,
-      };
-
-      if (!runtimeUrl) {
-        await this.clearWebClientAuthCookie();
-        await this.resetRemoteConnectionsForAuthChange();
-        this.ws.setAuthenticatedUserId(null);
-        this.setAuthFlowStatus('idle');
-        this.setLifecyclePhase('runtime_ready');
-        await this.applyLoginRequiredState(null);
-        return;
-      }
+      const checkpoint = this.state.cloudAccount;
 
       try {
-        await this.auth.logout(runtimeUrl);
+        if (runtimeUrl) await this.auth.logout(runtimeUrl);
         await this.clearWebClientAuthCookie();
-        await this.resetRemoteConnectionsForAuthChange();
-        this.ws.setAuthenticatedUserId(null);
         this.setAuthFlowStatus('idle');
-        this.setLifecyclePhase('runtime_ready');
-        await this.applyLoginRequiredState(runtimeUrl);
+        await this.patchState({ cloudAccount: null });
       } catch (err) {
-        // Rollback: restore in-memory user identity so the renderer doesn't
-        // race the failure into a half-logged-out state. The runtime side may
-        // still be partially logged out — surface an `AppIssue` with
-        // `auth.forceLogout` that nukes everything regardless.
+        // Rollback: keep showing the cloud account so the renderer doesn't
+        // race the failure into a half-disconnected state. `auth.forceLogout`
+        // clears everything regardless.
         const msg = err instanceof Error ? err.message : String(err);
-        this.log('error', `Logout failed mid-flight: ${msg}`);
-        if (checkpoint.user) {
-          await this.patchState({ user: checkpoint.user });
-        }
-        if (checkpoint.authenticatedUserId) {
-          this.ws.setAuthenticatedUserId(checkpoint.authenticatedUserId);
-        }
+        this.log('error', `Zod Cloud disconnect failed mid-flight: ${msg}`);
+        if (checkpoint) await this.patchState({ cloudAccount: checkpoint });
         this.issueStore.add({
           dedupeKey: 'auth:logout-incomplete',
           source: 'auth',
           severity: 'warning',
-          title: 'Sign out incomplete',
+          title: 'Disconnect incomplete',
           message:
-            'Some sign-out steps did not complete. You may still be partially signed in. ' +
-            'Force-logout will clear everything regardless.',
+            'Some steps to disconnect Zod Cloud did not complete. ' +
+            'Force disconnect will clear the cloud session regardless.',
           retryable: true,
           actions: [
-            { id: 'auth.forceLogout', label: 'Force sign out' },
+            { id: 'auth.forceLogout', label: 'Force disconnect' },
             { id: 'diagnostics.copy', label: 'Copy diagnostics' },
             { id: 'issue.dismiss', label: 'Dismiss' },
           ],
@@ -3064,9 +2983,13 @@ export class Orchestrator {
     });
   }
 
+  /**
+   * Disconnect Zod Cloud regardless of partial failures (a confirmed cloud 401,
+   * or the user's "Force disconnect"). Never signs the user out of the app.
+   */
   async forceLogoutFromUser(): Promise<void> {
     if (this.loginAbort) {
-      this.log('info', 'Force logout requested — aborting in-flight login polling');
+      this.log('info', 'Force disconnect requested — aborting in-flight login polling');
       this.loginAbort.abort();
     }
 
@@ -3079,21 +3002,18 @@ export class Orchestrator {
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        this.log('warn', `Force logout: runtime token cleanup failed; clearing local auth anyway: ${msg}`);
+        this.log('warn', `Force disconnect: runtime token cleanup failed; clearing the cloud account anyway: ${msg}`);
       }
 
       try {
         await this.clearWebClientAuthCookie();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        this.log('warn', `Force logout: web client cookie cleanup failed; clearing desktop auth anyway: ${msg}`);
+        this.log('warn', `Force disconnect: web client cookie cleanup failed; clearing the cloud account anyway: ${msg}`);
       }
 
-      await this.resetRemoteConnectionsForAuthChange();
-      this.ws.setAuthenticatedUserId(null);
       this.setAuthFlowStatus('idle');
-      this.setLifecyclePhase('runtime_ready');
-      await this.applyLoginRequiredState(runtimeUrl ?? null);
+      await this.patchState({ cloudAccount: null });
     });
   }
 

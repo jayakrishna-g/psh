@@ -193,6 +193,12 @@ export function normalizeClientViewState(
     user: isRecord(candidate.user) || candidate.user === null
       ? candidate.user as ClientViewState['user']
       : defaults.user,
+    cloudAccount: isRecord(candidate.cloudAccount) || candidate.cloudAccount === null
+      ? candidate.cloudAccount as ClientViewState['cloudAccount']
+      : defaults.cloudAccount,
+    cloudAvailable: typeof candidate.cloudAvailable === 'boolean'
+      ? candidate.cloudAvailable
+      : defaults.cloudAvailable,
     chat,
     chatUsage: normalizeChatUsage(candidate.chatUsage, defaults.chatUsage),
     recentChats: normalizeChatList(candidate.recentChats, defaults.recentChats),

@@ -153,7 +153,6 @@
     "pele": "1.8.0",
     "playwright": "1.63.0",
     "postcss": "^8.4.49",
-    "posthog-js": "1.220.0",
     "pptxviewjs": "^1.1.9",
     "proper-lockfile": "^4.1.2",
     "qrcode.react": "4.2.0",

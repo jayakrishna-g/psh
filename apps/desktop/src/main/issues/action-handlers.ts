@@ -85,7 +85,7 @@ export function buildActionHandlers(deps: ActionHandlerDeps): Readonly<Record<Ap
       const result = await orchestrator.rebuildRuntimeDatabaseFromUser(true);
       dismissAfter(issueId);
       const message = result.chat_recovery_deferred
-        ? 'Database rebuilt and the old database was preserved. Sign in, then use Settings > Chat history recovery.'
+        ? 'Database rebuilt and the old database was preserved. Use Settings > Chat history recovery to restore chats.'
         : `Database rebuilt and the old database was preserved. Recovered ${result.recovered_chat_count} chat${result.recovered_chat_count === 1 ? '' : 's'}.`;
       return { ok: true, dismissIssue: true, message };
     },

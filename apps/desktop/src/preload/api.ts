@@ -859,7 +859,6 @@ export type RuntimeSetupProgress = {
 export type DesktopExtendedState = {
   lifecyclePhase: AppLifecyclePhase;
   experimentalFeatures: ExperimentalFeaturesSnapshot;
-  customLlmProvidersSupported: boolean;
   sshAvailable: boolean;
   isFullScreen: boolean;
   runtimeSupervisorStatus: RuntimeSupervisorStatus;

@@ -23,8 +23,8 @@ import {
   useRuntimeUrl,
   useRuntimeStatus,
   useRuntimeSetupProgress,
-  useUser,
 } from '@/providers/host-state-provider';
+import { useCloudAccount } from '@/providers/cloud-account';
 import { getElectronAPI } from '@/lib/rpc';
 import { runtimeStartupDescriptionKey } from '@/lib/runtime-startup-copy';
 import {
@@ -37,6 +37,11 @@ import {
   connectivityState,
 } from '@/features/connectivity/connectivity-state';
 
+/**
+ * Full-page "Connect to Zod Cloud" screen (the `/login` route). Zod Cloud is
+ * optional: nothing navigates here automatically, and the user can always
+ * continue without connecting.
+ */
 export function LoginPage({ isLoggingIn }: { isLoggingIn?: boolean }) {
   const { t } = useTranslation('auth');
   const { t: tOnboarding } = useTranslation('onboarding');
@@ -46,7 +51,7 @@ export function LoginPage({ isLoggingIn }: { isLoggingIn?: boolean }) {
   const activityKey = runtimeStartupDescriptionKey(runtimeSetupProgress.startupPhase);
   const runtimeError = useRuntimeError();
   const runtimeUrl = useRuntimeUrl();
-  const user = useUser();
+  const user = useCloudAccount();
   const authFlow = useAuthFlow();
   const connectivity = useConnectivityStatus();
   const gatewayReachable = useGatewayReachable();
@@ -321,6 +326,14 @@ export function LoginPage({ isLoggingIn }: { isLoggingIn?: boolean }) {
                     {!actionDisabled && <ArrowRightIcon className="h-4 w-4" />}
                   </Button>
                 )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => navigate({ to: '/workspace' })}
+                  className="h-9 w-full"
+                >
+                  {t('continue_without_cloud')}
+                </Button>
               </div>
             </CardContent>
           </Card>

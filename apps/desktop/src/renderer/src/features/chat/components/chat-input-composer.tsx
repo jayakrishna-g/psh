@@ -90,10 +90,10 @@ import type {
 } from 'zod-runtime-bindings';
 import {
   useConnectivityStatus,
-  useGatewayReachable,
   useRuntimeUrlForWorkspace,
   useExperimentalFeature,
 } from '@/providers/host-state-provider';
+import { useCloudGatewayReachable } from '@/providers/cloud-account';
 import { queryKeys } from '@/lib/query-keys';
 import type { ComposerChat } from '../hooks/use-composer-chat';
 import { useInstalledSkills } from '../hooks/use-installed-skills';
@@ -671,7 +671,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
     effectivePreferences.harness_options,
   );
   const { bots: mentionBots, refresh: refreshBots } = useComposerBots(runtimeUrl, workspaceId ?? undefined);
-  const gatewayReachable = useGatewayReachable();
+  const gatewayReachable = useCloudGatewayReachable();
   const { spaces } = useActiveSpace();
   // A retained pane belongs to its own machine, not the currently selected
   // Space. Local connectivity probes say nothing about an SSH runtime.
@@ -2167,7 +2167,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
       : nativeHarness && onResume && !isSubmitting ? 'resume' : 'send';
 
   return (
-    <div className="zod-chat-composer ph-no-capture bg-transparent" {...wakeHandlers}>
+    <div className="zod-chat-composer bg-transparent" {...wakeHandlers}>
       <div className={cn(
         'mx-auto flex w-full flex-col px-2',
         compact ? 'max-w-3xl gap-0.5' : 'max-w-chat gap-1',
@@ -2211,17 +2211,13 @@ export const ChatInputComposer = memo(function ChatInputComposer({
           onSubmit={(e) => e.preventDefault()}
         >
           {/* Input box: editor + inline send */}
-          {/* ph-no-capture: blocks PostHog session recording / autocapture for
-              the composer subtree. Draft text must not reach analytics
-              (contenteditable is NOT covered by maskAllInputs), and rrweb
-              otherwise serializes every Lexical DOM mutation per keystroke. */}
           <div className={cn(
             'zod-chat-composer-layout-shell relative flex flex-col',
             composerExpanded && 'min-h-0 flex-1',
           )}>
             <div
               className={cn(
-                'zod-chat-composer-panel ph-no-capture relative',
+                'zod-chat-composer-panel relative',
                 'flex flex-col overflow-hidden rounded-(--radius) border border-border/50 bg-background shadow-[0_2px_12px_hsl(0_0%_0%/0.04),0_1px_3px_hsl(0_0%_0%/0.03)] dark:shadow-[0_6px_20px_-4px_hsl(0_0%_0%/0.28),0_2px_4px_hsl(0_0%_0%/0.25),inset_0_1px_0_hsl(0_0%_100%/0.03)] transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none',
                 'dark:border-border/40',
                 prominentInput && !composerExpanded && 'zod-chat-composer-prominent-surface',

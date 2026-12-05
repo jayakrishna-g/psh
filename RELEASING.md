@@ -179,31 +179,45 @@ The Supabase anon key is a public client key and ships in every artifact, like
 the mesh secret, which is extractable from shipped artifacts and is not a
 confidentiality boundary. Never set the service-role key as either variable.
 
-Packaged desktop clients embed the encrypted public secret-bundle pointer from
-`ZOD_DESKTOP_SECRETS_KEY`/`SECRETS_KEY` and the gateway URL. Runtime bootstrap
-must not pass `ZOD_PUBLIC_SECRETS_*` to the runtime process.
+Packaged desktop clients no longer embed an encrypted secret-bundle pointer
+(`ZOD_DESKTOP_SECRETS_KEY` is ignored); it only carried the private update
+feed's token. Runtime bootstrap must not pass `ZOD_PUBLIC_SECRETS_*` to the
+runtime process.
 
 ## Distributing builds
 
 Nothing in `scripts/` uploads artifacts. `release.mjs` runs electron-builder
 with `--publish never`.
 
-`desktop/electron-builder.config.cjs` has no publish target by default. To
-publish Desktop installers to GitHub Releases, set `ZOD_GITHUB_RELEASE_OWNER`,
-`ZOD_GITHUB_RELEASE_REPO` and `GH_TOKEN`, then run electron-builder yourself
-from `desktop/`:
+Packaged apps update from GitHub Releases. `apps/desktop/electron-builder.config.cjs`
+always configures the `github` publish provider (electron-builder only writes
+`latest*.yml` updater metadata when one is set) and writes the matching
+`app-update.yml` into the package:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ZOD_UPDATE_GITHUB_OWNER` | `OWNER` (placeholder) | Repository owner. Set it before shipping. |
+| `ZOD_UPDATE_GITHUB_REPO` | `zod` | Stable channel repository. |
+| `ZOD_UPDATE_GITHUB_REPO_BETA` | `<repo>-beta` | Beta channel repository. |
+| `ZOD_UPDATE_GITHUB_REPO_NIGHTLY` | `<repo>-nightly` | Nightly channel repository. |
+
+`ZOD_GITHUB_RELEASE_OWNER` and `ZOD_GITHUB_RELEASE_REPO` are accepted as older
+spellings. Each channel is a separate app (Zod, ZodBeta, Zod Nightly), so each
+has its own repository: within one repository electron-updater would offer a
+beta install the stable `Zod` bundle. Stable and nightly publish ordinary
+releases; beta publishes prereleases. On macOS the GitHub feed's
+`<channel>-mac.yml` lists both the arm64 and the x64 files.
+
+To upload, set `GH_TOKEN` and run electron-builder from `apps/desktop/`:
 
 ```sh
 npx electron-builder --config electron-builder.config.cjs --publish always
 ```
 
-Stable builds publish a release and beta builds publish a prerelease on the
-matching channel.
-
-Packaged apps read update metadata from the gateway
-(`<gateway>/v1/store/desktop-updates/<track>`, override with
-`DESKTOP_UPDATE_GATEWAY_URL`). Intel Mac packages add `?arch=x64`, so the
-gateway can answer `latest-mac.yml` requests with `latest-mac-x86.yml`.
+The Zod Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
+opt-in: set `DESKTOP_UPDATE_GATEWAY_URL`. Intel Mac packages then add
+`?arch=x64`, so the gateway can answer `latest-mac.yml` requests with
+`latest-mac-x86.yml`.
 
 ## Shared JS Package Rule
 

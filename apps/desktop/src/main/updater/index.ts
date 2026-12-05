@@ -11,8 +11,7 @@ import * as electronUpdater from 'electron-updater';
 import { variant } from 'zod-runtime-bindings/node';
 import { IPC } from '../../shared/channels.js';
 import type { UpdaterSimulationState } from '../../shared/updater-types.js';
-import type { SecretPayloadCache } from '../services/secret-service.js';
-import { applyPackagedGitLabUpdateAuth, readPackagedUpdateConfig } from './auth.js';
+import { readPackagedUpdateConfig } from './auth.js';
 import { applyUpdaterChannelPolicy } from './channel-policy.js';
 import {
   UpdateCheckCoordinator,
@@ -36,13 +35,10 @@ type SetupDeps = {
   onBeforeQuitAndInstall?: () => Promise<void>;
   /** Called if quitAndInstall throws after install shutdown suppression starts. */
   onQuitAndInstallError?: () => Promise<void> | void;
-  secretPayloadCache?: SecretPayloadCache;
 };
 
 let configured = false;
 let downloadedVersion: string | null = null;
-let authApplied = false;
-let authPromise: Promise<void> | null = null;
 let availableVersion: string | null = null;
 let downloadOnNextAvailable = false;
 let downloadInProgress = false;
@@ -50,11 +46,9 @@ let downloadProgressPercent: number | null = null;
 let downloadUserInitiated = false;
 let setupDeps: SetupDeps | null = null;
 const UPDATER_UNAVAILABLE_MESSAGE = 'Desktop updates are only available in packaged builds. Install the latest desktop app and restart.';
-const UPDATE_AUTH_FAILURE_BACKOFF_MS = 5 * 60 * 1000;
 const PERIODIC_UPDATE_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 const UPDATE_CHECK_TIMEOUT_MS = 75 * 1000;
 const updateChecks = new UpdateCheckCoordinator(UPDATE_CHECK_TIMEOUT_MS);
-let authFailureBackoffUntilMs = 0;
 let periodicUpdateCheckTimer: ReturnType<typeof setInterval> | null = null;
 type ElectronUpdateChannel = 'latest' | 'beta' | 'nightly';
 
@@ -194,8 +188,7 @@ function startUpdateDownload(
     percent: 0,
     userInitiated: options.userInitiated,
   });
-  void ensureUpdateAuth({ userInitiated: options.userInitiated })
-    .then(() => autoUpdater.downloadUpdate())
+  void autoUpdater.downloadUpdate()
     .catch((err) => {
       downloadInProgress = false;
       downloadProgressPercent = null;
@@ -250,7 +243,6 @@ export async function setupUpdater(deps: SetupDeps): Promise<void> {
         downloadProgressPercent = 0;
         downloadUserInitiated = true;
         try {
-          await ensureUpdateAuth({ userInitiated: true });
           await autoUpdater.downloadUpdate();
         } catch (err) {
           downloadInProgress = false;
@@ -401,7 +393,6 @@ export async function checkForDesktopUpdates(
   return updateChecks.run({
     userInitiated,
     execute: async () => {
-      await ensureUpdateAuth({ userInitiated });
       await autoUpdater.checkForUpdates();
     },
     onFailure: (error, attempt) => {
@@ -410,35 +401,4 @@ export async function checkForDesktopUpdates(
     },
     onMissingTerminal: finishCheckWithoutTerminalEvent,
   });
-}
-
-async function ensureUpdateAuth(options: { userInitiated?: boolean } = {}): Promise<void> {
-  if (authApplied || !app.isPackaged) return;
-  const userInitiated = options.userInitiated === true;
-  if (!userInitiated && authFailureBackoffUntilMs > Date.now()) {
-    log.info('[updater] gitlab download auth skipped during failure backoff');
-    return;
-  }
-  if (authPromise) return authPromise;
-  authPromise = (async () => {
-    const result = await applyPackagedGitLabUpdateAuth(autoUpdater, {
-      secretPayloadCache: setupDeps?.secretPayloadCache,
-    });
-    authApplied = result.configured;
-    if (result.configured) {
-      authFailureBackoffUntilMs = 0;
-      log.info('[updater] gitlab download auth configured', {
-        headers: result.headerNames,
-      });
-    } else if (result.reason !== 'missing_config') {
-      authFailureBackoffUntilMs = Date.now() + UPDATE_AUTH_FAILURE_BACKOFF_MS;
-      log.info('[updater] gitlab download auth not configured', {
-        reason: result.reason,
-        error: result.errorMessage,
-      });
-    }
-  })().finally(() => {
-    if (!authApplied) authPromise = null;
-  });
-  return authPromise;
 }

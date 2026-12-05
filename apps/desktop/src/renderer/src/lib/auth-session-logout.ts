@@ -7,7 +7,7 @@ const AUTH_FLOW_IN_PROGRESS: ReadonlySet<AuthFlowState['status']> = new Set([
   'waiting',
 ]);
 
-/** Paths whose 401 means "feature not ready", not "desktop session expired". */
+/** Paths whose 401 means "feature not ready", not "cloud session expired". */
 const SESSION_LOGOUT_EXEMPT_PATH_PREFIXES = [
   '/api/auth/whoami',
   '/api/auth/login-url',
@@ -26,7 +26,8 @@ const SESSION_INVALIDATING_CODES = new Set([
 
 type SessionLogoutContext = {
   authFlow: AuthFlowState;
-  hasUser: boolean;
+  /** Whether a Zod Cloud account is connected. Only it can be disconnected. */
+  hasCloudAccount: boolean;
   lifecyclePhase: AppLifecyclePhase;
 };
 
@@ -37,7 +38,7 @@ export function registerSessionLogoutContext(reader: () => SessionLogoutContext)
   readSessionContext = reader;
 }
 
-/** Call when the desktop user transitions to an authenticated session. */
+/** Call when a Zod Cloud account becomes connected. */
 export function markSessionEstablished(): void {
   sessionEstablishedAt = Date.now();
 }
@@ -67,8 +68,9 @@ function isWithinSessionBootstrapGrace(ms = 8_000): boolean {
 }
 
 /**
- * True when a runtime 401 should clear the desktop OAuth session.
- * Feature-scoped 401s (MR Hub, login probes) must not nuke the whole app.
+ * True when a runtime 401 may mean the Zod Cloud session ended. Main then
+ * re-checks the cloud account and, if it is gone, disconnects only that.
+ * Feature-scoped 401s (MR Hub, login probes) never trigger the check.
  */
 export function isSessionInvalidatingUnauthorized(
   error: RuntimeError,
@@ -90,14 +92,17 @@ export function isSessionInvalidatingUnauthorized(
   return false;
 }
 
-/** Only force logout for established sessions — not login/bootstrap races. */
+/**
+ * Only re-check an established cloud connection — not connect/bootstrap races.
+ * Without a connected cloud account there is nothing to disconnect.
+ */
 export function shouldTriggerSessionLogout(
   authFlow: AuthFlowState,
-  hasUser: boolean,
+  hasCloudAccount: boolean,
   lifecyclePhase: AppLifecyclePhase,
 ): boolean {
-  if (!hasUser) return false;
-  if (lifecyclePhase !== 'authenticated') return false;
+  if (!hasCloudAccount) return false;
+  if (lifecyclePhase !== 'authenticated' && lifecyclePhase !== 'runtime_ready') return false;
   if (AUTH_FLOW_IN_PROGRESS.has(authFlow.status)) return false;
   if (isWithinSessionBootstrapGrace()) return false;
   return true;
@@ -109,7 +114,7 @@ export function shouldTriggerSessionLogoutFromUnauthorized(
 ): boolean {
   if (!readSessionContext) return false;
   const ctx = readSessionContext();
-  if (!shouldTriggerSessionLogout(ctx.authFlow, ctx.hasUser, ctx.lifecyclePhase)) {
+  if (!shouldTriggerSessionLogout(ctx.authFlow, ctx.hasCloudAccount, ctx.lifecyclePhase)) {
     return false;
   }
   return isSessionInvalidatingUnauthorized(error, requestUrl);
@@ -118,5 +123,5 @@ export function shouldTriggerSessionLogoutFromUnauthorized(
 export function shouldTriggerSessionLogoutFromContext(): boolean {
   if (!readSessionContext) return false;
   const ctx = readSessionContext();
-  return shouldTriggerSessionLogout(ctx.authFlow, ctx.hasUser, ctx.lifecyclePhase);
+  return shouldTriggerSessionLogout(ctx.authFlow, ctx.hasCloudAccount, ctx.lifecyclePhase);
 }

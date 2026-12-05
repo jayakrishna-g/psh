@@ -16,7 +16,6 @@ import { fetchChatWindow } from '@/lib/chat-hydration';
 import { ChatStreamManager, isActiveStreamState } from 'zod-runtime-bindings/stream-manager';
 import type {
   ChatTitleUpdatedPayload,
-  SchedulerMetricPayload,
 } from 'zod-runtime-bindings/socket';
 import type {
   ChatHistoryPage,
@@ -78,12 +77,6 @@ export type DesktopChatTarget = {
 
 export type DesktopChatTitleUpdatedEvent = ChatTitleUpdatedPayload & {
 	runtimeUrl: string;
-};
-
-export type DesktopSchedulerMetricEvent = SchedulerMetricPayload & {
-	runtimeUrl: string;
-	/** Which runtime ran the job: this machine's, or one over SSH. */
-	runtimeScope: 'local' | 'remote';
 };
 
 type RuntimeScope = 'local' | 'remote';
@@ -173,9 +166,6 @@ export class DesktopStreamRegistry {
 	private readonly schedulerTaskEventListeners = new Set<(data: SchedulerTaskEventPayload) => void>();
 	private readonly chatTitleUpdatedListeners = new Set<
 		(event: DesktopChatTitleUpdatedEvent) => void
-	>();
-	private readonly schedulerMetricListeners = new Set<
-		(event: DesktopSchedulerMetricEvent) => void
 	>();
 	private readonly endpointChangedListeners = new Set<() => void>();
 	private readonly workspaceEndpoints = new Map<string, WorkspaceEndpoint>();
@@ -281,10 +271,6 @@ export class DesktopStreamRegistry {
 				}
 				const event = { ...data, runtimeUrl: entry.runtimeUrl };
 				for (const listener of this.chatTitleUpdatedListeners) listener(event);
-			},
-			onSchedulerMetric: (data) => {
-				const event = { ...data, runtimeUrl: entry.runtimeUrl, runtimeScope: entry.scope };
-				for (const listener of this.schedulerMetricListeners) listener(event);
 			},
 			onStreamError: () => this.handleStreamError(),
 		});
@@ -697,14 +683,6 @@ export class DesktopStreamRegistry {
 	): () => void {
 		this.chatTitleUpdatedListeners.add(listener);
 		return () => this.chatTitleUpdatedListeners.delete(listener);
-	}
-
-	/** Metric samples from any connected runtime's scheduler jobs. */
-	onSchedulerMetric(
-		listener: (event: DesktopSchedulerMetricEvent) => void,
-	): () => void {
-		this.schedulerMetricListeners.add(listener);
-		return () => this.schedulerMetricListeners.delete(listener);
 	}
 
 	async openChat(target: DesktopChatTarget): Promise<void> {

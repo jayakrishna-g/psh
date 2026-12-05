@@ -2,28 +2,36 @@ import type { OnboardingCapabilityService, OnboardingItemStatusResult, Onboardin
 
 function loginStatus(context: OnboardingServiceContext): OnboardingItemStatusResult {
   const debug = context.orchestrator.getDebugInfo();
-  const user = debug.user;
+  const cloud = context.orchestrator.getCloudAccountStatus();
+  const account = cloud.account;
   const runtimeReady = debug.runtime.runtimeStatus === 'ready' && Boolean(debug.runtime.runtimeUrl);
+  const accountName = account?.username || account?.email || 'your account';
 
+  // Zod Cloud is optional: this item never blocks onboarding. It is complete
+  // once connected, skipped when this build has no cloud sign-in, and pending
+  // (skippable) otherwise.
   return {
-    status: user ? 'complete' : runtimeReady ? 'pending' : 'blocked',
-    detail: user
-      ? `You're signed in as ${user.username || 'user'}.`
-      : runtimeReady
-        ? "We're ready — let's get you signed in."
-        : "We're still getting the runtime ready. Hang tight.",
+    status: account ? 'complete' : runtimeReady && !cloud.available ? 'skipped' : 'pending',
+    detail: account
+      ? `You're connected to Zod Cloud as ${accountName}.`
+      : !runtimeReady
+        ? "We're still getting the runtime ready. Hang tight."
+        : cloud.available
+          ? 'Connect to Zod Cloud, or skip and connect later in Settings.'
+          : 'Zod Cloud is not available in this build.',
     error: null,
     metadata: {
-      authenticated: Boolean(user),
-      userName: user?.username ?? null,
+      cloudConnected: Boolean(account),
+      cloudAvailable: cloud.available,
+      userName: account?.username ?? null,
       runtimeReady,
     },
     actions: [
       {
         id: 'login',
-        label: user ? 'Signed in' : 'Sign in',
+        label: account ? 'Connected' : 'Connect',
         kind: 'start',
-        disabled: Boolean(user) || !runtimeReady,
+        disabled: Boolean(account) || !runtimeReady || !cloud.available,
         variant: 'default',
       },
     ],
@@ -48,11 +56,11 @@ export function createAccountLoginService(context: OnboardingServiceContext): On
         return { ok: false, message: `Unsupported action "${request.actionId}".` };
       }
       try {
-        const result = await context.orchestrator.ensureAppRuntime();
-        if (result.authenticated) {
-          return { ok: true, message: 'Already signed in.' };
+        await context.orchestrator.ensureAppRuntime();
+        if (context.orchestrator.isCloudConnected()) {
+          return { ok: true, message: 'Already connected to Zod Cloud.' };
         }
-        return { ok: false, message: 'Sign in using the button below.' };
+        return { ok: false, message: 'Connect to Zod Cloud using the button below.' };
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Login failed.';
         if (isNetworkError(msg)) {

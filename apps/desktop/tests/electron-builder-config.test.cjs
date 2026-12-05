@@ -9,6 +9,15 @@ const { newBaseUrl, newUrlFromBase } = require('electron-updater/out/util.js');
 
 const configPath = path.join(__dirname, '..', 'electron-builder.config.cjs');
 const TEST_SECRETS_KEY = Buffer.alloc(32, 7).toString('base64');
+const UPDATE_FEED_ENV_KEYS = [
+  'ZOD_UPDATE_GITHUB_OWNER',
+  'ZOD_UPDATE_GITHUB_REPO',
+  'ZOD_UPDATE_GITHUB_REPO_BETA',
+  'ZOD_UPDATE_GITHUB_REPO_NIGHTLY',
+  'ZOD_GITHUB_RELEASE_OWNER',
+  'ZOD_GITHUB_RELEASE_REPO',
+  'DESKTOP_UPDATE_GATEWAY_URL',
+];
 // The config loads the developer's infra.env unless ZOD_INFRA_ENV names another
 // file. Point it at an empty one so local endpoint overrides cannot leak in.
 const EMPTY_INFRA_ENV = path.join(mkdtempSync(path.join(tmpdir(), 'zod-empty-infra-env-')), 'infra.env');
@@ -18,8 +27,7 @@ function loadConfig(env) {
   const previous = { ...process.env };
   Object.assign(process.env, {
     ZOD_INFRA_ENV: EMPTY_INFRA_ENV,
-    ZOD_GITHUB_RELEASE_OWNER: '',
-    ZOD_GITHUB_RELEASE_REPO: '',
+    ...Object.fromEntries(UPDATE_FEED_ENV_KEYS.map((key) => [key, ''])),
     ...env,
   });
   delete require.cache[require.resolve(configPath)];
@@ -31,10 +39,10 @@ function loadConfig(env) {
   }
 }
 
-test('electron-builder stable channel publishes to GitHub Releases when configured', () => {
+test('electron-builder stable channel publishes to the configured GitHub repository', () => {
   const config = loadConfig({
-    ZOD_GITHUB_RELEASE_OWNER: 'example-org',
-    ZOD_GITHUB_RELEASE_REPO: 'zod',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_UPDATE_GITHUB_REPO: 'zod',
     GH_TOKEN: 'test-token',
     API_GATEWAY_URL: 'https://gateway.example.test',
     ZOD_DESKTOP_SECRETS_KEY: TEST_SECRETS_KEY,
@@ -52,43 +60,59 @@ test('electron-builder stable channel publishes to GitHub Releases when configur
       publishAutoUpdate: true,
     },
   ]);
-  const secretResource = config.extraResources.find((resource) => resource.to === 'app-secrets.json');
-  assert.ok(secretResource, 'expected packaged secret pointer');
-
-  // The pointer file carries the encryption key, so it has to stay inside the
-  // ignored <repo>/.generated root: get the relative depth wrong by one
-  // level from this file and it lands in the repo root instead, where it is both
-  // visible to git and missed by `release-cli clean-generated`.
-  assert.equal(
-    path.dirname(secretResource.from),
-    path.resolve(__dirname, '..', '..', '..', '.generated', 'desktop-secrets'),
-  );
-  const gitignore = readFileSync(path.resolve(__dirname, '..', '..', '..', '.gitignore'), 'utf8');
-  assert.match(gitignore, /^\/\.generated\/$/m);
-  // Safety net for generators that resolve their output one level short, i.e.
-  // into a workspace directory rather than the repo root.
-  assert.match(gitignore, /^\/\*\/\*\/\.generated\/$/m);
-  const secretPointer = JSON.parse(readFileSync(secretResource.from, 'utf8'));
-  assert.deepEqual(secretPointer, {
-    version: 1,
-    secretsUrl: 'https://gateway.example.test/v1/store/secrets',
-    encryptionKey: TEST_SECRETS_KEY,
-    keyEncoding: 'base64',
-  });
+  // The encrypted secrets pointer only carried the private update feed's
+  // token. A GitHub Releases build ships no secret, whatever the env holds.
+  assert.equal(config.extraResources.find((resource) => resource.to === 'app-secrets.json'), undefined);
   assert.doesNotMatch(JSON.stringify(config), /test-token/);
+  assert.doesNotMatch(JSON.stringify(config), new RegExp(TEST_SECRETS_KEY.replace(/[+/=]/g, '\\$&')));
 });
 
-test('electron-builder does not publish without a GitHub release target', () => {
+test('electron-builder accepts the older ZOD_GITHUB_RELEASE_* spellings', () => {
+  const config = loadConfig({
+    ZOD_GITHUB_RELEASE_OWNER: 'legacy-org',
+    ZOD_GITHUB_RELEASE_REPO: 'legacy-zod',
+  });
+
+  assert.equal(config.publish[0].owner, 'legacy-org');
+  assert.equal(config.publish[0].repo, 'legacy-zod');
+});
+
+test('electron-builder defaults to the placeholder GitHub repository with no cloud config', () => {
+  // A release build with no environment at all still gets an updater
+  // provider (electron-builder only writes latest*.yml when one is set) and
+  // never falls back to the Zod Cloud gateway.
   for (const env of [
     { ZOD_VARIANT: 'prod', ELECTRON_UPDATE_CHANNEL: '' },
-    { ZOD_GITHUB_RELEASE_OWNER: 'example-org' },
-    { ZOD_GITHUB_RELEASE_REPO: 'zod' },
+    { RUNTIME_API_GATEWAY_URL: 'https://gateway.example.test', API_GATEWAY_URL: 'https://gateway.example.test' },
   ]) {
     const config = loadConfig(env);
     assert.equal(config.productName, 'Zod');
-    assert.equal(config.appId, 'com.zod.desktop');
-    assert.equal(config.publish, null);
+    assert.deepEqual(config.publish, [
+      {
+        provider: 'github',
+        owner: 'OWNER',
+        repo: 'zod',
+        channel: 'latest',
+        releaseType: 'release',
+        publishAutoUpdate: true,
+      },
+    ]);
   }
+});
+
+test('electron-builder uses the gateway feed only when DESKTOP_UPDATE_GATEWAY_URL opts in', () => {
+  const config = loadConfig({
+    DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test/',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+  });
+
+  assert.deepEqual(config.publish, [
+    {
+      provider: 'generic',
+      url: 'https://gateway.example.test/v1/store/desktop-updates/stable',
+      channel: 'latest',
+    },
+  ]);
 });
 
 test('electron-builder nightly variant resolves its own disjoint identity', () => {
@@ -221,29 +245,55 @@ test('electron-builder registers workspace launch integrations on every desktop 
 });
 
 
-test('electron-builder prerelease channels publish GitHub prereleases on their own channel', () => {
+test('electron-builder beta publishes GitHub prereleases to its own repository', () => {
   const config = loadConfig({
-    ZOD_GITHUB_RELEASE_OWNER: 'example-org',
-    ZOD_GITHUB_RELEASE_REPO: 'zod',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_UPDATE_GITHUB_REPO: 'zod',
     ELECTRON_UPDATE_CHANNEL: 'beta',
     API_GATEWAY_URL: 'https://gateway.example.test',
   });
 
   assert.equal(config.productName, 'ZodBeta');
   assert.equal(config.appId, 'com.zod.beta.desktop');
-  assert.equal(config.publish[0].provider, 'github');
-  assert.equal(config.publish[0].channel, 'beta');
-  assert.equal(config.publish[0].releaseType, 'prerelease');
+  assert.deepEqual(config.publish, [
+    {
+      provider: 'github',
+      owner: 'example-org',
+      repo: 'zod-beta',
+      channel: 'beta',
+      releaseType: 'prerelease',
+      publishAutoUpdate: true,
+    },
+  ]);
+  assert.equal(
+    loadConfig({ ELECTRON_UPDATE_CHANNEL: 'beta', ZOD_UPDATE_GITHUB_REPO_BETA: 'zod-insiders' }).publish[0].repo,
+    'zod-insiders',
+  );
+});
+
+test('electron-builder nightly publishes ordinary releases to its own repository', () => {
+  const config = loadConfig({
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'variant.nightly.json'),
+    ELECTRON_UPDATE_CHANNEL: 'nightly',
+  });
+
+  assert.equal(config.productName, 'Zod Nightly');
+  assert.equal(config.publish[0].repo, 'zod-nightly');
+  assert.equal(config.publish[0].channel, 'nightly');
+  assert.equal(config.publish[0].releaseType, 'release');
 });
 
 test('electron-builder GitHub publish config passes electron-builder schema validation', async () => {
   const config = loadConfig({
     ELECTRON_UPDATE_CHANNEL: 'beta',
-    ZOD_GITHUB_RELEASE_OWNER: 'example-org',
-    ZOD_GITHUB_RELEASE_REPO: 'zod',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_UPDATE_GITHUB_REPO: 'zod',
   });
 
   await assert.doesNotReject(validateConfiguration(config, { isEnabled: false, add() {} }));
+  const gateway = loadConfig({ DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test' });
+  await assert.doesNotReject(validateConfiguration(gateway, { isEnabled: false, add() {} }));
 });
 
 test('electron-builder afterPack bundles only the host-arch runtime binary, not the matrix', async () => {
@@ -374,8 +424,9 @@ test('electron-builder patches mac helper bundle names away from Electron', asyn
       path.join(tmp, 'Zod.app', 'Contents', 'Resources', 'app-update.yml'),
       'utf8',
     );
-    assert.match(updateConfig, /^provider: generic$/m);
-    assert.match(updateConfig, /^url: "http:\/\/localhost:8000\/v1\/store\/desktop-updates\/stable"$/m);
+    assert.match(updateConfig, /^provider: github$/m);
+    assert.match(updateConfig, /^owner: "OWNER"$/m);
+    assert.match(updateConfig, /^repo: "zod"$/m);
     assert.match(updateConfig, /^channel: "latest"$/m);
     assert.match(updateConfig, /^updaterCacheDirName: "Zod-updater"$/m);
     assert.doesNotMatch(updateConfig, /token:/);
@@ -384,11 +435,44 @@ test('electron-builder patches mac helper bundle names away from Electron', asyn
   }
 });
 
-test('electron-builder writes beta Marketplace updater feed config', async () => {
+test('electron-builder writes the beta GitHub updater config', async () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'zod-beta-github-update-config-'));
+  const config = loadConfig({
+    ELECTRON_UPDATE_CHANNEL: 'beta',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: path.join(tmp, 'no-runtime-bin'),
+  });
+
+  try {
+    await config.afterPack({
+      electronPlatformName: 'win32',
+      arch: 1, // electron-builder Arch.x64
+      appOutDir: tmp,
+      packager: { appInfo: { productName: 'ZodBeta', productFilename: 'ZodBeta' } },
+    });
+
+    const updateConfig = readFileSync(path.join(tmp, 'resources', 'app-update.yml'), 'utf8');
+    assert.equal(
+      updateConfig,
+      [
+        'provider: github',
+        'owner: "example-org"',
+        'repo: "zod-beta"',
+        'channel: "beta"',
+        'updaterCacheDirName: "ZodBeta-updater"',
+        '',
+      ].join('\n'),
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('electron-builder writes the opt-in beta gateway updater feed config', async () => {
   const tmp = mkdtempSync(path.join(tmpdir(), 'zod-beta-update-config-'));
   const config = loadConfig({
     ELECTRON_UPDATE_CHANNEL: 'beta',
-    API_GATEWAY_URL: 'https://gateway.example.test',
+    DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test',
     ZOD_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: path.join(tmp, 'no-runtime-bin'),
   });
 
@@ -416,14 +500,14 @@ test('electron-builder writes beta Marketplace updater feed config', async () =>
   }
 });
 
-test('electron-builder points Zod Nightly at its own Marketplace track', async () => {
+test('electron-builder points an opt-in Zod Nightly gateway feed at its own track', async () => {
   // Nightly must never read beta*.yml: a ZodBeta install offered a Zod
   // Nightly bundle fails the macOS update signature check, and vice versa.
   const tmp = mkdtempSync(path.join(tmpdir(), 'zod-nightly-update-config-'));
   const config = loadConfig({
     RELEASE_CHANNEL: 'nightly',
     ELECTRON_UPDATE_CHANNEL: '',
-    API_GATEWAY_URL: 'https://gateway.example.test',
+    DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test',
     ZOD_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: path.join(tmp, 'no-runtime-bin'),
   });
 
@@ -450,10 +534,11 @@ test('electron-builder points Zod Nightly at its own Marketplace track', async (
   }
 });
 
-test('electron-builder opts macOS x64 packages into the separate Marketplace metadata', async () => {
+test('electron-builder opts macOS x64 packages into the separate gateway metadata', async () => {
   const tmp = mkdtempSync(path.join(tmpdir(), 'zod-x64-update-config-'));
   const config = loadConfig({
     ZOD_VARIANT: 'prod',
+    DESKTOP_UPDATE_GATEWAY_URL: 'http://localhost:8000',
     ZOD_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: path.join(tmp, 'no-runtime-bin'),
   });
 
@@ -583,8 +668,8 @@ test('electron-builder stages the diagnostics each platform can actually run', a
 
 test('electron-builder never embeds a release token in publish config', () => {
   const config = loadConfig({
-    ZOD_GITHUB_RELEASE_OWNER: 'example-org',
-    ZOD_GITHUB_RELEASE_REPO: 'zod',
+    ZOD_UPDATE_GITHUB_OWNER: 'example-org',
+    ZOD_UPDATE_GITHUB_REPO: 'zod',
     GH_TOKEN: 'test-token',
     GITHUB_TOKEN: 'test-token',
     API_GATEWAY_URL: 'https://gateway.example.test',

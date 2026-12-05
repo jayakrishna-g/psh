@@ -54,8 +54,8 @@ export const runtimeFeatureContracts: RuntimeFeatureContract[] = [
   },
   {
     id: 'runtime.auth',
-    label: 'Runtime auth login, logout, current user, scoped auth finalization',
-    runtimeRoutes: ['/api/auth/login-url', '/api/auth/whoami', '/api/auth/logout', '/api/auth/finalize-scope'],
+    label: 'Optional Zod Cloud sign-in: login, logout, connected account',
+    runtimeRoutes: ['/api/auth/login-url', '/api/auth/whoami', '/api/auth/logout'],
     clients: { desktop: true, cli: true, vscode: true },
   },
   {
