@@ -68,7 +68,7 @@ test('Space Assistant uses production Desktop main, preload and renderer against
       appearance: { icon: 'git-branch', color: 'teal' } }],
   }));
   const preferences = { version: 21, state: { defaults: { llmId: 'qa-model', mode: 'edit', chatMode: 'code' },
-    uiLanguage: 'en', desktopPet: { enabled: false, displayMode: 'shortcut', roaming: false, animations: false, petKey: 'cairnling', position: { x: 1, y: 1 } } } };
+    uiLanguage: 'en', desktopPet: { enabled: false, displayMode: 'shortcut', roaming: false, animations: false, petKey: 'none', position: { x: 1, y: 1 } } } };
   const optionsFile = join(root, 'acceptance.json');
   await writeFile(optionsFile, JSON.stringify({ root, appRoot, appData, profile, runtimeUrl: runtime.url,
     sourceWorkspaceId: source.id, sourceRoot: source.workspace_root, sourceChatId: survivor.chat_id,

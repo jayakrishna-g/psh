@@ -327,7 +327,7 @@ const menuRequest = {
     unread: 'Unread tasks',
     running: 'Running agents', waiting: 'Waiting for input', empty: 'None',
     unavailable: 'Agent activity unavailable', untitled: 'Untitled chat',
-    openGhost: 'Open Ghost Mode', reset: 'Reset position', hide: 'Hide Cairnling',
+    openGhost: 'Open Ghost Mode', reset: 'Reset position', hide: 'Hide Pet',
   },
 };
 
@@ -673,7 +673,7 @@ test('pet menu shows fresh runtime agents across workspaces and opens the select
   assert.ok(menu, 'an authenticated pet should receive an activity menu');
   assert.deepEqual(menu.items.filter((item) => item.label).map((item) => item.label), [
     'Open Ghost Mode', 'Unread tasks: 0', 'None', 'Running agents: 2', 'Fix && test build', 'Remote task',
-    'Waiting for input: 1', 'Review change', 'Reset position', 'Hide Cairnling',
+    'Waiting for input: 1', 'Review change', 'Reset position', 'Hide Pet',
   ]);
   menu.items.find((item) => item.label === 'Remote task').click();
   assert.deepEqual(f.openedChats, [{ workspaceId: 'workspace-c', chatId: 'chat-c' }]);
@@ -727,7 +727,7 @@ test('native pet menu returns a selected action once and rejects foreign rendere
   const menu = menus[0];
   assert.equal(menu.items.find((item) => item.label === 'Running agents: 0').enabled, false);
   assert.deepEqual(activityRequests, ['http://local-runtime'], 'foreign renderer must not fetch activity');
-  menu.items.find((item) => item.label === 'Hide Cairnling').click();
+  menu.items.find((item) => item.label === 'Hide Pet').click();
   menu.options.callback();
   assert.equal(await result, 'hide');
 });

@@ -30,7 +30,6 @@ import {
 } from "@/ui/dropdown-menu";
 import { PetArt } from "./PetArt";
 import { usePetEnvironment } from "./use-pet-environment";
-import { usePetTypingGaze } from "./use-pet-typing-gaze";
 import {
   DEFAULT_DESKTOP_PET,
   PET_SIZE,
@@ -46,7 +45,7 @@ const ignoreNotification = async () => false;
 const PetConversation = memo(function PetConversation({ active, render }: {
   active: boolean; render: (active: boolean) => ReactNode;
 }) {
-  return <div className="cairnling-conversation" hidden={!active}>{render(active)}</div>;
+  return <div className="pet-conversation" hidden={!active}>{render(active)}</div>;
 });
 
 export type FloatingPetWindow = {
@@ -148,7 +147,7 @@ export default function PetSurface({
     try {
       if (await floatingWindow?.setPanel(next) && request === panelRequest.current) {
         setPanel(next);
-        if (!next) actor.current?.querySelector<HTMLDivElement>('.cairnling-pet')?.focus();
+        if (!next) actor.current?.querySelector<HTMLDivElement>('.pet-pet')?.focus();
       }
     } catch { setPanelError(true); }
   }, [floatingWindow]);
@@ -160,9 +159,6 @@ export default function PetSurface({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [fits, setFits] = useState(true);
-  usePetTypingGaze(stage, preference.petKey === 'cairnling' && mascotVisible && fits && !paused && !reducedMotion
-    && (panel === 'chat' || panel === 'conversation')
-    && visual.motion !== 'held' && visual.motion !== 'sleep' && visual.motion !== 'celebrate');
   const lastCompletion = useRef(completedTurn);
   const gesture = useRef<Gesture | null>(null);
   const context = useRef<MotionContext>({
@@ -421,10 +417,10 @@ export default function PetSurface({
   };
 
   return (
-    <div ref={stage} className="cairnling-stage" data-floating={Boolean(floatingWindow)} data-mascot-visible={mascotVisible} data-panel={panel} data-testid="cairnling-stage">
+    <div ref={stage} className="pet-stage" data-floating={Boolean(floatingWindow)} data-mascot-visible={mascotVisible} data-panel={panel} data-testid="pet-stage">
       <div
         ref={actor}
-        className="cairnling-actor"
+        className="pet-actor"
         hidden={!fits || !mascotVisible}
         data-motion={visual.motion}
         data-reduced-motion={reducedMotion}
@@ -439,7 +435,7 @@ export default function PetSurface({
         }}
       >
         <div
-          className="cairnling-pet"
+          className="pet-pet"
           role="group"
           tabIndex={0}
           aria-label={t("pet_title")}
@@ -489,10 +485,7 @@ export default function PetSurface({
             if (gesture.current?.id === event.pointerId) cancelGesture();
           }}
         >
-          <span
-            className="cairnling-facing"
-            style={preference.petKey === 'cairnling' ? { transform: `scaleX(${visual.direction})` } : undefined}
-          >
+          <span className="pet-facing">
             <PetArt
               motion={visual.motion}
               direction={visual.direction}
@@ -531,7 +524,7 @@ export default function PetSurface({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                className="cairnling-menu-trigger"
+                className="pet-menu-trigger"
                 aria-label={t("pet_menu")}
                 title={t("pet_menu")}
               />
@@ -547,7 +540,7 @@ export default function PetSurface({
             collisionPadding={12}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Cairnling</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("pet_title")}</DropdownMenuLabel>
               <DropdownMenuItem onSelect={onOpenGhost}>
                 <ScanLine aria-hidden="true" />
                 {t("pet_open_ghost")}

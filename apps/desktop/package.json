@@ -6,9 +6,6 @@
   "main": "./out/main/index.js",
   "homepage": "https://github.com/cairnly-app/cairnly",
   "scripts": {
-    "generate:cairnling": "node scripts/generate-cairnling.mjs",
-    "preview:cairnling": "vite --config scripts/cairnling-preview/vite.config.ts",
-    "test:cairnling:ui": "playwright test --config scripts/cairnling-preview/playwright.config.ts",
     "dev": "electron-vite dev",
     "build": "pnpm run build:electron",
     "build:electron": "electron-vite build && pnpm run verify:renderer-themes && pnpm run verify:react-compiler",

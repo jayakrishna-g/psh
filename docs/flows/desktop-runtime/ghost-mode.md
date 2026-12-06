@@ -15,7 +15,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
 ## Mascot and compact input
 
 - The mascot, full chat, Notifications and Catch up share one native window
-  owned by `DesktopPetWindowController`. With Show Cairnling enabled, the full
+  owned by `DesktopPetWindowController`. With Show Pet on and a pet chosen, the full
   panel is laid out below the mascot. Moving either moves the same host;
   resizing clamps it to the display. Switching panels does not transfer native
   focus. After its first opening, the conversation stays mounted while hidden
@@ -54,9 +54,8 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   the bell at startup before the first Pet chat invocation. The existing tray
   channel carries a validated, revision-ordered projection, so Main cleanup or
   an older renderer update cannot erase unread tasks or revive cleared badges.
-- Cairnling distinguishes **working** (focused laptop typing, advancing dots and
-  cursor) from **waiting for input** (raised paw, tilted head and question
-  bubble). Waiting reuses the sidebar's approval, elicitation and plan-review
+- The chosen pet distinguishes **working** from **waiting for input**.
+  Waiting reuses the sidebar's approval, elicitation and plan-review
   projection and takes priority when another task is still working. Main's
   activity bridge includes running chats across workspaces, not just the
   focused project. The Pet renderer also reads its own existing chat streams,
@@ -67,16 +66,11 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   stale waiting/running indicators and deduplicate by workspace/chat identity.
   Waiting never roams or naps; dragging temporarily takes over, then restores
   the current task pose. Hover and other-task completions cannot obscure it.
-  Reduced motion and Animate Pet off show distinct static working/waiting
-  silhouettes generated from the same vector rig; hidden windows pause loops.
-- While typing in the compact input or full composer, the built-in Cairnling's
-  eyes glance down and follow the caret, settling back after a short pause or
-  when focus leaves the input. This moves only the eye fills, preserving Lottie
-  blinking, the task pose and the mounted conversation. Input events update SVG
-  transforms locally without React state or a continuous animation loop.
-  Reduced motion, Animate Pet off and a hidden mascot disable it. Imported
-  sprite pets keep their supplied animations; their eyes are not separately
-  rigged.
+  Reduced motion and Animate Pet off hold the current frame; hidden windows
+  pause loops.
+- There is no built-in character. With no pet chosen (the default) the mascot
+  is hidden and Pet chat opens as the standalone panel; imported or installed
+  Codex pets supply their own sprite animations.
 - A small task-count badge stays visible on the mascot while chats are running,
   without requiring hover. It merges existing Desktop and Pet live streams by
   workspace/chat identity, excludes tasks awaiting user input, and disappears
@@ -100,7 +94,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   without opening a chat. It reuses the existing Catch up content and reply flow;
   the main Desktop's drawer remains unchanged. Disabling Catch up removes the
   pulse and closes its panel. The pet never enables summarization automatically.
-- Disabling Show Cairnling hides and pauses the mascot but leaves an open full
+- Disabling Show Pet, or choosing no pet, hides and pauses the mascot but leaves an open full
   chat visible in the same host. The standalone panel and global shortcut
   remain available. Opening a different panel cancels pending opening work
   without stopping a running Runtime turn.

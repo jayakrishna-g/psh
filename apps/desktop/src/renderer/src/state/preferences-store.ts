@@ -284,7 +284,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
       // v15 constrains grain opacity to the production texture range.
       // v16 raises the grain opacity range for a stronger visible texture.
       // v17 fixes grain at full strength and removes its user-facing slider.
-      // v19 adds Cairnling's renderer-only visibility, animation, roaming, and position.
+      // v19 adds the Pet's renderer-only visibility, animation, roaming, and position.
       // v20 retires the shell gradient; the second color now paints the main
       // work area instead of a gradient stop (null = derived from the accent).
       // v21 folds the per-mode intensities into one sidebar strength, carrying

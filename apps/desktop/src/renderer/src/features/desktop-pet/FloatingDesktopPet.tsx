@@ -10,6 +10,7 @@ import { useRendererPreferencesStore } from '@/state/preferences-store';
 import type { FloatingPetWindow } from './PetSurface';
 import { useChatStreamStore } from '@/features/chat/state/chat-stream-store';
 import { projectPetStreamActivity } from './pet-notifications';
+import { showsMascot } from './pet-model';
 
 const PetSurface = lazy(() => import('./PetSurface'));
 const PetChatPanel = lazy(() => import('./PetChatPanel').then((module) => ({ default: module.PetChatPanel })));
@@ -44,7 +45,7 @@ export function FloatingDesktopPet() {
   [snapshot, user?.id, localSource, workspaces]);
   const projectedActivity = useMemo(() => mergePetStreamActivity(activity, localActivity), [activity, localActivity]);
   const workingTaskCount = projectedActivity.workingChatKeys?.length ?? 0;
-  const enabled = Boolean(user?.id && preference.enabled);
+  const enabled = Boolean(user?.id && showsMascot(preference));
   const renderConversation = useCallback((active: boolean) =>
     <Suspense fallback={null}><PetChatPanel active={active} /></Suspense>, []);
   const openNotification = useCallback((row: PetNotification) => row.workspaceId

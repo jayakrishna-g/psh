@@ -62,7 +62,7 @@ test("preferences normalize legacy, corrupt and out-of-range records", () => {
       position: { x: 0, y: 1 },
       animations: true,
       displayMode: 'shortcut',
-      petKey: 'cairnling',
+      petKey: 'none',
     },
   );
 });
@@ -233,61 +233,4 @@ test("movement scheduler sleeps between deadlines and only requests frames while
   assert.equal(model.nextUpdateDelay(20_100, idle), 1300);
   model.setSleeping(true, 22_000);
   assert.equal(model.nextUpdateDelay(22_000, idle), Infinity);
-});
-
-test("Lottie pack is vector-only with valid parents, contiguous segments and all motion states", () => {
-  const data = JSON.parse(
-    readFileSync(
-      new URL(
-        "../src/renderer/src/features/desktop-pet/assets/cairnling.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  const segments = JSON.parse(
-    readFileSync(
-      new URL(
-        "../src/renderer/src/features/desktop-pet/assets/segments.json",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
-  assert.deepEqual(data.assets, []);
-  assert.equal(data.fr, 60);
-  assert.equal(data.w, 256);
-  const ids = new Set(data.layers.map((layer: { ind: number }) => layer.ind));
-  for (const layer of data.layers) {
-    assert.ok(layer.ty === 3 || layer.ty === 4);
-    if (layer.parent) assert.ok(ids.has(layer.parent));
-    for (const property of Object.values(layer.ks) as { a: number; k: any }[]) {
-      if (!property.a) continue;
-      for (const frame of property.k)
-        assert.ok(frame.h || (frame.i && frame.o));
-    }
-  }
-  assert.deepEqual(Object.keys(segments), [
-    "idle",
-    "walk",
-    "curious",
-    "working",
-    "sleep",
-    "celebrate",
-    "held",
-    "sleep-in",
-    "sleep-out",
-    "working-in",
-    "working-out",
-    "waiting",
-    "waiting-in",
-    "waiting-out",
-  ]);
-  let end = 0;
-  for (const marker of data.markers) {
-    assert.equal(marker.tm, end);
-    assert.deepEqual(segments[marker.cm], [marker.tm, marker.tm + marker.dr]);
-    end = marker.tm + marker.dr;
-  }
-  assert.equal(end, data.op);
 });

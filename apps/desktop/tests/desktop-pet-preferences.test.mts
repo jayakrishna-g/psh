@@ -70,7 +70,7 @@ test("pet settings round-trip without replacing other preferences", async () => 
     enabled: false,
     displayMode: 'always',
     roaming: false,
-    petKey: 'cairnling',
+    petKey: 'none',
     position: { x: 0.3, y: 0.7 },
   });
   await store.persist.rehydrate();
@@ -98,7 +98,7 @@ test("version 17 and corrupt pet records migrate without losing existing default
       enabled: true,
       displayMode: 'shortcut',
       roaming: true,
-      petKey: 'cairnling',
+      petKey: 'none',
       position: { x: 1, y: 1 },
     });
   }

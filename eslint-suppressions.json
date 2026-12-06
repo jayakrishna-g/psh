@@ -24,14 +24,6 @@
       "count": 1
     }
   },
-  "apps/desktop/scripts/cairnling-preview/main.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/main/app/autostart-linux.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -1151,11 +1143,6 @@
     },
     "no-useless-escape": {
       "count": 8
-    }
-  },
-  "apps/desktop/tests/desktop-pet-animation.test.mts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 15
     }
   },
   "apps/desktop/tests/desktop-pet.test.mts": {

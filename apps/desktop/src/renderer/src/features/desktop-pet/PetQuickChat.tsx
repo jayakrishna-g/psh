@@ -34,11 +34,11 @@ export const PetQuickChat = memo(function PetQuickChat({ active = true, draft, o
   const changeShot = useCallback((open: boolean) => shotChange.current(open), []);
   const attachShot = useCallback((file: File) => addFiles.current([file]), []);
   return <>
-    <form className="cairnling-quick-form" aria-label={t('pet_start_chat')}
+    <form className="pet-quick-form" aria-label={t('pet_start_chat')}
       onSubmit={(event) => { event.preventDefault(); if (canSubmit) onSubmit(); }}>
       <input ref={fileInput} type="file" multiple className="hidden" aria-label={t('pet_upload_files')}
         onChange={(event) => { if (event.target.files) onFiles(Array.from(event.target.files)); event.target.value = ''; }} />
-      <InputGroup className={cn(MENU_SURFACE_CLASS, 'cairnling-composer rounded-[28px] p-1')}>
+      <InputGroup className={cn(MENU_SURFACE_CLASS, 'pet-composer rounded-[28px] p-1')}>
         <InputGroupTextarea ref={input} value={draft} onChange={(event) => onDraft(event.target.value)}
           placeholder={t('pet_prompt_placeholder')} aria-label={t('pet_prompt_placeholder')} maxLength={32000}
           rows={1} maxHeight={80} disabled={sending}
@@ -79,7 +79,7 @@ export const PetQuickChat = memo(function PetQuickChat({ active = true, draft, o
             onClick={() => onRemoveFile(index)}><X data-icon aria-hidden /></Button>
         </li>)}
       </ul>}
-      {(error || attachmentError) && <p className={cn(MENU_SURFACE_CLASS, 'cairnling-send-error')} role="alert">{t(attachmentError ? 'pet_attachment_failed' : 'pet_send_failed')}</p>}
+      {(error || attachmentError) && <p className={cn(MENU_SURFACE_CLASS, 'pet-send-error')} role="alert">{t(attachmentError ? 'pet_attachment_failed' : 'pet_send_failed')}</p>}
     </form>
     <AppShotDialog open={active && appShotOpen} onOpenChange={changeShot} onAttach={attachShot} disabled={sending || !active} />
   </>;

@@ -19,6 +19,14 @@ export type DesktopPetPreference = {
   petKey: string;
   position: Point;
 };
+/** No character chosen: Pet chat still opens, as a standalone panel. */
+export const NO_PET = 'none';
+
+/** The mascot shows only when it is switched on and a character is chosen. */
+export function showsMascot(preference: Pick<DesktopPetPreference, 'enabled' | 'petKey'>): boolean {
+  return preference.enabled && preference.petKey !== NO_PET;
+}
+
 // On, but out of the way: the Pet waits for its shortcut until someone
 // chooses to keep it on the desktop.
 export const DEFAULT_DESKTOP_PET: DesktopPetPreference = {
@@ -26,7 +34,7 @@ export const DEFAULT_DESKTOP_PET: DesktopPetPreference = {
   displayMode: 'shortcut',
   roaming: true,
   animations: true,
-  petKey: 'cairnling',
+  petKey: NO_PET,
   position: { x: 1, y: 1 },
 };
 
@@ -36,7 +44,7 @@ function finite(value: unknown, fallback: number): number {
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
 function validPetKey(value: unknown): value is string {
-  if (value === 'cairnling') return true;
+  if (value === NO_PET) return true;
   if (typeof value !== 'string') return false;
   if (/^imported:[0-9a-f]{20}$/.test(value)) return true;
   const match = /^(?:installed|avatar):(.+)$/.exec(value);
@@ -69,7 +77,7 @@ export function normalizeDesktopPet(value: unknown): DesktopPetPreference {
     },
     animations:
       typeof parsed.animations === "boolean" ? parsed.animations : true,
-    petKey: validPetKey(parsed.petKey) ? parsed.petKey : 'cairnling',
+    petKey: validPetKey(parsed.petKey) ? parsed.petKey : NO_PET,
   };
 }
 

@@ -68,7 +68,7 @@ export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   item('appearance', 'font-chinese', 'font_chinese'),
   item('appearance', 'font-smoothing', 'font_smoothing', undefined, 'antialiasing'),
 
-  item('pet', 'pet-show', 'pet_show', 'pet_show_description', 'cairnling mascot'),
+  item('pet', 'pet-show', 'pet_show', 'pet_show_description', 'mascot'),
   item('pet', 'pet-display', 'pet_display', 'pet_display_description'),
   item('pet', 'pet-shortcut', 'pet_shortcut', 'pet_shortcut_description', 'hotkey keybinding ghost'),
   item('pet', 'pet-animations', 'pet_animations', 'pet_animations_description', 'motion'),

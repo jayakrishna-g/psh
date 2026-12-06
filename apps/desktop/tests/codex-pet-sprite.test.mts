@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { codexPetFrame, codexPetPlayback } from '../src/renderer/src/features/desktop-pet/codex-pet-sprite.ts';
-import { normalizeDesktopPet, patchDesktopPetPreference } from '../src/renderer/src/features/desktop-pet/pet-model.ts';
+import { normalizeDesktopPet, patchDesktopPetPreference, showsMascot } from '../src/renderer/src/features/desktop-pet/pet-model.ts';
 
 test('Codex v1 and v2 use shared state rows; reduced motion stays on a single frame', () => {
   assert.deepEqual(codexPetFrame('idle', 0, false), { row: 0, column: 0 });
@@ -26,12 +26,12 @@ test('input-required status uses an imported pet\'s declared waiting animation',
   }), { row: 6, column: 2, intervalMs: 500 });
 });
 
-test('Pet choice defaults to Cairnling and persists across unrelated preference patches', () => {
+test('Pet choice defaults to no character and persists across unrelated preference patches', () => {
   const old = normalizeDesktopPet({ enabled: true });
-  assert.equal(old.petKey, 'cairnling');
+  assert.equal(old.petKey, 'none');
   const custom = patchDesktopPetPreference(old, { petKey: 'installed:blue' });
   assert.equal(patchDesktopPetPreference(custom, { animations: false }).petKey, 'installed:blue');
-  assert.equal(normalizeDesktopPet({ petKey: 'installed:../../secret' }).petKey, 'cairnling');
+  assert.equal(normalizeDesktopPet({ petKey: 'installed:../../secret' }).petKey, 'none');
   assert.equal(normalizeDesktopPet({ petKey: `installed:${encodeURIComponent('かわいい pet')}` }).petKey,
     `installed:${encodeURIComponent('かわいい pet')}`);
 });
@@ -60,4 +60,11 @@ test('movement uses the package\'s left and right running frames instead of mirr
   };
   assert.deepEqual(codexPetPlayback('walk', 1, false, { frame, animations }, -1),
     { row: 2, column: 2, intervalMs: 250 });
+});
+
+test('the mascot shows only when switched on with a pet chosen', () => {
+  assert.equal(showsMascot(normalizeDesktopPet({})), false, 'no built-in character: the default shows none');
+  assert.equal(showsMascot(normalizeDesktopPet({ petKey: 'cairnling' })), false, 'a removed character falls back to none');
+  assert.equal(showsMascot(normalizeDesktopPet({ petKey: 'installed:Fox' })), true);
+  assert.equal(showsMascot(normalizeDesktopPet({ petKey: 'installed:Fox', enabled: false })), false);
 });

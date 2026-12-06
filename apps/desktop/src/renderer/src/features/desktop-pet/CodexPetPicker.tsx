@@ -4,7 +4,7 @@ import { getElectronAPI } from '@/lib/rpc';
 import { Button } from '@/ui/button';
 import { SettingsRow } from '@/features/settings/components/settings-layout';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
-import type { DesktopPetPreference } from './pet-model';
+import { NO_PET, type DesktopPetPreference } from './pet-model';
 
 const queryKey = ['desktop-pet', 'library'] as const;
 
@@ -24,7 +24,7 @@ export function CodexPetPicker({ preference, onChange }: {
     },
   });
   const choices = library.data ?? [];
-  const missing = preference.petKey !== 'cairnling' && !choices.some(({ key }) => key === preference.petKey);
+  const missing = preference.petKey !== NO_PET && !choices.some(({ key }) => key === preference.petKey);
   return (
     <>
       <SettingsRow
@@ -35,7 +35,7 @@ export function CodexPetPicker({ preference, onChange }: {
           <Select value={preference.petKey} onValueChange={(petKey) => onChange({ petKey })}>
             <SelectTrigger aria-label={t('pet_character')} className="h-8 w-full text-sm sm:w-48"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="cairnling">Cairnling</SelectItem>
+              <SelectItem value={NO_PET}>{t('pet_character_none')}</SelectItem>
               {choices.map((pet) => <SelectItem key={pet.key} value={pet.key}>{pet.displayName}</SelectItem>)}
               {missing && <SelectItem value={preference.petKey} disabled>{t('pet_character_missing')}</SelectItem>}
             </SelectContent>

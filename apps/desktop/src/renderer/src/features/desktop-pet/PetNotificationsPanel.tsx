@@ -29,13 +29,13 @@ export const PetNotificationsPanel = memo(function PetNotificationsPanel({ activ
     setOpening(null);
   };
   return <section role="dialog" aria-modal="false" aria-label={t('pet_notifications')}
-    className={cn(MENU_SURFACE_CLASS, 'cairnling-notifications')}
+    className={cn(MENU_SURFACE_CLASS, 'pet-notifications')}
     onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
     <div className="flex items-center gap-2 border-b border-border/60 px-4 py-2">
       <Bell className="size-4" aria-hidden /><h2 className="flex-1 text-sm font-medium">{t('pet_notifications')}</h2>
       <Button ref={close} type="button" variant="ghost" size="icon-sm" aria-label={t('pet_close_notifications')} onClick={onClose}><X data-icon aria-hidden /></Button>
     </div>
-    <div className="cairnling-notification-list overflow-y-auto p-2">
+    <div className="pet-notification-list overflow-y-auto p-2">
       {(!notifications || !activityKnown) && <p role="status" className="p-3 text-sm text-muted-foreground">{t('pet_activity_unavailable')}</p>}
       {notifications && <>
         {(['waiting', 'unread'] as const).filter((section) => activityKnown || notifications[section].length > 0).map((section) => <section key={section} className="mb-2 last:mb-0">

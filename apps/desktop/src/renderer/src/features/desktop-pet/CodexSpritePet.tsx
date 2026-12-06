@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getElectronAPI } from '@/lib/rpc';
 import { codexPetPlayback } from './codex-pet-sprite';
-import { PetStill, type PetArtProps } from './PetArt';
+import type { PetArtProps } from './PetArt';
 
 export function CodexSpritePet({ petKey, motion, direction = 1, paused = false, reducedMotion = false }: PetArtProps & { petKey: string }) {
   const query = useQuery({
@@ -27,10 +27,10 @@ export function CodexSpritePet({ petKey, motion, direction = 1, paused = false, 
     const timer = window.setTimeout(() => setTick((value) => value + 1), delay);
     return () => window.clearTimeout(timer);
   }, [paused, reducedMotion, motion, direction, query.data, tick]);
-  if (!url || !query.data || query.isError) return <PetStill />;
+  if (!url || !query.data || query.isError) return null;
   const { row, column } = codexPetPlayback(motion, tick, paused || reducedMotion, query.data, direction);
   const { width, height, columns, rows } = query.data.frame;
-  return <span className="cairnling-art codex-pet-art" aria-hidden="true">
+  return <span className="pet-art codex-pet-art" aria-hidden="true">
     <span className="codex-pet-frame" style={{ width: `${Math.min(100, width / height * 100)}%`,
       height: `${Math.min(100, height / width * 100)}%` }}>
       <img src={url} alt="" draggable={false} onError={() => setUrl(null)}
