@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A fake OpenAI-compatible server that plays both roles in an auto-mode run.
 
-The agent's model and the reviewer's model are the same model in cairnly (the
+The agent's model and the reviewer's model are the same model in psh (the
 reviewer falls back to ``subagent_model``), so one server serves both. They are
 told apart by the system prompt: the reviewer's carries ``<block_rules>``,
 which nothing else does.
@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send_sse(self, chunks: list[dict]) -> None:
-        """OpenAI streaming format. cairnly's agent path uses request_stream."""
+        """OpenAI streaming format. psh's agent path uses request_stream."""
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")

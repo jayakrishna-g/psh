@@ -9,10 +9,10 @@
 import { rm } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { homedir } from 'node:os';
-import { runtimeDataRoot, runtimeInstallRoot, runtimeLogRoot, variant, cairnlyHomeRoot } from 'cairnly-runtime-bindings/node';
+import { runtimeDataRoot, runtimeInstallRoot, runtimeLogRoot, variant, pshHomeRoot } from 'psh-runtime-bindings/node';
 
 export type RuntimeHomePaths = {
-  readonly cairnlyHome: string;
+  readonly pshHome: string;
   readonly home: string;
   readonly dataDir: string;
   readonly logDir: string;
@@ -27,24 +27,24 @@ let _resolved: RuntimeHomePaths | null = null;
 
 export function defaultRuntimeHome(variantName: string = variant.variant): string {
   const dataDir = variantName === 'prod'
-    ? 'cairnly'
+    ? 'psh'
     : variantName === 'beta'
-      ? 'cairnly-beta'
+      ? 'psh-beta'
       : variantName === 'dev'
-        ? 'cairnly-dev'
+        ? 'psh-dev'
         : variant.dataDir;
-  return join(process.env.CAIRNLY_HOME ?? join(homedir(), `.${dataDir}`), 'runtime');
+  return join(process.env.PSH_HOME ?? join(homedir(), `.${dataDir}`), 'runtime');
 }
 
 export function runtimeHomePaths(): RuntimeHomePaths {
   if (_resolved) return _resolved;
-  const cairnlyHome = cairnlyHomeRoot({ variant });
+  const pshHome = pshHomeRoot({ variant });
   const home = runtimeInstallRoot({ variant });
   const dataDir = runtimeDataRoot({ variant });
   const logDir = runtimeLogRoot({ variant });
   const toolchainDir = join(home, 'toolchain');
   _resolved = {
-    cairnlyHome,
+    pshHome,
     home,
     dataDir,
     logDir,
@@ -64,7 +64,7 @@ export function resetRuntimeHomePathsForTests(): void {
 /**
  * Resolve the runtime-owned data directory without spawning a subprocess.
  * Mirrors `_base_data_dir()` in `runtime/local_runtime/settings.py`: unified
- * `~/.${variant.dataDir}` across platforms, with `CAIRNLY_DATA_DIR` as an override.
+ * `~/.${variant.dataDir}` across platforms, with `PSH_DATA_DIR` as an override.
  */
 export function runtimeDataDir(): string {
   return runtimeDataRoot({ variant });
@@ -90,13 +90,13 @@ export function runtimeToolEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS
 
 /** Build a private CLI launch environment; never mutate the Desktop process. */
 export function runtimeLaunchEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const { cairnlyHome, home, dataDir, logDir } = runtimeHomePaths();
+  const { pshHome, home, dataDir, logDir } = runtimeHomePaths();
   return {
     ...runtimeToolEnv(baseEnv),
-    CAIRNLY_HOME: cairnlyHome,
-    CAIRNLY_DATA_DIR: dataDir,
-    CAIRNLY_RUNTIME_HOME: home,
-    CAIRNLY_LOG_DIR: logDir,
+    PSH_HOME: pshHome,
+    PSH_DATA_DIR: dataDir,
+    PSH_RUNTIME_HOME: home,
+    PSH_LOG_DIR: logDir,
   };
 }
 
@@ -111,7 +111,7 @@ export async function wipeRuntimeHome(): Promise<void> {
 
 /**
  * Last-resort removal of durable runtime data such as the SQLite DB and auth
- * cache. Per-version daemon locks/logs live under `CAIRNLY_RUNTIME_HOME` and are
+ * cache. Per-version daemon locks/logs live under `PSH_RUNTIME_HOME` and are
  * removed by `wipeRuntimeHome()`.
  */
 export async function wipeRuntimeData(): Promise<void> {

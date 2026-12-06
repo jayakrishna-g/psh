@@ -14,7 +14,7 @@ authorize replacing memory, customization, Scratchpad drafts, or indexed chats.
    Close Desktop and other clients using either scope. Use each instance's
    Runtime CLI `stop --json --user-id <scope>` with its existing launch environment;
    check `status --json` reports stopped. Do not delete storage lease files.
-2. Hold `StorageOwner(data_root=root, database=root / "cairnly.db")` for both roots
+2. Hold `StorageOwner(data_root=root, database=root / "psh.db")` for both roots
    throughout inspection and repair, using the matching Runtime environment.
    If either lease cannot be acquired, stop here. No other writer may restart
    between checking SQLite and moving files. Copy both complete scope directories

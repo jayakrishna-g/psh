@@ -4,7 +4,7 @@ Denies are enforced where the console builds its toolset: every ``execute``
 and ``run_in_background`` call goes through the approval predicate, which
 evaluates the command and raises on a deny before the tool runs. The backend
 spawns whatever it is given. Upstream ``LocalBackend`` had a
-``_check_permission_sync`` hook here, but it only checked a ruleset Cairnly never
+``_check_permission_sync`` hook here, but it only checked a ruleset psh never
 passed, so it allowed everything; these tests hold the boundary that actually
 refuses.
 """
@@ -35,7 +35,7 @@ def spawned(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr("local_runtime.harness.backend.spawn_shell", _record)
     # The real child environment publishes rg into the
-    # runtime install root (the developer's own ~/.cairnly) before spawning.
+    # runtime install root (the developer's own ~/.psh) before spawning.
     monkeypatch.setattr("local_runtime.harness.backend.child_shell_env", lambda: {})
     return commands
 

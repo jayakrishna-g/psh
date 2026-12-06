@@ -28,7 +28,7 @@ async function importer() {
   }
 }
 async function home(t: test.TestContext) {
-  const path = await mkdtemp(join(tmpdir(), 'cairnly-import-source-'));
+  const path = await mkdtemp(join(tmpdir(), 'psh-import-source-'));
   t.after(() => rm(path, { recursive: true, force: true }));
   return path;
 }

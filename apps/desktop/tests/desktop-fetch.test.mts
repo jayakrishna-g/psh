@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 import { createDesktopFetch, desktopHttp, isLoopbackUrl } from '../src/main/net/desktop-fetch.ts';
 
-import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/runtime-auth';
+import { configureRuntimeAuthToken } from 'psh-runtime-bindings/runtime-auth';
 
 // ── Routing ─────────────────────────────────────────────────────────────────
 
@@ -189,9 +189,9 @@ test('Ky authentication survives desktop routing without leaking credentials or 
   assert.deepEqual(calls.map(({ stack }) => stack), ['node', 'chromium', 'chromium']);
   for (const { request } of calls.slice(0, 2)) {
     assert.equal(request.headers.get('Authorization'), 'Bearer runtime-fixture');
-    assert.ok(request.headers.get('X-Cairnly-Client-Name'));
+    assert.ok(request.headers.get('X-psh-Client-Name'));
     assert.equal(await request.text(), 'payload');
   }
   assert.equal(calls[2].request.headers.get('Authorization'), 'Bearer external');
-  assert.equal(calls[2].request.headers.get('X-Cairnly-Client-Name'), null);
+  assert.equal(calls[2].request.headers.get('X-psh-Client-Name'), null);
 });

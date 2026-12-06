@@ -8,7 +8,6 @@ const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 
 const runtimeDependencies = [
   '@modelcontextprotocol/sdk',
   'async-mutex',
-  'cairnly-runtime-bindings',
   'electron-context-menu',
   'electron-log',
   'electron-store',
@@ -23,6 +22,7 @@ const runtimeDependencies = [
   'node-pty',
   // Bookmark HTML is parsed in Electron main without executing its markup.
   'parse5',
+  'psh-runtime-bindings',
   'socks',
   'sql.js',
   'which',

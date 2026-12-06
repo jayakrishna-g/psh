@@ -16,7 +16,7 @@ from local_runtime.persistence.files.file_layout import chat_meta_path
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from local_runtime.schemas.storage import PendingApproval
 from tests.manager.test_manager_service import runtime as runtime_fixture
-from cairnly_sdk.client.ws_protocol import PromptMessage, QueuedPrompt
+from psh_sdk.client.ws_protocol import PromptMessage, QueuedPrompt
 
 runtime = runtime_fixture
 QueueState = Literal["queued", "starting", "removed"]

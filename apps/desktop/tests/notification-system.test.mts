@@ -283,14 +283,14 @@ test('seed pass suppresses the backlog even for blocker-deferred issues', () => 
 });
 
 test('notification copy catalog provides typed English defaults', () => {
-  assert.equal(notificationCopy.updates.available('0.2.0'), 'Cairnly 0.2.0 available');
+  assert.equal(notificationCopy.updates.available('0.2.0'), 'psh 0.2.0 available');
   assert.equal(notificationCopy.updates.restartConfirmTitle, 'Restart to update?');
-  assert.equal(notificationCopy.updates.restartConfirmMessage, 'Cairnly will restart to finish installing the update.');
+  assert.equal(notificationCopy.updates.restartConfirmMessage, 'psh will restart to finish installing the update.');
   assert.equal(notificationCopy.updates.appUpdatedTitle, 'Your app was updated');
-  assert.equal(notificationCopy.updates.appUpdatedDescription('0.2.0'), 'Cairnly 0.2.0 is ready.');
-  assert.equal(notificationCopy.network.disconnectedTitle, 'Cairnly hosted services are not reachable');
-  assert.equal(notificationCopy.network.disconnectedMessage, 'Check your network connection and make sure Cairnly is allowed through your firewall.');
-  assert.equal(notificationCopy.network.waiting, 'Checking Cairnly services...');
+  assert.equal(notificationCopy.updates.appUpdatedDescription('0.2.0'), 'psh 0.2.0 is ready.');
+  assert.equal(notificationCopy.network.disconnectedTitle, 'psh hosted services are not reachable');
+  assert.equal(notificationCopy.network.disconnectedMessage, 'Check your network connection and make sure psh is allowed through your firewall.');
+  assert.equal(notificationCopy.network.waiting, 'Checking psh services...');
   assert.equal(notificationCopy.runtime.rebuildConfirmTitle, 'Rebuild the local database?');
   assert.equal(notificationCopy.query.refreshFailed('offline'), 'Failed to refresh: offline');
   assert.equal(notificationCopy.git.switchedBranch('main'), 'Switched to main');

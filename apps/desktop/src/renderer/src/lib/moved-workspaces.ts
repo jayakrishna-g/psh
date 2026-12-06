@@ -8,7 +8,7 @@
  */
 
 import type { QueryClient } from '@tanstack/react-query';
-import { addRuntimeInterceptor } from 'cairnly-runtime-bindings/api';
+import { addRuntimeInterceptor } from 'psh-runtime-bindings/api';
 import type { SpacesSnapshot } from '@shared/space-types';
 import { queryKeys } from './query-keys';
 import { invalidateWorkspaceChatQueries } from './workspace-chat-cache';

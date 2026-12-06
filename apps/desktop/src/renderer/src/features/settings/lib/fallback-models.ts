@@ -1,4 +1,4 @@
-import type { StoreLlm } from 'cairnly-runtime-bindings/types';
+import type { StoreLlm } from 'psh-runtime-bindings/types';
 
 export function fallbackModelOptions(regular: StoreLlm[], incognito: StoreLlm[]): StoreLlm[] {
   const models = new Map<string, StoreLlm>();

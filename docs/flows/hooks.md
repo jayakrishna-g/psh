@@ -9,8 +9,8 @@ Two files, the same pair skills use. Both are read, global first, so a project
 adds to what a machine already does rather than restating it.
 
 ```
-~/.cairnly/hooks.json             # every workspace
-<workspace>/.cairnly/hooks.json   # this project
+~/.psh/hooks.json             # every workspace
+<workspace>/.psh/hooks.json   # this project
 ```
 
 ## Shape
@@ -26,7 +26,7 @@ sends the same snake_case payload, and returns the same camelCase
     "PreToolUse": [
       {
         "matcher": "execute",
-        "hooks": [{"command": "./.cairnly/guard.sh", "timeout": 10}]
+        "hooks": [{"command": "./.psh/guard.sh", "timeout": 10}]
       }
     ],
     "UserPromptSubmit": [
@@ -44,7 +44,7 @@ sends the same snake_case payload, and returns the same camelCase
 | `Bash`, `Edit\|Write`, `Edit,Write` | Exact name, or a list |
 | `^Notebook`, `mcp__memory__.*` | Regular expression, **unanchored** |
 
-Cairnly's own tool names are the ones to match on: `execute` and
+psh's own tool names are the ones to match on: `execute` and
 `run_in_background` for shell commands, `write`, `edit`, `read`, `ls`, `glob`,
 `grep`. A matcher written for the file tools' old names (`write_file`,
 `edit_file`, `hashline_edit`, `read_file`) still matches them, but the
@@ -71,7 +71,7 @@ to inspect.
 ## What a hook is told
 
 A JSON object on stdin, snake_case. Always `hook_event_name`, `session_id`,
-`cwd`, `permission_mode` (Cairnly's harness mode — `edit`, `plan`,
+`cwd`, `permission_mode` (psh's harness mode — `edit`, `plan`,
 `dangerous-edit`) and `model`, plus
 `prompt` for `UserPromptSubmit`; `tool_name`, `tool_input` and `tool_use_id`
 for the tool events; `tool_result` as well for `PostToolUse` (also sent as
@@ -136,7 +136,7 @@ changing a tool hook applies to the next chat, not the one already open.
 ## The edges worth knowing
 
 - **Hooks run in a scrubbed environment.** `PATH`, `HOME` and your own
-  variables are there; Cairnly's `CAIRNLY_*` identity and storage variables are not.
+  variables are there; psh's `PSH_*` identity and storage variables are not.
   This is the same environment agent shells get.
 - **Hooks for one event run together**, not one after another. A deny beats an
   allow however they finished, every `additionalContext` is kept, and for
@@ -150,5 +150,5 @@ changing a tool hook applies to the next chat, not the one already open.
 - **A broken config is skipped, not fatal.** An unknown event name, a hook with
   no command, a stray comma — each is logged and ignored, and the rest of the
   file still loads.
-- Hooks are commands you wrote, running with your privileges. Cairnly does not
+- Hooks are commands you wrote, running with your privileges. psh does not
   sandbox them.

@@ -112,9 +112,9 @@ export function controlPathDir(): string {
       : createHash('sha256').update(homedir()).digest('hex').slice(0, 8);
     // OpenSSH appends a temporary suffix while creating a master socket.
     // Keep the base path short enough for macOS's 104-byte sun_path limit.
-    return join('/tmp', `cairnly-ssh-${userKey}`);
+    return join('/tmp', `psh-ssh-${userKey}`);
   }
-  return join(homedir(), '.cairnly', 'ssh-cm');
+  return join(homedir(), '.psh', 'ssh-cm');
 }
 
 /**

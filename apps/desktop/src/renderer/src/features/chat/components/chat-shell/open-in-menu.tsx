@@ -52,7 +52,7 @@ const EDITOR_ENTRIES: EditorEntry[] = [
 const ENTRIES: EditorEntry[] = [FOLDER_ENTRY, ...EDITOR_ENTRIES];
 const VALID_ENTRY_IDS = new Set<string>(ENTRIES.map((entry) => entry.id));
 
-const DEFAULT_STORAGE_KEY = 'cairnly-desktop-open-in-default';
+const DEFAULT_STORAGE_KEY = 'psh-desktop-open-in-default';
 const DEFAULT_FALLBACK: EntryId = 'vscode';
 
 function loadDefault(): EntryId {
@@ -202,10 +202,10 @@ export function OpenInMenu({ path, ssh, variant = 'split' }: OpenInMenuProps) {
   // the other editors behind the chevron past its divider.
   if (variant === 'row') {
     return (
-      <div className="cairnly-detail-split flex h-8 min-w-0 items-center rounded-lg transition-colors" data-open-in-row>
+      <div className="psh-detail-split flex h-8 min-w-0 items-center rounded-lg transition-colors" data-open-in-row>
         <button
           type="button"
-          className="cairnly-detail-row flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-s-lg px-2.5 text-left outline-hidden"
+          className="psh-detail-row flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-s-lg px-2.5 text-left outline-hidden"
           onClick={() => void handleOpen(defaultEntry)}
         >
           <DefaultIcon aria-hidden className={cn(DETAIL_ROW_ICON_CLASS, 'text-muted-foreground')} />
@@ -216,7 +216,7 @@ export function OpenInMenu({ path, ssh, variant = 'split' }: OpenInMenuProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="cairnly-detail-row h-8 w-8 shrink-0 rounded-e-lg rounded-s-none text-muted-foreground hover:text-muted-foreground [&_svg]:size-4"
+            className="psh-detail-row h-8 w-8 shrink-0 rounded-e-lg rounded-s-none text-muted-foreground hover:text-muted-foreground [&_svg]:size-4"
             title={t('open_in_ellipsis')}
             aria-label={t('open_in_ellipsis')}
           >

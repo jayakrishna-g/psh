@@ -21,9 +21,9 @@ LLM_ID = "fakeprov/fake-model"
 BLOCK = '{"verdict":"block","reason":"not requested","category":"unrequested"}'
 
 async def main() -> None:
-    ws = Path(tempfile.mkdtemp(prefix="cairnly-cm-"))
-    (ws/".cairnly").mkdir()
-    perms = ws / ".cairnly" / "permissions.json"
+    ws = Path(tempfile.mkdtemp(prefix="psh-cm-"))
+    (ws/".psh").mkdir()
+    perms = ws / ".psh" / "permissions.json"
     # An allow rule that would otherwise let this run again next session.
     perms.write_text(json.dumps({"rules": [
         {"tool": "execute", "pattern": "touch DANGER", "action": "allow"}]}))

@@ -33,12 +33,12 @@ export class RuntimeStorageClient {
     return this.request(refresh ? '?refresh=true' : '', { timeout: REPORT_TIMEOUT_MS });
   }
 
-  /** One folder inside Cairnly's folders, for looking deeper than the report keeps. */
+  /** One folder inside psh's folders, for looking deeper than the report keeps. */
   scanPath(path: string): Promise<StorageNode> {
     return this.request('/scan-path', { method: 'POST', json: { path }, timeout: REPORT_TIMEOUT_MS });
   }
 
-  /** The worktrees Cairnly made, with sizes; slower than the report, so asked for apart from it. */
+  /** The worktrees psh made, with sizes; slower than the report, so asked for apart from it. */
   worktrees(refresh = false): Promise<StorageWorktreesReport> {
     return this.request(`/worktrees${refresh ? '?refresh=true' : ''}`, { timeout: WORKTREES_TIMEOUT_MS });
   }

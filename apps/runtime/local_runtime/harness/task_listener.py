@@ -42,7 +42,7 @@ def _task_tokens(handle: Any) -> int | None:
 
 
 def _pending_subagent_elicitation(handle: Any) -> dict | None:
-    from cairnly_sdk.mcp.elicitation import find_handler
+    from psh_sdk.mcp.elicitation import find_handler
 
     pending = getattr(handle, "pending_elicitation", None)
     if isinstance(pending, dict) and find_handler(str(pending.get("elicitation_id"))) is not None:

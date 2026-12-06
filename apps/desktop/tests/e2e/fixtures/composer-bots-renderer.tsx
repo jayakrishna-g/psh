@@ -67,7 +67,7 @@ function App() {
           <ComposerEditor
             key={version}
             ref={ref}
-            placeholder="Message Cairnly"
+            placeholder="Message psh"
             bots={available ? bots : []}
             initialText={initial}
             skills={[]}

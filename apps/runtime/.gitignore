@@ -3,8 +3,8 @@ __pycache__/
 *.pyc
 *.egg-info/
 
-# Runtime state written by the example scripts (.cairnly-data next to them).
-examples/**/.cairnly-data/
+# Runtime state written by the example scripts (.psh-data next to them).
+examples/**/.psh-data/
 
 # PyInstaller
 build/

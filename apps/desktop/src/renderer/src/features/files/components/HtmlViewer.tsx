@@ -9,7 +9,7 @@ const WORKSPACE_HTML_SANDBOX = 'allow-downloads allow-forms allow-modals allow-p
 /**
  * Render a workspace HTML document inside the Files pane. The iframe is
  * sandboxed from the desktop renderer while still allowing normal page
- * behavior and same-workspace relative assets through cairnly-file://.
+ * behavior and same-workspace relative assets through psh-file://.
  */
 export function HtmlViewer({ fileUrl, path, sandbox = WORKSPACE_HTML_SANDBOX }: HtmlViewerProps) {
   return (

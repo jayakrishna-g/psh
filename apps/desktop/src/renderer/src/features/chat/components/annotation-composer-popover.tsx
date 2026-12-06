@@ -15,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ArrowUp, LoaderCircle, Pencil, X } from 'lucide-react';
-import type { AnnotationTarget, MessageAnnotationTarget } from 'cairnly-runtime-bindings/scratchpad';
+import type { AnnotationTarget, MessageAnnotationTarget } from 'psh-runtime-bindings/scratchpad';
 import {
   addAnnotationToComposer,
   editAnnotationInComposer,

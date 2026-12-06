@@ -1,6 +1,6 @@
 # Goal mode
 
-A goal is a completion condition the user sets once. Cairnly keeps taking turns
+A goal is a completion condition the user sets once. psh keeps taking turns
 toward it without being prompted each time, and stops when a second model
 confirms the condition holds, judges it unreachable, or a bound is hit.
 
@@ -25,25 +25,25 @@ control flow. This is why it is shaped the way it is.
 ## What this takes from where
 
 Three published implementations and one parallel one inside this repo. Each
-contributed something different, and the places where Cairnly deliberately differs
+contributed something different, and the places where psh deliberately differs
 are as load-bearing as the places it agrees.
 
-| | Theirs | Cairnly | Why |
+| | Theirs | psh | Why |
 | --- | --- | --- | --- |
 | Evaluation contract | met / not yet / impossible, each with a reason, after every turn (Claude Code) | same | It is the right contract. The reason doubles as the next turn's instruction. |
 | The judge's model | the configured small fast model, Haiku by default, overridable with `ANTHROPIC_DEFAULT_HAIKU_MODEL` (Claude Code) | the chat's own model | The chat's model carries the chat's privacy mode, so an incognito goal stays in the incognito catalog. A fixed cheap judge would need its own catalog entry and its own incognito story. The cost is real and is the strongest argument for changing this later. |
-| The seam | a session-scoped Stop hook (Claude Code) | the turn boundary in the session layer | Cairnly's hooks are `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `SessionEnd`; there is no `Stop`. Adding one just to carry goal mode would put a user-extensible shell-out on the path of a loop that has to be reliable. A `Stop` hook can come later for people who want their own evaluator. |
+| The seam | a session-scoped Stop hook (Claude Code) | the turn boundary in the session layer | psh's hooks are `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `SessionEnd`; there is no `Stop`. Adding one just to carry goal mode would put a user-extensible shell-out on the path of a loop that has to be reliable. A `Stop` hook can come later for people who want their own evaluator. |
 | Where the objective lives | a structured record against the thread, not a chat message that drifts out of context (Codex) | chat metadata, through the store's merge path | Same conclusion. The one thing that must outlive a long run is the definition of when it ends, and compaction must not be able to drop it. |
 | Terminal states | pursuing / paused / achieved / unmet / budget_limited (Codex) | active / paused / blocked / complete | Near enough. Codex gives budget exhaustion its own state; we fold it into `paused`, because nothing has said the goal is unreachable and the affordance a user wants there is resume-with-more-budget, which we have and Codex does not. |
 | Budget exhaustion | a **soft stop**: the turn finishes and the agent writes a progress report (Codex) | adopted — the cap spends its last turn on a handover | A run that goes quiet at the cap leaves half-finished work with no account of it, and the next person has to rediscover the state from the diff. |
 | The cost bound | **tokens**, with live budget metrics in context (Codex) | rounds (24) **and an optional token budget** | A round count alone is a poor proxy — rounds vary wildly in cost. Both bounds now apply: rounds are the default so a goal set with no thought still terminates, and `max_tokens` is the bound a user who cares about spend can set. Spend is measured against the chat's cumulative usage at the moment the goal was set, so the budget means "this goal", not "this chat". |
-| Changing the goal | an `update_goal` tool the model can call (Codex) | **no tool; direct user action only** -- the strip's edit dialog changes the condition, turn limit and token budget in place | An agent that can set its own completion condition can authorize its own indefinite work. This is the one place Cairnly refuses to follow a published design. |
+| Changing the goal | an `update_goal` tool the model can call (Codex) | **no tool; direct user action only** -- the strip's edit dialog changes the condition, turn limit and token budget in place | An agent that can set its own completion condition can authorize its own indefinite work. This is the one place psh refuses to follow a published design. |
 | How a round reaches the model | the continuation as the next user turn (Claude Code) | **runtime context**: a `<runtime_context kind="goal">` envelope on a model-only runtime event | A round is the Runtime talking, not the user. As runtime context it stays in the model's history, auto review does not mistake it for the user's authorization, and the transcript shows a status line instead of a message nobody typed -- the same channel task wakeups and steered messages already use. |
 | Stop | interrupting pauses the goal (Claude Code) | adopted -- Stop pauses an armed goal, including between turns | Stop is the user's answer to "keep going?". A stopped turn is not judged: it is not evidence of anything. |
 | Work in flight | skip the evaluation while a subagent or a background shell is running (Claude Code) | adopted — the round is deferred and the loop returns | A detached `make test` holds the result the condition is usually about. Judging before it lands reads a transcript missing the evidence the goal names, and that `not_yet` reason becomes the next turn's instruction: the run talks itself in a circle around work already in flight. |
 | The command surface | `/goal [condition|clear]`, with `clear`, `stop`, `off`, `reset`, `none`, `cancel` as aliases, and a bare `/goal` for status (Claude Code) | the same six aliases, the same three forms, plus leading `--rounds N` / `--tokens N` | Taken from the published syntax rather than guessed, so a user who read Claude Code's docs finds the same command here. Pause and resume are additive: they are buttons on the indicator and routes on the API, not subcommands, because Claude Code has none. The flags are additive too: they set a goal's own round cap and token budget, or, with no condition, edit the current goal's. |
 | Repetition | count consecutive identical tool calls, nudge at 3/5/8, never block (DeepSeek) | **not adopted** | Tried as a hard stop and removed; see *Progress, and what is not counted as stalling* below. |
-| Per-round history | each round starts a fresh agent with zero history (DeepSeek) | the conversation continues | Cairnly's compaction already bounds a long run's context, and a fresh agent each round would discard the working state the next round needs. The restart loop is the right answer for a harness whose rounds are independent; goal rounds are not. |
+| Per-round history | each round starts a fresh agent with zero history (DeepSeek) | the conversation continues | psh's compaction already bounds a long run's context, and a fresh agent each round would discard the working state the next round needs. The restart loop is the right answer for a harness whose rounds are independent; goal rounds are not. |
 
 ### What came from the parallel implementation
 
@@ -68,10 +68,10 @@ All four are in:
 
 Two parts were not taken. Its goal writes are read-modify-write on the
 assumption that only one writer exists, which holds until a second window is
-open; Cairnly keeps compare-and-set on `{id, revision}` so a stale write is
+open; psh keeps compare-and-set on `{id, revision}` so a stale write is
 refused rather than applied. And it persists whether the loop is running,
 which would mean a restart could resume unattended work with nobody watching;
-Cairnly keeps *armed* in memory, and brings an interrupted run back only when a
+psh keeps *armed* in memory, and brings an interrupted run back only when a
 client opens the chat -- see **Resuming on attach** below, which is a reader
 being present rather than a flag on disk.
 
@@ -348,7 +348,7 @@ Verified against these while writing this MR, rather than from memory:
   [issue #34215](https://github.com/openai/codex/issues/34215)
   (no way to raise a budget and resume).
 * DeepSeek: [repeat-tool-reminder plugin](https://dsh.pub/en/plugins/repeat-tool-reminder/)
-  (key sorting, the 3/5/8 thresholds, advisory only -- the repeat check Cairnly
+  (key sorting, the 3/5/8 thresholds, advisory only -- the repeat check psh
   tried and removed) and
   [discussion #6370](https://github.com/deepseek-ai/deepseek-harness/discussions/6370)
   (reminders detect loops but do not reliably break them).

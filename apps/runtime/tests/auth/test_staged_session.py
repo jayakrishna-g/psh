@@ -14,9 +14,9 @@ from tests.supabase_fake import SUPABASE_ANON_KEY, SUPABASE_URL
 
 @pytest.mark.parametrize("previous_token", [None, "expired-session"], ids=["new-scope", "existing-scope"])
 def test_offline_staging_authenticates_next_runtime(tmp_path, monkeypatch, fake_supabase, previous_token):
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
-    monkeypatch.setenv("CAIRNLY_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_LOG_DIR", str(tmp_path / "logs"))
     monkeypatch.setenv("DEV_MODE", "true")
     for name in ("API_GATEWAY", "REGISTRY", "INTERNET_PROBE"):
         monkeypatch.setenv(f"RUNTIME_{name}_URL", "http://127.0.0.1:1")

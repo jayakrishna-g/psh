@@ -1016,7 +1016,7 @@ async def test_python_grep_searches_a_workspace_under_a_hidden_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(local_files, "ripgrep_path", lambda: None)
-    workspace = tmp_path / ".cairnly" / "handoff-projects" / "app"
+    workspace = tmp_path / ".psh" / "handoff-projects" / "app"
     (workspace / ".git").mkdir(parents=True)
     (workspace / "main.py").write_bytes(b"TODO ship\n")
     (workspace / ".git" / "HEAD").write_bytes(b"TODO not this\n")
@@ -1115,7 +1115,7 @@ def test_grep_takes_the_same_regex_syntax_on_both_engines(
 
 
 # ── ripgrep resolution ───────────────────────────────────────────────────
-# The cairnly-ripgrep wheel installs ``rg`` (``rg.exe`` on Windows) next to the
+# The psh-ripgrep wheel installs ``rg`` (``rg.exe`` on Windows) next to the
 # interpreter, which is often not on PATH: a runtime started as
 # ``.venv/bin/python``, a packaged build, an SSH host. Without it grep falls
 # back to the Python walk, which takes tens of seconds on a real checkout.
@@ -1217,10 +1217,10 @@ def test_ripgrep_path_is_resolved_once(
 
 
 def test_the_runtime_environment_ships_ripgrep() -> None:
-    """The cairnly-ripgrep wheel is installed with the runtime, next to its interpreter."""
+    """The psh-ripgrep wheel is installed with the runtime, next to its interpreter."""
     bundled = bundled_bin.bundled_script(bundled_bin.script_names("rg", os.name))
 
-    assert bundled is not None, "cairnly-ripgrep is not installed; run `uv sync`"
+    assert bundled is not None, "psh-ripgrep is not installed; run `uv sync`"
     version = subprocess.run([str(bundled), "--version"], capture_output=True, check=True)
     assert version.stdout.startswith(b"ripgrep ")
 

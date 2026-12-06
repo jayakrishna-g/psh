@@ -19,9 +19,9 @@ async def source_workspace(repo, tmp_session_factory):
 async def test_worktree_creation_always_imports_project_settings(source_workspace, tmp_path):
     store, source = source_workspace
     data_root = tmp_path / "data"
-    merge_project_settings(data_root, source.id, {"label": "cairnly", "appearance": APPEARANCE})
+    merge_project_settings(data_root, source.id, {"label": "psh", "appearance": APPEARANCE})
     service = WorktreeLifecycle(store, home=tmp_path / "home", data_root=data_root)
-    result = await service.create(source.id, {"workspaceName": "cairnly-grizzly", "branchName": "cairnly-grizzly"})
+    result = await service.create(source.id, {"workspaceName": "psh-grizzly", "branchName": "psh-grizzly"})
     assert not result["warnings"]
     assert read_project_settings(data_root, result["workspaceId"]) == {
         "appearance": APPEARANCE,
@@ -38,6 +38,6 @@ async def test_a_failed_import_only_warns(source_workspace, tmp_path, monkeypatc
 
     monkeypatch.setattr(lifecycle_module, "import_project_settings", fail)
     service = WorktreeLifecycle(store, home=tmp_path / "home", data_root=tmp_path / "data")
-    result = await service.create(source.id, {"workspaceName": "cairnly-otter", "branchName": "cairnly-otter"})
+    result = await service.create(source.id, {"workspaceName": "psh-otter", "branchName": "psh-otter"})
     assert await store.get(result["workspaceId"])
     assert any("Project settings were not copied" in warning for warning in result["warnings"])

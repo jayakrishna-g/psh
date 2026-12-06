@@ -9,11 +9,11 @@ from local_runtime.harness.capabilities.web.provider import (
     WebCapabilityContext,
     build_web_capabilities,
 )
-from local_runtime.plugins.api import PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import PluginContext, PshPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class WebPlugin(CairnlyPlugin):
+class WebPlugin(PshPlugin):
     name = "web"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

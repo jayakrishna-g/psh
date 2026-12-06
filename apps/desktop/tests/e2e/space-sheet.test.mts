@@ -14,7 +14,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('retained chat sheets handle Escape only in their visible focused pane', { timeout: 30_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-sheet-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-space-sheet-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');

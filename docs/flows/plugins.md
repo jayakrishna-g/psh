@@ -8,7 +8,7 @@ plan, inline_html, transcript and personalization.
 
 ## Built-in plugins
 
-They are listed in `plugins/builtin.py` and use the same `CairnlyPlugin` interface
+They are listed in `plugins/builtin.py` and use the same `PshPlugin` interface
 as a package, so `GET /api/plugins` lists them and `disabled` turns one off.
 
 | Plugin | Code | Adds |
@@ -55,7 +55,7 @@ in the desktop's todo panel.
 ## A pydantic-ai capability
 
 Install the package into the runtime's environment, then name its capability in
-`<data dir>/config.toml` (`~/.cairnly/config.toml`, or `~/.cairnly-dev` in development):
+`<data dir>/config.toml` (`~/.psh/config.toml`, or `~/.psh-dev` in development):
 
 ```toml
 [plugins]
@@ -65,22 +65,22 @@ capabilities = [
 ]
 ```
 
-A serialization name is one of pydantic-ai's own, or one a Cairnly plugin lists in
+A serialization name is one of pydantic-ai's own, or one a psh plugin lists in
 `capability_types`. `options` are passed to the class's `from_spec`. Edits apply
 from a chat's next turn; a file that does not parse keeps the last good config.
 Replacing the code of a module that is already imported takes a restart.
 
-## A Cairnly plugin
+## A psh plugin
 
 A package that needs more (settings, routes, a service, something running)
 declares an entry point:
 
 ```toml
-[project.entry-points."cairnly.plugins"]
-dice = "cairnly_plugin_dice:plugin"
+[project.entry-points."psh.plugins"]
+dice = "psh_plugin_dice:plugin"
 ```
 
-It names an object or class with any of the members of `CairnlyPlugin`
+It names an object or class with any of the members of `PshPlugin`
 (`plugins/api.py`). Installing the package turns it on at the next start.
 
 - `provides` / `requires`: a plugin starts after the plugins that provide what
@@ -102,7 +102,7 @@ when the conversation is compacted.
 
 ## Rules
 
-- **Only the user's config is read.** A project's `.cairnly/config.toml` is ignored:
+- **Only the user's config is read.** A project's `.psh/config.toml` is ignored:
   naming a capability runs code, so opening a repository must not do it.
 - **Plugins run inside the runtime, with its access.** Installing one is the
   trust decision.

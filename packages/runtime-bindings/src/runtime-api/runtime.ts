@@ -154,9 +154,9 @@ export async function fetchRuntimeActivity(
     const response = await fetchImpl(`${url.replace(/\/+$/, '')}/api/runtime/activity`, {
       signal,
       headers: {
-        'X-Cairnly-Client-Name': identity.name,
-        'X-Cairnly-Client-Version': identity.version,
-        'X-Cairnly-Client-Variant': identity.variant,
+        'X-psh-Client-Name': identity.name,
+        'X-psh-Client-Version': identity.version,
+        'X-psh-Client-Variant': identity.variant,
         ...runtimeAuthHeaders(url),
       },
     });

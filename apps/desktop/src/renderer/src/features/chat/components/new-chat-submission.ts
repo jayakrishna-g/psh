@@ -1,4 +1,4 @@
-import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences } from 'psh-runtime-bindings/types';
 import type { ScratchComposerSubmission } from '../scratchpad/composer-scratchpad';
 
 export type NewChatSubmissionPayload = {

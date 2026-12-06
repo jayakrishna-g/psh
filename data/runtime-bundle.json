@@ -9,7 +9,7 @@
       "path": "skills/find-skills",
       "metadata": {
         "display_name": "Find Skills",
-        "description": "Find and install skills approved in the Cairnly Marketplace."
+        "description": "Find and install skills approved in the psh Marketplace."
       }
     },
     {
@@ -19,7 +19,7 @@
       "path": "skills/init",
       "metadata": {
         "display_name": "Initialize Workspace",
-        "description": "Inspect a workspace and create or refresh its .cairnly/Agents.md guidance."
+        "description": "Inspect a workspace and create or refresh its .psh/Agents.md guidance."
       }
     },
     {
@@ -34,12 +34,12 @@
     },
     {
       "kind": "skill",
-      "id": "cairnly-report-issue",
+      "id": "psh-report-issue",
       "version": "2.1.0",
-      "path": "skills/cairnly-report-issue",
+      "path": "skills/psh-report-issue",
       "metadata": {
-        "display_name": "Report Cairnly Issue",
-        "description": "Report a Cairnly problem with conversation context and diagnostics."
+        "display_name": "Report psh Issue",
+        "description": "Report a psh problem with conversation context and diagnostics."
       }
     },
     {

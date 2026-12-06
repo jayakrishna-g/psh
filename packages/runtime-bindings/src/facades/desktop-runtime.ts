@@ -103,7 +103,7 @@ export function createDesktopRuntime(options: DesktopRuntimeOptions = {}): Deskt
 
       const clientContext = wsOptions.clientContext ?? {
         host_client: 'desktop',
-        client_name: 'cairnly-desktop',
+        client_name: 'psh-desktop',
         cwd: wsOptions.cwd ?? wsOptions.workspaceRoot,
         workspace_roots: [wsOptions.workspaceRoot],
         platform: process.platform,

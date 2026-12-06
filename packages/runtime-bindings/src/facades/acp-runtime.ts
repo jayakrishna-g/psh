@@ -112,7 +112,7 @@ export async function createAcpRuntime(options: AcpRuntimeOptions = {}): Promise
       const binding = resolveWorkspaceBinding({
         cwd,
         hostClient: 'acp',
-        clientName: sessionOptions?.clientName ?? 'cairnly-acp',
+        clientName: sessionOptions?.clientName ?? 'psh-acp',
       });
 
       const response = await registerWorkspace(runtimeUrl, {

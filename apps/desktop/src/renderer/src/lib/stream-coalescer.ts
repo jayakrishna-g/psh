@@ -1,7 +1,7 @@
 /**
  * Per-chat RAF coalescer for streaming state updates.
  *
- * The `ChatStreamManager` from `cairnly-runtime-bindings/stream-manager` is intentionally
+ * The `ChatStreamManager` from `psh-runtime-bindings/stream-manager` is intentionally
  * synchronous: it fires `onStateChange` once per Socket.IO event (i.e. once
  * per token during a stream). At 20–50 events/sec that translates to 20–50
  * Zustand `set()` calls/sec in the renderer, which dominates main-thread
@@ -52,7 +52,7 @@ import {
 	EMPTY_STREAM_STATE,
 	type ChatStatus,
 	type ChatStreamState,
-} from 'cairnly-runtime-bindings/stream-manager';
+} from 'psh-runtime-bindings/stream-manager';
 
 type FlushedSignature = {
 	status: ChatStatus;

@@ -4,9 +4,9 @@
  *
  * A capture page draws what people see without the viewer around it: a poster,
  * or one slide, on a canvas at its real size, or every slide of a deck on one
- * overview sheet. Each canvas is a `[data-cairnly-canvas]` element carrying its
+ * overview sheet. Each canvas is a `[data-psh-canvas]` element carrying its
  * slide number and its scale on the sheet, and every element carries the line
- * of its JSX (`data-cairnly-src`), so whatever the probe finds points at the code
+ * of its JSX (`data-psh-src`), so whatever the probe finds points at the code
  * to change.
  *
  * The probe is plain JavaScript the host runs in the page after writing it:
@@ -115,10 +115,10 @@ export const CAPTURE_SHEET_WIDTH = 1600;
 /** Styles for module capture pages: real-size canvases, no viewer backdrop. */
 export const CAPTURE_STYLE = `
   html, body { background: #0b0d12; }
-  [data-cairnly-canvas] { position: relative; overflow: hidden; background: #fff; transform-origin: 0 0; }
-  .cairnly-sheet { display: grid; gap: 48px 24px; padding: 56px 24px 24px; width: max-content; }
-  .cairnly-sheet-cell { position: relative; }
-  .cairnly-sheet-label { position: absolute; left: 0; top: -34px; font: 600 22px/1 ui-sans-serif, system-ui, sans-serif; color: #9ca3af; }
+  [data-psh-canvas] { position: relative; overflow: hidden; background: #fff; transform-origin: 0 0; }
+  .psh-sheet { display: grid; gap: 48px 24px; padding: 56px 24px 24px; width: max-content; }
+  .psh-sheet-cell { position: relative; }
+  .psh-sheet-label { position: absolute; left: 0; top: -34px; font: 600 22px/1 ui-sans-serif, system-ui, sans-serif; color: #9ca3af; }
 `;
 
 /**
@@ -129,9 +129,9 @@ export const CAPTURE_STYLE = `
 export const CAPTURE_CANVAS_SCRIPT = `
   function Canvas({ width, height, slide, scale = 1, children }) {
     return h('div', {
-      'data-cairnly-canvas': '',
-      'data-cairnly-slide': slide,
-      'data-cairnly-scale': scale,
+      'data-psh-canvas': '',
+      'data-psh-slide': slide,
+      'data-psh-scale': scale,
       style: { width, height, transform: scale === 1 ? undefined : 'scale(' + scale + ')' },
     }, children);
   }
@@ -139,23 +139,23 @@ export const CAPTURE_CANVAS_SCRIPT = `
     const columns = items.length <= 4 ? 2 : items.length <= 9 ? 3 : 4;
     const cell = Math.floor((${CAPTURE_SHEET_WIDTH} - 48 - (columns - 1) * 24) / columns);
     const scale = cell / width;
-    return h('div', { className: 'cairnly-sheet', style: { gridTemplateColumns: 'repeat(' + columns + ', ' + cell + 'px)' } },
+    return h('div', { className: 'psh-sheet', style: { gridTemplateColumns: 'repeat(' + columns + ', ' + cell + 'px)' } },
       items.map((item, index) => h('div', {
         key: index,
-        className: 'cairnly-sheet-cell',
+        className: 'psh-sheet-cell',
         style: { width: cell, height: Math.round(height * scale) },
       },
-        h('span', { className: 'cairnly-sheet-label', 'data-cairnly-chrome': '' }, String(index + 1)),
+        h('span', { className: 'psh-sheet-label', 'data-psh-chrome': '' }, String(index + 1)),
         h(Canvas, { width, height, slide: index + 1, scale }, item))));
   }
 `;
 
 /**
- * The probe, as a classic script that installs `window.__cairnlyProbe` once. Runs
+ * The probe, as a classic script that installs `window.__pshProbe` once. Runs
  * in the artifact's page, so it is plain ES2020 with no imports.
  */
 export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
-  if (window.__cairnlyProbe) return;
+  if (window.__pshProbe) return;
   let lastChange = performance.now();
   new MutationObserver(() => { lastChange = performance.now(); })
     .observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
@@ -165,7 +165,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
   const MEDIA = new Set(['img', 'canvas', 'video', 'iframe', 'image', 'picture']);
 
   function errorText() {
-    const box = document.getElementById('cairnly-artifact-error');
+    const box = document.getElementById('psh-artifact-error');
     if (!box) return null;
     const title = box.querySelector('strong');
     const heading = title ? title.textContent : '';
@@ -174,7 +174,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
 
   function state() {
     const root = document.getElementById('root');
-    const modulePage = document.documentElement.hasAttribute('data-cairnly-capture');
+    const modulePage = document.documentElement.hasAttribute('data-psh-capture');
     return {
       error: errorText(),
       mounted: modulePage ? Boolean(root && root.childElementCount > 0) : document.readyState === 'complete',
@@ -188,8 +188,8 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
   function size() {
     const page = document.documentElement;
     const body = document.body;
-    const drawn = document.querySelectorAll('.cairnly-sheet, [data-cairnly-canvas], #cairnly-artifact-error');
-    if (document.querySelector('[data-cairnly-canvas]')) {
+    const drawn = document.querySelectorAll('.psh-sheet, [data-psh-canvas], #psh-artifact-error');
+    if (document.querySelector('[data-psh-canvas]')) {
       let right = 0;
       let bottom = 0;
       for (const el of drawn) {
@@ -243,8 +243,8 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
   // ---- describing elements ----
 
   function sourceLine(el) {
-    const stamped = el.closest('[data-cairnly-src]');
-    return stamped ? Number(stamped.getAttribute('data-cairnly-src')) : undefined;
+    const stamped = el.closest('[data-psh-src]');
+    return stamped ? Number(stamped.getAttribute('data-psh-src')) : undefined;
   }
   function tagOf(el) {
     return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '');
@@ -319,7 +319,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
       if (!text) continue;
       const el = node.parentElement;
       if (!el || SKIP.has(el.tagName.toLowerCase())) continue;
-      if (el.closest('[data-cairnly-chrome], #cairnly-artifact-error')) continue;
+      if (el.closest('[data-psh-chrome], #psh-artifact-error')) continue;
       if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -338,8 +338,8 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
 
   function frameOf(canvas) {
     const box = canvas.getBoundingClientRect();
-    const scale = Number(canvas.getAttribute('data-cairnly-scale')) || 1;
-    const slide = canvas.hasAttribute('data-cairnly-slide') ? Number(canvas.getAttribute('data-cairnly-slide')) : undefined;
+    const scale = Number(canvas.getAttribute('data-psh-scale')) || 1;
+    const slide = canvas.hasAttribute('data-psh-slide') ? Number(canvas.getAttribute('data-psh-slide')) : undefined;
     return {
       el: canvas,
       fixed: true,
@@ -449,7 +449,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
       const at = stack.findIndex((e) => e === el || el.contains(e));
       if (at < 0) continue;
       if (!covered) {
-        covered = stack.slice(0, at).find((e) => !e.contains(el) && !e.closest('[data-cairnly-chrome]') && obscures(e)) || null;
+        covered = stack.slice(0, at).find((e) => !e.contains(el) && !e.closest('[data-psh-chrome]') && obscures(e)) || null;
       }
       const back = backgroundAt(stack.slice(at));
       backs.push(back);
@@ -542,7 +542,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
       const r = el.getBoundingClientRect();
       return (r.width / frame.scale) * (r.height / frame.scale) < 0.6 * frameArea;
     };
-    const unrelated = (el, box) => !el.contains(box) && !box.contains(el) && !el.closest('[data-cairnly-chrome]');
+    const unrelated = (el, box) => !el.contains(box) && !box.contains(el) && !el.closest('[data-psh-chrome]');
     const seen = new Set();
     for (const entry of entries) {
       let box = entry.el;
@@ -590,7 +590,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
     const frameArea = frame.width * frame.height;
     const boxes = entries.flatMap((entry) => entry.rects.map(frame.local));
     for (const el of frame.el.querySelectorAll('svg, img, canvas, video, [style], [class]')) {
-      if (el.closest('[data-cairnly-chrome]')) continue;
+      if (el.closest('[data-psh-chrome]')) continue;
       const r = el.getBoundingClientRect();
       const box = frame.local(r);
       if (box.w < 2 || box.h < 2 || box.w * box.h > 0.6 * frameArea) continue;
@@ -633,7 +633,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
   function isBlank(frame, entries) {
     if (entries.length) return false;
     for (const el of frame.el.querySelectorAll('*')) {
-      if (el.closest('[data-cairnly-chrome]')) continue;
+      if (el.closest('[data-psh-chrome]')) continue;
       const r = el.getBoundingClientRect();
       if (r.width > 1 && r.height > 1 && paintOf(el) !== null) return false;
       if (r.width > 1 && r.height > 1 && el.tagName.toLowerCase() === 'svg') return false;
@@ -691,7 +691,7 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
     hitAll.textContent = '*, *::before, *::after { pointer-events: auto !important; }';
     document.head.appendChild(hitAll);
     try {
-      const canvases = [...document.querySelectorAll('[data-cairnly-canvas]')];
+      const canvases = [...document.querySelectorAll('[data-psh-canvas]')];
       const frames = canvases.length ? canvases.map(frameOf) : [pageFrame()];
       const issues = [];
       const outline = [];
@@ -725,5 +725,5 @@ export const ARTIFACT_PROBE_SCRIPT = String.raw`(() => {
     }
   }
 
-  window.__cairnlyProbe = { state, size, inspect };
+  window.__pshProbe = { state, size, inspect };
 })();`;

@@ -1,4 +1,4 @@
-import { runtimeResponse } from "cairnly-runtime-bindings/api";
+import { runtimeResponse } from "psh-runtime-bindings/api";
 import {
   consumeBotCompletionEvents,
   type BotCompletionSnapshot,

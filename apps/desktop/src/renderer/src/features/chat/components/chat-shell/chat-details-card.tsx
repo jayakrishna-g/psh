@@ -1,12 +1,12 @@
 import { GitBranch, ArrowDownIcon, ArrowRightLeftIcon, ArrowUpIcon, CalendarClockIcon, ChevronRightIcon, EyeIcon, FileDiffIcon, FileTextIcon, GlobeIcon, LaptopIcon, LinkIcon, ServerIcon, SquareTerminalIcon } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 import type { WorkspaceAppearance } from '@shared/workspace-appearance';
 import { WorkspaceIcon } from '@/features/workspace/components/WorkspaceIcon';
 import { useGitResource } from '@/features/git/hooks/use-git-resource';
 import { useTasks } from '@/features/chat/hooks/use-stream-state';
-import { isActiveTask, type ChatTask } from 'cairnly-runtime-bindings/structured';
+import { isActiveTask, type ChatTask } from 'psh-runtime-bindings/structured';
 import { SubagentAvatar } from '@/features/chat/components/subagent-avatar';
 import { agentSeed, agentState } from '@/features/chat/lib/subagent-view';
 import { useElapsed } from '@/features/chat/hooks/use-elapsed';
@@ -73,7 +73,7 @@ export function ProjectCrumb({
 }
 
 /** A raised glass, top right over the conversation. */
-export const DETAILS_CARD_CLASS = 'cairnly-details-glass absolute right-3 top-3 z-20 flex max-h-[calc(100%-1.5rem)] w-70 flex-col overflow-y-auto rounded-3xl px-2 pb-2.5 pt-2';
+export const DETAILS_CARD_CLASS = 'psh-details-glass absolute right-3 top-3 z-20 flex max-h-[calc(100%-1.5rem)] w-70 flex-col overflow-y-auto rounded-3xl px-2 pb-2.5 pt-2';
 
 type ChatDetailsCardProps = {
   workspaceId: string;
@@ -537,7 +537,7 @@ function SourceRows({
         <button
           type="button"
           onClick={() => setShowAll((value) => !value)}
-          className="cairnly-detail-row flex h-8 w-full items-center rounded-lg pl-9 pr-2.5 text-left text-muted-foreground outline-hidden"
+          className="psh-detail-row flex h-8 w-full items-center rounded-lg pl-9 pr-2.5 text-left text-muted-foreground outline-hidden"
           data-chat-details-sources-toggle
         >
           {showAll ? t('chat_details_show_less') : t('chat_details_view_all')}

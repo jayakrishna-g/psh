@@ -20,8 +20,8 @@ import {
   resumeChatGoal,
   updateChatGoal,
   type GoalUpdate,
-} from 'cairnly-runtime-bindings/api';
-import type { GoalStatus } from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/api';
+import type { GoalStatus } from 'psh-runtime-bindings/types';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 
 /** Slow on purpose: the turn-end refresh is what carries a running goal. */

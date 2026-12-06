@@ -112,7 +112,7 @@ def test_bundled_general_matches_marketplace_metadata_and_root_payload() -> None
 
 
 @pytest.mark.asyncio
-async def test_apply_workspace_template_downloads_location_and_writes_cairnly_files(tmp_path) -> None:
+async def test_apply_workspace_template_downloads_location_and_writes_psh_files(tmp_path) -> None:
     template_root = tmp_path / "template"
     template_root.mkdir()
     (template_root / "Agents.md").write_text("Presentation Workspace", encoding="utf-8")
@@ -124,9 +124,9 @@ async def test_apply_workspace_template_downloads_location_and_writes_cairnly_fi
 
     workspace_root = tmp_path / "workspace"
     workspace_root.mkdir()
-    cairnly_dir = workspace_root / ".cairnly"
-    cairnly_dir.mkdir()
-    (cairnly_dir / "Agents.md").write_text("custom instructions", encoding="utf-8")
+    psh_dir = workspace_root / ".psh"
+    psh_dir.mkdir()
+    (psh_dir / "Agents.md").write_text("custom instructions", encoding="utf-8")
 
     gateway = _Gateway(
         {
@@ -151,13 +151,13 @@ async def test_apply_workspace_template_downloads_location_and_writes_cairnly_fi
     )
 
     assert result.ok is True
-    assert str(cairnly_dir / "mcp.json") in result.files
-    wordmark_path = cairnly_dir / "skills" / "brand-pptx" / "assets" / "brand-wordmark-black.png"
+    assert str(psh_dir / "mcp.json") in result.files
+    wordmark_path = psh_dir / "skills" / "brand-pptx" / "assets" / "brand-wordmark-black.png"
     assert str(wordmark_path) in result.files
-    assert (cairnly_dir / "Agents.md").read_text(encoding="utf-8") == "custom instructions"
-    assert (cairnly_dir / "mcp.json").read_text(encoding="utf-8") == '{"mcpServers": {}}'
+    assert (psh_dir / "Agents.md").read_text(encoding="utf-8") == "custom instructions"
+    assert (psh_dir / "mcp.json").read_text(encoding="utf-8") == '{"mcpServers": {}}'
     assert wordmark_path.read_bytes() == b"wordmark"
-    assert not (cairnly_dir / ".DS_Store").exists()
+    assert not (psh_dir / ".DS_Store").exists()
     assert gateway.calls == [
         {
             "method": "GET",
@@ -211,7 +211,7 @@ def test_admin_published_template_category_is_cached_listed_and_applied(tmp_path
     ]
     assert listed.json()["items"][1]["display_name"] == "Data Analysis"
     assert applied.status_code == 200
-    assert (workspace_root / ".cairnly" / "Agents.md").read_text(encoding="utf-8") == (
+    assert (workspace_root / ".psh" / "Agents.md").read_text(encoding="utf-8") == (
         "Analyze the dataset"
     )
     assert [call["path"] for call in gateway.calls] == [
@@ -276,22 +276,22 @@ def test_marketplace_template_metadata_constructs_workspace_from_root_payloads(
         },
     ]
 
-    cairnly_dir = workspace_root / ".cairnly"
+    psh_dir = workspace_root / ".psh"
     expected_relative_files = {
         path.relative_to(source_root).as_posix()
         for path in source_root.rglob("*")
         if path.is_file() and path.name != ".DS_Store"
     }
     actual_relative_files = {
-        Path(path).relative_to(cairnly_dir).as_posix()
+        Path(path).relative_to(psh_dir).as_posix()
         for path in result["files"]
     }
     assert actual_relative_files == expected_relative_files
-    assert all((cairnly_dir / relative).is_file() for relative in expected_relative_files)
+    assert all((psh_dir / relative).is_file() for relative in expected_relative_files)
 
-    assert (cairnly_dir / "Agents.md").read_text(encoding="utf-8").strip()
-    assert isinstance(json.loads((cairnly_dir / "mcp.json").read_text(encoding="utf-8")), dict)
-    skills_manifest = json.loads((cairnly_dir / "skills.json").read_text(encoding="utf-8"))
+    assert (psh_dir / "Agents.md").read_text(encoding="utf-8").strip()
+    assert isinstance(json.loads((psh_dir / "mcp.json").read_text(encoding="utf-8")), dict)
+    skills_manifest = json.loads((psh_dir / "skills.json").read_text(encoding="utf-8"))
     assert isinstance(skills_manifest["skills"], list)
 
 
@@ -347,28 +347,28 @@ def test_apply_real_presentation_template_clones_expected_files_and_skills_via_h
         },
     ]
 
-    cairnly_dir = workspace_root / ".cairnly"
+    psh_dir = workspace_root / ".psh"
     expected_relative_files = {
         path.relative_to(source_root).as_posix()
         for path in source_root.rglob("*")
         if path.is_file() and path.name != ".DS_Store"
     }
     actual_relative_files = {
-        Path(path).relative_to(cairnly_dir).as_posix()
+        Path(path).relative_to(psh_dir).as_posix()
         for path in result["files"]
     }
     assert actual_relative_files == expected_relative_files
 
-    assert (cairnly_dir / "Agents.md").read_text(encoding="utf-8").startswith(
+    assert (psh_dir / "Agents.md").read_text(encoding="utf-8").startswith(
         "# Presentation Workspace"
     )
-    assert json.loads((cairnly_dir / "mcp.json").read_text(encoding="utf-8")) == {"mcpServers": {}}
-    skills_manifest = json.loads((cairnly_dir / "skills.json").read_text(encoding="utf-8"))
+    assert json.loads((psh_dir / "mcp.json").read_text(encoding="utf-8")) == {"mcpServers": {}}
+    skills_manifest = json.loads((psh_dir / "skills.json").read_text(encoding="utf-8"))
     assert [skill["skillId"] for skill in skills_manifest["skills"]] == ["pptx", "pdf"]
 
     # Every template file arrives unchanged, binary assets included.
     for relative in expected_relative_files:
-        assert (cairnly_dir / relative).read_bytes() == (source_root / relative).read_bytes(), relative
+        assert (psh_dir / relative).read_bytes() == (source_root / relative).read_bytes(), relative
 
 
 def test_cached_template_list_warms_payload_and_apply_reuses_it_offline(tmp_path) -> None:
@@ -412,7 +412,7 @@ def test_cached_template_list_warms_payload_and_apply_reuses_it_offline(tmp_path
         )
 
     assert applied.status_code == 200
-    assert (workspace_root / ".cairnly" / "Agents.md").read_text(encoding="utf-8") == (
+    assert (workspace_root / ".psh" / "Agents.md").read_text(encoding="utf-8") == (
         "Cached instructions"
     )
     assert gateway.calls == [
@@ -531,18 +531,18 @@ def test_bundled_general_constructs_workspace_when_marketplace_is_offline(tmp_pa
         )
 
     assert response.status_code == 200
-    cairnly_dir = workspace_root / ".cairnly"
+    psh_dir = workspace_root / ".psh"
     source_root = _repo_root() / "data" / "workspace-templates" / "General"
     assert {
-        Path(path).relative_to(cairnly_dir).as_posix()
+        Path(path).relative_to(psh_dir).as_posix()
         for path in response.json()["files"]
     } == {
         path.relative_to(source_root).as_posix()
         for path in source_root.rglob("*")
         if path.is_file() and path.name != ".DS_Store"
     }
-    assert (cairnly_dir / "Agents.md").read_bytes() == (source_root / "Agents.md").read_bytes()
-    assert json.loads((cairnly_dir / "skills.json").read_text(encoding="utf-8")) == {
+    assert (psh_dir / "Agents.md").read_bytes() == (source_root / "Agents.md").read_bytes()
+    assert json.loads((psh_dir / "skills.json").read_text(encoding="utf-8")) == {
         "skills": []
     }
 
@@ -641,7 +641,7 @@ def test_direct_apply_refresh_keeps_complete_catalog_stale(tmp_path) -> None:
         listed = client.get("/api/workspace-templates/exploration")
 
     assert applied.status_code == 200
-    assert (workspace_root / ".cairnly" / "Agents.md").read_text(encoding="utf-8") == (
+    assert (workspace_root / ".psh" / "Agents.md").read_text(encoding="utf-8") == (
         "Version two"
     )
     assert refreshed_catalog is not None
@@ -684,7 +684,7 @@ def test_template_version_refreshes_cached_payload(tmp_path) -> None:
     assert refreshed.status_code == 200
     assert refreshed.json()["items"][0]["version"] == "2.0.0"
     assert applied.status_code == 200
-    assert (workspace_root / ".cairnly" / "Agents.md").read_text(encoding="utf-8") == "Version two"
+    assert (workspace_root / ".psh" / "Agents.md").read_text(encoding="utf-8") == "Version two"
     assert [call["path"] for call in gateway.calls] == [
         "/v1/store/workspace-templates/exploration",
         "/v1/store/workspace-templates/exploration",
@@ -727,7 +727,7 @@ def test_failed_version_refresh_keeps_last_complete_snapshot(tmp_path) -> None:
         )
 
     assert applied.status_code == 200
-    assert (workspace_root / ".cairnly" / "Agents.md").read_text(encoding="utf-8") == "Version one"
+    assert (workspace_root / ".psh" / "Agents.md").read_text(encoding="utf-8") == "Version one"
     retained = WorkspaceTemplateCache(data_dir).read_catalog()
     assert retained is not None
     assert retained.items[0].version == "1.0.0"

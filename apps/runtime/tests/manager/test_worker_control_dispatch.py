@@ -16,13 +16,13 @@ from local_runtime.persistence.sql.stream_session_store import (
 )
 from local_runtime.runtime.socket_server import RuntimeSocketIOServer
 from tests.manager import test_manager_service as fixtures
-from cairnly_sdk.client.session import (
+from psh_sdk.client.session import (
     PendingInteraction,
     PendingInteractionKind,
     StreamSessionState,
     StreamStatus,
 )
-from cairnly_sdk.mcp.elicitation import _current_elicitation_emitter
+from psh_sdk.mcp.elicitation import _current_elicitation_emitter
 
 runtime = fixtures.runtime
 USER = "test-user"
@@ -303,7 +303,7 @@ async def test_unbound_controls_fail_before_goal_mutation(world):
 async def test_rejected_start_goal_pauses_only_new_goal_and_disarms_it(world, case):
     prior = await world.runtime.set_goal(world.chat_id, "Previous condition")
     if case == "queue-full":
-        from cairnly_sdk.client.ws_protocol import PromptMessage
+        from psh_sdk.client.ws_protocol import PromptMessage
         for index in range(20):
             await world.server.prompt_queue_store.enqueue(PromptMessage(
                 chat_id=world.chat_id, prompt=f"Queued {index}", enqueue=True,
@@ -378,7 +378,7 @@ async def test_url_elicitation_cannot_be_accepted_as_simulated_oauth(world):
 
 @pytest.mark.parametrize("case", ["no-snapshot", "terminal", "held", "ended"])
 async def test_managed_steering_rechecks_current_running_and_stop_state(world, case):
-    from cairnly_sdk.client.session import InMemoryStreamSessionStore
+    from psh_sdk.client.session import InMemoryStreamSessionStore
     result = await world.controls.send(USER, world.chat_id, "Queued guidance", submission_id=SUBMISSION, delivery="queue")
     queue_id = result["queue_item"]["queue_id"]
     if case == "no-snapshot":

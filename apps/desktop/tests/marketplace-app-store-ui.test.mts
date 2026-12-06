@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { AIF_CATALOG_PUBLISHER } from 'cairnly-runtime-bindings/catalog';
+import { AIF_CATALOG_PUBLISHER } from 'psh-runtime-bindings/catalog';
 import { catalogErrorsForSelection } from '../src/renderer/src/features/marketplace/lib/catalog-status.ts';
 import {
   mergeInstalledSkills,
@@ -148,7 +148,7 @@ test('catalog failures are scoped to the active Store category', () => {
 test('successful installs appear immediately in the installed skill cache', () => {
   const installed = mergeInstalledSkills(
     [{ name: 'Existing', description: 'Existing skill', scope: 'global' }],
-    { name: 'New skill', description: 'Newly installed', scope: 'workspace', source_path: '/repo/.cairnly/skills/new' },
+    { name: 'New skill', description: 'Newly installed', scope: 'workspace', source_path: '/repo/.psh/skills/new' },
   );
 
   assert.deepEqual(installed.map((skill) => skill.name), ['Existing', 'New skill']);

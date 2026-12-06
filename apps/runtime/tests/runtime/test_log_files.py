@@ -135,7 +135,7 @@ def test_the_cli_begins_a_start_once_and_opens_runtime_log_with_a_start_line(
     first_line = (logs / "runtime.log").read_text(encoding="utf-8").splitlines()[0]
     assert " [info     ] Runtime starting " in first_line
     assert "scope=user-1" in first_line and f"launcher_pid={os.getpid()}" in first_line
-    assert LOGS_PREPARED_ENV == "CAIRNLY_RUNTIME_LOGS_PREPARED"
+    assert LOGS_PREPARED_ENV == "PSH_RUNTIME_LOGS_PREPARED"
 
 
 def test_a_start_moves_feature_logs_aside_with_the_runtimes_own(

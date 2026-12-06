@@ -1,4 +1,4 @@
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import type { CatalogMcpServer } from '../hooks/use-catalog';
 
 /** Project display metadata before caching: mcp.json may contain env/header credentials. */

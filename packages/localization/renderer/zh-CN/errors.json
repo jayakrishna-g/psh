@@ -1,5 +1,5 @@
 {
-  "$comment": "Cairnly desktop localization — errors namespace (zh-CN)",
+  "$comment": "psh desktop localization — errors namespace (zh-CN)",
   "generic": "出了点问题，请重试。",
   "chat_not_found": "未找到聊天",
   "workspace_not_found": "未找到项目",

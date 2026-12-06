@@ -1,9 +1,9 @@
 import React, { memo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
-import type { StoreLlm } from 'cairnly-runtime-bindings/types';
-import type { RuntimeEventMetadata } from 'cairnly-runtime-bindings/types';
-import { isScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
+import type { StoreLlm } from 'psh-runtime-bindings/types';
+import type { RuntimeEventMetadata } from 'psh-runtime-bindings/types';
+import { isScratchRefPart } from 'psh-runtime-bindings/scratchpad';
 import { cn } from '@/lib/utils';
 import { Bubble, BubbleContent } from '@/ui/bubble';
 import { useMessageLayout } from '@/features/settings/lib/transcript-preferences';

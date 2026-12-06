@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
-import type { ToolCallItem } from 'cairnly-runtime-bindings/timeline';
+import type { ToolCallItem } from 'psh-runtime-bindings/timeline';
 import { Button } from '@/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { cn } from '@/lib/utils';

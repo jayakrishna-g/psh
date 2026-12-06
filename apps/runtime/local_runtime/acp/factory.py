@@ -60,7 +60,7 @@ async def get_or_build_chat_agent(manager: SessionManager, chat_id: str) -> Chat
                 harness_id=preferences.harness_id,
                 harnesses=manager.harnesses,
             )
-        if preferences.harness_id != "cairnly":
+        if preferences.harness_id != "psh":
             return AcpChatAgent(
                 chat_id=chat_id,
                 services=services,
@@ -78,7 +78,7 @@ def warm_external_chat_soon(manager: SessionManager, chat_id: str) -> None:
 
     Opening a chat means a prompt is probably seconds away; the first turn
     would otherwise wait for the agent to start (a second or two). Like the
-    workspace warm-up for Cairnly chats, it never blocks or fails the caller: the
+    workspace warm-up for psh chats, it never blocks or fails the caller: the
     turn builds under the same lock and reports any error itself.
     """
     if manager.holding_new_turns:
@@ -99,9 +99,9 @@ def warm_external_chat_soon(manager: SessionManager, chat_id: str) -> None:
 
 
 def warm_chat_soon(manager: SessionManager, chat: Any, workspace_id: str) -> None:
-    """Opening a chat: warm a Cairnly chat's workspace MCP, or an external chat's agent."""
+    """Opening a chat: warm a psh chat's workspace MCP, or an external chat's agent."""
     preferences = normalize_composer_preferences(chat.metadata.get("composer_preferences"))
-    if preferences.harness_id == "cairnly":
+    if preferences.harness_id == "psh":
         manager.warm_workspace_soon(workspace_id)
     else:
         warm_external_chat_soon(manager, chat.chat_id)

@@ -1,14 +1,14 @@
-"""Qoder's Agent SDK, fetched on the user's machine and loaded from Cairnly's data folder.
+"""Qoder's Agent SDK, fetched on the user's machine and loaded from psh's data folder.
 
-The SDK is proprietary (the Qoder Product Service Terms), so Cairnly neither ships
+The SDK is proprietary (the Qoder Product Service Terms), so psh neither ships
 it in the runtime nor lists it as a dependency. When the user turns Qoder on,
-Cairnly fetches the pinned source distribution (a few hundred KB; the wheels add
-their own ``qodercli``, which Cairnly does not use), checks its hash, and unpacks
+psh fetches the pinned source distribution (a few hundred KB; the wheels add
+their own ``qodercli``, which psh does not use), checks its hash, and unpacks
 the pure-Python package into ``<data>/acp/agents/qoder-sdk/<version>/``. It
 is imported from there with the runtime's own dependencies: the SDK declares
-``mcp<2``, but only its ``create_sdk_mcp_server`` needs the old API, and Cairnly
+``mcp<2``, but only its ``create_sdk_mcp_server`` needs the old API, and psh
 serves its tools with its own server object instead
-(:class:`~local_runtime.acp.native.qoder.chat.CairnlyToolsServer`).
+(:class:`~local_runtime.acp.native.qoder.chat.PshToolsServer`).
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from urllib.parse import urljoin
 
 import httpx2
 import structlog
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.network.http import make_http_client
 
@@ -131,7 +131,7 @@ async def install(data_dir: Path) -> Path:
 
 
 def load(data_dir: Path) -> ModuleType:
-    """The installed SDK, imported from Cairnly's data folder."""
+    """The installed SDK, imported from psh's data folder."""
     if not installed(data_dir):
         raise QoderSdkUnavailable("Qoder's SDK is not installed yet")
     folder = str(sdk_dir(data_dir))

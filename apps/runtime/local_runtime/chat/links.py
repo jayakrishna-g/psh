@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def chat_url(workspace_id: str, chat_id: str) -> str:
-    return f"cairnly://workspace/{quote(workspace_id, safe='')}/chat/{quote(chat_id, safe='')}"
+    return f"psh://workspace/{quote(workspace_id, safe='')}/chat/{quote(chat_id, safe='')}"
 
 
 async def navigation_reference(manager: SessionManager, chat_id: str) -> ChatNavigationReference:
@@ -28,9 +28,9 @@ async def navigation_reference(manager: SessionManager, chat_id: str) -> ChatNav
         chat = await manager.store.get_chat_by_id(chat_id)
         workspace = await manager.workspace_store.get(workspace_id)
         is_manager = (chat_id == manager.manager_thread.chat_id(user_id)
-                      and workspace.workspace_key == "cairnly-internal:manager"
-                      and chat.metadata.get("cairnly_internal_purpose") == "manager")
-        if (workspace.workspace_key or "").startswith("cairnly-internal:") and not is_manager:
+                      and workspace.workspace_key == "psh-internal:manager"
+                      and chat.metadata.get("psh_internal_purpose") == "manager")
+        if (workspace.workspace_key or "").startswith("psh-internal:") and not is_manager:
             raise KeyError(chat_id)
         from sqlalchemy import select
 

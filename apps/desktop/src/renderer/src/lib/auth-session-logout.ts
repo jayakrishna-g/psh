@@ -1,4 +1,4 @@
-import type { RuntimeError } from 'cairnly-runtime-bindings/api';
+import type { RuntimeError } from 'psh-runtime-bindings/api';
 import type { AppLifecyclePhase, AuthFlowState } from '@/lib/rpc';
 
 const AUTH_FLOW_IN_PROGRESS: ReadonlySet<AuthFlowState['status']> = new Set([
@@ -26,7 +26,7 @@ const SESSION_INVALIDATING_CODES = new Set([
 
 type SessionLogoutContext = {
   authFlow: AuthFlowState;
-  /** Whether a Cairnly Cloud account is connected. Only it can be disconnected. */
+  /** Whether a psh Cloud account is connected. Only it can be disconnected. */
   hasCloudAccount: boolean;
   lifecyclePhase: AppLifecyclePhase;
 };
@@ -38,7 +38,7 @@ export function registerSessionLogoutContext(reader: () => SessionLogoutContext)
   readSessionContext = reader;
 }
 
-/** Call when a Cairnly Cloud account becomes connected. */
+/** Call when a psh Cloud account becomes connected. */
 export function markSessionEstablished(): void {
   sessionEstablishedAt = Date.now();
 }
@@ -68,7 +68,7 @@ function isWithinSessionBootstrapGrace(ms = 8_000): boolean {
 }
 
 /**
- * True when a runtime 401 may mean the Cairnly Cloud session ended. Main then
+ * True when a runtime 401 may mean the psh Cloud session ended. Main then
  * re-checks the cloud account and, if it is gone, disconnects only that.
  * Feature-scoped 401s (MR Hub, login probes) never trigger the check.
  */

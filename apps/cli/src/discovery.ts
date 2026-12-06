@@ -1,1 +1,1 @@
-export * from 'cairnly-runtime-bindings/discovery';
+export * from 'psh-runtime-bindings/discovery';

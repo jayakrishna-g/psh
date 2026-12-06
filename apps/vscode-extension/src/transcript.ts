@@ -8,10 +8,10 @@ import {
   type ChatRecord,
   type ChatSummary,
   type UiLine,
-} from 'cairnly-runtime-bindings';
+} from 'psh-runtime-bindings';
 
-import { labelForRuntimeMode } from 'cairnly-runtime-bindings/composer-modes';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import { labelForRuntimeMode } from 'psh-runtime-bindings/composer-modes';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 import { restoreFromRecords } from './messageBuilder.js';
 
 export {
@@ -24,13 +24,13 @@ export {
 
 function coerceChatMessageRecord(
   raw: Record<string, unknown>,
-): import('cairnly-runtime-bindings').ChatMessageRecord | null {
+): import('psh-runtime-bindings').ChatMessageRecord | null {
   if (typeof raw.message_id === 'string' && typeof raw.role === 'string') {
-    return raw as import('cairnly-runtime-bindings').ChatMessageRecord;
+    return raw as import('psh-runtime-bindings').ChatMessageRecord;
   }
   const data = raw.data && typeof raw.data === 'object' ? (raw.data as Record<string, unknown>) : null;
   if (data && typeof data.message_id === 'string' && typeof data.role === 'string') {
-    return data as import('cairnly-runtime-bindings').ChatMessageRecord;
+    return data as import('psh-runtime-bindings').ChatMessageRecord;
   }
   return null;
 }
@@ -130,6 +130,6 @@ export function chatMessagesToStructuredMessages(
 ): StructuredMessage[] {
   const records = messages
     .map((raw) => coerceChatMessageRecord(raw))
-    .filter((record): record is import('cairnly-runtime-bindings').ChatMessageRecord => record != null);
+    .filter((record): record is import('psh-runtime-bindings').ChatMessageRecord => record != null);
   return restoreFromRecords(records);
 }

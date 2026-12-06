@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { seedHistoryFromMessages } from '../src/simple-chat.js';
-import type { StructuredMessage } from 'cairnly-runtime-bindings';
+import type { StructuredMessage } from 'psh-runtime-bindings';
 
 function userMessage(content: string): StructuredMessage {
 	return {

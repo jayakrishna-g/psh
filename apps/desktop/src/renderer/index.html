@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; connect-src 'self' cairnly-file: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob: cairnly-file: https: http://127.0.0.1:* http://localhost:*; media-src 'self' cairnly-file: blob: http://127.0.0.1:* http://localhost:*; frame-src 'self' cairnly-file: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self';"
+      content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; connect-src 'self' psh-file: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob: psh-file: https: http://127.0.0.1:* http://localhost:*; media-src 'self' psh-file: blob: http://127.0.0.1:* http://localhost:*; frame-src 'self' psh-file: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self';"
     />
-    <title>Cairnly</title>
+    <title>psh</title>
     <script>
       // The theme before the first paint (T3 Code's index.html does the same).
       // lib/theme/store.ts caches every variable it set on the root with the
@@ -21,19 +21,19 @@
         function get(key) {
           try { return localStorage.getItem(key); } catch (error) { return null; }
         }
-        var mode = get('cairnly-desktop-theme-mode');
+        var mode = get('psh-desktop-theme-mode');
         if (mode !== 'light' && mode !== 'dark') mode = 'system';
         var systemDark = !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches;
         var key = [
-          get('cairnly:theme') || '',
-          get('cairnly-desktop-theme-mode') || '',
-          get('cairnly:theme-halves:v1') || '',
-          get('cairnly:appearance-contrast') || '',
+          get('psh:theme') || '',
+          get('psh-desktop-theme-mode') || '',
+          get('psh:theme-halves:v1') || '',
+          get('psh:appearance-contrast') || '',
           mode === 'system' ? (systemDark ? 'd' : 'l') : '',
         ].join('|');
         var dark = mode === 'dark' || (mode === 'system' && systemDark);
         try {
-          var cache = JSON.parse(get('cairnly:theme-boot:v1') || 'null');
+          var cache = JSON.parse(get('psh:theme-boot:v1') || 'null');
           if (cache && cache.key === key && cache.tokens && typeof cache.tokens === 'object') {
             for (var name in cache.tokens) {
               if (/^--[a-z0-9-]+$/.test(name)) root.style.setProperty(name, String(cache.tokens[name]));

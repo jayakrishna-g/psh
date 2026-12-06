@@ -13,16 +13,16 @@ Marker ``cpu_engagement`` keeps this out of every local/CI suite exactly like
 smallest meaningful window is minutes by design. Collect it directly — or via
 the ``cpu-engagement`` suite — with the knobs:
 
-- ``CAIRNLY_CPU_MODES``            comma list, default ``plan,dangerous-edit``
-- ``CAIRNLY_CPU_DURATION_SECONDS`` per-mode wall-clock budget, default 45 (a
+- ``PSH_CPU_MODES``            comma list, default ``plan,dangerous-edit``
+- ``PSH_CPU_DURATION_SECONDS`` per-mode wall-clock budget, default 45 (a
   smoke pass; the engagement report runs 600 — one 10-minute conversation
   per mode)
-- ``CAIRNLY_CPU_SAMPLE_INTERVAL``  seconds between samples, default 10, clamped
+- ``PSH_CPU_SAMPLE_INTERVAL``  seconds between samples, default 10, clamped
   to [1, 60]: below 1 second the sampling calls themselves start to contend
   with the turn loop, and above 60 seconds a 10-minute window holds too few
   points for a p95 to mean anything. The interval is a measurement grid, not
   a load knob — it never changes what the conversation does.
-- ``CAIRNLY_CPU_REPORT_DIR``       output dir (default: pytest tmp_path)
+- ``PSH_CPU_REPORT_DIR``       output dir (default: pytest tmp_path)
 
 The conversation is the real engine — a real ``ChatAgent`` over a real
 SQLite-backed message store — driven by a scripted model that repeats
@@ -220,21 +220,21 @@ async def _profile_mode(
 async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> None:
     modes = [
         m.strip()
-        for m in os.environ.get("CAIRNLY_CPU_MODES", "plan,dangerous-edit").split(",")
+        for m in os.environ.get("PSH_CPU_MODES", "plan,dangerous-edit").split(",")
         if m.strip()
     ]
-    assert modes, "CAIRNLY_CPU_MODES must name at least one harness mode"
-    duration_seconds = _env_float("CAIRNLY_CPU_DURATION_SECONDS", 45.0)
+    assert modes, "PSH_CPU_MODES must name at least one harness mode"
+    duration_seconds = _env_float("PSH_CPU_DURATION_SECONDS", 45.0)
     # The grid is clamped, not rejected: a knob outside the range still runs,
     # at the nearest usable grid (the bounds exist for the measurement, not
     # for the caller).
     interval_seconds = min(
         INTERVAL_MAX_SECONDS,
-        max(INTERVAL_MIN_SECONDS, _env_float("CAIRNLY_CPU_SAMPLE_INTERVAL", DEFAULT_INTERVAL_SECONDS)),
+        max(INTERVAL_MIN_SECONDS, _env_float("PSH_CPU_SAMPLE_INTERVAL", DEFAULT_INTERVAL_SECONDS)),
     )
     report_dir = (
-        Path(os.environ["CAIRNLY_CPU_REPORT_DIR"])
-        if os.environ.get("CAIRNLY_CPU_REPORT_DIR")
+        Path(os.environ["PSH_CPU_REPORT_DIR"])
+        if os.environ.get("PSH_CPU_REPORT_DIR")
         else tmp_path
     )
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -256,8 +256,8 @@ async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> No
         )
 
     assert all(len(r["samples"]) >= 2 for r in by_mode.values()), (
-        "not enough samples for percentiles: raise CAIRNLY_CPU_DURATION_SECONDS "
-        "or lower CAIRNLY_CPU_SAMPLE_INTERVAL"
+        "not enough samples for percentiles: raise PSH_CPU_DURATION_SECONDS "
+        "or lower PSH_CPU_SAMPLE_INTERVAL"
     )
 
     summary = {

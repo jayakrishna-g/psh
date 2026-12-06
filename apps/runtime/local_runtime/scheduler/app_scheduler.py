@@ -20,7 +20,7 @@ owns it::
 See ``docs/design/application-scheduler.md`` for the design this implements.
 The shape worth knowing here:
 
-* **Its own event loop, on one thread.** A ``cairnly-scheduler`` thread runs an
+* **Its own event loop, on one thread.** A ``psh-scheduler`` thread runs an
   asyncio loop that is the scheduler's alone: APScheduler, the tick, the due
   checks, the job-state table and the jobs themselves. There is no thread
   pool and no thread per job. The runtime's loop, which serves chats, only
@@ -95,7 +95,7 @@ class AppScheduler(
     AppSchedulerLifecycle,
     AppSchedulerWatchdog,
 ):
-    """The runtime's scheduler: a ``cairnly-scheduler`` thread running its own
+    """The runtime's scheduler: a ``psh-scheduler`` thread running its own
     asyncio loop, on which APScheduler computes cron and interval times, a
     tick checks ``every`` jobs, and due jobs run as tasks, one at a time.
 

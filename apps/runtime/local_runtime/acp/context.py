@@ -1,11 +1,11 @@
-"""What an ACP agent is told beyond the user's words: Cairnly's guidance and earlier turns.
+"""What an ACP agent is told beyond the user's words: psh's guidance and earlier turns.
 
-ACP has no system prompt, so (as T3 Code does) the guidance for Cairnly's tools
+ACP has no system prompt, so (as T3 Code does) the guidance for psh's tools
 travels in the first prompt of a session, and again whenever it changes. A
 chat can also change harness mid-conversation: the agent then starts a new
 session that has not seen the turns another harness ran, so those turns are
 handed over in the same prompt, as plain text, newest kept within a budget.
-Cairnly's own transcript stays the record either way; nothing is summarised by a
+psh's own transcript stays the record either way; nothing is summarised by a
 model.
 """
 
@@ -24,9 +24,9 @@ HANDOFF_ITEM_CHARS = 8_000
 _TOOL_NAMES_SHOWN = 8
 
 _GUIDANCE = (
-    "You are running inside Cairnly, a desktop app for coding agents. The user reads your "
-    "replies in Cairnly's chat, which renders Markdown. Cairnly's own tools reach you through "
-    'the MCP server named "cairnly"; use them when they fit, as you would your own.'
+    "You are running inside psh, a desktop app for coding agents. The user reads your "
+    "replies in psh's chat, which renders Markdown. psh's own tools reach you through "
+    'the MCP server named "psh"; use them when they fit, as you would your own.'
 )
 
 _HANDOFF_PREAMBLE = (
@@ -41,9 +41,9 @@ SKILL_DESCRIPTION_CHARS = 240
 
 
 def skills_guidance(skills: Sequence[tuple[str, str]]) -> str | None:
-    """How an ACP agent finds and uses Cairnly's skills, through the ``cairnly`` server.
+    """How an ACP agent finds and uses psh's skills, through the ``psh`` server.
 
-    Native Cairnly runs get their listing from the skills toolset; here the tool
+    Native psh runs get their listing from the skills toolset; here the tool
     names say which server they are on and the descriptions are cut to their
     trigger.
     """
@@ -56,9 +56,9 @@ def skills_guidance(skills: Sequence[tuple[str, str]]) -> str | None:
             text = text[: SKILL_DESCRIPTION_CHARS - 1].rstrip() + "…"
         lines.append(f"- {name}: {text}")
     return (
-        "Cairnly skills are packaged instructions for particular tasks, kept by Cairnly for this "
+        "psh skills are packaged instructions for particular tasks, kept by psh for this "
         "user and workspace. They are separate from your own skills and commands. When a "
-        'task matches one below, call the "cairnly" MCP server\'s `load_skill` tool with its '
+        'task matches one below, call the "psh" MCP server\'s `load_skill` tool with its '
         "name before you start, then follow what it says: `read_skill_resource` reads a "
         "file it points to and `run_skill_script` runs a script it names. Load only what "
         "the task needs.\n\n" + "\n".join(lines)
@@ -69,11 +69,11 @@ def harness_label(record: ChatMessageRecord) -> str:
     execution = record.metadata.get("execution") if record.metadata else None
     if isinstance(execution, dict) and isinstance(execution.get("harness_id"), str):
         return execution["harness_id"]
-    return "cairnly"
+    return "psh"
 
 
 def build_instructions(sections: Sequence[str | None]) -> str:
-    """Cairnly's guidance plus each tool source's own (inline pages, skills, desktop)."""
+    """psh's guidance plus each tool source's own (inline pages, skills, desktop)."""
     return "\n\n".join([_GUIDANCE, *(section.strip() for section in sections if section)])
 
 
@@ -131,7 +131,7 @@ class Handoff:
     text: str
     messages: int
     omitted: int
-    # The harnesses that ran the handed-over turns ("cairnly", "codex-acp", …).
+    # The harnesses that ran the handed-over turns ("psh", "codex-acp", …).
     sources: tuple[str, ...]
 
     def record(self) -> dict[str, Any]:
@@ -160,7 +160,7 @@ def render_handoff(
     if transcript_tools:
         note += (
             "\nThe whole conversation, with every tool call and its result, can be searched "
-            'with the "cairnly" MCP server\'s `search_transcript` and read with `read_transcript`.'
+            'with the "psh" MCP server\'s `search_transcript` and read with `read_transcript`.'
         )
     sources = tuple(
         sorted({harness_label(record) for record, _ in rendered if record.role == "assistant"})
@@ -181,7 +181,7 @@ def compose_prompt(
         return text
     sections = []
     if instructions:
-        sections.append(f"<cairnly_instructions>\n{instructions}\n</cairnly_instructions>")
+        sections.append(f"<psh_instructions>\n{instructions}\n</psh_instructions>")
     if handoff:
         sections.append(f"<conversation_so_far>\n{handoff}\n</conversation_so_far>")
     if plan:

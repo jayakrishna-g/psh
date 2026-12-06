@@ -6,9 +6,9 @@ before that execution path runs:
 "is this command safe enough to auto-run in a read-only context?"
 
 We intentionally do not import ``safecmd.core`` or read ``safecmd.ini``. The
-core module owns a separate config file; Cairnly's user-facing policy surface is
-``.cairnly/permissions.json``. We use safecmd's AST extraction and apply a
-Cairnly-owned read-only allowlist to the commands, nested commands, command-bearing
+core module owns a separate config file; psh's user-facing policy surface is
+``.psh/permissions.json``. We use safecmd's AST extraction and apply a
+psh-owned read-only allowlist to the commands, nested commands, command-bearing
 flags, and redirect destinations safecmd extracts.
 """
 
@@ -798,7 +798,7 @@ def _load_safecmd_bashxtract() -> ModuleType:
     """Load ``safecmd.bashxtract`` without executing ``safecmd.__init__``.
 
     The package ``__init__`` imports ``safecmd.core``, which creates/reads the
-    native safecmd config file. Cairnly deliberately avoids that config surface, so
+    native safecmd config file. psh deliberately avoids that config surface, so
     we load the extractor module directly from the installed distribution.
     """
     importlib.invalidate_caches()
@@ -807,7 +807,7 @@ def _load_safecmd_bashxtract() -> ModuleType:
     # before the module is exercised.
     _ensure_shfmt_on_path()
     module_path = _locate_safecmd_bashxtract()
-    spec = util.spec_from_file_location("_cairnly_safecmd_bashxtract", module_path)
+    spec = util.spec_from_file_location("_psh_safecmd_bashxtract", module_path)
     if spec is None or spec.loader is None:
         raise RuntimeError("safecmd bash extractor could not be loaded")
     module = util.module_from_spec(spec)

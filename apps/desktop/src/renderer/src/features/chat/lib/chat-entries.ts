@@ -6,7 +6,7 @@
  */
 
 import type { QueryClient } from '@tanstack/react-query';
-import type { ChatSummary } from 'cairnly-runtime-bindings/types';
+import type { ChatSummary } from 'psh-runtime-bindings/types';
 import { chatStreamKey, useChatStreamStore } from '@/features/chat/state/chat-stream-store';
 import { sameRecentChat, useRecentChatsStore, type RecentChat } from '@/features/chat/state/recent-chats';
 import type { CrossProjectChatData, WorkspaceChatData } from '@/features/workspace/hooks/use-workspace-chats';

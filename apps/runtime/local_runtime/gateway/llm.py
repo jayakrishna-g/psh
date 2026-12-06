@@ -40,22 +40,22 @@ if TYPE_CHECKING:
 logger = structlog.get_logger(__name__)
 
 
-class CairnlyOpenAIStreamedResponse(OpenAIStreamedResponse):
+class PshOpenAIStreamedResponse(OpenAIStreamedResponse):
     """Convert gateway in-band setup errors back into Pydantic model errors."""
 
     def _validate_response(self) -> AsyncIterator[Any]:
         async def _iter() -> AsyncIterator[Any]:
             async for chunk in self._response:
-                cairnly_error = getattr(chunk, "cairnly_error", None)
+                psh_error = getattr(chunk, "psh_error", None)
                 model_extra = getattr(chunk, "model_extra", None)
-                if cairnly_error is None and isinstance(model_extra, dict):
-                    cairnly_error = model_extra.get("cairnly_error")
-                if isinstance(cairnly_error, dict):
-                    status_code = int(cairnly_error.get("status_code") or 500)
-                    body = cairnly_error.get("error_body") or {
+                if psh_error is None and isinstance(model_extra, dict):
+                    psh_error = model_extra.get("psh_error")
+                if isinstance(psh_error, dict):
+                    status_code = int(psh_error.get("status_code") or 500)
+                    body = psh_error.get("error_body") or {
                         "error": {
                             "type": "upstream_error",
-                            "message": cairnly_error.get("message")
+                            "message": psh_error.get("message")
                             or "Upstream LLM error",
                         }
                     }
@@ -80,7 +80,7 @@ class StreamingOpenAIChatModel(OpenAIChatModel):
 
     @property
     def _streamed_response_cls(self) -> type[OpenAIStreamedResponse]:
-        return CairnlyOpenAIStreamedResponse
+        return PshOpenAIStreamedResponse
 
     @staticmethod
     def _map_tool_call(t: ToolCallPart) -> ChatCompletionMessageFunctionToolCallParam:

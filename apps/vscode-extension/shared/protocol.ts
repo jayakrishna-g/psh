@@ -11,6 +11,6 @@ export type {
   RuntimePanelViewId,
   RuntimeStatus,
   WorkspaceFileSuggestion,
-} from 'cairnly-runtime-bindings/protocol';
+} from 'psh-runtime-bindings/protocol';
 
-export { createEmptyClientViewState as createEmptySidebarState } from 'cairnly-runtime-bindings/protocol';
+export { createEmptyClientViewState as createEmptySidebarState } from 'psh-runtime-bindings/protocol';

@@ -397,7 +397,7 @@ async def test_a_rebuild_also_drops_the_pools_serving_user_traffic(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # The connectivity loop notices the failure, but the pool the user actually
-    # experiences as "Cairnly cannot reach the server" is the gateway proxy's.
+    # experiences as "psh cannot reach the server" is the gateway proxy's.
     reset_calls: list[str] = []
 
     async def drop_proxy_pool() -> None:

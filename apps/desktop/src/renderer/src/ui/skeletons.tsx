@@ -11,7 +11,7 @@ import { Skeleton } from './skeleton';
 import { Button } from './button';
 import { Alert, AlertTitle, AlertDescription } from './alert';
 import { cn } from '@/lib/utils';
-import type { RuntimeStatus } from 'cairnly-runtime-bindings/protocol';
+import type { RuntimeStatus } from 'psh-runtime-bindings/protocol';
 
 // ---------------------------------------------------------------------------
 // Runtime loading state — shown in content area while runtime initializes

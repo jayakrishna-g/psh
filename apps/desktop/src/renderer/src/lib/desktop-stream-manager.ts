@@ -1,6 +1,6 @@
 /**
  * Desktop runtime registry around the shared `ChatStreamManager` from
- * `cairnly-runtime-bindings/stream-manager`.
+ * `psh-runtime-bindings/stream-manager`.
  *
  * Renderer code uses browser-safe runtime-bindings subpaths; the package
  * barrel also exports Node lifecycle helpers.
@@ -10,20 +10,20 @@
  */
 
 // Subpath imports — see comment above.
-import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/runtime-auth';
-import { isRuntimeUnauthorizedCode, isRuntimeVersionIncompatibleCode } from 'cairnly-runtime-bindings/api';
+import { configureRuntimeAuthToken } from 'psh-runtime-bindings/runtime-auth';
+import { isRuntimeUnauthorizedCode, isRuntimeVersionIncompatibleCode } from 'psh-runtime-bindings/api';
 import { fetchChatWindow } from '@/lib/chat-hydration';
-import { ChatStreamManager, isActiveStreamState } from 'cairnly-runtime-bindings/stream-manager';
+import { ChatStreamManager, isActiveStreamState } from 'psh-runtime-bindings/stream-manager';
 import type {
   ChatTitleUpdatedPayload,
-} from 'cairnly-runtime-bindings/socket';
+} from 'psh-runtime-bindings/socket';
 import type {
   ChatHistoryPage,
   ChatRecord,
   ChatSummary,
   ComposerPreferences,
   SteerQueuedPromptResult,
-} from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/types';
 import { reportIssue } from '@/features/issues/issue-store';
 import { notificationCopy } from '@/features/notifications/notification-copy';
 import { turnNotificationProducer } from '@/features/notifications/turn-notification-producer';
@@ -49,7 +49,7 @@ import type {
 	SchedulerRunCompletedPayload,
 	SchedulerRunInputRequiredPayload,
 	SchedulerTaskEventPayload,
-} from 'cairnly-runtime-bindings/stream-manager';
+} from 'psh-runtime-bindings/stream-manager';
 
 export type {
 	ChatStatus,
@@ -408,7 +408,7 @@ export class DesktopStreamRegistry {
 	}
 
 	private handleStreamError(): void {
-		// Stream failures can come from an expired Cairnly session or the selected
+		// Stream failures can come from an expired psh session or the selected
 		// model provider. Electron main validates the local session before
 		// deciding whether to sign out.
 		this.requestLocalAuthVerification();
@@ -588,7 +588,7 @@ export class DesktopStreamRegistry {
 	watchWorkspaceFiles(
 		workspaceId: string,
 		runtimeUrl: string,
-		listener: (event: import('cairnly-runtime-bindings/socket').WorkspaceFilesChangedPayload) => void,
+		listener: (event: import('psh-runtime-bindings/socket').WorkspaceFilesChangedPayload) => void,
 	): () => void {
 		const entry = this.getRuntime(runtimeUrl);
 		const stop = entry.manager.watchWorkspaceFiles(workspaceId, listener);

@@ -75,13 +75,13 @@ test('a failure sorts to the top of its stage', () => {
 
 test('an external build is grouped under the system that ran it', () => {
   // Jenkins and Harness reach GitLab as commit statuses and have no stage.
-  // This is what the user sees in the GitLab UI too: job `cairnly-dev-feat`,
+  // This is what the user sees in the GitLab UI too: job `psh-dev-feat`,
   // stage `harness`.
   const stages = buildStages(
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           status: 'failed',
           provider: 'harness',
           target_url: 'https://harness.example.com/pipelines/abc',
@@ -92,7 +92,7 @@ test('an external build is grouped under the system that ran it', () => {
   );
 
   assert.equal(stages[0]!.name, 'harness');
-  assert.equal(stages[0]!.jobs[0]!.name, 'cairnly-dev-feat');
+  assert.equal(stages[0]!.jobs[0]!.name, 'psh-dev-feat');
   assert.equal(stages[0]!.jobs[0]!.trace, 'container exit 1');
   assert.equal(stages[0]!.jobs[0]!.source, 'external');
 });
@@ -220,12 +220,12 @@ test('a green pipeline produces no digest at all', () => {
 
 test('a Harness failure with no console log still says what broke', () => {
   // Harness exposes no console API. The run's own failure message is all
-  // there is, and an empty block reads as a bug in cairnly.
+  // there is, and an empty block reads as a bug in psh.
   const stages = buildStages(
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           status: 'failed',
           provider: 'harness',
           failure_detail: 'step "build image" exited 1',
@@ -276,7 +276,7 @@ test('without a digest the prompt still tells the agent how to get one', () => {
 });
 
 /**
- * A Harness commit status is one line in GitLab — `cairnly-dev-feat` — but the run
+ * A Harness commit status is one line in GitLab — `psh-dev-feat` — but the run
  * behind it has eleven stages with their own states and their own console
  * logs. Rendering the single line is what made the Build tab useless for
  * triage: it said the pipeline was red without saying which stage broke.
@@ -286,7 +286,7 @@ test('a provider that reports stages is shown as those stages, not one row', () 
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           provider: 'harness',
           status: 'failed',
           target_url: 'https://harness.example.com/#/pipelines/detail?uuid=run-1',
@@ -317,7 +317,7 @@ test('a stage the provider allows to fail is not something to go and fix', () =>
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           provider: 'harness',
           status: 'failed',
           stages: [
@@ -340,7 +340,7 @@ test("a provider's own word for broken still reads as failed", () => {
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           provider: 'harness',
           status: 'failed',
           // Harness says `excepted` when the infrastructure fell over.
@@ -382,7 +382,7 @@ test('a failed stage with no output says so rather than looking empty', () => {
     latest({
       external_statuses: [
         {
-          name: 'cairnly-dev-feat',
+          name: 'psh-dev-feat',
           provider: 'harness',
           status: 'failed',
           stages: [{ name: 'tests', state: 'failed' }],

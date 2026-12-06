@@ -28,7 +28,7 @@ export function CreateArtifactStrip({ onCreate }: { onCreate: (category: Artifac
           >
             <span
               className={cn(
-                'cairnly-glossy-card relative block aspect-3/2 w-full overflow-hidden rounded-xl border group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:group-hover:translate-y-0',
+                'psh-glossy-card relative block aspect-3/2 w-full overflow-hidden rounded-xl border group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:group-hover:translate-y-0',
                 ARTIFACT_CATEGORY_COLORS[category].text,
               )}
             >

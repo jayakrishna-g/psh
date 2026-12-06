@@ -41,7 +41,7 @@ def _facade(tmp_path: Path, *, configured: bool = True, scope_user_id: str | Non
         _env_file=None,
         scope_user_id=scope_user_id,
         default_cwd=tmp_path,
-        db_path=tmp_path / "cairnly.db",
+        db_path=tmp_path / "psh.db",
         auth_path=tmp_path / "auth.json",
         supabase_url=SUPABASE_URL if configured else None,
         supabase_anon_key=SUPABASE_ANON_KEY if configured else None,
@@ -152,7 +152,7 @@ def test_gated_email_shows_the_waitlist_message(client: TestClient, fake_supabas
         "POST",
         "/auth/v1/otp",
         lambda _r: httpx2.Response(
-            403, json={"msg": "Cairnly is invite-only for now. You're on the waitlist."}
+            403, json={"msg": "psh is invite-only for now. You're on the waitlist."}
         ),
     )
 

@@ -133,8 +133,8 @@ const DEFAULT_UV_VERSION = '0.11.11';
 const DEFAULT_PYPI_INDEX_URL = 'https://pypi.org/simple/';
 const DEFAULT_UV_INDEX_STRATEGY = 'first-index';
 const MANAGED_PYTHON_FLAG = '--managed-python';
-const EMBEDDED_RUNTIME_PYPI_INDEX_URL = '__CAIRNLY_RUNTIME_PYPI_INDEX_URL__';
-const EMBEDDED_PYPI_EXTRA_INDEX_URL = '__CAIRNLY_PYPI_EXTRA_INDEX_URL__';
+const EMBEDDED_RUNTIME_PYPI_INDEX_URL = '__PSH_RUNTIME_PYPI_INDEX_URL__';
+const EMBEDDED_PYPI_EXTRA_INDEX_URL = '__PSH_PYPI_EXTRA_INDEX_URL__';
 
 function emit(options: EnsureRuntimeOptions, phase: RuntimeBootstrapPhase, message: string, detail?: Record<string, unknown>): void {
   options.onProgress?.({ phase, message, detail });
@@ -152,31 +152,31 @@ export function runtimeVariantHomeDirectory(
 }
 
 export function runtimeInstallRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
-  if (process.env.CAIRNLY_RUNTIME_HOME) return process.env.CAIRNLY_RUNTIME_HOME;
-  return join(cairnlyHomeRoot(options), 'runtime');
+  if (process.env.PSH_RUNTIME_HOME) return process.env.PSH_RUNTIME_HOME;
+  return join(pshHomeRoot(options), 'runtime');
 }
 
 export function legacyRuntimeInstallRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
   const variant = effectiveVariant(options);
   const suffix = variant.variant === 'prod' ? '' : `-${variant.variant}`;
   if (process.platform === 'win32') {
-    return join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'Cairnly', `Runtime${suffix}`);
+    return join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'psh', `Runtime${suffix}`);
   }
-  return join(homedir(), `.cairnly-runtime${suffix}`);
+  return join(homedir(), `.psh-runtime${suffix}`);
 }
 
-export function cairnlyHomeRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
-  if (process.env.CAIRNLY_HOME) return process.env.CAIRNLY_HOME;
+export function pshHomeRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
+  if (process.env.PSH_HOME) return process.env.PSH_HOME;
   const variant = effectiveVariant(options);
   return join(homedir(), runtimeVariantHomeDirectory(variant));
 }
 
 export function runtimeDataRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
-  return process.env.CAIRNLY_DATA_DIR ?? cairnlyHomeRoot(options);
+  return process.env.PSH_DATA_DIR ?? pshHomeRoot(options);
 }
 
 export function runtimeLogRoot(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
-  return process.env.CAIRNLY_LOG_DIR ?? join(cairnlyHomeRoot(options), 'logs');
+  return process.env.PSH_LOG_DIR ?? join(pshHomeRoot(options), 'logs');
 }
 
 export function runtimeLauncherPath(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
@@ -194,7 +194,7 @@ export function runtimeLauncherPath(options: Pick<EnsureRuntimeOptions, 'variant
 // Node `.cmd`-needs-`shell:true` restriction and the cmd.exe console window.
 export function runtimeExecutablePath(options: Pick<EnsureRuntimeOptions, 'variant'> = {}): string {
   const root = runtimeInstallRoot({ variant: effectiveVariant(options) });
-  const executable = process.platform === 'win32' ? 'cairnly-local-runtime.exe' : 'cairnly-local-runtime';
+  const executable = process.platform === 'win32' ? 'psh-local-runtime.exe' : 'psh-local-runtime';
   return join(root, 'tools', 'bin', executable);
 }
 
@@ -202,7 +202,7 @@ export function runtimeExecutablePath(options: Pick<EnsureRuntimeOptions, 'varia
 // install-dir override env var is the literal uppercased project name (hyphens
 // kept), so all channels share one var name — making a per-channel install dir
 // mandatory to isolate beta/stable/dev.
-const RUNTIME_PYAPP_PROJECT_NAME = 'cairnly-local-runtime';
+const RUNTIME_PYAPP_PROJECT_NAME = 'psh-local-runtime';
 
 export function packagedRuntimeInstallDirEnvKey(): string {
   return `PYAPP_INSTALL_DIR_${RUNTIME_PYAPP_PROJECT_NAME.toUpperCase()}`;
@@ -330,7 +330,7 @@ export function runtimeInstanceIdHash(options: RuntimeInstancePathOptions): stri
 }
 
 export function runtimeInstanceLogsDir(options: RuntimeInstancePathOptions): string {
-  return process.env.CAIRNLY_RUNTIME_LOG_DIR ?? join(runtimeLogRoot(options), 'runtime', runtimeInstanceIdHash(options));
+  return process.env.PSH_RUNTIME_LOG_DIR ?? join(runtimeLogRoot(options), 'runtime', runtimeInstanceIdHash(options));
 }
 
 export function runtimeInstanceLogPath(options: RuntimeInstancePathOptions): string {
@@ -371,7 +371,7 @@ export function runtimeLazyDependencyStatePath(
 
 export function runtimeInstanceEnv(options: RuntimeInstancePathOptions): NodeJS.ProcessEnv {
   const runtimeHome = runtimeInstallRoot(options);
-  const cairnlyHome = cairnlyHomeRoot(options);
+  const pshHome = pshHomeRoot(options);
   const dataRoot = runtimeDataRoot(options);
   const logRoot = runtimeLogRoot(options);
   const instanceDir = runtimeInstanceDir(options);
@@ -382,21 +382,21 @@ export function runtimeInstanceEnv(options: RuntimeInstancePathOptions): NodeJS.
   const instanceId = runtimeInstanceIdHash(options);
   const platformKey = runtimeInstancePlatformKey(options);
   return {
-    CAIRNLY_HOME: cairnlyHome,
-    CAIRNLY_DATA_DIR: dataRoot,
-    CAIRNLY_RUNTIME_HOME: runtimeHome,
-    CAIRNLY_RUNTIME_INSTANCE_DIR: instanceDir,
-    CAIRNLY_LOG_DIR: logRoot,
-    CAIRNLY_RUNTIME_LOG_DIR: logDir,
-    CAIRNLY_RUNTIME_LOG_ID: instanceId,
-    CAIRNLY_RUNTIME_VERSION: runtimeTargetVersion(options),
-    CAIRNLY_RUNTIME_INSTANCE: clientId,
-    CAIRNLY_RUNTIME_CLIENT_ID: clientId,
-    CAIRNLY_RUNTIME_CLIENT_UID: clientUid,
-    CAIRNLY_RUNTIME_CLIENT_UID_HASH: clientUidHash,
-    CAIRNLY_RUNTIME_INSTANCE_ID: instanceId,
-    CAIRNLY_RUNTIME_PLATFORM_KEY: platformKey,
-    CAIRNLY_RUNTIME_REGISTRY_RECORD: runtimeRegistryRecordPath(options),
+    PSH_HOME: pshHome,
+    PSH_DATA_DIR: dataRoot,
+    PSH_RUNTIME_HOME: runtimeHome,
+    PSH_RUNTIME_INSTANCE_DIR: instanceDir,
+    PSH_LOG_DIR: logRoot,
+    PSH_RUNTIME_LOG_DIR: logDir,
+    PSH_RUNTIME_LOG_ID: instanceId,
+    PSH_RUNTIME_VERSION: runtimeTargetVersion(options),
+    PSH_RUNTIME_INSTANCE: clientId,
+    PSH_RUNTIME_CLIENT_ID: clientId,
+    PSH_RUNTIME_CLIENT_UID: clientUid,
+    PSH_RUNTIME_CLIENT_UID_HASH: clientUidHash,
+    PSH_RUNTIME_INSTANCE_ID: instanceId,
+    PSH_RUNTIME_PLATFORM_KEY: platformKey,
+    PSH_RUNTIME_REGISTRY_RECORD: runtimeRegistryRecordPath(options),
     RUNTIME_USER_TIMEZONE: runtimeUserTimeZone(),
   };
 }
@@ -466,7 +466,7 @@ export type RuntimeRegistryRecord = {
   packagedArtifactId: string;
   pyapp: RuntimePyAppRegistryState;
   paths: {
-    cairnlyHome: string;
+    pshHome: string;
     runtimeHome: string;
     logDir: string;
     instanceDir: string;
@@ -528,7 +528,7 @@ export function runtimeRegistryRecord(options: RuntimeInstancePathOptions): Runt
     packagedArtifactId: packagedRuntimeArtifactId(options),
     pyapp: runtimePyAppRegistryState(options),
     paths: {
-      cairnlyHome: cairnlyHomeRoot(options),
+      pshHome: pshHomeRoot(options),
       runtimeHome: runtimeInstallRoot(options),
       logDir: runtimeInstanceLogsDir(options),
       instanceDir,
@@ -682,7 +682,7 @@ function targetVersion(options: EnsureRuntimeOptions): string {
 }
 
 function embeddedValue(value: string): string {
-  return value.startsWith('__CAIRNLY_') && value.endsWith('__') ? '' : value;
+  return value.startsWith('__PSH_') && value.endsWith('__') ? '' : value;
 }
 
 function envValue(...values: Array<string | undefined>): string {
@@ -698,8 +698,8 @@ function runtimeEnv(options: EnsureRuntimeOptions): NodeJS.ProcessEnv {
     ...process.env,
     VERSION: targetVersion(options),
     ...runtimeInstanceEnv(options),
-    CAIRNLY_VARIANT: variant.variant,
-    CAIRNLY_RUNTIME_COMMAND: variant.runtimeCommand,
+    PSH_VARIANT: variant.variant,
+    PSH_RUNTIME_COMMAND: variant.runtimeCommand,
     CHANNEL: options.channel ?? variant.electronUpdateChannel,
   };
 }
@@ -843,10 +843,10 @@ function findUvBinary(options: EnsureRuntimeOptions): string | null {
   // Prefer the runtime-home `toolchain/lib/` aggregator (populated by
   // `ArtifactDownloader` + `rebuildLibAggregator`). When the desktop
   // ships the inventory-driven install pipeline, the canonical uv lives
-  // under `${CAIRNLY_RUNTIME_HOME}/toolchain/lib/uv` (a symlink into versions/). The
+  // under `${PSH_RUNTIME_HOME}/toolchain/lib/uv` (a symlink into versions/). The
   // legacy install dir remains as a fallback so existing installs keep
   // working without forcing a re-download on first launch after upgrade.
-  const runtimeHome = process.env.CAIRNLY_RUNTIME_HOME;
+  const runtimeHome = process.env.PSH_RUNTIME_HOME;
   if (runtimeHome) {
     for (const aggregated of [
       join(runtimeHome, 'toolchain', 'lib', process.platform === 'win32' ? 'uv.exe' : 'uv'),
@@ -1039,7 +1039,7 @@ function installDirs(options: EnsureRuntimeOptions): {
 
 function pypiIndexUrl(): string {
   return envValue(
-    process.env.CAIRNLY_PYPI_INDEX_URL,
+    process.env.PSH_PYPI_INDEX_URL,
     process.env.PYPI_INDEX_URL,
     DEFAULT_PYPI_INDEX_URL,
   );
@@ -1047,9 +1047,9 @@ function pypiIndexUrl(): string {
 
 function pypiExtraIndexUrl(): string {
   return envValue(
-    process.env.CAIRNLY_RUNTIME_PYPI_INDEX_URL,
+    process.env.PSH_RUNTIME_PYPI_INDEX_URL,
     embeddedValue(EMBEDDED_RUNTIME_PYPI_INDEX_URL),
-    process.env.CAIRNLY_PYPI_EXTRA_INDEX_URL,
+    process.env.PSH_PYPI_EXTRA_INDEX_URL,
     process.env.PYPI_EXTRA_INDEX_URL,
     process.env.UV_EXTRA_INDEX_URL,
     embeddedValue(EMBEDDED_PYPI_EXTRA_INDEX_URL),
@@ -1073,9 +1073,9 @@ export function writeRuntimeLauncher(options: EnsureRuntimeOptions): void {
       join(dirs.binDir, `${variant.runtimeCommand}.cmd`),
       [
         '@echo off',
-        'set ROOT=%CAIRNLY_RUNTIME_HOME%',
+        'set ROOT=%PSH_RUNTIME_HOME%',
         `if "%ROOT%"=="" set ROOT=${dirs.root}`,
-        '"%ROOT%\\tools\\bin\\cairnly-local-runtime.exe" %*',
+        '"%ROOT%\\tools\\bin\\psh-local-runtime.exe" %*',
         'exit /b %ERRORLEVEL%',
         '',
       ].join('\r\n'),
@@ -1088,8 +1088,8 @@ export function writeRuntimeLauncher(options: EnsureRuntimeOptions): void {
     [
       '#!/usr/bin/env sh',
       'set -eu',
-      `ROOT="\${CAIRNLY_RUNTIME_HOME:-${dirs.root}}"`,
-      'exec "$ROOT/tools/bin/cairnly-local-runtime" "$@"',
+      `ROOT="\${PSH_RUNTIME_HOME:-${dirs.root}}"`,
+      'exec "$ROOT/tools/bin/psh-local-runtime" "$@"',
       '',
     ].join('\n'),
     0o755,
@@ -1120,7 +1120,7 @@ async function installRuntimeTool(options: EnsureRuntimeOptions, uvBin: string):
   const args = [
     'tool',
     'install',
-    `cairnly-local-runtime==${targetVersion(options)}`,
+    `psh-local-runtime==${targetVersion(options)}`,
     '--python',
     options.pythonVersion || process.env.PYTHON_VERSION || DEFAULT_PYTHON_VERSION,
     '--managed-python',
@@ -1151,7 +1151,7 @@ async function installRuntimeTool(options: EnsureRuntimeOptions, uvBin: string):
         : 'runtime_install_failed',
       stderr || result.stdout.trim() || 'uv tool install failed.',
       isManagedPythonError
-        ? 'Your uv version does not support managed Python installs. Re-run setup so Cairnly can refresh its managed uv.'
+        ? 'Your uv version does not support managed Python installs. Re-run setup so psh can refresh its managed uv.'
         : isNetworkIssue
           ? 'Failed to download runtime packages. Check your internet connection and proxy settings.'
           : 'Runtime installation failed. Check disk space and try again.',
@@ -1196,8 +1196,8 @@ export function runtimeBootstrapOptions(options: EnsureRuntimeOptions): RuntimeB
     : options.runtimeBinaryEnv;
   const packagedFailure = (reason: string, cause?: Error) => new RuntimeInstallError(
     'runtime_install_failed',
-    `${reason} Reinstall Cairnly Desktop to restore the packaged runtime.`,
-    'The packaged runtime could not be used. Reinstall Cairnly Desktop or install the latest desktop update.',
+    `${reason} Reinstall psh Desktop to restore the packaged runtime.`,
+    'The packaged runtime could not be used. Reinstall psh Desktop or install the latest desktop update.',
     cause,
   );
   let packagedRuntimeStaged = false;

@@ -201,7 +201,7 @@ const useShortcutsStore = create<ShortcutsState>()(
       resetAll: () => set({ map: { ...DEFAULT_SHORTCUTS } }),
     }),
     {
-      name: 'cairnly:renderer:shortcuts:v1',
+      name: 'psh:renderer:shortcuts:v1',
       // Combine the platform-default and Space-shortcut version-2 migrations.
       version: 3,
       storage: createJSONStorage(() => localStorage),

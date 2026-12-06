@@ -1,4 +1,4 @@
-import { RuntimeGitClient, RuntimeRepositoriesClient } from 'cairnly-runtime-bindings/git';
+import { RuntimeGitClient, RuntimeRepositoriesClient } from 'psh-runtime-bindings/git';
 import type { SSHService } from '../../ssh/service.js';
 import type { Orchestrator } from '../../workspaces/orchestrator.js';
 import type { WorkspaceRuntimeResolver } from '../filesystem/runtime.js';

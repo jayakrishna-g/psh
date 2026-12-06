@@ -1,5 +1,5 @@
 /**
- * Browser tabs hosted in `<webview>` elements (`CAIRNLY_BROWSER_WEBVIEW=1`).
+ * Browser tabs hosted in `<webview>` elements (`PSH_BROWSER_WEBVIEW=1`).
  *
  * A native `WebContentsView` is composited above the whole window, so the app
  * has to hide it, and paint a screenshot in its place, whenever anything is

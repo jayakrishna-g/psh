@@ -30,7 +30,7 @@ test('formatToolLabel maps current runtime tool names', () => {
 		['grep', '{"pattern":"formatToolLabel"}', 'Searched code for', 'formatToolLabel'],
 		['execute', '{"command":"git status"}', 'Ran command', 'git status'],
 		['web_fetch', '{"url":"https://example.com"}', 'Fetched', 'https://example.com'],
-		['duckduckgo_search', '{"query":"cairnly"}', 'Searched the web', 'cairnly'],
+		['duckduckgo_search', '{"query":"psh"}', 'Searched the web', 'psh'],
 		['read_todos', '{}', 'Read todos', null],
 		['write_todos', '{"todos":[]}', 'Updated todos', null],
 		['add_todo', '{"content":"Run tests","active_form":"Running tests"}', 'Added todo', 'Run tests'],
@@ -185,7 +185,7 @@ test('formatToolLabel keeps the three search verbs distinguishable', () => {
 	assert.equal(formatToolLabel('grep', '{"pattern":"TODO"}', 'completed').verb, 'Searched code for');
 	assert.equal(formatToolLabel('grep', '{"pattern":"TODO"}', 'running').verb, 'Searching code for');
 	assert.equal(
-		formatToolLabel('duckduckgo_search', '{"query":"cairnly"}', 'completed').verb,
+		formatToolLabel('duckduckgo_search', '{"query":"psh"}', 'completed').verb,
 		'Searched the web',
 	);
 });

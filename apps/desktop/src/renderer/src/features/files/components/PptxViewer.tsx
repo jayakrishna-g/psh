@@ -60,7 +60,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number)
 }
 
 /**
- * Renders a .pptx (bytes streamed from the cairnly-file:// protocol) via pptxviewjs.
+ * Renders a .pptx (bytes streamed from the psh-file:// protocol) via pptxviewjs.
  * Three modes: single slide (paginated), continuous (all slides stacked,
  * lazy-rendered on scroll), and a fullscreen slideshow. One PPTXViewer instance
  * is shared; renders are serialized so concurrent slide draws can't race.

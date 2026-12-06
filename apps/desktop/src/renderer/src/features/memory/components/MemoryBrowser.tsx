@@ -13,12 +13,12 @@ import {
   getWorkspaceMemoryFile,
   listGlobalMemory,
   listWorkspaceMemory,
-} from 'cairnly-runtime-bindings/api';
+} from 'psh-runtime-bindings/api';
 import type {
   MemoryScope,
   WorkspaceMemoryFileItem,
   WorkspaceMemoryFileResponse,
-} from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/types';
 import { MarkdownResponse } from '@/features/chat/components/message-bubble/markdown-response';
 import {
   TreeSurface,

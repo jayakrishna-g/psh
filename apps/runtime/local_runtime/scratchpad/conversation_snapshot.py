@@ -8,8 +8,8 @@ from datetime import datetime
 from typing import Any
 
 from pydantic import ValidationError
-from cairnly_sdk.chat.content_parts import ScratchRefPart
-from cairnly_sdk.chat.scratchpad import ScratchReference, find_scratch_tokens
+from psh_sdk.chat.content_parts import ScratchRefPart
+from psh_sdk.chat.scratchpad import ScratchReference, find_scratch_tokens
 
 
 def _structured_references(message: Mapping[str, Any]) -> dict[tuple[str, str], ScratchReference]:
@@ -98,7 +98,7 @@ def render_conversation_snapshot(
         lines.extend(
             [
                 "",
-                "## User" if role == "user" else "## Cairnly",
+                "## User" if role == "user" else "## psh",
                 "",
                 _render_message_content(message),
             ]

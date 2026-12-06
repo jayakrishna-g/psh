@@ -3,7 +3,7 @@ import log from 'electron-log/main.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
 import { detectEditor } from '../../../../editors/launch.js';
 import { gitLabAuthHeaders, packagedUpdateConfigPath, readPackagedUpdateConfig } from '../../../../updater/auth.js';
 import { captureCommand, commandInstallStatus, runInstall } from '../../utils/commands.js';
@@ -81,7 +81,7 @@ async function resolveVscodeDownloadInfo(): Promise<VscodeDownloadInfo> {
   const genericPackageName = process.env.GITLAB_VSCODE_PACKAGE_NAME || packageName;
   const token =
     packagedConfig?.token ||
-    process.env.CAIRNLY_RELEASE_FEED_TOKEN ||
+    process.env.PSH_RELEASE_FEED_TOKEN ||
     process.env.GITLAB_PRIVATE_TOKEN ||
     process.env.GITLAB_TOKEN ||
     null;
@@ -271,7 +271,7 @@ async function install(): Promise<ExtensionInstallResult> {
       return { ok: false, message: `VSIX download failed: ${response.status} ${response.statusText}` };
     }
     const bytes = Buffer.from(await response.arrayBuffer());
-    const targetDir = join(tmpdir(), 'cairnly-onboarding');
+    const targetDir = join(tmpdir(), 'psh-onboarding');
     await mkdir(targetDir, { recursive: true });
     const vsixPath = join(targetDir, vscodeExtensionVsixFilename(packageName, version));
     await writeFile(vsixPath, bytes);

@@ -15,6 +15,6 @@ export {
   type ExtensionOrchestrationResult,
 } from './orchestrator.js';
 
-export { cairnlyCliExtension } from './cairnly-cli.js';
+export { pshCliExtension } from './psh-cli.js';
 export { vscodeExtension } from './vscode-extension.js';
 export { gitlabExtension } from './gitlab.js';

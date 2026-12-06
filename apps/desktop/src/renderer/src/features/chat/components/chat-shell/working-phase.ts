@@ -6,7 +6,7 @@
  * aren't parts.
  */
 
-import type { ContentPart } from 'cairnly-runtime-bindings/structured';
+import type { ContentPart } from 'psh-runtime-bindings/structured';
 import { pendingInteractionNeed, type PendingInteractionShape } from '@/features/chat/lib/pending-interaction';
 
 type ToolCallPart = Extract<ContentPart, { type: 'tool_call' }>;

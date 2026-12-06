@@ -23,7 +23,7 @@ async def test_chat_references_share_one_stable_url_across_catalog_reads_search_
     workspace = await service.create_workspace("test-user", str(tmp_path / "project"), name="Project")
     created = await service.create_chat("test-user", workspace["id"], title="Original title")
     chat_id = created["chat_id"]
-    url = f"cairnly://workspace/{workspace['id']}/chat/{chat_id}"
+    url = f"psh://workspace/{workspace['id']}/chat/{chat_id}"
     assert created.get("chat_url") == url
     await runtime.message_store.append_user_turn(
         workspace_id=workspace["id"], chat_id=chat_id, content="Review the navigation regression"
@@ -64,7 +64,7 @@ async def test_chat_reference_resolves_the_owned_chat_actual_workspace_without_a
     assert reference["workspace_id"] == workspace.id
     assert reference["workspace_root"] == str(tmp_path / "existing")
     assert reference["workspace_key"] is None
-    assert reference["chat_url"] == f"cairnly://workspace/{workspace.id}/chat/{chat.chat_id}"
+    assert reference["chat_url"] == f"psh://workspace/{workspace.id}/chat/{chat.chat_id}"
     assert reference["workspace_archived"] is False
     assert "messages" not in reference and "client_context" not in reference
     assert runtime.chat_agents.get(chat.chat_id) is None
@@ -139,5 +139,5 @@ async def test_coordinator_receives_and_uses_catalog_chat_urls_in_its_real_tool_
     result = await built.agent.run("Show my chats", deps=HarnessDeps(
         backend=built.backend, user_id="test-user", chat_id=manager["chat_id"],
     ))
-    assert result.output == f"[API review](cairnly://workspace/{workspace.id}/chat/{worker.chat_id}) is idle."
+    assert result.output == f"[API review](psh://workspace/{workspace.id}/chat/{worker.chat_id}) is idle."
     assert runtime.chat_agents.get(worker.chat_id) is None

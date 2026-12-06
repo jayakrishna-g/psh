@@ -73,14 +73,14 @@ function installFake() {
 test('a mode chosen in another window applies here and is announced', () => {
   const sync = installFake();
   try {
-    entries.set('cairnly-desktop-theme-mode', 'dark');
-    sync.fire('cairnly-desktop-theme-mode');
+    entries.set('psh-desktop-theme-mode', 'dark');
+    sync.fire('psh-desktop-theme-mode');
     assert.ok(classes.has('dark'));
     // Mermaid, Monaco and xterm repaint on this event.
     assert.equal(announced.at(-1), APP_COLOR_MODE_APPLIED_EVENT);
 
-    entries.set('cairnly-desktop-theme-mode', 'light');
-    sync.fire('cairnly-desktop-theme-mode');
+    entries.set('psh-desktop-theme-mode', 'light');
+    sync.fire('psh-desktop-theme-mode');
     assert.ok(!classes.has('dark'));
   } finally {
     sync.dispose();
@@ -91,12 +91,12 @@ test('a mode chosen in another window applies here and is announced', () => {
 test('fonts chosen in another window apply here', () => {
   const sync = installFake();
   try {
-    entries.set('cairnly-desktop-font-sans', 'inter-variable');
-    sync.fire('cairnly-desktop-font-sans');
+    entries.set('psh-desktop-font-sans', 'inter-variable');
+    sync.fire('psh-desktop-font-sans');
     assert.match(styles.get('--font-sans') ?? '', /^'Inter Variable'/);
 
-    entries.set('cairnly-desktop-font-mono', 'fira-code');
-    sync.fire('cairnly-desktop-font-mono');
+    entries.set('psh-desktop-font-mono', 'fira-code');
+    sync.fire('psh-desktop-font-mono');
     assert.match(styles.get('--font-mono') ?? '', /^'Fira Code Variable'/);
   } finally {
     sync.dispose();
@@ -107,8 +107,8 @@ test('other keys leave this window alone', () => {
   const sync = installFake();
   try {
     const before = { classes: [...classes], styles: [...styles], announced: announced.length };
-    entries.set('cairnly-desktop-theme-mode', 'dark');
-    sync.fire('cairnly:renderer:preferences:v1');
+    entries.set('psh-desktop-theme-mode', 'dark');
+    sync.fire('psh:renderer:preferences:v1');
     sync.fire('unrelated');
     assert.deepEqual([...classes], before.classes);
     assert.deepEqual([...styles], before.styles);

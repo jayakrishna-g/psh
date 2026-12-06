@@ -2,31 +2,31 @@
 
 The local runtime has a generic ACP client and chat runner in
 [`local_runtime/acp`](../../../apps/runtime/local_runtime/acp/__init__.py).
-Cairnly is the client; an external harness is an agent process. No agent ships
+psh is the client; an external harness is an agent process. No agent ships
 built in: each comes from the official ACP registry, a local command, or the
 runtime's trusted settings, and all use the same client with their own
 executable, argument array, and environment.
 
-The runtime chat flow and Desktop composer use this module. Cairnly remains the
+The runtime chat flow and Desktop composer use this module. psh remains the
 default harness for existing and new chats. The composer lists Qoder and other
 configured ACP harnesses from the chat's Space; missing executables are shown
-disabled. Selecting Qoder replaces the native Cairnly model/mode controls with the
+disabled. Selecting Qoder replaces the native psh model/mode controls with the
 agent's own settings (model, mode, effort), as T3 Code does.
 
-The choice is stored as `composer_preferences.harness_id` (`cairnly` by default)
+The choice is stored as `composer_preferences.harness_id` (`psh` by default)
 and the agent's settings as `composer_preferences.harness_options` (option id
 to value, left out when empty). Both can change between turns. A chat that
 moves to another harness keeps one agent session per harness
 (`metadata.acp_sessions`); the next turn in a harness hands it, as plain text in
-that prompt, the turns it has not seen. Native Cairnly turns read external turns
-from the ordinary transcript, so a chat can go Qoder → Cairnly → Qoder.
+that prompt, the turns it has not seen. Native psh turns read external turns
+from the ordinary transcript, so a chat can go Qoder → psh → Qoder.
 
 ## Experimental switch and Settings › Agents
 
 External agents are experimental: Settings › Experimental › "External agents
 (ACP)" (`acp_harnesses`, off by default) shows the composer's harness picker
 and the Settings › Agents page. With it off, the picker appears only on a chat
-already using an external agent, so it can be switched back to Cairnly.
+already using an external agent, so it can be switched back to psh.
 
 Settings › Agents lists agents added from the
 official [ACP registry](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json),
@@ -34,7 +34,7 @@ local ACP commands, and any the runtime's settings define, each with a status (R
 Unsupported, Off), an on/off switch, Check (start the agent and a session),
 Edit and Remove. Whenever the agent advertises sign-in methods (an agent can
 report ready with an expired login), the row offers them: a terminal method
-opens Cairnly's inline terminal with the agent's own login command typed in (the
+opens psh's inline terminal with the agent's own login command typed in (the
 user presses Enter); an environment-variable method links to where the key is
 issued and points at Edit; an agent method calls `authenticate` (`POST
 /api/acp/agents/{id}/sign-in`, up to ten minutes) and re-checks. The client
@@ -68,7 +68,7 @@ agents in its trusted settings, for a managed machine say; they appear in
 Settings › Agents as "From runtime settings":
 
 ```bash
-export CAIRNLY_ACP_HARNESSES='{"qoder":{"name":"Qoder","command":"/absolute/path/to/qoder","args":["--acp"],"inherit_env":["QODER_PERSONAL_ACCESS_TOKEN","HTTPS_PROXY"]}}'
+export PSH_ACP_HARNESSES='{"qoder":{"name":"Qoder","command":"/absolute/path/to/qoder","args":["--acp"],"inherit_env":["QODER_PERSONAL_ACCESS_TOKEN","HTTPS_PROXY"]}}'
 ```
 
 Each entry names its `command`, `args`, `env` and the `inherit_env` variables
@@ -81,7 +81,7 @@ launch settings. Adding a configured ACP agent needs no runner or UI branch.
 ## Runtime chat behavior
 
 `SessionManager` delegates to `acp/factory.py`, which chooses `ChatAgent` for
-Cairnly or `acp/chat.py:AcpChatAgent` for external harnesses using the shared
+psh or `acp/chat.py:AcpChatAgent` for external harnesses using the shared
 `ChatServices` bundle. The latter shares turn locking, lifecycle, submission
 deduplication, queues, approval responses, and canonical transcript persistence;
 it does not build a native model. A chat runs one ACP process, for its current
@@ -107,26 +107,26 @@ chosen. Answers that start an agent are kept (`acp/answer_cache.py`): after ten
 minutes the kept one is still served while a fresh one is fetched in the
 background, so only the first ask waits; the runtime asks each native agent
 that is on at startup (`HarnessRegistry.warm`). The composer draws the
-agent's mode in Cairnly's mode picker and its models and effort in Cairnly's model
+agent's mode in psh's mode picker and its models and effort in psh's model
 picker; while the agent is asked, or when it cannot be, the row says so.
 
-**Plan mode.** Cairnly's Plan mode is the agent's own planning mode (a mode
+**Plan mode.** psh's Plan mode is the agent's own planning mode (a mode
 choice named `plan`, `planning` or `architect`): with the chat's `mode` set to
 `plan`, each turn puts the agent in it, whatever the stored mode pick says,
 and the composer's mode picker shows it. Picking the agent's plan mode turns
-Cairnly's Plan on; picking another turns it off. Out of Cairnly's Plan (an accepted
+psh's Plan on; picking another turns it off. Out of psh's Plan (an accepted
 plan) a stored plan pick is dropped, so the agent goes back to its default.
 An agent that leaves plan mode itself is followed: at the end of the
 turn the runtime stores the agent's current mode as the chat's pick, sets
 `mode` to `edit`, and publishes `chat_preferences_updated`, so the next turn
-does not put it back. Agents without a planning mode ignore Cairnly's Plan.
+does not put it back. Agents without a planning mode ignore psh's Plan.
 
 **Context.** ACP has no system prompt, so `acp/context.py` wraps the first
 prompt of a session, and any prompt after the guidance changes, as
-`<cairnly_instructions>` / `<conversation_so_far>` / `<user_request>`. Handed-over
+`<psh_instructions>` / `<conversation_so_far>` / `<user_request>`. Handed-over
 turns are rendered verbatim (tool calls as their names), newest first within a
 48 000-character budget. Older turns that do not fit are left to the
-transcript tools on the `cairnly` server (`search_transcript`, `read_transcript`,
+transcript tools on the `psh` server (`search_transcript`, `read_transcript`,
 the ones a native run reads compacted history with), and the handover says
 so. The turn records what it handed over (`execution.handoff`: from which
 harness, how many turns, whether truncated), and the chat shows it as a
@@ -135,15 +135,15 @@ agent's own slash commands work; guidance and handover then wait a turn. An
 agent whose config names a `system_prompt_arg` (Qoder: `--append-system-prompt`,
 set by `HarnessRegistry.resolve` for the registry `qoder` agent or any
 `qodercli` command) is instead launched with the guidance in that flag and its
-prompts carry no `<cairnly_instructions>`; guidance changes only with a rebuild,
+prompts carry no `<psh_instructions>`; guidance changes only with a rebuild,
 which restarts the process and `session/load`s the bound session. Guidance over
 24 000 characters (Windows command lines cap at 32 767) falls back to the
 prompt. Agent
 `plan` updates stream as `todo_state`; `usage_update` streams as
 `context_usage` for the composer's context ring.
 
-**Cairnly's tools.** `acp/tool_bridge.py` serves Cairnly's own tools to the agent as an
-MCP server named `cairnly`, mounted at `/api/acp/mcp/` outside the runtime
+**psh's tools.** `acp/tool_bridge.py` serves psh's own tools to the agent as an
+MCP server named `psh`, mounted at `/api/acp/mcp/` outside the runtime
 bearer token. Each session gets a per-chat bearer
 grant in `mcpServers`; the grant reaches only that chat's tools and is revoked
 with its connection. An agent that does not advertise `mcpCapabilities.http`
@@ -153,28 +153,28 @@ forwards each JSON-RPC line to the same endpoint with the grant in its
 environment, requests concurrently. With the desktop attached it serves the desktop browser
 tools, `show_html` / `preview_html`, and the artifact tools (`create_artifact`,
 `list_artifacts`, `rename_artifact`, `add_artifact_asset`, which reads a local
-source only inside the chat's folder, and `view_artifact`). Always, Cairnly's own
-skills: the built-in ones and those in `.cairnly/skills` and Cairnly's global skills
+source only inside the chat's folder, and `view_artifact`). Always, psh's own
+skills: the built-in ones and those in `.psh/skills` and psh's global skills
 folder, not the shared `.agents` folders the agent reads itself (`list_skills`,
 `load_skill`, `read_skill_resource`, `run_skill_script`; find-skills cannot
-install), and the transcript tools above. Native Cairnly runs keep reading `.agents` skills as before. Their guidance (inline pages, skills listing,
-desktop) travels in `<cairnly_instructions>`. The server records every call it serves for the chat
+install), and the transcript tools above. Native psh runs keep reading `.agents` skills as before. Their guidance (inline pages, skills listing,
+desktop) travels in `<psh_instructions>`. The server records every call it serves for the chat
 (tool, arguments, result), and the transcript takes those from the record, not
 from the agent's report, as T3 Code keeps its `html_render` pages server side:
 agents name, wrap and summarise MCP calls each their own way. The agent's tool
-card is linked to the record by the Cairnly tool's name in any known convention
-(`mcp__cairnly__show_html`, `mcp.cairnly.show_html`, `show_html (cairnly)`), or else by the
-arguments it carries; a card linked late is re-sent under its Cairnly name. So a
-bridged call keeps its Cairnly name and arguments, and the app draws a `show_html`
+card is linked to the record by the psh tool's name in any known convention
+(`mcp__psh__show_html`, `mcp.psh.show_html`, `show_html (psh)`), or else by the
+arguments it carries; a card linked late is re-sent under its psh name. So a
+bridged call keeps its psh name and arguments, and the app draws a `show_html`
 page inline as for a native run. Permission prompts for the
 display/read-only tools (inline pages, skill reads, `list_artifacts`,
 `view_artifact`, questions, `subagent`) are answered allow-once without
 asking; others, such as creating an artifact or running a skill script, go to
 the approval sheet.
 
-**Cairnly's sub-agent.** `subagent` on the `cairnly` server (`acp/cairnly_subagent.py`)
-hands a self-contained task to Cairnly's general-purpose sub-agent on the chat's
-Cairnly model instead of the agent's provider. It is the child a native run
+**psh's sub-agent.** `subagent` on the `psh` server (`acp/psh_subagent.py`)
+hands a self-contained task to psh's general-purpose sub-agent on the chat's
+psh model instead of the agent's provider. It is the child a native run
 delegates to (`subagents-pydantic-ai` via `build_runtime_subagent`, with
 `build_subagent_toolsets`: read, search and commands in the chat's mode, under
 the console's permissions and Auto reviewer), built from a hidden `ChatAgent`
@@ -189,13 +189,13 @@ does not reach a bridged call (the stdio relay posts each message alone): it
 stops after four minutes, inside the agent's own tool timeout (Codex waits
 300 s), with a message asking for a smaller task, and when its turn ends. The
 guidance tells the agent to use it, not its own sub-agents, when the user asks
-for sub-agents or delegation (Codex otherwise picks its `spawn_agent`). The chat keeps its Cairnly model (`llm_id`) while an external
+for sub-agents or delegation (Codex otherwise picks its `spawn_agent`). The chat keeps its psh model (`llm_id`) while an external
 agent runs it, for this and for switching back.
 
-**Questions.** An agent asks the user in Cairnly's question sheet, the one native
+**Questions.** An agent asks the user in psh's question sheet, the one native
 `ask_user_question` uses, either way: with its own question tool through ACP
 form elicitation (the client advertises `elicitation.form`; Claude Agent sends
-its AskUserQuestion this way), or with `ask_user_question` on the `cairnly` MCP
+its AskUserQuestion this way), or with `ask_user_question` on the `psh` MCP
 server, for agents with none of their own. `acp/questions.py` turns a form's
 fields into questions (choices, multi-selects, yes/no, numbers, free text, and
 Claude's `<field>_custom` "Other" box folded into its question) and the
@@ -206,7 +206,7 @@ unstable schema, so the client enables it only alongside the capability.
 
 Text, thoughts, and tool updates project into the existing stream and
 `content_parts` shapes. Terminal turns persist the same content for reload,
-including partial output on Stop and failures. Socket reconnect uses Cairnly's
+including partial output on Stop and failures. Socket reconnect uses psh's
 existing stream snapshot/replay. Native tool IDs are scoped to their turn.
 Permission replies select the original opaque allow-once/reject-once option;
 ambiguous choices cancel. Noninteractive execution denies permission requests.
@@ -216,9 +216,9 @@ and thinking that name paths inside the chat's folder are allowed without
 asking. Otherwise the sheet offers "Allow for this chat" (`persist_scope:
 "chat"`, its scope named in words) for a command's program (`git commands`;
 never a command that chains, pipes, redirects or substitutes), edits inside the
-folder, a host to fetch from, a Cairnly tool, or an agent tool by its own name. The
+folder, a host to fetch from, a psh tool, or an agent tool by its own name. The
 grant is held by the chat's agent in memory, answered as allow-once each time,
-and never written as the agent's `allow_always` rule or a Cairnly project rule. A
+and never written as the agent's `allow_always` rule or a psh project rule. A
 request with nothing sensible to remember (`persist_scope: "none"`) offers
 only once or deny.
 
@@ -237,7 +237,7 @@ the composer's slash menu lists them, and a prompt starting with one goes to
 the agent as typed.
 
 **Tool display.** `acp/tool_display.py` maps an agent's own tool calls onto
-the Cairnly tools the chat already draws: by Claude Agent's
+the psh tools the chat already draws: by Claude Agent's
 `_meta.claudeCode.toolName` (Read, Edit, Bash, Grep…) or else by ACP `kind`
 with `locations`, `rawInput` and `diff` content, to `read_file`,
 `edit_file`/`write_file` (diffs as `old_string`/`new_string`), `execute`,
@@ -249,15 +249,15 @@ streamed as `_meta.terminal_output(_delta)` (Codex, whose result is just the
 exit code) is its result. A call that cannot be placed ("List files" with no
 path) keeps the agent's title and the generic view.
 
-Cairnly's views read a result's wording, so `tool_display.cairnly_result` puts every
-external agent's results (ACP and native) in Cairnly's: a command under the
+psh's views read a result's wording, so `tool_display.psh_result` puts every
+external agent's results (ACP and native) in psh's: a command under the
 execute status line (`Command failed (exit code 3):`, from Claude Code's
 `Exit code 3` or Codex's `exitCode`; `exit code unknown` when the agent gives
-none), Claude Code's Grep and Glob results under Cairnly's search headers
+none), Claude Code's Grep and Glob results under psh's search headers
 (`Files containing '…':`, `Matches for '…':`, `Found N file(s) matching '…':`),
 `→`-numbered reads as tab-numbered lines, and any other failed call as
 `Error: …`, so a failure reads as one live and after a reload. Approvals show
-the Cairnly tool the call is drawn as (`execute` with its command, `edit_file`
+the psh tool the call is drawn as (`execute` with its command, `edit_file`
 with its diff), from its card (`TurnProjection.drawn_as`) or, for the Agent
 SDK, which may ask first, the same mapping; an agent's reason (Codex's) is
 the approval's `reason`. A Claude or Qoder task list also fills the todo panel
@@ -265,16 +265,16 @@ the approval's `reason`. A Claude or Qoder task list also fills the todo panel
 
 Native goals are rejected, and edit/regenerate only for agents that list
 them (`history_modes`). **Compaction**: an agent that compacts itself on
-request (`compacts`, reported as `compact` in `history_modes`) runs Cairnly's
+request (`compacts`, reported as `compact` in `history_modes`) runs psh's
 /compact as its own (Codex `thread/compact/start`, Claude and Qoder
 `/compact`); a compaction the agent does by itself mid-turn (`compact_boundary`,
 Codex `contextCompaction`) is marked after its reply. Either way the transcript
-gets Cairnly's compaction separator as a UI-only `runtime_activity` line
-("Codex compacted its context"); Cairnly's own history segments are untouched.
+gets psh's compaction separator as a UI-only `runtime_activity` line
+("Codex compacted its context"); psh's own history segments are untouched.
 **Plans**: in Plan mode, Claude's and Qoder's ExitPlanMode and Codex's `plan`
-item (Codex's own Plan mode, `collaborationMode`) go to Cairnly's plan card
+item (Codex's own Plan mode, `collaborationMode`) go to psh's plan card
 (`acp/plans.py`, as `write_plan` saves one); ExitPlanMode is refused with
-"Cairnly showed your plan", so the agent stays in plan mode until the user accepts
+"psh showed your plan", so the agent stays in plan mode until the user accepts
 the plan, which leaves Plan mode. The pill offers "Continue with" any agent
 that can run, defaulting to the plan's writer (`harness_id` on `plan_saved`);
 accepting for another agent switches the chat. As in T3 Code, the next turn's
@@ -282,11 +282,11 @@ prompt carries the plan in full (`<accepted_plan>`, from `accepted_plan_slug`
 in `meta.json`) for any external agent, whoever wrote it; the transcript keeps
 the one-line message. Accept & edit, Accept & auto and Accept & bypass set the
 agent's own mode (`accept_modes`: ask, its reviewer, or full access). A plan the user moves to another agent without accepting
-reaches it in the handover. Cairnly's own harness reads the active plan each turn. Qoder (and newer Claude Code) write the plan
+reaches it in the handover. psh's own harness reads the active plan each turn. Qoder (and newer Claude Code) write the plan
 to a `…/plans/*.md` file first and call ExitPlanMode empty; the card reads that
 file. **Resume** (`continue`) works for
 every agent: a stopped turn's work is still in the agent's session, so the
-chat sends Cairnly's hidden resume prompt to it. **Fork** is a handoff: the
+chat sends psh's hidden resume prompt to it. **Fork** is a handoff: the
 fork drops the parent's agent sessions (`ChatRepository.fork_chat`; both
 chats would write into one), so its agent starts a new session handed the
 conversation, as on a switch of agent. The composer disables the native
@@ -313,17 +313,17 @@ Code and is not a setting: Claude launches with thinking summarized
 (`showThinkingSummaries`), and Codex gets `summary: "detailed"` on each
 `turn/start`.
 
-Some agents Cairnly speaks in their own protocol instead of ACP, for what ACP
+Some agents psh speaks in their own protocol instead of ACP, for what ACP
 cannot carry (see the [design](../../design/native-harness-adapters.md)). The
 code is split so the transport is the only per-agent part:
 
 - `acp/external.py:ExternalChatAgent`: everything a chat on an external agent
-  shares (Cairnly's tools and guidance, the approval and question sheets, the
+  shares (psh's tools and guidance, the approval and question sheets, the
   permission policy, the sub-agent, handover, attachments, Plan mode, turn
   persistence). Subclasses implement `_connect`, `_disconnect`, `_connected`,
   `_offer_tools`, `_apply_options`, `_new_projection` and `_run_prompt`.
 - `acp/chat.py:AcpChatAgent`: the ACP subclass.
-- `acp/toolkit.py:CairnlyToolkit`: lists and calls Cairnly's tools outside a model run;
+- `acp/toolkit.py:PshToolkit`: lists and calls psh's tools outside a model run;
   the MCP bridge serves it to ACP agents, native adapters hand it over in
   their own protocol.
 - `acp/projection.py:TurnProjection`: the base for each family's mapping of
@@ -343,8 +343,8 @@ adapter; nothing else needs to change for a new one.
 **Codex** (`acp/native/codex`, harness id `codex`) runs `codex app-server`
 (JSON-RPC v2, experimental API on): the user's `codex` on PATH, else the binary
 the registry's Codex agent installed. One app-server and one Codex thread per
-chat; the thread starts with Cairnly's guidance as `developerInstructions` and
-Cairnly's tools as `dynamicTools` (Codex calls them back with `item/tool/call`,
+chat; the thread starts with psh's guidance as `developerInstructions` and
+psh's tools as `dynamicTools` (Codex calls them back with `item/tool/call`,
 served in-process), and is resumed by id later. A thread's tools are fixed,
 so a chat whose tools or guidance changed (`binding.setup` digest) starts a
 new thread, handed the conversation. Each turn carries the composer's picks:
@@ -352,19 +352,19 @@ model and effort from `model/list`, Fast mode (a model's faster service
 tier, `priority` named "Fast", sent as `serviceTierForTurn`; a Speed pick
 when a model offers several), and a mode as approval policy, reviewer
 and sandbox: Ask for approval (`user`, workspace-write), Auto (Codex's
-reviewer, `auto_review`; a chat starts here, as a Cairnly chat starts in Auto),
-Plan (read-only; Cairnly's Plan mode maps here), Full access. Asking
+reviewer, `auto_review`; a chat starts here, as a psh chat starts in Auto),
+Plan (read-only; psh's Plan mode maps here), Full access. Asking
 the user overrides an `approvals_reviewer` in the user's Codex config, so
-approvals reach Cairnly's sheet. Command, file-change and permission approvals go
-through Cairnly's policy and "Allow for this chat"; `item/tool/requestUserInput`
-and MCP elicitations go to the question sheet. Items are drawn as Cairnly's tools
+approvals reach psh's sheet. Command, file-change and permission approvals go
+through psh's policy and "Allow for this chat"; `item/tool/requestUserInput`
+and MCP elicitations go to the question sheet. Items are drawn as psh's tools
 (`commandExecution` as `execute`, or `read_file`/`ls`/`grep` when Codex says
 so; `fileChange` as `edit_file`/`write_file` rebuilt from the diff; dynamic
 tools by name; MCP calls, web searches and Codex's own sub-agents as cards);
 plans become `todo_state`, token usage `context_usage`. Stop sends
 `turn/interrupt`.
 
-Codex's own sub-agents (`subAgentActivity`) are drawn as Cairnly's `subagent`
+Codex's own sub-agents (`subAgentActivity`) are drawn as psh's `subagent`
 card; the child thread's events (filtered out as not the chat's thread
 otherwise) stream into it as `sub_agent_event`s. Each reply records its
 Codex `turn_id` (`execution.turn_id`), so **edit and retry** work
@@ -388,23 +388,23 @@ own Claude Code (`claude` on PATH, `~/.local/bin/claude` or
 `~/.claude/local/claude`) through Anthropic's Python Agent SDK
 (`claude-agent-sdk`, installed from source with `no-binary-package`, so the
 runtime ships no Claude Code binary of its own), signed in as the user signed
-it in: a claude.ai subscription or an API key. Cairnly never holds Claude
+it in: a claude.ai subscription or an API key. psh never holds Claude
 credentials. One `ClaudeSDKClient` per chat; the session starts with Claude
-Code's own system prompt plus Cairnly's guidance (`append`) and Cairnly's tools as an
-in-process SDK MCP server named `cairnly` (`mcp__cairnly__<tool>`, drawn under the
+Code's own system prompt plus psh's guidance (`append`) and psh's tools as an
+in-process SDK MCP server named `psh` (`mcp__psh__<tool>`, drawn under the
 tool's own name), and is resumed by session id later. Models, effort and Fast
 mode come from what Claude Code reports at startup (`get_server_info`,
 refreshed in the background after ten minutes); the model and the mode (Ask for approval, Auto,
-Accept edits, Plan, Bypass permissions; Cairnly's Plan mode maps to Plan) change
+Accept edits, Plan, Bypass permissions; psh's Plan mode maps to Plan) change
 live. A chat starts in the agent's own `auto` mode (Qoder's too) unless the
 user set another default for the agent, and an accepted plan returns to it;
 effort and Fast mode (`settings` `{"fastMode": …}`) restart the client
-on the same session. Every tool asks `can_use_tool`, which runs Cairnly's policy
+on the same session. Every tool asks `can_use_tool`, which runs psh's policy
 and "Allow for this chat" (Read/Glob/Grep/Edit/Bash/WebFetch read as their
 ACP kinds); `AskUserQuestion` goes to the question sheet and its answers back
-as the tool's input; `ExitPlanMode`'s plan goes to Cairnly's plan card (see
+as the tool's input; `ExitPlanMode`'s plan goes to psh's plan card (see
 Plans above). Tools are drawn through the same Claude mapping as the ACP path;
-the Task tool is Cairnly's `subagent` card, its messages
+the Task tool is psh's `subagent` card, its messages
 (`parent_tool_use_id`) stream in as `sub_agent_event`s. Each reply records its
 message `uuid` (`execution.message_uuid`); **edit and retry** fork the session
 there (`fork_session` with `resume_session_at`), else start a new one. Stop
@@ -430,17 +430,17 @@ the version. Signed out, sign-in is `claude auth login` in a terminal.
 the ACP entry) runs the user's own `qodercli` (PATH, `~/.local/bin`,
 `~/.qoder/bin`) through Qoder's Python Agent SDK, a fork of Anthropic's, so
 a chat runs as a Claude one does. The SDK is proprietary (Qoder Product
-Service Terms), so Cairnly neither ships it nor lists it as a dependency: when
+Service Terms), so psh neither ships it nor lists it as a dependency: when
 the user turns Qoder on (its first check or chat), `qoder/sdk.py` fetches the
 pinned source distribution (`qoder-agent-sdk==1.0.17`, ~175 KB, from
 `UV_DEFAULT_INDEX`/`PIP_INDEX_URL`, then PyPI), checks its
 SHA-256, and unpacks only the pure-Python package into
 `<data>/acp/agents/qoder-sdk/<version>/`, imported from there. Its wheels'
 bundled `qodercli` is never fetched. The SDK pins `mcp<2`, but only its
-`create_sdk_mcp_server` needs the old API; Cairnly's tools are served by
-`CairnlyToolsServer`, which answers the two request handlers Qoder's query layer
+`create_sdk_mcp_server` needs the old API; psh's tools are served by
+`PshToolsServer`, which answers the two request handlers Qoder's query layer
 calls. Sign-in is the CLI's own (`qodercli_auth()`, `qodercli login` in a
-terminal); Cairnly holds no Qoder token. Models are the account's enabled ones
+terminal); psh holds no Qoder token. Models are the account's enabled ones
 (no Fast mode). A thinking model's catalog entry lists its efforts
 (`thinking_config.enabled.efforts`, one marked default), offered as Effort;
 the SDK has no effort setting, so the chat's `resolve_model` hook sends the
@@ -461,8 +461,8 @@ session handed the conversation.
 From the repository root, with Qoder installed and signed in on this machine:
 
 ```bash
-uv run --project apps/runtime --frozen cairnly-acp probe --command qoder --arg=--acp
-uv run --project apps/runtime --frozen cairnly-acp prompt --command qoder --arg=--acp --cwd /path/to/project --text "Describe this project" --permissions ask
+uv run --project apps/runtime --frozen psh-acp probe --command qoder --arg=--acp
+uv run --project apps/runtime --frozen psh-acp prompt --command qoder --arg=--acp --cwd /path/to/project --text "Describe this project" --permissions ask
 ```
 
 `probe` only initializes the connection and prints capabilities; it does not
@@ -470,7 +470,7 @@ create an agent session or initiate login. `prompt` creates a session and sends
 one text turn. `--session-id ID` loads a previous native session when the agent
 advertises support. Qoder uses its own CLI login or an inherited
 `QODER_PERSONAL_ACCESS_TOKEN` (`--inherit-env=QODER_PERSONAL_ACCESS_TOKEN`);
-the client never authenticates through Cairnly's model gateway. Only proxy and CA
+the client never authenticates through psh's model gateway. Only proxy and CA
 variables pass by default; name any other with `--inherit-env`.
 
 Repeat `--arg` for multiple arguments. Arguments are passed directly, with no shell expansion. Windows npm `.cmd`
@@ -543,7 +543,7 @@ inject `host=...` with the corresponding SDK client methods and an explicit
 `ClientCapabilities` value. Advertised handlers are validated before launch,
 and calls are checked against sessions owned by this client. Host handlers own
 path restrictions, permissions, terminal lifetime, and execution policy. The
-client does not turn an external agent process into a Cairnly sandbox.
+client does not turn an external agent process into a psh sandbox.
 
 The client exposes `new_session`, `load_session`, `prompt`, `cancel`, and
 `close`. A loaded session retains its replay in `AcpSession.replayed_updates`,
@@ -572,7 +572,7 @@ failure isolation is required. The client is a single-use async context manager;
 - `factory.py` / `admission.py`: select the chat runner and check its harness
   can take the prompt before the runtime's Socket.IO server starts or queues it.
 - `options.py`, `context.py`, `tool_bridge.py`: the agent's own settings, the
-  guidance and handover sent with prompts, and Cairnly's tools over MCP.
+  guidance and handover sent with prompts, and psh's tools over MCP.
 - `chat.py` / `projection.py`: ordinary chat lifecycle and persistence using
   external execution, plus live/persisted event translation.
 - `__main__.py`: standalone JSON Lines client for protocol probes and text
@@ -603,7 +603,7 @@ load replay, callback failures, Stop, Ctrl-C, and process/child cleanup.
 canonical storage, and Socket.IO prompt admission/reconnect. It checks generic
 harness configuration, session eviction/load, tool history, one-time approvals,
 Stop during approval, backpressured shutdown, duplicate submissions, settings
-applied mid-chat, harness switching with handover, the Cairnly tools grant (and a
+applied mid-chat, harness switching with handover, the psh tools grant (and a
 forged token's refusal), and rejection before unsupported history operations
 mutate the chat.
 `test_codex_native.py`, `test_claude_native.py` and `test_qoder_native.py`
@@ -611,14 +611,14 @@ drive the native agents through stand-ins (`fixtures/codex_app_server.py`,
 `fixtures/claude_cli.py` under the real Agent SDK, which also plays
 `qodercli`). Qoder's SDK cannot be in the repository, so `fixtures/qoder_sdk`
 (its API over Anthropic's SDK) is packed as its source distribution and
-installed through Cairnly's installer.
+installed through psh's installer.
 
 Optional interoperability checks use installed tools, without downloading them
 inside tests:
 
 ```bash
-CAIRNLY_ACP_TS_SDK=/absolute/node_modules/@agentclientprotocol/sdk/dist/v1/stable/acp.js \
-CAIRNLY_ACP_QODER_BIN=/absolute/path/to/qoder \
+PSH_ACP_TS_SDK=/absolute/node_modules/@agentclientprotocol/sdk/dist/v1/stable/acp.js \
+PSH_ACP_QODER_BIN=/absolute/path/to/qoder \
 LOAD_INFRA_ENV=0 uv run --frozen pytest tests/acp/test_interoperability.py
 ```
 
@@ -646,7 +646,7 @@ Unicode/shell quoting, and permission allow/deny/default-deny replies through
 the SSH channel. It removes its deployment and checks for surviving fixture
 processes. It does not start or modify an installed runtime daemon.
 
-Set `CAIRNLY_ACP_SSH_FULL_RUNTIME=1` to also deploy runtime/SDK source and run chat
+Set `PSH_ACP_SSH_FULL_RUNTIME=1` to also deploy runtime/SDK source and run chat
 flow/catalog tests remotely. This mode needs the runtime's pinned dependencies
 and test dependencies in the supplied remote Python environment. It does not
 copy installed state, credentials, or a packaged embedded release. The default
@@ -656,18 +656,18 @@ Use a Linux test host with key authentication and Python 3.12+ containing
 `agent-client-protocol==0.12.1`, `pytest`, `pytest-asyncio`, and `psutil`:
 
 ```bash
-CAIRNLY_RUN_ACP_SSH=1 \
-CAIRNLY_ACP_SSH_TARGET=my-space \
-CAIRNLY_ACP_SSH_PYTHON=/absolute/remote/venv/bin/python \
+PSH_RUN_ACP_SSH=1 \
+PSH_ACP_SSH_TARGET=my-space \
+PSH_ACP_SSH_PYTHON=/absolute/remote/venv/bin/python \
 LOAD_INFRA_ENV=0 uv run --frozen pytest tests/acp/test_ssh.py -v -rP
 ```
 
 Run this from `apps/runtime`. Existing SSH config and known hosts are
-used. Optional `CAIRNLY_ACP_SSH_IDENTITY`, `CAIRNLY_ACP_SSH_PORT`, and
-`CAIRNLY_ACP_SSH_KNOWN_HOSTS` select a dedicated identity, port, and host-key file.
-Host-key verification remains strict. `CAIRNLY_ACP_SSH_PATH` supplies an explicit
-remote PATH. To include vendor checks, set `CAIRNLY_ACP_SSH_TS_SDK` and
-`CAIRNLY_ACP_SSH_QODER_BIN` to paths already installed on the remote host; the suite
+used. Optional `PSH_ACP_SSH_IDENTITY`, `PSH_ACP_SSH_PORT`, and
+`PSH_ACP_SSH_KNOWN_HOSTS` select a dedicated identity, port, and host-key file.
+Host-key verification remains strict. `PSH_ACP_SSH_PATH` supplies an explicit
+remote PATH. To include vendor checks, set `PSH_ACP_SSH_TS_SDK` and
+`PSH_ACP_SSH_QODER_BIN` to paths already installed on the remote host; the suite
 does not download them or borrow saved Qoder credentials.
 
 The initial SSH acceptance run used a disposable loopback OpenSSH server on
@@ -684,7 +684,7 @@ all five SSH cases and all 40 client checks (31.39 seconds for the remote suite,
 24.21.0, Python ACP SDK 0.12.1, Pydantic 2.12.5, TypeScript ACP SDK 2.0.2, and
 Qoder 1.1.79. Test dependencies and vendor tools were installed into a unique
 temporary directory; the source deployment and its processes were cleaned up,
-and the temporary tool environment was removed. No installed Cairnly daemon or
+and the temporary tool environment was removed. No installed psh daemon or
 saved Qoder account was used. The SSH shell again required an explicit Node
 PATH. An authenticated Qoder model turn remains an acceptance check.
 
@@ -697,7 +697,7 @@ composer/chat tests, typechecking, and build. Schema generation and Ruff checks
 passed. The final runtime wheel was installed outside the checkout and passed
 the Socket.IO admission → ACP turn → reconnect snapshot test from packaged code.
 
-The rendered Chromium composer checks passed: Cairnly is the default, Qoder sends
+The rendered Chromium composer checks passed: psh is the default, Qoder sends
 without a native model and disables attachments, accepted chats retain their
 harness, and a missing remote executable cannot be selected. Run them with:
 
@@ -710,7 +710,7 @@ Full Desktop typechecking reports the same diagnostic set as the pre-integration
 baseline; those existing errors are outside the changed files. The runtime
 test run also emits deprecation and test-fixture/SQLite teardown warnings.
 
-Final devbox acceptance with `CAIRNLY_ACP_SSH_FULL_RUNTIME=1` passed all 77 deployed
+Final devbox acceptance with `PSH_ACP_SSH_FULL_RUNTIME=1` passed all 77 deployed
 client/chat/catalog/process checks (69.07 seconds) and all five SSH cases
 (84.99 seconds), including the real Qoder and TypeScript probes. The source,
 dependency environment, and vendor tools were removed afterward with no

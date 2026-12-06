@@ -16,8 +16,8 @@ from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.persistence.chat.history_codec import load_for_ui
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from pydantic_ai.models.function import DeltaToolCall
-from cairnly_sdk.client.session import StreamStatus
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.session import StreamStatus
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,
@@ -506,7 +506,7 @@ async def subagent_wakeup_runtime(admission_manager, seeded, tmp_path, monkeypat
 
         # This scenario requires an approval even when the developer has a
         # global rule allowing the test runner's Python executable.
-        permissions = tmp_path / "child-workspace" / ".cairnly" / "permissions.json"
+        permissions = tmp_path / "child-workspace" / ".psh" / "permissions.json"
         permissions.parent.mkdir()
         permissions.write_text(json.dumps({
             "rules": [{"tool": "execute", "pattern": "*", "action": "ask"}],
@@ -718,7 +718,7 @@ async def test_detached_child_command_approval_reaches_user_after_parent_finishe
     from pathlib import Path
 
     from local_runtime.schemas.elicitation import ElicitationResponse
-    from cairnly_sdk.mcp.elicitation import _GLOBAL_HANDLERS
+    from psh_sdk.mcp.elicitation import _GLOBAL_HANDLERS
 
     server, manager, agent, releases, prompts = subagent_wakeup_runtime
     requests = asyncio.Queue()
@@ -738,7 +738,7 @@ async def test_detached_child_command_approval_reaches_user_after_parent_finishe
     releases["child-A"].set()
     request = await asyncio.wait_for(requests.get(), 5)
     assert request["server_alias"] == "subagents"
-    assert request["requested_schema"]["x-cairnly-subagent-approval"]["tool_name"] == "execute"
+    assert request["requested_schema"]["x-psh-subagent-approval"]["tool_name"] == "execute"
     assert not (Path(agent._backend.root_dir) / "child-proof.txt").exists()
     pending = next(item for item in manager.subagent_tasks_for_chat("child-chat") if item["task_id"] == handle.task_id)
     assert pending["pending_elicitation"]["elicitation_id"] == request["elicitation_id"]

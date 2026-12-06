@@ -1,4 +1,4 @@
-"""An agent's form (Claude's AskUserQuestion, say) as Cairnly's questions, and back."""
+"""An agent's form (Claude's AskUserQuestion, say) as psh's questions, and back."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ CLAUDE_FORM = {
 }
 
 
-def test_claudes_questions_become_cairnly_questions_with_their_other_box_folded_in():
+def test_claudes_questions_become_psh_questions_with_their_other_box_folded_in():
     questions, _ = form_questions("Please answer the following questions.", CLAUDE_FORM)
     assert questions == [
         {"question": "Database: Which database?", "options": ["Postgres", "SQLite"]},

@@ -9,7 +9,7 @@ const here = dirname(__filename);
 const extensionRoot = join(here, '..');
 
 test('CommonJS extension bundle activates with VS Code mocked', async () => {
-  const tempDir = mkdtempSync(join(extensionRoot, '.tmp-cairnly-vscode-activation-'));
+  const tempDir = mkdtempSync(join(extensionRoot, '.tmp-psh-vscode-activation-'));
   try {
     const bundlePath = join(tempDir, 'extension.cjs');
 
@@ -77,7 +77,7 @@ console.log('activated ' + subscriptions.length);
       encoding: 'utf-8',
       env: {
         ...process.env,
-        CAIRNLY_VARIANT_FILE: join(extensionRoot, '..', '..', 'variant.dev.json'),
+        PSH_VARIANT_FILE: join(extensionRoot, '..', '..', 'variant.dev.json'),
       },
     });
     assert.equal(probe.status, 0, probe.stderr || probe.stdout);

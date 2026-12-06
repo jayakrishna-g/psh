@@ -1,4 +1,4 @@
-"""Exercise the public Cairnly ACP client through the SDK and real stdio processes."""
+"""Exercise the public psh ACP client through the SDK and real stdio processes."""
 
 from __future__ import annotations
 

@@ -63,7 +63,7 @@ async def test_utf8_edit_save_retry_conflict_and_line_endings(client):
     read = await preview(http, "test.py")
     assert read["revision"] == revision(original)
     assert read["content"].encode("utf-8") == original
-    headers = {"X-Cairnly-File-Revision": read["revision"]}
+    headers = {"X-psh-File-Revision": read["revision"]}
     next_content = read["content"].replace("hello", "hello 🌍")
     saved = await http.put(BASE + "/content", params={"path": "test.py"}, content=next_content, headers=headers)
     assert saved.json()["status"] == "saved"
@@ -81,12 +81,12 @@ async def test_simultaneous_writes_are_serialized(client):
     http, root = client
     (root / "file.cpp").write_text("base")
     async def write(content):
-        return await http.put(BASE + "/content", params={"path": "file.cpp"}, content=content, headers={"X-Cairnly-File-Revision": revision(b"base")})
+        return await http.put(BASE + "/content", params={"path": "file.cpp"}, content=content, headers={"X-psh-File-Revision": revision(b"base")})
     results = await asyncio.gather(write("first"), write("second"))
     assert sorted(result.json()["status"] for result in results) == ["conflict", "saved"]
     winner = next(i for i, result in enumerate(results) if result.json()["status"] == "saved")
     assert (root / "file.cpp").read_text() == ["first", "second"][winner]
-    assert not list(root.glob(".cairnly-save-*"))
+    assert not list(root.glob(".psh-save-*"))
 
 
 @pytest.mark.asyncio
@@ -109,7 +109,7 @@ async def test_symlink_escape_is_rejected_for_all_operations(client):
         assert response.status_code == 403
     assert (await http.get(BASE + "/children", params={"path": "escape"})).status_code == 403
     assert (await http.post(BASE + "/directories", json={"parentPath": "escape", "name": "new"})).status_code == 403
-    assert (await http.put(BASE + "/content", params={"path": "escape/secret.py"}, content="oops", headers={"X-Cairnly-File-Revision": revision(b"private")})).status_code == 403
+    assert (await http.put(BASE + "/content", params={"path": "escape/secret.py"}, content="oops", headers={"X-psh-File-Revision": revision(b"private")})).status_code == 403
     assert (await http.get(BASE + "/children")).json()["entries"] == []
     assert (outside / "secret.py").read_text() == "private"
 
@@ -178,7 +178,7 @@ async def test_range_streams_and_binary_saves(client):
         response = await http.get(BASE + "/content", params={"path": "sheet.xlsx"}, headers={"Range": invalid})
         assert response.status_code == 416
         assert response.headers["content-range"] == "bytes */256"
-    response = await http.put(BASE + "/content", params={"path": "sheet.xlsx"}, content=b"\x00new\xff", headers={"X-Cairnly-File-Revision": revision(content)})
+    response = await http.put(BASE + "/content", params={"path": "sheet.xlsx"}, content=b"\x00new\xff", headers={"X-psh-File-Revision": revision(content)})
     assert response.json()["status"] == "saved"
     assert (root / "sheet.xlsx").read_bytes() == b"\x00new\xff"
 
@@ -188,10 +188,10 @@ async def test_save_validation_and_mode_preservation(client):
     http, root = client
     (root / "run.sh").write_text("old")
     (root / "run.sh").chmod(0o755)
-    request = {"params": {"path": "run.sh"}, "headers": {"X-Cairnly-File-Revision": revision(b"old")}}
+    request = {"params": {"path": "run.sh"}, "headers": {"X-psh-File-Revision": revision(b"old")}}
     assert (await http.put(BASE + "/content", content=b"a" * (MAX_WRITE_BYTES + 1), **request)).status_code == 413
     assert (root / "run.sh").read_text() == "old"
-    assert (await http.put(BASE + "/content", params={"path": "run.sh"}, content="x", headers={"X-Cairnly-File-Revision": "invalid"})).status_code == 400
+    assert (await http.put(BASE + "/content", params={"path": "run.sh"}, content="x", headers={"X-psh-File-Revision": "invalid"})).status_code == 400
     assert (await http.put(BASE + "/content", content="new", **request)).json()["status"] == "saved"
     if os.name != "nt":
         assert (root / "run.sh").stat().st_mode & 0o777 == 0o755

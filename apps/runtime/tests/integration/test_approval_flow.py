@@ -21,7 +21,7 @@ from local_runtime.harness.tools.approval import (
 from local_runtime.persistence.chat.history_codec import load_for_ui
 from local_runtime.settings import RuntimeSettings
 from pydantic_ai.models.test import TestModel
-from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
 from tests.integration.conftest import SeededStore, build_seeded_manager
 from tests.integration.llm_mock import ScriptedLLM, text_step, tool_step
@@ -406,7 +406,7 @@ async def test_approval_resume_rebuilds_invalidated_agent(
     from local_runtime.harness.deps import HarnessDeps
     from local_runtime.persistence.sql.steering_queue_store import SqliteSteeringQueueStore
     from pydantic_ai import Agent, DeferredToolRequests
-    from cairnly_sdk.client.ws_protocol import PromptMessage
+    from psh_sdk.client.ws_protocol import PromptMessage
 
     from tests.integration.llm_mock import user_prompts
 
@@ -605,7 +605,7 @@ async def test_auto_question_timeout_continues_turn_with_away_tool_result(seeded
                              toolsets=[build_ask_user_toolset()], deps_type=HarnessDeps,
                              output_type=[str, DeferredToolRequests])
     agent._build = build_with_questions
-    monkeypatch.setenv('CAIRNLY_DATA_DIR', str(seeded.data_root))
+    monkeypatch.setenv('PSH_DATA_DIR', str(seeded.data_root))
     agent._settings = RuntimeSettings(dev_mode=True)
     agent._composer_prefs = normalize_composer_preferences({'mode': 'edit', 'auto_mode': True})
     AutoModePreferencesStore(agent._settings.resolved_data_dir).write(AutoModePreferences(
@@ -656,7 +656,7 @@ async def _question_turn(seeded, tmp_path, monkeypatch, *, auto_mode, goal_runni
                              output_type=[str, DeferredToolRequests])
     agent._build = build_with_questions
     manager = build_seeded_manager(seeded, tmp_path)
-    monkeypatch.setenv('CAIRNLY_DATA_DIR', str(tmp_path / 'preferences'))
+    monkeypatch.setenv('PSH_DATA_DIR', str(tmp_path / 'preferences'))
     agent._settings = RuntimeSettings(dev_mode=True)
     agent._composer_prefs = normalize_composer_preferences({'mode': 'edit', 'auto_mode': auto_mode})
     # The saved setting allows 10 s at least; the decision is what is under

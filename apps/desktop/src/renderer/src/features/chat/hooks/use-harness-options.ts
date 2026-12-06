@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchExecutionHarnessCommands, fetchExecutionHarnessOptions } from 'cairnly-runtime-bindings/api';
-import type { HarnessCommand, HarnessOption } from 'cairnly-runtime-bindings/types';
+import { fetchExecutionHarnessCommands, fetchExecutionHarnessOptions } from 'psh-runtime-bindings/api';
+import type { HarnessCommand, HarnessOption } from 'psh-runtime-bindings/types';
 import { queryKeys } from '@/lib/query-keys';
 import {
   rememberedHarnessCommands,
@@ -33,7 +33,7 @@ export function useHarnessOptions(
   const query = useQuery({
     queryKey: queryKeys.executionHarnessOptions(runtimeUrl, harnessId, workspaceId, chatId, picks),
     queryFn: () => fetchExecutionHarnessOptions(runtimeUrl!, harnessId, { workspaceId, chatId, picks }),
-    enabled: harnessId !== 'cairnly' && Boolean(runtimeUrl),
+    enabled: harnessId !== 'psh' && Boolean(runtimeUrl),
     staleTime: 5 * 60_000,
     retry: false,
     placeholderData: (previous) => previous ?? rememberedHarnessOptions(harnessId, picks),
@@ -61,7 +61,7 @@ export function useHarnessCommands(
   const query = useQuery({
     queryKey: ['execution-harness-commands', runtimeUrl, harnessId, workspaceId, chatId] as const,
     queryFn: () => fetchExecutionHarnessCommands(runtimeUrl!, harnessId, { workspaceId, chatId }),
-    enabled: harnessId !== 'cairnly' && Boolean(runtimeUrl),
+    enabled: harnessId !== 'psh' && Boolean(runtimeUrl),
     staleTime: 5 * 60_000,
     retry: false,
     placeholderData: (previous) => previous ?? rememberedHarnessCommands(harnessId),

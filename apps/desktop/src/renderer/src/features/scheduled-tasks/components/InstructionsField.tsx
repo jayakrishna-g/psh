@@ -21,7 +21,7 @@ import type {
   ChangeEvent,
   SyntheticEvent,
 } from 'react';
-import type { SkillInfo } from 'cairnly-runtime-bindings/types';
+import type { SkillInfo } from 'psh-runtime-bindings/types';
 import { useInstalledSkills } from '@/features/chat/hooks/use-installed-skills';
 import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';

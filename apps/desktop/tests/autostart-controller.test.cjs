@@ -15,27 +15,27 @@ const { createAutostartController, refreshAutostartRegistration } = require('../
 Module._load = originalLoad;
 
 for (const [name, appImage, override, expected] of [
-  ['AppImage', '/home/user/Cairnly Beta.AppImage', undefined, '/home/user/Cairnly Beta.AppImage'],
-  ['explicit executable', '/home/user/Cairnly.AppImage', '/opt/cairnly/cairnly', '/opt/cairnly/cairnly'],
+  ['AppImage', '/home/user/psh Beta.AppImage', undefined, '/home/user/psh Beta.AppImage'],
+  ['explicit executable', '/home/user/psh.AppImage', '/opt/psh/psh', '/opt/psh/psh'],
   ['deb/rpm', undefined, undefined, process.execPath],
-  ['invalid relative AppImage', 'Cairnly.AppImage', undefined, process.execPath],
+  ['invalid relative AppImage', 'psh.AppImage', undefined, process.execPath],
 ]) {
   test(`Linux startup resolves the persistent launcher: ${name}`, async (t) => {
     const previous = process.env.APPIMAGE;
     if (appImage === undefined) delete process.env.APPIMAGE;
     else process.env.APPIMAGE = appImage;
-    const root = await mkdtemp(join(tmpdir(), 'cairnly-startup-launcher-'));
+    const root = await mkdtemp(join(tmpdir(), 'psh-startup-launcher-'));
     t.after(async () => {
       if (previous === undefined) delete process.env.APPIMAGE;
       else process.env.APPIMAGE = previous;
       await rm(root, { recursive: true, force: true });
     });
     const controller = createAutostartController({
-      appId: 'test.cairnly', appName: 'Cairnly', platform: 'linux',
+      appId: 'test.psh', appName: 'psh', platform: 'linux',
       xdgConfigHome: root, executablePath: override,
     });
     assert.equal((await controller.setEnabled(true)).enabled, true);
-    const entry = await readFile(join(root, 'autostart', 'test.cairnly.desktop'), 'utf8');
+    const entry = await readFile(join(root, 'autostart', 'test.psh.desktop'), 'utf8');
     assert.ok(entry.includes(`Exec="${expected}" --background`), entry);
   });
 }

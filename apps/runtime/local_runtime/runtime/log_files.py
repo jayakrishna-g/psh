@@ -67,7 +67,7 @@ _DEFAULT_ARCHIVE_BUDGET_BYTES = 20 * 1024 * 1024
 _ROTATION_CHECK_SECONDS = 5.0
 
 #: Set by a launcher that already began this start's log files.
-LOGS_PREPARED_ENV = "CAIRNLY_RUNTIME_LOGS_PREPARED"
+LOGS_PREPARED_ENV = "PSH_RUNTIME_LOGS_PREPARED"
 #: The first line of every start's runtime.log.
 START_LINE_EVENT = "Runtime starting"
 
@@ -284,7 +284,7 @@ def _feature_file(name: object) -> logging.Logger | None:
                 str(_feature_log_folder / f"{name}.log"), encoding="utf-8", delay=True
             )
             handler.setFormatter(logging.Formatter("%(message)s"))
-            target = logging.getLogger(f"cairnly.feature.{name}")
+            target = logging.getLogger(f"psh.feature.{name}")
             target.handlers = [handler]
             # Every level runtime.log takes; nothing reaches the root logger.
             target.setLevel(logging.DEBUG)

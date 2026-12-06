@@ -1,7 +1,7 @@
 /**
  * Startup progress for the CLI.
  *
- * A first `cairnly` launch on a fresh machine can spend minutes unpacking the
+ * A first `psh` launch on a fresh machine can spend minutes unpacking the
  * runtime and its Python dependency set with nothing on screen. This module
  * turns the runtime's bootstrap events into a short, plain-language progress
  * line so the terminal never looks hung.
@@ -17,7 +17,7 @@
 
 import process from 'node:process';
 
-import type { RuntimeBootstrapEvent } from 'cairnly-runtime-bindings/node';
+import type { RuntimeBootstrapEvent } from 'psh-runtime-bindings/node';
 
 export type BootProgressSink = {
 	isTTY: boolean;
@@ -55,9 +55,9 @@ const DEFAULT_TICK_MS = 1_000;
 export function bootProgressText(event: RuntimeBootstrapEvent): string | null {
 	switch (event.phase) {
 		case 'installing_bootstrap':
-			return 'Downloading the Cairnly runtime… (one-time)';
+			return 'Downloading the psh runtime… (one-time)';
 		case 'installing_runtime':
-			return 'Installing the Cairnly runtime… (one-time)';
+			return 'Installing the psh runtime… (one-time)';
 		case 'warming_packaged_runtime': {
 			// `installDirExists === false` is the only reliable first-launch
 			// signal: the runtime probes `--version` on every start, so

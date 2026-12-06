@@ -2,7 +2,7 @@
 
 Presented as :class:`~local_runtime.acp.options.HarnessOption` so the composer
 draws them as any agent's. The mode is the agent's permission mode (Claude
-Code's, which Qoder keeps); its ``plan`` choice is what Cairnly's Plan mode maps
+Code's, which Qoder keeps); its ``plan`` choice is what psh's Plan mode maps
 onto. The models are the ones the agent reports when it starts
 (``get_server_info()["models"]``). Both change on the live session.
 """
@@ -17,7 +17,7 @@ from local_runtime.acp.options import HarnessChoice, HarnessOption
 MODE_OPTION = "mode"
 MODEL_OPTION = "model"
 # The agent's own "ask first" mode, and its Auto mode, where its classifier
-# approves what is safe. A chat starts in Auto, as a Cairnly chat starts in Cairnly's.
+# approves what is safe. A chat starts in Auto, as a psh chat starts in psh's.
 ASK_MODE = "default"
 DEFAULT_MODE = "auto"
 PLAN_MODE = "plan"
@@ -56,7 +56,7 @@ def mode_option(picks: Mapping[str, str | bool], current_mode: str | None) -> Ha
         current_value=pick(picks, MODE_OPTION, modes)
         # A mode the user set as the agent's own default stays; its plain
         # "ask first" start does not, so the chat starts in Auto, and Plan
-        # lasts only while Cairnly's Plan mode asks for it.
+        # lasts only while psh's Plan mode asks for it.
         or (current_mode if current_mode in modes - {ASK_MODE, PLAN_MODE} else DEFAULT_MODE),
         choices=list(MODES),
     )

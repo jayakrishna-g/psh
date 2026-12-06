@@ -1,4 +1,4 @@
-"""An ACP agent's own session settings (model, mode, effort) as Cairnly presents them.
+"""An ACP agent's own session settings (model, mode, effort) as psh presents them.
 
 Agents advertise these in ``session/new`` and ``session/load`` as
 ``configOptions``; older ones offer only ``modes``. The composer shows each

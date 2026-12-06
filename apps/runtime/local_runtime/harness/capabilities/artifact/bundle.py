@@ -5,7 +5,7 @@
   (runtime-bindings ``artifact/assets.ts``) points the references at them.
 - As a zip: the file at the top with ``assets/`` beside it, so it opens from
   disk as it renders in the app. Downloads put that in a folder named after
-  the artifact; shares add a ``manifest.json`` (``cairnly.artifact-share/v1``).
+  the artifact; shares add a ``manifest.json`` (``psh.artifact-share/v1``).
 """
 
 from __future__ import annotations

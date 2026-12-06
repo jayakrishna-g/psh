@@ -21,7 +21,7 @@ from typing import Literal, cast
 
 import structlog
 from pydantic import BaseModel, Field, ValidationError, field_validator
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.network.http import make_http_client
 

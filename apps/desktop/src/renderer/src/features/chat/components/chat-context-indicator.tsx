@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchChatContext } from 'cairnly-runtime-bindings/api';
+import { fetchChatContext } from 'psh-runtime-bindings/api';
 import { useChatContextUsage } from '@/features/chat/hooks/use-stream-state';
 import { useChatSession } from '@/features/chat/providers/chat-session-context';
 import { ContextIndicator } from './context-indicator';

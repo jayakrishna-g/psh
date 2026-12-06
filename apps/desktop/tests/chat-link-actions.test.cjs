@@ -6,7 +6,7 @@ const harness = require('./fixtures/chat-link-harness.cjs');
 const { calls } = harness;
 const routeChatLink = (...args) => harness.routeChatLink(...args);
 const MarkdownResponse = props => React.createElement(harness.MarkdownResponse, props);
-const href = 'cairnly://workspace/ws_aaaaaaaaaaaa/chat/chat_bbbbbbbbbbbb';
+const href = 'psh://workspace/ws_aaaaaaaaaaaa/chat/chat_bbbbbbbbbbbb';
 const session = { paneId: 'pane', workspaceId: 'ws_source', chatId: 'manager_fixture', workspaceRoot: '/project' };
 const event = { metaKey: false, ctrlKey: false };
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -15,26 +15,26 @@ test.before(() => harness.load());
 
 test('real transcript Markdown retains a clickable chat URL in the displayed title', () => {
   const html = renderToStaticMarkup(React.createElement(MarkdownResponse, null, `[API review](${href})`));
-  assert.match(html, /<a[^>]*href="cairnly:\/\/workspace\/ws_aaaaaaaaaaaa\/chat\/chat_bbbbbbbbbbbb"[^>]*>API review<\/a>/);
+  assert.match(html, /<a[^>]*href="psh:\/\/workspace\/ws_aaaaaaaaaaaa\/chat\/chat_bbbbbbbbbbbb"[^>]*>API review<\/a>/);
 });
 
-test('Coordinator links from older replies display the stable cairnly URI instead of resolving against localhost', () => {
+test('Coordinator links from older replies display the stable psh URI instead of resolving against localhost', () => {
   const html = renderToStaticMarkup(React.createElement(MarkdownResponse, null,
     '[Analyze Mac disk space](/workspace/ws_5fda516a7672/chat/chat_ab2e12b09f59)'));
-  assert.match(html, /href="cairnly:\/\/workspace\/ws_5fda516a7672\/chat\/chat_ab2e12b09f59"/);
+  assert.match(html, /href="psh:\/\/workspace\/ws_5fda516a7672\/chat\/chat_ab2e12b09f59"/);
   assert.doesNotMatch(html, /href="\/workspace\/|href="https?:\/\/localhost/);
 });
 
 test('raw HTML chat references use the same canonical link as Markdown references', () => {
   const html = renderToStaticMarkup(React.createElement(MarkdownResponse, null,
     '<a href="/workspace/ws_aaaaaaaaaaaa/chat/chat_bbbbbbbbbbbb">API review</a>'));
-  assert.match(html, /href="cairnly:\/\/workspace\/ws_aaaaaaaaaaaa\/chat\/chat_bbbbbbbbbbbb"/);
+  assert.match(html, /href="psh:\/\/workspace\/ws_aaaaaaaaaaaa\/chat\/chat_bbbbbbbbbbbb"/);
 });
 
 test('transcript Markdown continues to strip scripts and expanded chat-link destinations', () => {
   const html = renderToStaticMarkup(React.createElement(MarkdownResponse, null,
-    '[bad](javascript:alert%281%29) <script>alert(1)</script> [other](cairnly://workspace/ws_a/chat/chat_b?command=run)'));
-  assert.doesNotMatch(html, /href="javascript:|<script|href="cairnly:/);
+    '[bad](javascript:alert%281%29) <script>alert(1)</script> [other](psh://workspace/ws_a/chat/chat_b?command=run)'));
+  assert.doesNotMatch(html, /href="javascript:|<script|href="psh:/);
   assert.doesNotMatch(html, /href=""/);
 });
 

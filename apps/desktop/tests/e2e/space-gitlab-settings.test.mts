@@ -46,10 +46,10 @@ async function checkGitlabSettings(win: BrowserWindow, nativeRequire: NodeRequir
   assert.equal(await read('!!' + disconnect), true, 'The single integration settings page must retain disconnect capability');
   await read(disconnect + '.click()');
   await wait('document.querySelector("[role=dialog]")?.textContent.includes("Build")');
-  if (process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT) {
+  if (process.env.PSH_GITLAB_SETTINGS_SCREENSHOT) {
     await settle();
     await wait('!!document.querySelector("[role=dialog]") && getComputedStyle(document.querySelector("[role=dialog]")).opacity === "1"');
-    await nativeRequire('node:fs/promises').writeFile(process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT + '-disconnect.png', (await win.webContents.capturePage()).toPNG());
+    await nativeRequire('node:fs/promises').writeFile(process.env.PSH_GITLAB_SETTINGS_SCREENSHOT + '-disconnect.png', (await win.webContents.capturePage()).toPNG());
   }
   await read('window.chatRecovery.selectSpace("space_local")');
   await ready(localUrl);
@@ -74,10 +74,10 @@ async function checkGitlabSettings(win: BrowserWindow, nativeRequire: NodeRequir
   assert.equal(await read(token + '.disabled && ' + save + '.disabled'), true);
   assert.equal(await read(disconnect + '.disabled'), true, 'Saved connection metadata cannot authorize credential removal');
   assert.equal(await read('document.body.textContent.includes("Last checked: Connected")'), true, 'A saved GitLab status is not presented as a live connection');
-  if (process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT) {
+  if (process.env.PSH_GITLAB_SETTINGS_SCREENSHOT) {
     win.setContentSize(760, 740);
     await settle();
-    await nativeRequire('node:fs/promises').writeFile(process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+    await nativeRequire('node:fs/promises').writeFile(process.env.PSH_GITLAB_SETTINGS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
     win.setContentSize(1200, 900);
     await settle();
   }
@@ -168,10 +168,10 @@ async function checkGitlabSettings(win: BrowserWindow, nativeRequire: NodeRequir
   assert.equal(await read(url + '.value'), 'https://bob-updated.example.test');
   assert.equal(await read(token + '.disabled && ' + save + '.disabled'), true);
   assert.equal(await read('!!' + retry), true, 'A failed GitLab refresh must offer an in-place retry');
-  if (process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT) {
+  if (process.env.PSH_GITLAB_SETTINGS_SCREENSHOT) {
     win.setContentSize(760, 740);
     await settle();
-    await nativeRequire('node:fs/promises').writeFile(process.env.CAIRNLY_GITLAB_SETTINGS_SCREENSHOT + '-retry.png', (await win.webContents.capturePage()).toPNG());
+    await nativeRequire('node:fs/promises').writeFile(process.env.PSH_GITLAB_SETTINGS_SCREENSHOT + '-retry.png', (await win.webContents.capturePage()).toPNG());
     win.setContentSize(1200, 900);
     await settle();
   }
@@ -241,7 +241,7 @@ async function checkGitlabSettings(win: BrowserWindow, nativeRequire: NodeRequir
 }
 
 test('GitLab settings retain safe Space data without carrying token drafts or late saves between machines', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-gitlab-settings-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-space-gitlab-settings-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');

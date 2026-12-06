@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { ContentPart, StructuredMessage } from 'cairnly-runtime-bindings';
+import type { ContentPart, StructuredMessage } from 'psh-runtime-bindings';
 
 import { settledPartCount } from '../src/timeline.js';
 

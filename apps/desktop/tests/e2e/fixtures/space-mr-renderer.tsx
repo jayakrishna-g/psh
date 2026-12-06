@@ -173,7 +173,7 @@ Object.assign(window, {
     mrCheckoutStart: async (request: unknown) => {
       checkoutStarts.push(request);
       if (holdCheckout) await new Promise<void>(resolve => checkouts.push(resolve));
-      return { projectId: 5, mrIid: 1, cloneUrl: 'https://gitlab.test/team/repo.git', checkoutId: 'a'.repeat(64), workspaceId: 'checkout-workspace', worktreePath: '/remote/checked-out-mr', cacheRepoPath: '/remote/cache', exists: true, ref: 'refs/remotes/cairnly/mr-1', fetchedFrom: 'mr-ref', warnings: [], hostId: 'remote', remote: true };
+      return { projectId: 5, mrIid: 1, cloneUrl: 'https://gitlab.test/team/repo.git', checkoutId: 'a'.repeat(64), workspaceId: 'checkout-workspace', worktreePath: '/remote/checked-out-mr', cacheRepoPath: '/remote/cache', exists: true, ref: 'refs/remotes/psh/mr-1', fetchedFrom: 'mr-ref', warnings: [], hostId: 'remote', remote: true };
     },
     mrCheckoutCleanup: async (request: unknown) => { checkoutRemovals.push(request); return { ok: true }; },
   },

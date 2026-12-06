@@ -1,4 +1,4 @@
-"""Qoder's auth options, as far as Cairnly uses them: the CLI's own login."""
+"""Qoder's auth options, as far as psh uses them: the CLI's own login."""
 
 
 class QoderCLIAuthOptions:

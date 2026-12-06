@@ -38,7 +38,7 @@ def test_root_manifest_selects_general_and_default_skills() -> None:
 def test_runtime_build_finds_repo_sdk_package() -> None:
     runtime_root = _repo_root() / "apps" / "runtime"
 
-    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "cairnly-sdk" / "cairnly_sdk"
+    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "psh-sdk" / "psh_sdk"
 
 
 def test_prepared_runtime_bundle_hashes_general_payload() -> None:

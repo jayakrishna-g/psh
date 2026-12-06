@@ -13,7 +13,7 @@ import {
   isScratchDraftId,
   isScratchRefPart,
   type ScratchRefPart,
-} from 'cairnly-runtime-bindings/scratchpad';
+} from 'psh-runtime-bindings/scratchpad';
 
 export type ComposerScratchReference = {
   draftId: string;

@@ -45,7 +45,7 @@ async function readAll(stream: Readable): Promise<Buffer> {
 }
 
 test('path containment keeps workspace paths inside the root', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-root-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-root-'));
   try {
     assert.equal(isInsideOrEqual(root, join(root, 'src', 'a.ts')), true);
     assert.equal(isInsideOrEqual(root, join(root, '..', 'outside.ts')), false);
@@ -57,7 +57,7 @@ test('path containment keeps workspace paths inside the root', async () => {
 });
 
 test('native picker provider lists and previews files while leaving indexing to Runtime', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-provider-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-provider-'));
   try {
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'src', 'a.ts'), 'export const a = 1;\n');
@@ -117,7 +117,7 @@ test('native picker provider lists and previews files while leaving indexing to 
 });
 
 test('workspace directory listing includes hidden and git-ignored entries', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-ignored-tree-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-ignored-tree-'));
   try {
     await execFileAsync('git', ['init', '--quiet', root]);
     await writeFile(join(root, '.gitignore'), 'generated/\n');
@@ -145,7 +145,7 @@ test('workspace directory listing includes hidden and git-ignored entries', asyn
 });
 
 test('local provider writes atomically and refuses a stale revision', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-write-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-write-'));
   try {
     const filePath = join(root, 'notes.txt');
     await writeFile(filePath, 'before\n');
@@ -195,7 +195,7 @@ test('local provider writes atomically and refuses a stale revision', async () =
 });
 
 test('local provider preserves arbitrary binary bytes and revision conflicts', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-binary-write-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-binary-write-'));
   try {
     const filePath = join(root, 'book.xlsx');
     const original = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff, 0x80]);
@@ -228,7 +228,7 @@ test('local provider preserves arbitrary binary bytes and revision conflicts', a
 });
 
 test('local provider refuses to write through a symlink outside the workspace', async () => {
-  const base = await mkdtemp(join(tmpdir(), 'cairnly-fs-write-sym-'));
+  const base = await mkdtemp(join(tmpdir(), 'psh-fs-write-sym-'));
   try {
     const root = join(base, 'root');
     const outside = join(base, 'outside.txt');
@@ -253,7 +253,7 @@ test('local provider refuses to write through a symlink outside the workspace', 
 });
 
 test('previewFile classifies media by extension (image not "large") and tags markdown', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-media-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-media-'));
   try {
     // A "png" larger than the 256 KB text cap — must still be 'image', not 'large'.
     await writeFile(join(root, 'big.png'), Buffer.alloc(300 * 1024, 1));
@@ -287,7 +287,7 @@ test('previewFile classifies media by extension (image not "large") and tags mar
 });
 
 test('openReadStream streams bytes, honors ranges, and reuses the sandbox guard', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fs-read-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fs-read-'));
   try {
     await mkdir(join(root, 'src'));
     await writeFile(join(root, 'data.txt'), 'hello world');
@@ -330,7 +330,7 @@ test('openReadStream streams bytes, honors ranges, and reuses the sandbox guard'
 });
 
 test('openReadStream rejects an in-root symlink that escapes the workspace root', async () => {
-  const base = await mkdtemp(join(tmpdir(), 'cairnly-fs-sym-'));
+  const base = await mkdtemp(join(tmpdir(), 'psh-fs-sym-'));
   try {
     const root = join(base, 'root');
     await mkdir(root);
@@ -378,7 +378,7 @@ test('preview guard classifies large and binary buffers without renderer logic',
 test('OpenSSH command builder quotes scripts and arguments as a single JSON command', () => {
   assert.equal(quotePosix("a'b"), "'a'\\''b'");
   const command = buildOpenSshJsonCommand('print("ok")', ["~/a b", "x'y"]);
-  assert.ok(command.startsWith('"${CAIRNLY_SSH_SESSION_PYTHON:-python3}" -c '));
+  assert.ok(command.startsWith('"${PSH_SSH_SESSION_PYTHON:-python3}" -c '));
   assert.match(command, /'~\/a b'/);
   assert.match(command, /'x'\\''y'/);
 });
@@ -409,7 +409,7 @@ test('OpenSSH picker never runs a native Git index command', async (t) => {
 });
 
 test('OpenSSH commands use the session interpreter without requiring python3 on PATH', { skip: process.platform === 'win32' }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-picker-python-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-picker-python-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const detected = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' });
   assert.equal(detected.status, 0, detected.stderr);
@@ -418,7 +418,7 @@ test('OpenSSH commands use the session interpreter without requiring python3 on 
   const args = ["folder with ' quotes", '$(must-not-run)'];
   const command = buildOpenSshJsonCommand('import json,sys; print(json.dumps(sys.argv[1:]))', args);
   const result = spawnSync('/bin/sh', ['-c', command], {
-    encoding: 'utf8', env: { PATH: root, CAIRNLY_SSH_SESSION_PYTHON: python },
+    encoding: 'utf8', env: { PATH: root, PSH_SSH_SESSION_PYTHON: python },
   });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), args);
@@ -427,7 +427,7 @@ test('OpenSSH commands use the session interpreter without requiring python3 on 
 test('OpenSSH provider previews, writes, and detects conflicts through stdin', {
   skip: process.platform === 'win32',
 }, async (t) => {
-  const base = await mkdtemp(join(tmpdir(), 'cairnly-fs-ssh-write-'));
+  const base = await mkdtemp(join(tmpdir(), 'psh-fs-ssh-write-'));
   const root = join(base, 'workspace');
   t.mock.method(sshCommands, 'run', async (_identity, command, options = {}) => {
     const result = spawnSync('/bin/sh', ['-c', command], {

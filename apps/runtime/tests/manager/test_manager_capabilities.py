@@ -42,7 +42,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.profiles import ModelProfile
 from pydantic_ai.toolsets import CombinedToolset
 from pydantic_ai.usage import RunUsage
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 
 @pytest.fixture
@@ -131,7 +131,7 @@ async def test_manager_factory_uses_private_backend_reviewer_repository_and_perm
     assert built.workspace.workspace_root == factory.private_root
     assert isinstance(built.memory_repository, ScopedMemoryRepository)
     assert isinstance(built.permissions, PermissionEvaluator)
-    assert built.permissions.project_file == factory.private_root / ".cairnly" / "permissions.json"
+    assert built.permissions.project_file == factory.private_root / ".psh" / "permissions.json"
     built.memory_repository.write_entry(
         scope="workspace", name="Factory scope", description="Private coordination", type="project", body="Only this account.",
     )
@@ -142,8 +142,8 @@ async def test_manager_factory_uses_private_backend_reviewer_repository_and_perm
     reviewer = shell.auto_review
     assert reviewer is not None and reviewer.boundary.workspace_root == factory.private_root
     reviewer.audit.note("factory_scope", "Private reviewer audit")
-    assert (factory.private_root / ".cairnly" / "auto-review-log.jsonl").is_file()
-    assert not (factory.shared_root / ".cairnly" / "auto-review-log.jsonl").exists()
+    assert (factory.private_root / ".psh" / "auto-review-log.jsonl").is_file()
+    assert not (factory.shared_root / ".psh" / "auto-review-log.jsonl").exists()
     factory.owner._backend = built.backend
     rebuilt = await build_manager_runtime(factory.service, factory.chat, factory.owner)
     assert rebuilt.backend is built.backend
@@ -185,7 +185,7 @@ async def test_manager_factory_includes_shared_context_capabilities_and_steering
     environment = context.findtext("environment")
     assert str(factory.private_root) in environment
     assert "Runtime host" in environment and "Client:" in environment
-    assert "Cairnly Space Assistant" in environment
+    assert "psh Space Assistant" in environment
     model = context.find("model")
     assert model.attrib["id"] == factory.config.llm_id
     assert model.attrib["supports_image_input"] == "true"
@@ -322,7 +322,7 @@ async def test_cli_permission_files_do_not_cross_legacy_manager_accounts(tmp_pat
     root = tmp_path / "manager"
     a_root, b_root = root / "accounts" / "a", root / "accounts" / "b"
     for configured in [root, a_root]:
-        config = configured / ".cairnly" / "permissions.json"
+        config = configured / ".psh" / "permissions.json"
         config.parent.mkdir(parents=True)
         config.write_text('{"rules":[{"tool":"execute","pattern":"ls*","action":"deny"}]}')
     _, a_ctx, a_tools = await manager_stack(tmp_path, storage_root=a_root)

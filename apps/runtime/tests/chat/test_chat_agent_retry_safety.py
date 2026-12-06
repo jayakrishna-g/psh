@@ -530,14 +530,14 @@ async def test_retried_request_follows_its_own_compaction(tmp_path, message_stor
 @pytest.mark.asyncio
 @pytest.mark.parametrize("incognito", [False, True])
 @pytest.mark.parametrize("source,target,stop,alternate_fails,user_configured,fallback_enabled", [
-    ("cairnly-coding", "cairnly-work", False, False, False, True),
-    ("cairnly-work", "cairnly-coding", False, False, False, True),
-    ("cairnly-coding", "cairnly-work", True, False, False, True),
-    ("cairnly-coding", "cairnly-work", False, True, False, True),
-    ("cairnly-coding", "cairnly-work", False, False, True, True),
-    ("custom-model", "cairnly-work", False, False, True, True),
-    ("cairnly-coding", "cairnly-work", False, False, False, False),
-    ("cairnly-coding", "other-gateway", False, False, False, True),
+    ("psh-coding", "psh-work", False, False, False, True),
+    ("psh-work", "psh-coding", False, False, False, True),
+    ("psh-coding", "psh-work", True, False, False, True),
+    ("psh-coding", "psh-work", False, True, False, True),
+    ("psh-coding", "psh-work", False, False, True, True),
+    ("custom-model", "psh-work", False, False, True, True),
+    ("psh-coding", "psh-work", False, False, False, False),
+    ("psh-coding", "other-gateway", False, False, False, True),
 ])
 async def test_exhausted_gateway_request_switches_and_continues_without_repeating_tool(
     tmp_path, message_store, monkeypatch, source, target, stop, alternate_fails, user_configured, fallback_enabled,
@@ -594,7 +594,7 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
             selected = chat.metadata["composer_preferences"]["llm_id"]
             async def model(messages, info):
                 conversation_headers.append(
-                    (info.model_settings or {}).get("extra_headers", {}).get("X-Cairnly-Conversation")
+                    (info.model_settings or {}).get("extra_headers", {}).get("X-psh-Conversation")
                 )
                 await client.post("https://model.invalid/v1/chat")
                 sends[selected] += 1
@@ -668,7 +668,7 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
     assert (await store.get("chat1")).state == ("cancelled" if stop else "failed" if alternate_fails else "completed")
 
 
-_FALLBACK_SOURCE, _FALLBACK_TARGET = "cairnly-coding", "cairnly-work"
+_FALLBACK_SOURCE, _FALLBACK_TARGET = "psh-coding", "psh-work"
 _FALLBACK_SUMMARY = "Wrote the file; continue the task."
 
 

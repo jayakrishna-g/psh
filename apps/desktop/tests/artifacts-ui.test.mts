@@ -12,7 +12,7 @@ import test from 'node:test';
 
 import { spawnSync } from 'node:child_process';
 
-import type { ArtifactElementPick } from 'cairnly-runtime-bindings/artifact';
+import type { ArtifactElementPick } from 'psh-runtime-bindings/artifact';
 import {
   isArtifactInProgress,
   publishArtifactsInProgress,
@@ -82,7 +82,7 @@ const created = (output: Record<string, unknown>, extra: Record<string, unknown>
 const edit = (name: string, path: string, extra: Record<string, unknown> = {}) =>
   toolCall(name, 'ok', { args: JSON.stringify({ path, new_string: 'x' }), ...extra });
 
-const DIR = '/home/me/.cairnly/artifacts/q3'; // an artifact's folder
+const DIR = '/home/me/.psh/artifacts/q3'; // an artifact's folder
 
 test('create_artifact output parses live (compact) and reloaded (json.dumps) JSON alike', () => {
   const live = created({ artifact_id: 'art_0123456789', kind: 'html', title: 'Chart', path: `${DIR}/chart.html` });
@@ -90,12 +90,12 @@ test('create_artifact output parses live (compact) and reloaded (json.dumps) JSO
     'create_artifact',
     `{"status": "created", "artifact_id": "art_0123456789", "kind": "html", "title": "Chart", "path": "${DIR}/chart.html"}`,
   );
-  const windows = created({ artifact_id: 'art_0123456789', kind: 'html', title: 'Chart', path: 'C:\\Users\\me\\.cairnly\\artifacts\\chart.html' });
+  const windows = created({ artifact_id: 'art_0123456789', kind: 'html', title: 'Chart', path: 'C:\\Users\\me\\.psh\\artifacts\\chart.html' });
 
   const expected = { artifactId: 'art_0123456789', kind: 'html', title: 'Chart', path: `${DIR}/chart.html` };
   assert.deepEqual(parseArtifactToolCall(live.item), expected);
   assert.deepEqual(parseArtifactToolCall(reloaded.item), expected);
-  assert.equal(parseArtifactToolCall(windows.item)?.path, 'C:/Users/me/.cairnly/artifacts/chart.html');
+  assert.equal(parseArtifactToolCall(windows.item)?.path, 'C:/Users/me/.psh/artifacts/chart.html');
 });
 
 test('only completed, successful artifact creates become created cards', () => {
@@ -114,8 +114,8 @@ test('only completed, successful artifact creates become created cards', () => {
 
 test('file edits count as artifact edits only by absolute path into an artifacts folder', () => {
   assert.equal(artifactFilePath(`${DIR}/deck.slides.jsx`), `${DIR}/deck.slides.jsx`);
-  assert.equal(artifactFilePath('C:\\Users\\me\\.cairnly\\artifacts\\page\\page.html'), 'C:/Users/me/.cairnly/artifacts/page/page.html');
-  assert.equal(artifactFilePath('/home/me/.cairnly/artifacts/page.html'), null, 'every artifact is a folder of its own');
+  assert.equal(artifactFilePath('C:\\Users\\me\\.psh\\artifacts\\page\\page.html'), 'C:/Users/me/.psh/artifacts/page/page.html');
+  assert.equal(artifactFilePath('/home/me/.psh/artifacts/page.html'), null, 'every artifact is a folder of its own');
   assert.equal(artifactFilePath(`${DIR}/assets/logo.png`), null, 'assets are not the artifact file');
   assert.equal(artifactFilePath(`${DIR}/notes.txt`), null);
   assert.equal(artifactFilePath('artifacts/q3.md'), null, 'relative paths resolve inside the workspace');
@@ -465,9 +465,9 @@ test('an artifact chat travels to the New Chat page as an intent it reads', () =
 });
 
 test('an artifact a streaming message is writing counts as being built until the message stops', () => {
-  const DIR = '/home/me/.cairnly/artifacts/deck';
+  const DIR = '/home/me/.psh/artifacts/deck';
   const running = { kind: 'tool-call', item: { id: 'w1', name: 'write_file', state: 'running', args: JSON.stringify({ path: `${DIR}/deck.slides.jsx` }) } };
-  const partial = { kind: 'tool-call', item: { id: 'w2', name: 'edit_file', state: 'streaming', args: '{"path": "/home/me/.cairnly/arti' } };
+  const partial = { kind: 'tool-call', item: { id: 'w2', name: 'edit_file', state: 'streaming', args: '{"path": "/home/me/.psh/arti' } };
   const activity = artifactActivity([{ kind: 'activity-group', steps: [running, partial] }]);
   assert.deepEqual(activity.writing, [`${DIR}/deck.slides.jsx`]);
   assert.deepEqual(activity.callIds, [], 'a write still running refreshes nothing yet');
@@ -475,14 +475,14 @@ test('an artifact a streaming message is writing counts as being built until the
   const first = Symbol('first');
   const second = Symbol('second');
   publishArtifactsInProgress(first, [`${DIR}/deck.slides.jsx`]);
-  publishArtifactsInProgress(second, ['C:\\Users\\me\\.cairnly\\artifacts\\page.html']);
+  publishArtifactsInProgress(second, ['C:\\Users\\me\\.psh\\artifacts\\page.html']);
   assert.ok(isArtifactInProgress(`${DIR}/deck.slides.jsx`));
-  assert.ok(isArtifactInProgress('C:/Users/me/.cairnly/artifacts/page.html'), 'paths compare /-separated');
+  assert.ok(isArtifactInProgress('C:/Users/me/.psh/artifacts/page.html'), 'paths compare /-separated');
   publishArtifactsInProgress(first, null);
   assert.ok(!isArtifactInProgress(`${DIR}/deck.slides.jsx`));
-  assert.ok(isArtifactInProgress('C:\\Users\\me\\.cairnly\\artifacts\\page.html'), "one message finishing keeps another's work");
+  assert.ok(isArtifactInProgress('C:\\Users\\me\\.psh\\artifacts\\page.html'), "one message finishing keeps another's work");
   publishArtifactsInProgress(second, []);
-  assert.ok(!isArtifactInProgress('C:/Users/me/.cairnly/artifacts/page.html'));
+  assert.ok(!isArtifactInProgress('C:/Users/me/.psh/artifacts/page.html'));
 });
 
 test('an html report is shown and filtered with the documents, though it runs as a page', () => {
@@ -518,7 +518,7 @@ test('pressing the vote already cast takes it back, and fresh counts replace onl
 
   const stale = {
     share_id: 'abcdefghijklmnop',
-    url: 'https://cairnly/share/artifact/abcdefghijklmnop',
+    url: 'https://psh/share/artifact/abcdefghijklmnop',
     title: 'Deck',
     kind: 'slides' as const,
     version: 1,

@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Check, ChevronRight, Copy, Square, WifiOff } from 'lucide-react';
-import type { ActivityStep, ToolCallItem } from 'cairnly-runtime-bindings/timeline';
-import type { SubAgentTask, SubAgentToolCall } from 'cairnly-runtime-bindings/structured';
+import type { ActivityStep, ToolCallItem } from 'psh-runtime-bindings/timeline';
+import type { SubAgentTask, SubAgentToolCall } from 'psh-runtime-bindings/structured';
 import { Button } from '@/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { openTaskInPane } from '@/chat-dock/dock-actions';

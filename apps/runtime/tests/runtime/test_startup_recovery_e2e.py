@@ -18,8 +18,8 @@ CHILD = Path(__file__).with_name("_daemon_control_process.py")
 def test_slow_worker_before_lock_is_reused_after_foreground_deadline(tmp_path):
     gate = tmp_path / "start"
     env = {**os.environ, "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-           "CAIRNLY_DATA_DIR": str(tmp_path / "data"), "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
-           "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
+           "PSH_DATA_DIR": str(tmp_path / "data"), "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+           "PSH_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "PSH_LOG_DIR": str(tmp_path / "app-logs"),
            "DAEMON_TEST_START_GATE": str(gate), "LOAD_INFRA_ENV": "0", "DEV_MODE": "true"}
 
     def run(*args):
@@ -55,8 +55,8 @@ def test_slow_worker_before_lock_is_reused_after_foreground_deadline(tmp_path):
 def test_read_only_observer_reports_exit_and_stop_can_cancel_before_port_publication(tmp_path):
     gate = tmp_path / "start"
     env = {**os.environ, "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-           "CAIRNLY_DATA_DIR": str(tmp_path / "data"), "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
-           "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
+           "PSH_DATA_DIR": str(tmp_path / "data"), "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+           "PSH_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "PSH_LOG_DIR": str(tmp_path / "app-logs"),
            "DAEMON_TEST_START_GATE": str(gate), "DAEMON_TEST_EXIT_BEFORE_START": "1",
            "LOAD_INFRA_ENV": "0", "DEV_MODE": "true"}
 

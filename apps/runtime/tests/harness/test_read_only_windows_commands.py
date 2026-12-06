@@ -21,7 +21,7 @@ def read_only() -> PermissionEvaluator:
     "cmd",
     [
         # the exact command a sub-agent failed on
-        r'dir /b /s "%CAIRNLY_RUNTIME_HOME%" 2>nul | findstr /i "skill docs"',
+        r'dir /b /s "%PSH_RUNTIME_HOME%" 2>nul | findstr /i "skill docs"',
         "dir /b",
         "where git",
         "findstr /i needle file.txt",

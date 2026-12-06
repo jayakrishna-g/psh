@@ -1,9 +1,9 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRightIcon, CircleAlertIcon, PlayIcon, RotateCcwIcon } from 'lucide-react';
-import type { ContentPart } from 'cairnly-runtime-bindings/structured';
-import type { ChatErrorInfo } from 'cairnly-runtime-bindings/stream-manager';
-import { buildTimeline, type ActivityStep, type TimelineItem } from 'cairnly-runtime-bindings/timeline';
+import type { ContentPart } from 'psh-runtime-bindings/structured';
+import type { ChatErrorInfo } from 'psh-runtime-bindings/stream-manager';
+import { buildTimeline, type ActivityStep, type TimelineItem } from 'psh-runtime-bindings/timeline';
 import { Button } from '@/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { Separator } from '@/ui/separator';
@@ -174,7 +174,7 @@ export function AssistantMessageBody({
     }
     return (
       <div className="flex flex-col gap-1.5">
-        <div className="cairnly-assistant-prose text-sm leading-relaxed">
+        <div className="psh-assistant-prose text-sm leading-relaxed">
           {renderAnnotatableText
             ? renderAnnotatableText(
                 text,
@@ -314,7 +314,7 @@ const TimelineItemView = memo(function TimelineItemView({
 
   if (item.kind === 'text') {
     return (
-      <div className="cairnly-assistant-prose text-sm leading-relaxed">
+      <div className="psh-assistant-prose text-sm leading-relaxed">
         {renderAnnotatableText
           ? renderAnnotatableText(
               item.content,

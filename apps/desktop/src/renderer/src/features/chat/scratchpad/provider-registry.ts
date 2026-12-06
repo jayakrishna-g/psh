@@ -2,7 +2,7 @@ import type {
   ScratchpadProviderAdapter,
   ScratchpadProviderAvailability,
   ScratchpadSelection,
-} from 'cairnly-runtime-bindings/scratchpad';
+} from 'psh-runtime-bindings/scratchpad';
 
 export type RendererScratchpadProviderContext = {
   serverAvailability: readonly ScratchpadProviderAvailability[];

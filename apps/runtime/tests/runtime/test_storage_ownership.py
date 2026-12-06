@@ -13,7 +13,7 @@ from local_runtime.runtime.ownership import StorageOwnedError, StorageOwner
 
 
 def owner(root: Path, database: Path | None = None) -> StorageOwner:
-    return StorageOwner(data_root=root, database=database or root / "cairnly.db")
+    return StorageOwner(data_root=root, database=database or root / "psh.db")
 
 
 def test_same_root_and_database_overrides_have_one_writer(tmp_path: Path) -> None:
@@ -21,11 +21,11 @@ def test_same_root_and_database_overrides_have_one_writer(tmp_path: Path) -> Non
         with pytest.raises(StorageOwnedError):
             owner(tmp_path / "data", tmp_path / "other.db").acquire()
         with pytest.raises(StorageOwnedError):
-            owner(tmp_path / "other", tmp_path / "data/cairnly.db").acquire()
+            owner(tmp_path / "other", tmp_path / "data/psh.db").acquire()
         with owner(tmp_path / "independent"):
             pass
     # A failed compound acquisition must release every lock it obtained.
-    with owner(tmp_path / "other", tmp_path / "data/cairnly.db"):
+    with owner(tmp_path / "other", tmp_path / "data/psh.db"):
         pass
 
 
@@ -42,7 +42,7 @@ def test_symlink_alias_cannot_open_second_writer(tmp_path: Path) -> None:
 def test_owner_metadata_is_not_a_lease_and_cleanup_is_generation_fenced(tmp_path: Path) -> None:
     first = owner(tmp_path)
     with first:
-        assert StorageOwner.discover(tmp_path, tmp_path / "cairnly.db")["owner_id"] == first.owner_id
+        assert StorageOwner.discover(tmp_path, tmp_path / "psh.db")["owner_id"] == first.owner_id
         descriptor = first.descriptor_paths[0]
         replacement = {**json.loads(descriptor.read_text()), "owner_id": "replacement"}
         descriptor.write_text(json.dumps(replacement))
@@ -56,7 +56,7 @@ def test_crashed_process_releases_lease_with_stale_metadata(tmp_path: Path) -> N
 import os, sys
 from pathlib import Path
 from local_runtime.runtime.ownership import StorageOwner
-lease = StorageOwner(data_root=Path(sys.argv[1]), database=Path(sys.argv[1]) / 'cairnly.db')
+lease = StorageOwner(data_root=Path(sys.argv[1]), database=Path(sys.argv[1]) / 'psh.db')
 lease.acquire()
 print('owned', flush=True)
 sys.stdin.read()

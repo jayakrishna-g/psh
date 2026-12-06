@@ -55,12 +55,12 @@ def test_exception_logging_leaves_event_loop_responsive(entrypoint: str, tmp_pat
         'from local_runtime.settings import RuntimeSettings; '
         'runtime_app = create_runtime_app(RuntimeSettings())'
     )
-    env = {key: value for key, value in os.environ.items() if not key.startswith("CAIRNLY_")}
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PSH_")}
     env.update(
-        CAIRNLY_HOME=str(tmp_path),
-        CAIRNLY_DATA_DIR=str(tmp_path),
-        CAIRNLY_RUNTIME_HOME=str(tmp_path / "runtime"),
-        CAIRNLY_LOG_DIR=str(tmp_path / "logs"),
+        PSH_HOME=str(tmp_path),
+        PSH_DATA_DIR=str(tmp_path),
+        PSH_RUNTIME_HOME=str(tmp_path / "runtime"),
+        PSH_LOG_DIR=str(tmp_path / "logs"),
         LOAD_INFRA_ENV="0",
     )
     result = subprocess.run(

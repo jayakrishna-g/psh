@@ -19,18 +19,18 @@ from typer.testing import CliRunner
 @pytest.fixture
 def existing_database(tmp_path, monkeypatch):
     for key in list(os.environ):
-        if key.startswith(("CAIRNLY_", "RUNTIME_", "PYAPP")) or key in {
+        if key.startswith(("PSH_", "RUNTIME_", "PYAPP")) or key in {
             "DB_PATH", "AUTH_PATH", "LOCK_PATH", "SCOPE_USER_ID",
         }:
             monkeypatch.delenv(key)
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
-    monkeypatch.setenv("CAIRNLY_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_LOG_DIR", str(tmp_path / "logs"))
     # Actual process ownership has separate tests. This fixture has no daemon.
     monkeypatch.setattr(psutil, "process_iter", lambda: iter(()))
     settings = RuntimeSettings(
         _env_file=None, dev_mode=True, scope_user_id="rebuild-user",
-        db_path=tmp_path / "data/rebuild-user/cairnly.db",
+        db_path=tmp_path / "data/rebuild-user/psh.db",
         lock_path=tmp_path / "runtime/runtime.lock",
     )
     settings.db_path.parent.mkdir(parents=True)
@@ -42,7 +42,7 @@ def existing_database(tmp_path, monkeypatch):
     yield settings, original
     assert settings.db_path.read_bytes() == original
     assert not list(settings.db_path.parent.glob("*.pre-rebuild-*.bak"))
-    assert not (settings.db_path.parent / ".cairnly.db.rebuild.tmp").exists()
+    assert not (settings.db_path.parent / ".psh.db.rebuild.tmp").exists()
 
 
 def invoke_rebuild(request):

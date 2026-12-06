@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from local_runtime.chat.stream.turn_context import current_turn_stream, publish_turn_event
-from cairnly_sdk.client.subagents import _js_length, apply_subagent_event
+from psh_sdk.client.subagents import _js_length, apply_subagent_event
 
 MAX_ACTIVITY_TEXT_CHARS = 40_000
 MAX_ACTIVITY_TOOL_CALLS = 100

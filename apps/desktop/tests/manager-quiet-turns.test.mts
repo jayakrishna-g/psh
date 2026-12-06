@@ -67,7 +67,7 @@ test('delivery follows the most urgent published message and shows it as plain t
   assert.deepEqual(background([published('Bump finished.')]), { kind: 'fyi', body: 'Bump finished.' });
   assert.deepEqual(background([
     published('Bump finished.', 'fyi', 'a'),
-    published('**[API review](cairnly://workspace/ws/chat/c)** needs your `approval`.', 'needs_you', 'b'),
+    published('**[API review](psh://workspace/ws/chat/c)** needs your `approval`.', 'needs_you', 'b'),
   ]), { kind: 'needs_you', body: 'API review needs your approval.' });
   const long = background([published('x'.repeat(500), 'needs_you')]);
   assert.equal(long.kind === 'needs_you' && long.body.length, 240);

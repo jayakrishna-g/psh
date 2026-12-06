@@ -45,7 +45,7 @@ type DesktopEmbedCommand =
   | { type: 'theme'; mode: 'light' | 'dark' };
 
 const WEBCLIENT_SESSION_PARTITION = 'persist:webclient';
-const DESKTOP_EMBED_COMMAND_EVENT = 'cairnly-desktop-embed-command';
+const DESKTOP_EMBED_COMMAND_EVENT = 'psh-desktop-embed-command';
 const DESKTOP_THEME_VARIABLES = [
   '--background',
   '--foreground',
@@ -237,7 +237,7 @@ export function ChatWebview({ webClientUrl, onSwitchToCode, onOpenSettings }: Ch
   const desktopLoginReachedBrowserRef = useRef(false);
   const lastHostedAuthTriggerAtRef = useRef(0);
   const hostedSessionSyncAttemptsRef = useRef(0);
-  // The hosted web client signs in with the Cairnly Cloud account, not the local user.
+  // The hosted web client signs in with the psh Cloud account, not the local user.
   const user = useCloudAccount();
   const [status, setStatus] = useState<WebviewStatus>('preparing');
   const [error, setError] = useState<string | null>(null);
@@ -277,14 +277,14 @@ export function ChatWebview({ webClientUrl, onSwitchToCode, onOpenSettings }: Ch
         root.dataset.desktopTheme = 'true';
         root.dataset.desktopControls = payload.controls;
         root.classList.toggle('dark', payload.theme.mode === 'dark');
-        window.__CAIRNLY_DESKTOP_EMBED__ = payload;
+        window.__PSH_DESKTOP_EMBED__ = payload;
         try {
-          window.sessionStorage.setItem('cairnly:desktop-embed-payload', JSON.stringify(payload));
+          window.sessionStorage.setItem('psh:desktop-embed-payload', JSON.stringify(payload));
         } catch {}
         for (const [name, value] of Object.entries(payload.theme.variables)) {
           root.style.setProperty(name, value);
         }
-        window.dispatchEvent(new CustomEvent('cairnly-desktop-embed-payload', { detail: payload }));
+        window.dispatchEvent(new CustomEvent('psh-desktop-embed-payload', { detail: payload }));
       })();
     `;
     try {

@@ -7,13 +7,13 @@ import {
   type SidebarViewState,
 } from '../../shared/protocol';
 
-import type { ComposerPreferences } from 'cairnly-runtime-bindings';
-import { useClientViewState } from 'cairnly-runtime-bindings/react';
+import type { ComposerPreferences } from 'psh-runtime-bindings';
+import { useClientViewState } from 'psh-runtime-bindings/react';
 import {
   buildNextComposerPreferences as buildNextCoreComposerPreferences,
   ClientViewStateStore,
   normalizeClientViewState,
-} from 'cairnly-runtime-bindings/view-state';
+} from 'psh-runtime-bindings/view-state';
 import { isRuntimePanelTab, type RuntimePanelTab } from './runtimePanel';
 
 /* ─── Store Types ─── */

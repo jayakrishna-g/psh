@@ -1,12 +1,12 @@
-# cairnly-doctor
+# psh-doctor
 
-Offline Windows diagnostics for the Cairnly desktop app and its local runtime.
+Offline Windows diagnostics for the psh desktop app and its local runtime.
 
 One script, no dependencies, and nothing to download before you run it. Copy
-`cairnly-doctor.ps1` to the broken machine and run it:
+`psh-doctor.ps1` to the broken machine and run it:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1
 ```
 
 It reports what it found, names the probable root causes, and — with `-Fix` —
@@ -41,7 +41,7 @@ selective re-extract, and it touches more than the image folder:
 - then it unpacks that cache back into the folder it just deleted.
 
 Nothing is downloaded — the distribution is the one embedded in the launcher
-already on disk — and `cairnly.db`, chats and workspaces are never opened or
+already on disk — and `psh.db`, chats and workspaces are never opened or
 written: the data directory is a sibling of `runtime`, so a rebuild of the
 image does not reach it. If the first restore fails, the doctor removes that
 one cached distribution (`self cache dist --remove`, which deletes the single
@@ -59,22 +59,22 @@ it lives in `<install dir>\diagnostics`, beside the app executable.
 
 | Double-click this | What it runs | What it does |
 | --- | --- | --- |
-| `cairnly_doctor_diagnose.cmd` | `cairnly-doctor.ps1 -CollectLogs` | Reports what is wrong. Changes nothing |
-| `cairnly_doctor_fix.cmd` | `cairnly-doctor.ps1 -Fix -CollectLogs` | The same report, then offers each repair and waits for a yes |
-| `cairnly_doctor_restart.cmd` | `cairnly-fix.ps1` | Restarts Cairnly until its runtime and the app both reach the network |
+| `psh_doctor_diagnose.cmd` | `psh-doctor.ps1 -CollectLogs` | Reports what is wrong. Changes nothing |
+| `psh_doctor_fix.cmd` | `psh-doctor.ps1 -Fix -CollectLogs` | The same report, then offers each repair and waits for a yes |
+| `psh_doctor_restart.cmd` | `psh-fix.ps1` | Restarts psh until its runtime and the app both reach the network |
 
 Double-clicking one opens its own console window and leaves it open when the run
 finishes, so the whole run can be watched rather than summarised. Each entry
 passes the variant this install was built for, so a prod install never reaches
 into a beta one.
 
-The restart and fix entries launch Cairnly from inside that console, and Electron on
-Windows attaches to the console it was started from by default. Left alone, Cairnly
+The restart and fix entries launch psh from inside that console, and Electron on
+Windows attaches to the console it was started from by default. Left alone, psh
 would therefore join the diagnostics console's process group: closing the window
-would kill Cairnly with it (its child processes exit with `0xC000013A`,
+would kill psh with it (its child processes exit with `0xC000013A`,
 `STATUS_CONTROL_C_EXIT`), and the launcher's own "press any key" could not
-dismiss a window a still-running attached Cairnly was holding open. Every launch in
-`cairnly-doctor.ps1` and `cairnly-fix.ps1` therefore sets `ELECTRON_NO_ATTACH_CONSOLE=1`
+dismiss a window a still-running attached psh was holding open. Every launch in
+`psh-doctor.ps1` and `psh-fix.ps1` therefore sets `ELECTRON_NO_ATTACH_CONSOLE=1`
 first, which is Electron's documented Windows opt-out, so the relaunched app is
 independent of this window. Verified 2026-09-21: with the opt-out the app has no
 console and survives the window closing; without it, it was attached and died
@@ -84,19 +84,19 @@ The same three entries are in the app's **Help → Diagnostics** menu, on every
 platform. Windows gets the batch files above; macOS and Linux get shell scripts,
 described in the next section.
 
-Every run writes its own session folder, `%TEMP%\cairnly-doctor-<date>-<time>\`. What
+Every run writes its own session folder, `%TEMP%\psh-doctor-<date>-<time>\`. What
 lands in it depends on which entry ran:
 
 | | `session.log` | `report.txt` | `logs\` | `system\` | `<folder>.zip` |
 | --- | --- | --- | --- | --- | --- |
-| `cairnly_doctor_diagnose.cmd` | yes | yes | yes | yes | yes |
-| `cairnly_doctor_fix.cmd` | yes | yes | yes | yes | yes |
-| `cairnly_doctor_restart.cmd` | yes | no | no | no | no |
+| `psh_doctor_diagnose.cmd` | yes | yes | yes | yes | yes |
+| `psh_doctor_fix.cmd` | yes | yes | yes | yes | yes |
+| `psh_doctor_restart.cmd` | yes | no | no | no | no |
 
 `session.log` is the whole console session, transcribed as it happens, so it
 exists whatever the entry did.
 
-The two diagnostic entries also run `cairnly-doctor.ps1 -CollectLogs -OutputDirectory
+The two diagnostic entries also run `psh-doctor.ps1 -CollectLogs -OutputDirectory
 <session folder>`, which is what writes `report.txt`, `logs\` (the runtime,
 desktop and lock files) and `system\` (ipconfig, routes, sockets, firewall,
 Defender, processes). They always pass `-CollectLogs`, so the report and the
@@ -106,10 +106,10 @@ the folder rather than inside it. It carries the report, `logs\` and `system\`
 and leaves `session.log` out: the launcher is still writing that file while the
 bundle is made, so reading it back would fail the whole archive.
 
-`cairnly_doctor_restart.cmd` runs `cairnly-fix.ps1`, which is a restart loop and not a
+`psh_doctor_restart.cmd` runs `psh-fix.ps1`, which is a restart loop and not a
 diagnostic: it writes nothing itself, so that session folder holds `session.log`
 and nothing else. No report, no bundle. When a restart needs a report to go with
-it, run `cairnly_doctor_diagnose.cmd` as well.
+it, run `psh_doctor_diagnose.cmd` as well.
 
 Add `-Json` to a manual run when something will parse `report.json`; the three
 entries above do not, because a person reads the result.
@@ -134,28 +134,28 @@ itself is the thing that is broken.
 
 ```bash
 # macOS
-bash /Applications/Cairnly.app/Contents/Resources/diagnostics/cairnly_doctor_diagnose.sh
+bash /Applications/psh.app/Contents/Resources/diagnostics/psh_doctor_diagnose.sh
 # Linux, from the AppImage or the deb
-bash "$(dirname "$(readlink -f "$(command -v cairnly)" 2>/dev/null || echo .)")/resources/diagnostics/cairnly_doctor_diagnose.sh"
+bash "$(dirname "$(readlink -f "$(command -v psh)" 2>/dev/null || echo .)")/resources/diagnostics/psh_doctor_diagnose.sh"
 ```
 
 | Entry | What it runs | Exit codes |
 | --- | --- | --- |
-| `cairnly_doctor_diagnose.sh` | `cairnly-doctor.sh --collect-logs` | 0 clean, 1 failures found |
-| `cairnly_doctor_fix.sh` | `cairnly-doctor.sh --fix --collect-logs` | 0 clean, 1 failures found |
-| `cairnly_doctor_restart.sh` | `cairnly-fix.sh` | 0 verified, 1 gave up, 2 ran as root |
-| `cairnly_doctor_stop.sh` | `cairnly-fix.sh --stop-only` | 0 stopped, 1 something refused the stop |
+| `psh_doctor_diagnose.sh` | `psh-doctor.sh --collect-logs` | 0 clean, 1 failures found |
+| `psh_doctor_fix.sh` | `psh-doctor.sh --fix --collect-logs` | 0 clean, 1 failures found |
+| `psh_doctor_restart.sh` | `psh-fix.sh` | 0 verified, 1 gave up, 2 ran as root |
+| `psh_doctor_stop.sh` | `psh-fix.sh --stop-only` | 0 stopped, 1 something refused the stop |
 
 The stop entry is a folder convenience only, on every platform: it stops this
 variant's app and runtime processes and exits without relaunching. It is
-deliberately not in the Help menu - a user who wants Cairnly gone can quit it from
+deliberately not in the Help menu - a user who wants psh gone can quit it from
 its own window; the entry exists for a clean baseline before a diagnosis, or a
-manual upgrade. Windows has the same entry as `cairnly_doctor_stop.cmd`.
+manual upgrade. Windows has the same entry as `psh_doctor_stop.cmd`.
 
 The variant comes from `variant.env`, which the packaging step writes for the
 variant being built - the POSIX twin of `variant.cmd`, and there for the same
-reason: `cairnly-fix.sh` defaults `--variant` to beta, so a prod package that passed
-nothing would restart CairnlyBeta. `CAIRNLY_DOCTOR_VARIANT` overrides it, and a copy with
+reason: `psh-fix.sh` defaults `--variant` to beta, so a prod package that passed
+nothing would restart pshBeta. `PSH_DOCTOR_VARIANT` overrides it, and a copy with
 neither - one sent by hand, which has no `variant.env` at all - assumes prod and
 says so as it starts, on screen and into the transcript. The restart entry asks for
 a confirmation before acting on that assumption and refuses when there is no terminal
@@ -163,7 +163,7 @@ to ask on, so a hand-sent folder is usable without ever silently restarting the 
 installation.
 
 Everything else matches the Windows contract: the session folder is
-`${TMPDIR:-/tmp}/cairnly-doctor-<date>-<time>/`, `session.log` is the whole console
+`${TMPDIR:-/tmp}/psh-doctor-<date>-<time>/`, `session.log` is the whole console
 session, diagnose and fix add `report.txt` (`--json` adds `report.json`), `logs/`
 and `system/`, the redacted bundle is the folder's **sibling** `<folder>.tar.gz`
 and carries that same set without `session.log`, restart leaves the transcript
@@ -197,15 +197,15 @@ mislead:
 | The Windows event log | No single equivalent; the report and the runtime logs carry the same evidence |
 | A second copy of the daemon's *own* interpreter as an egress control | The runtime is a packaged binary, so a freshly started process is the control instead, which is a weaker signal and is reported as such |
 
-## Just get Cairnly working again
+## Just get psh working again
 
 When the app is broken right now and you want it back rather than explained:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Variant beta -RestartUntilHealthy
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Variant beta -RestartUntilHealthy
 ```
 
-It stops every Cairnly process and every runtime daemon, relaunches the app, waits
+It stops every psh process and every runtime daemon, relaunches the app, waits
 for both the runtime **and the app** to say whether they can reach the network,
 and repeats if either cannot. It prints `HEALTHY` and exits `0` only when that
 is verified — never because a launch command returned. It skips the diagnosis
@@ -214,21 +214,21 @@ entirely.
 **Run it without administrator rights.** Elevation makes this worse, in two
 ways that between them account for a long run of failures on 2026-09-09:
 
-- `Start-Process` from an elevated shell gives Cairnly an administrator token it
+- `Start-Process` from an elevated shell gives psh an administrator token it
   has no use for, and on affected machines the packet filter refuses the
   elevated process **every** time, where unelevated launches mostly succeed.
 - Windows hides an elevated process's image path and command line from an
   ordinary one, and refuses to terminate it. Every lookup here used to match on
-  `ExecutablePath`, so once Cairnly was elevated an unelevated run could not see it,
+  `ExecutablePath`, so once psh was elevated an unelevated run could not see it,
   could not stop it, and relaunched into the same poisoned daemon while
   reporting that it had restarted cleanly.
 
-The script now matches Cairnly's processes on image name and on the pid each
+The script now matches psh's processes on image name and on the pid each
 runtime lock records — both readable whatever the integrity level — reports an
-elevated Cairnly as a failure in its own right, and when it is itself elevated
-hands the relaunch to Explorer so the new Cairnly runs as you.
+elevated psh as a failure in its own right, and when it is itself elevated
+hands the relaunch to Explorer so the new psh runs as you.
 
-If Cairnly is already running elevated, quit it from its own window or tray and run
+If psh is already running elevated, quit it from its own window or tray and run
 this unelevated; or run this once from the elevated prompt that started it, so
 it can stop those processes and then de-elevate the relaunch.
 
@@ -237,27 +237,27 @@ filter (see the egress bullet below), so a run can legitimately fail. Give it
 more goes when it does:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Variant beta -RestartUntilHealthy -RestartRetries 4 -RestartBackoffSeconds 60
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Variant beta -RestartUntilHealthy -RestartRetries 4 -RestartBackoffSeconds 60
 ```
 
 Note `-RestartRetries` counts *additional* attempts, so `4` means five launches.
 If all of them lose, stop restarting and run the full diagnosis — the fix is a
 rule in the product that owns the filter, not another launch.
 
-## The same loop, on its own: `cairnly-fix.ps1`
+## The same loop, on its own: `psh-fix.ps1`
 
 `-RestartUntilHealthy` is the diagnosis-free restart loop. The same loop also
-ships as its own script, `cairnly-fix.ps1`, for machines where copying one small
+ships as its own script, `psh-fix.ps1`, for machines where copying one small
 file matters more than having the diagnosis on hand:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-fix.ps1
+powershell -ExecutionPolicy Bypass -File .\psh-fix.ps1
 ```
 
-It stops every Cairnly process and every runtime daemon, launches the app again,
+It stops every psh process and every runtime daemon, launches the app again,
 and then waits for two independent answers before believing anything: the new
 daemon's `/health` says it reached the gateway, and the app's own log for this
-launch does not report a refusal. Only when both agree does it print `Cairnly is
+launch does not report a refusal. Only when both agree does it print `psh is
 working.` and exit `0`. If either answer is missing or bad it launches again,
 up to `-Attempts` times.
 
@@ -269,26 +269,26 @@ up to `-Attempts` times.
 
 Exit codes: `0` a launch was verified, `1` none was (or the executable could not
 be found), `2` this shell is elevated — it stops everything, then refuses to
-relaunch rather than hand Cairnly an administrator token. That last one is the short
+relaunch rather than hand psh an administrator token. That last one is the short
 version of the only rule for this script: **do not run it elevated.**
 
 Like `-RestartUntilHealthy`, this is a retry of a race, not a repair. When every
-attempt loses, run `cairnly-doctor.ps1` for the full diagnosis.
+attempt loses, run `psh-doctor.ps1` for the full diagnosis.
 
 ## Running it
 
 ### 1. Get the script onto the machine
 
-`cairnly-doctor.ps1` is a single file with no companions, so any transport works —
+`psh-doctor.ps1` is a single file with no companions, so any transport works —
 a USB stick, a chat attachment, a network share, or straight from a checkout:
 
 ```powershell
-copy \\share\tools\cairnly-doctor.ps1 $env:USERPROFILE\Desktop\
+copy \\share\tools\psh-doctor.ps1 $env:USERPROFILE\Desktop\
 ```
 
 From a clone of this repository, the files are at
-`scripts\diagnostics\` — `cairnly-doctor.ps1`, and the standalone
-restart loop `cairnly-fix.ps1`.
+`scripts\diagnostics\` — `psh-doctor.ps1`, and the standalone
+restart loop `psh-fix.ps1`.
 
 ### 2. Unblock it
 
@@ -297,7 +297,7 @@ and PowerShell refuses to run it with a security warning. This is the single
 most common reason the script appears not to work:
 
 ```powershell
-Unblock-File -Path .\cairnly-doctor.ps1
+Unblock-File -Path .\psh-doctor.ps1
 ```
 
 ### 3. Run it
@@ -305,7 +305,7 @@ Unblock-File -Path .\cairnly-doctor.ps1
 Open **Windows PowerShell** in the folder holding the script:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1
 ```
 
 `-ExecutionPolicy Bypass` applies to that one invocation only; it does not
@@ -337,14 +337,14 @@ To attempt repairs, re-run with `-Fix`. Each one describes itself and waits for
 a `y`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Fix
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Fix
 ```
 
 Several fixes change machine-wide settings and are skipped unless the shell is
 elevated. To include those, start PowerShell with **Run as administrator** and
 run the same command.
 
-After applying fixes, restart Cairnly and run the script once more — a clean second
+After applying fixes, restart psh and run the script once more — a clean second
 run is the proof, not the fix that reported success.
 
 The app restart verifies itself: it waits for the relaunched app to bring up a
@@ -353,7 +353,7 @@ is reported as `applied` only when the egress actually came back. If it did
 not, the fix says so and retries (`-RestartRetries`, default 1 further attempt,
 `-RestartBackoffSeconds` apart).
 
-Before each retry it starts a fresh process from the Cairnly install and has it
+Before each retry it starts a fresh process from the psh install and has it
 dial the service hosts. If that brand-new process is refused too, the retries
 stop and the report says to take an elevated WFP dump instead — three lost
 sessions is a high price for the same answer. See the egress bullet under
@@ -363,36 +363,36 @@ If problems remain, the script writes a zip and prints its path. Attach that zip
 to the support ticket:
 
 ```text
-Unresolved problems remain. Upload C:\Users\<you>\AppData\Local\Temp\cairnly-doctor-20260901-142530.zip
+Unresolved problems remain. Upload C:\Users\<you>\AppData\Local\Temp\psh-doctor-20260901-142530.zip
 ```
 
 ### Common invocations
 
 ```powershell
 # Everything, no changes made
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1
 
 # Diagnose and repair, approving each fix by hand (elevated for the rest)
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Fix
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Fix
 
 # Machine with no connectivity at all: skip the network measurements
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -SkipNetwork
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -SkipNetwork
 
 # Just build a support bundle, even though nothing failed
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -CollectLogs -Json
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -CollectLogs -Json
 
 # One install only, faster ping sampling, bundle somewhere findable
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Variant beta -PingCount 4 -OutputDirectory C:\temp\cairnly-report
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Variant beta -PingCount 4 -OutputDirectory C:\temp\psh-report
 
 # Unattended repair on a machine you already trust the diagnosis for
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Fix -Yes
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Fix -Yes
 
 # Egress that refuses to come back: try the restart three times, waiting
 # 90s after each for the new daemon to prove itself
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Fix -Yes -RestartRetries 2 -RestartWaitSeconds 90
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Fix -Yes -RestartRetries 2 -RestartWaitSeconds 90
 
 # Prove the script itself is sound, touching nothing
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -SelfTest
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -SelfTest
 ```
 
 ### If the script itself will not run
@@ -400,18 +400,18 @@ powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -SelfTest
 | Symptom | Cause and fix |
 | --- | --- |
 | It runs, reports the same problems, and changes nothing despite `--fix` | `--fix` is not PowerShell. A GNU-style double dash binds nothing **and raises no error**, so the run is a read-only pass. Use `-Fix` (single dash). The script warns when it sees one |
-| "is not digitally signed" / a security warning | Mark of the Web. Run `Unblock-File -Path .\cairnly-doctor.ps1` |
+| "is not digitally signed" / a security warning | Mark of the Web. Run `Unblock-File -Path .\psh-doctor.ps1` |
 | "running scripts is disabled on this system" | The `-ExecutionPolicy Bypass` argument was omitted |
 | "The term ... is not recognized" | Started from `cmd.exe`. Run `powershell` first, or use the full `powershell -File` form above |
 | No output, returns instantly | Wrong path. `cd` to the folder holding the script, or pass its full path |
 | Prompts scroll past without waiting | Input is piped or there is no console. Every fix declines safely; use `-Yes` to approve in advance |
 
-`Get-Help .\cairnly-doctor.ps1 -Full` prints the same options from the script's own
+`Get-Help .\psh-doctor.ps1 -Full` prints the same options from the script's own
 help.
 
 ## Why offline matters
 
-The machines where Cairnly fails are usually the machines that cannot reach
+The machines where psh fails are usually the machines that cannot reach
 anything: no VPN, a proxy that blocks the package index, or an endpoint agent
 that quarantines new binaries. A diagnostic tool that needs to download
 Sysinternals first is useless exactly when it is needed.
@@ -428,13 +428,13 @@ redistributable through `winget`, and that only runs when you approve it.
 
 | # | Area | What it actually does |
 | --- | --- | --- |
-| 1 | Environment | Which variants are installed, where their data lives, free space, `CAIRNLY_*` and proxy overrides, long-path support, which Cairnly processes are running and whether any daemon has been orphaned |
-| 2 | Ping and latency | ICMP min/avg/max, jitter and loss to every service Cairnly needs, plus TCP handshake time to 443 (which is what actually matters when ICMP is blocked), DNS resolution, proxy configuration and TLS interception |
-| 3 | Ports | Every port Cairnly uses — read from the runtime lock files, not guessed — and every Windows mechanism that can block one: reserved port ranges, the ephemeral range, firewall rules, `portproxy` entries, and squatting processes. Then it asks the runtime's own `/health` and `/ready` endpoints |
+| 1 | Environment | Which variants are installed, where their data lives, free space, `PSH_*` and proxy overrides, long-path support, which psh processes are running and whether any daemon has been orphaned |
+| 2 | Ping and latency | ICMP min/avg/max, jitter and loss to every service psh needs, plus TCP handshake time to 443 (which is what actually matters when ICMP is blocked), DNS resolution, proxy configuration and TLS interception |
+| 3 | Ports | Every port psh uses — read from the runtime lock files, not guessed — and every Windows mechanism that can block one: reserved port ranges, the ephemeral range, firewall rules, `portproxy` entries, and squatting processes. Then it asks the runtime's own `/health` and `/ready` endpoints |
 | 4 | Access denied | Probes each database file, sidecar and lock for delete/replace access exactly the way the runtime does before a rebuild, and when that fails names the holding process through the Restart Manager. Also ACLs, Controlled Folder Access, Defender exclusions, ASR rules, quarantine events and cloud-sync reparse points |
 | 5 | Binary dependencies | Parses the PE import table of the runtime's `_greenlet.pyd` and walks the loader's DLL search order for `vcruntime140.dll` / `vcruntime140_1.dll`. A missing VC++ runtime leaves the daemon alive but kills the first database migration with "DLL load failed while importing _greenlet" — the classic first-install failure on a clean Windows machine |
 | 6 | Runtime egress contrast | Compares what the running daemon can reach with what this script reached seconds earlier over the same link. A daemon that fails every probe while the script succeeds is not a network problem — it is that one process. When that happens it also starts the daemon's **own** `python.exe` fresh and has it dial the same hosts, which removes the binary as a variable and says whether a restart can help at all |
-| 7 | Inherited environment | The proxy, `CAIRNLY_*`, `NODE_*`, `ELECTRON_*` and CA-bundle variables this script was handed — and therefore the ones the app inherits from whatever starts it. Invisible in the registry, in WinHTTP settings and in every Windows UI, and a proxy without a loopback bypass here breaks the runtime while a raw TCP test looks perfect |
+| 7 | Inherited environment | The proxy, `PSH_*`, `NODE_*`, `ELECTRON_*` and CA-bundle variables this script was handed — and therefore the ones the app inherits from whatever starts it. Invisible in the registry, in WinHTTP settings and in every Windows UI, and a proxy without a loopback bypass here breaks the runtime while a raw TCP test looks perfect |
 | 8 | Who refused the connection | Reads the Windows Filtering Platform's own drop log and names the filter that refused the app, with the provider that installed it. This is the only check that reads the verdict rather than inferring it. Needs elevation, or a dump passed with `-WfpDump` |
 | 9 | Desktop network errors | Reads the Chromium error codes the desktop app logged during its **current** launch. `ERR_NETWORK_ACCESS_DENIED` is the one that matters: an access denial on the socket, not a dead route, which the runtime's own probes can only report as `connection_failed` |
 | 10 | Root causes | Correlates the findings into a ranked list, failures first, each with a cause and a remedy |
@@ -455,14 +455,14 @@ redistributable through `winget`, and that only runs when you approve it.
   resolves each dependency through the same search order the loader uses, so
   it names exactly the DLL the loader would miss.
 - **File locks without a holder.** Antivirus real-time scanning and cloud-sync
-  agents open Cairnly's SQLite files without `FILE_SHARE_DELETE`. Migration then
+  agents open psh's SQLite files without `FILE_SHARE_DELETE`. Migration then
   fails with a sharing violation. The delete-share probe reproduces the exact
   failure without touching the database.
 - **Loopback through the proxy.** With `HTTPS_PROXY` set and no `NO_PROXY`,
   clients send their local-runtime requests to the corporate proxy. The runtime
   is healthy; the desktop reports it as unreachable.
 - **TLS interception.** Python and Node do not read the Windows certificate
-  store, so an inspection proxy breaks Cairnly while browsers keep working.
+  store, so an inspection proxy breaks psh while browsers keep working.
 - **Controlled Folder Access.** Ransomware protection reports a blocked write to
   the application as plain access denied.
 - **Egress that dies for one process only.** After a VPN transition the runtime
@@ -499,7 +499,7 @@ redistributable through `winget`, and that only runs when you approve it.
   | --- | --- |
   | A time window in which everything is denied | Successes and failures interleave minutes apart |
   | The launching process tree poisons the app | A launch handed to Explorer was denied like the rest |
-  | An inherited proxy or `CAIRNLY_*` variable | No PowerShell profile, no Windows Terminal env block, nothing in `HKCU`/`HKLM` |
+  | An inherited proxy or `PSH_*` variable | No PowerShell profile, no Windows Terminal env block, nothing in `HKCU`/`HKLM` |
   | Broken IPv6 over the tunnel | The service hosts publish no AAAA records |
 
   What survives: a local filter applies a verdict **per process, at creation**,
@@ -514,8 +514,8 @@ redistributable through `winget`, and that only runs when you approve it.
 
   Run on the affected machine at 14:04, that dump settled it. **Filter 190831,
   at layer 48 (`ALE_AUTH_CONNECT_V4`), had dropped 142 outbound connections** —
-  126 from the runtime's `python.exe`, 16 from `cairnlybeta.exe`, and one from an
-  unrelated `zoom.exe`. Nothing else in the log touched Cairnly. That is the
+  126 from the runtime's `python.exe`, 16 from `pshbeta.exe`, and one from an
+  unrelated `zoom.exe`. Nothing else in the log touched psh. That is the
   WSAEACCES the app reports, measured at its source.
 
   The timeline in that dump also shows what the filter is keyed on, and it is
@@ -547,9 +547,9 @@ redistributable through `winget`, and that only runs when you approve it.
   and decides there. That is the race, and it is why no property of the launch
   predicts the outcome.
 
-  **The durable fix is an allow rule in ESET for both `CairnlyBeta.exe` and the
+  **The durable fix is an allow rule in ESET for both `pshBeta.exe` and the
   runtime's `python.exe`** — the daemon is refused separately from the app, so
-  allowing only one leaves Cairnly broken. It needs administrator rights and ESET's
+  allowing only one leaves psh broken. It needs administrator rights and ESET's
   own console, which is why this script names the remedy instead of applying
   it.
 
@@ -560,7 +560,7 @@ redistributable through `winget`, and that only runs when you approve it.
 ## Fixing
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -Fix
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -Fix
 ```
 
 Every fix prints what it will do, whether it is reversible, and whether it needs
@@ -588,7 +588,7 @@ Written automatically whenever something failed, or on demand with
 `-CollectLogs`:
 
 ```text
-cairnly-doctor-<timestamp>.zip
+psh-doctor-<timestamp>.zip
   report.txt            findings, ranked root causes, mitigations attempted
   report.json           the same, machine-readable (with -Json)
   logs\                 runtime.log, server.log, access.log, setup.ndjson,
@@ -623,7 +623,7 @@ tail-capped rather than copied whole.
 | `-WfpFilterDump <path>` | Parse a `netsh wfp show filters` dump, to name the product that owns the filter |
 | `-SkipNetwork` | Local checks only |
 | `-Json` | Also write `report.json` |
-| `-RestartUntilHealthy` | Skip the diagnosis: restart Cairnly until its runtime reaches the network, verifying each attempt. Exits 0 only on a verified success |
+| `-RestartUntilHealthy` | Skip the diagnosis: restart psh until its runtime reaches the network, verifying each attempt. Exits 0 only on a verified success |
 | `-SelfTest` | Run the built-in assertions and exit. Touches no user data; removes the one temp file it writes |
 | `-Verbose` | Show suppressed detail: inspection failures, and the raw output of the commands the fixes ran |
 
@@ -632,7 +632,7 @@ Exit codes: `0` nothing failed, `1` at least one failure remains.
 ## Self-test
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cairnly-doctor.ps1 -SelfTest
+powershell -ExecutionPolicy Bypass -File .\psh-doctor.ps1 -SelfTest
 ```
 
 The assertions cover the pure helpers and a few real binaries — latency

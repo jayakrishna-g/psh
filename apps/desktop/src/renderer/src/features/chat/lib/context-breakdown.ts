@@ -1,4 +1,4 @@
-import type { ChatContextBreakdown, ChatContextCategoryId } from 'cairnly-runtime-bindings/api';
+import type { ChatContextBreakdown, ChatContextCategoryId } from 'psh-runtime-bindings/api';
 
 export type ContextRowId = ChatContextCategoryId | 'autocompact_buffer' | 'free_space';
 

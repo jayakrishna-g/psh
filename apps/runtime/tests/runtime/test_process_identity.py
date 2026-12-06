@@ -30,7 +30,7 @@ def test_present_but_invalid_modern_identity_does_not_fall_back_to_legacy_time(m
 
 @pytest.mark.parametrize("command", [
     ["/bin/python3", "-m", "local_runtime", "serve"],
-    ["/bin/cairnly-local-runtime-beta", "serve"],
+    ["/bin/psh-local-runtime-beta", "serve"],
     [], None,
 ])
 @pytest.mark.parametrize("platform", ["linux", "darwin", "win32"])
@@ -166,12 +166,12 @@ def test_macos_daemon_watch_reuse_and_stop_across_clock_changes(tmp_path, shippe
 
     child = Path(__file__).with_name("_daemon_control_process.py")
     env = {**os.environ, "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-           "CAIRNLY_HOME": str(tmp_path), "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
-           "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
-           "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
+           "PSH_HOME": str(tmp_path), "PSH_DATA_DIR": str(tmp_path / "data"),
+           "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+           "PSH_RUNTIME_LOG_DIR": str(tmp_path / "logs"), "PSH_LOG_DIR": str(tmp_path / "app-logs"),
            "LOAD_INFRA_ENV": "0", "DEV_MODE": "true"}
     for key in list(env):
-        if key.startswith(("PYAPP", "DAEMON_TEST_", "CAIRNLY_RUNTIME_INSTANCE", "CAIRNLY_RUNTIME_CLIENT")):
+        if key.startswith(("PYAPP", "DAEMON_TEST_", "PSH_RUNTIME_INSTANCE", "PSH_RUNTIME_CLIENT")):
             env.pop(key)
     # Only this observer's cached clock changes; the OS clock and daemon do not.
     offset_file = tmp_path / "clock-offset"

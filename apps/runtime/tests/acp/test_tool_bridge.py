@@ -1,4 +1,4 @@
-"""Cairnly's artifact tools, called by an MCP client through a chat's grant."""
+"""psh's artifact tools, called by an MCP client through a chat's grant."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 import uvicorn
 from fastapi import FastAPI
 from local_runtime.acp.tool_bridge import TOOL_BRIDGE_PATH, AcpToolBridge
-from local_runtime.acp.toolkit import CairnlyToolkit
+from local_runtime.acp.toolkit import PshToolkit
 from local_runtime.harness.capabilities.artifact.capability import ArtifactsCapability
 from local_runtime.harness.file_paths import FilePathPolicy
 from local_runtime.harness.local_files import LocalFiles
@@ -72,7 +72,7 @@ async def test_an_agent_creates_lists_and_fills_an_artifact_through_the_grant(
         workspace_id="ws1", chat_id="chat1", artifact_store=store, renderer=None
     )
     server = bridge.grant(
-        CairnlyToolkit(
+        PshToolkit(
             chat_id="chat1",
             toolsets=[artifacts.get_toolset()],
             deps=SimpleNamespace(
@@ -104,7 +104,7 @@ async def test_an_agent_creates_lists_and_fills_an_artifact_through_the_grant(
 @pytest.mark.asyncio
 async def test_another_chats_token_is_refused(bridge, tmp_path: Path):
     artifacts = ArtifactsCapability(artifact_store=ArtifactStore(tmp_path / "data"))
-    server = bridge.grant(CairnlyToolkit(chat_id="chat1", toolsets=[artifacts.get_toolset()]))
+    server = bridge.grant(PshToolkit(chat_id="chat1", toolsets=[artifacts.get_toolset()]))
     bridge.revoke(server)
     async with httpx2.AsyncClient() as http:
         response = await http.post(

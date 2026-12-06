@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { app } from 'electron';
 import Store from 'electron-store';
-import { runtimeAuthHeaders } from 'cairnly-runtime-bindings/node';
-import { ChatSocket } from 'cairnly-runtime-bindings/socket';
+import { runtimeAuthHeaders } from 'psh-runtime-bindings/node';
+import { ChatSocket } from 'psh-runtime-bindings/socket';
 import { SSHService } from '../../../src/main/ssh/service';
 import { SSHTunnelManager } from '../../../src/main/ssh/tunnel-manager';
 import { buildRemoteHostId } from '../../../src/main/ssh/host-connection';
@@ -18,7 +18,7 @@ const localRoot = process.env.SSH_E2E_LOCAL_ROOT!;
 const remote = JSON.parse(readFileSync(join(localRoot, 'remote.json'), 'utf8'));
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 app.setPath('userData', join(localRoot, 'electron'));
-app.setName('Cairnly SSH Test');
+app.setName('psh SSH Test');
 app.disableHardwareAcceleration();
 
 async function run() {
@@ -101,7 +101,7 @@ async function run() {
     const preview = await api(connected.runtimeUrl, filesystem + '/preview?path=fixture.txt');
     const binary = randomBytes(1024 * 1024);
     const savedFile = await fetch(connected.runtimeUrl + filesystem + '/content?path=fixture.txt', {
-      method: 'PUT', headers: { ...runtimeAuthHeaders(connected.runtimeUrl), 'X-Cairnly-File-Revision': preview.revision },
+      method: 'PUT', headers: { ...runtimeAuthHeaders(connected.runtimeUrl), 'X-psh-File-Revision': preview.revision },
       body: binary, signal: AbortSignal.timeout(15_000),
     });
     assert.equal(savedFile.status, 200);

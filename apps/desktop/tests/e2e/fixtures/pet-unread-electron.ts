@@ -10,8 +10,8 @@ import type { GhostModeController } from "../../../src/main/app/ghost-mode";
 import type { Orchestrator } from "../../../src/main/workspaces/orchestrator";
 import type Store from "electron-store";
 
-const root = process.env.CAIRNLY_PET_UNREAD_TEST_ROOT!;
-app.setName("Cairnly Pet Unread Test");
+const root = process.env.PSH_PET_UNREAD_TEST_ROOT!;
+app.setName("psh Pet Unread Test");
 app.setPath("userData", join(root, "profile"));
 app.disableHardwareAcceleration();
 
@@ -87,7 +87,7 @@ async function run(): Promise<void> {
         sandbox: true,
         contextIsolation: true,
         nodeIntegration: false,
-        additionalArguments: ["--cairnly-window-kind=main"],
+        additionalArguments: ["--psh-window-kind=main"],
       },
     });
   const read = (win: BrowserWindow, source: string) =>

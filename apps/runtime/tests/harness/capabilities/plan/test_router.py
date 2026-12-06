@@ -142,36 +142,36 @@ def test_accept_plan_can_hand_the_chat_to_another_agent(
             refused = client.post(url, json={"plan_slug": "plan_a", "harness_id": agent})
             assert refused.status_code == 422
         chat = client.get(f"/api/workspaces/{ws}/chats/{chat_id}").json()
-        assert chat["composer_preferences"].get("harness_id") in (None, "cairnly")
+        assert chat["composer_preferences"].get("harness_id") in (None, "psh")
 
         resp = client.post(url, json={"plan_slug": "plan_a", "harness_id": "codex"})
         assert resp.status_code == 200 and resp.json()["harness_id"] == "codex"
         prefs = client.get(f"/api/workspaces/{ws}/chats/{chat_id}").json()["composer_preferences"]
         assert prefs["harness_id"] == "codex" and prefs["mode"] == "edit"
         assert prefs["harness_options"] == {"mode": "default"}
-        # Each way of accepting is the agent's own mode, not Cairnly's.
+        # Each way of accepting is the agent's own mode, not psh's.
         resp = client.post(url, json={"plan_slug": "plan_a", "auto_mode": True})
         assert resp.json()["harness_options"] == {"mode": "auto-review"}
         assert resp.json()["auto_mode"] is False
         resp = client.post(url, json={"plan_slug": "plan_a", "harness_mode": "dangerous-edit"})
         assert resp.json()["harness_options"] == {"mode": "full-access"}
-        # An external agent's next turn is sent the plan; Cairnly's reads the active one.
+        # An external agent's next turn is sent the plan; psh's reads the active one.
         meta = ChatMetadataFileStore(runtime_settings.resolved_data_dir)
         assert meta.load(workspace_id=ws, chat_id=chat_id).accepted_plan_slug == "plan_a"
 
-        # Cairnly's harness needs a model, which a chat on an external agent lacks.
+        # psh's harness needs a model, which a chat on an external agent lacks.
         resp = client.post(
-            url, json={"plan_slug": "plan_a", "harness_id": "cairnly", "llm_id": "some-model"}
+            url, json={"plan_slug": "plan_a", "harness_id": "psh", "llm_id": "some-model"}
         )
         assert resp.status_code == 422  # Not offered by this stubbed list.
         monkeypatch.setattr(HarnessRegistry, "list", lambda self: [
-            SimpleNamespace(id="cairnly", available=True),
+            SimpleNamespace(id="psh", available=True),
         ])
         resp = client.post(
-            url, json={"plan_slug": "plan_a", "harness_id": "cairnly", "llm_id": "some-model"}
+            url, json={"plan_slug": "plan_a", "harness_id": "psh", "llm_id": "some-model"}
         )
         prefs = client.get(f"/api/workspaces/{ws}/chats/{chat_id}").json()["composer_preferences"]
-        assert prefs["harness_id"] == "cairnly" and prefs["llm_id"] == "some-model"
+        assert prefs["harness_id"] == "psh" and prefs["llm_id"] == "some-model"
         resp = client.post(url, json={"plan_slug": "plan_a", "auto_mode": True})
         assert resp.json()["auto_mode"] is True and resp.json()["harness_mode"] == "edit"
         assert meta.load(workspace_id=ws, chat_id=chat_id).accepted_plan_slug is None

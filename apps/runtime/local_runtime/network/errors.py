@@ -1,7 +1,7 @@
 """HTTP error types for code that can meet both httpx and httpx2.
 
 The runtime's own egress is httpx2 (``network/http.py``), and so are
-``cairnly_sdk``'s clients and the model SDKs it hands them. A dependency that
+``psh_sdk``'s clients and the model SDKs it hands them. A dependency that
 builds an httpx client of its own still raises httpx's types. A classifier
 that can see a failure from either side names each
 concept once, here; ``except`` and ``isinstance`` both take these tuples. Code

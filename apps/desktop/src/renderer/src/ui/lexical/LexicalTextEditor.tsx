@@ -273,7 +273,7 @@ const EditorChrome = forwardRef<LexicalTextEditorHandle, EditorChromeProps>(func
           <ContentEditable
             ref={contentEditableRef as unknown as Ref<HTMLDivElement>}
             className={cn(
-              'cairnly-composer-rich resize-none rounded-none border-0 bg-transparent',
+              'psh-composer-rich resize-none rounded-none border-0 bg-transparent',
                   'leading-normal shadow-none outline-hidden',
               'whitespace-pre-wrap wrap-break-word',
               'focus-visible:ring-0',

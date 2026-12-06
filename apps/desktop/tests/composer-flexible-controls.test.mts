@@ -7,7 +7,7 @@ const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.
 test('a wrapped New Chat rail keeps the send button beside its last row', () => {
   const globals = source('src/renderer/src/globals.css');
   const rule = (selector: string) =>
-    globals.match(new RegExp(`\\.cairnly-chat-composer-frame \\[${selector}\\] \\{([^}]*)\\}`))?.[1] ?? '';
+    globals.match(new RegExp(`\\.psh-chat-composer-frame \\[${selector}\\] \\{([^}]*)\\}`))?.[1] ?? '';
 
   assert.match(rule('data-composer-input-actions'), /align-self: end;/);
   assert.match(rule('data-composer-lower-controls'), /align-self: end;/);
@@ -19,7 +19,7 @@ test("the composer's buttons share one shape, and New Chat spaces them as one ro
   const composer = source('src/renderer/src/features/chat/components/chat-input-composer.tsx');
   const globals = source('src/renderer/src/globals.css');
   const rule = (selector: string) =>
-    globals.match(new RegExp(`\\.cairnly-chat-composer-frame${selector} \\{([^}]*)\\}`))?.[1] ?? '';
+    globals.match(new RegExp(`\\.psh-chat-composer-frame${selector} \\{([^}]*)\\}`))?.[1] ?? '';
 
   // Add and send are 28px circles; Tools & Skills is an item of the + menu.
   const add = composer.slice(composer.lastIndexOf('<Button', composer.indexOf('data-composer-add-menu')), composer.indexOf('data-composer-add-menu'));

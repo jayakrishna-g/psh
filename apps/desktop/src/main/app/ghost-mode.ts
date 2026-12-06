@@ -4,8 +4,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import log from 'electron-log/main.js';
 import type Store from 'electron-store';
-import { createChat, fetchLatestChat } from 'cairnly-runtime-bindings/api';
-import type { ComposerPreferences } from 'cairnly-runtime-bindings';
+import { createChat, fetchLatestChat } from 'psh-runtime-bindings/api';
+import type { ComposerPreferences } from 'psh-runtime-bindings';
 
 import { PROJECTLESS_WORKSPACE_FOLDER, type DesktopStoreSchema } from '../config/store.js';
 import { runtimeHomePaths } from '../runtime/runtime-paths.js';
@@ -296,7 +296,7 @@ export class GhostModeController {
   ): Promise<void> {
     if (!this.isCurrent(context)) return;
     if (!context.userId) {
-      await this.showSnapshot({ status: 'error', message: 'Cairnly is still starting. Try Pet again in a moment.' }, context);
+      await this.showSnapshot({ status: 'error', message: 'psh is still starting. Try Pet again in a moment.' }, context);
       return;
     }
 
@@ -382,8 +382,8 @@ export class GhostModeController {
 
   async ensureNoProjectWorkspace(signal?: AbortSignal) {
     const userId = this.orchestrator.getAuthenticatedUserId();
-    if (!userId) throw new Error('Cairnly is still starting. Try again in a moment.');
-    const workspacePath = join(runtimeHomePaths().cairnlyHome, PROJECTLESS_WORKSPACE_FOLDER);
+    if (!userId) throw new Error('psh is still starting. Try again in a moment.');
+    const workspacePath = join(runtimeHomePaths().pshHome, PROJECTLESS_WORKSPACE_FOLDER);
     await mkdir(workspacePath, { recursive: true });
     signal?.throwIfAborted();
     if (userId !== this.orchestrator.getAuthenticatedUserId()) throw new Error('Account changed.');

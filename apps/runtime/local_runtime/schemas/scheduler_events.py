@@ -2,7 +2,7 @@
 
 Published by the SchedulerService and the scheduler HTTP router as a task
 moves through its lifecycle; consumed by the scheduler saga, which renders a
-"Cairnly Scheduler" notification and forwards to Socket.IO so the desktop can raise a
+"psh Scheduler" notification and forwards to Socket.IO so the desktop can raise a
 native notification deep-linking to the run's chat. Scope key is the
 ``workspace_id``.
 

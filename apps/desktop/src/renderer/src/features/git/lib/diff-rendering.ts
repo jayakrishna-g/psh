@@ -13,15 +13,15 @@ const FNV_PRIME_32 = 0x01000193;
 const SECONDARY_HASH_SEED = 0x9e3779b9;
 const SECONDARY_HASH_MULTIPLIER = 0x85ebca6b;
 
-export const CAIRNLY_PIERRE_DARK_THEME = 'cairnly-pierre-dark' as const;
-export const CAIRNLY_PIERRE_LIGHT_THEME = 'cairnly-pierre-light' as const;
-export type CairnlyPierreThemeName = typeof CAIRNLY_PIERRE_DARK_THEME | typeof CAIRNLY_PIERRE_LIGHT_THEME;
+export const PSH_PIERRE_DARK_THEME = 'psh-pierre-dark' as const;
+export const PSH_PIERRE_LIGHT_THEME = 'psh-pierre-light' as const;
+export type PshPierreThemeName = typeof PSH_PIERRE_DARK_THEME | typeof PSH_PIERRE_LIGHT_THEME;
 
-const PIERRE_THEME_REGISTRATION_KEY = Symbol.for('cairnly.pierre-diff-themes.registered');
+const PIERRE_THEME_REGISTRATION_KEY = Symbol.for('psh.pierre-diff-themes.registered');
 
 function withThemeName(
   theme: typeof pierreDark | typeof pierreLight,
-  name: CairnlyPierreThemeName,
+  name: PshPierreThemeName,
 ): ThemeRegistration {
   return { ...theme, name } as ThemeRegistration;
 }
@@ -30,20 +30,20 @@ function withThemeName(
 // app-owned names and static imports so production builds always contain the
 // complete theme payloads and the worker pool receives resolved theme objects.
 if (!Reflect.get(globalThis, PIERRE_THEME_REGISTRATION_KEY)) {
-  registerCustomTheme(CAIRNLY_PIERRE_DARK_THEME, async () =>
-    withThemeName(pierreDark, CAIRNLY_PIERRE_DARK_THEME),
+  registerCustomTheme(PSH_PIERRE_DARK_THEME, async () =>
+    withThemeName(pierreDark, PSH_PIERRE_DARK_THEME),
   );
   // Light syntax darkened until it reads on every light diff surface (T3's new design).
-  registerCustomTheme(CAIRNLY_PIERRE_LIGHT_THEME, async () =>
-    withThemeName(withReadableLightSyntax(pierreLight), CAIRNLY_PIERRE_LIGHT_THEME),
+  registerCustomTheme(PSH_PIERRE_LIGHT_THEME, async () =>
+    withThemeName(withReadableLightSyntax(pierreLight), PSH_PIERRE_LIGHT_THEME),
   );
   Reflect.set(globalThis, PIERRE_THEME_REGISTRATION_KEY, true);
 }
 
-export function resolveDiffThemeName(): CairnlyPierreThemeName {
+export function resolveDiffThemeName(): PshPierreThemeName {
   return document.documentElement.classList.contains('dark')
-    ? CAIRNLY_PIERRE_DARK_THEME
-    : CAIRNLY_PIERRE_LIGHT_THEME;
+    ? PSH_PIERRE_DARK_THEME
+    : PSH_PIERRE_LIGHT_THEME;
 }
 
 export function fnv1a32(

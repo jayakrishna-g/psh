@@ -9,9 +9,9 @@ import {
   type ForegroundExec,
   type LlmRetryStatus,
   type PendingInteraction,
-} from 'cairnly-runtime-bindings/stream-manager';
-import type { InterruptedTask, QueuedPrompt, SteeringPrompt, TaskMonitor, Todo } from 'cairnly-runtime-bindings/types';
-import type { ContentPart, StructuredMessage, SubAgentTask } from 'cairnly-runtime-bindings/structured';
+} from 'psh-runtime-bindings/stream-manager';
+import type { InterruptedTask, QueuedPrompt, SteeringPrompt, TaskMonitor, Todo } from 'psh-runtime-bindings/types';
+import type { ContentPart, StructuredMessage, SubAgentTask } from 'psh-runtime-bindings/structured';
 import { planReviewStateFromMessages } from '@/features/chat/plan-review-state';
 
 export const EMPTY_STEERING_PROMPTS: readonly SteeringPrompt[] = [];

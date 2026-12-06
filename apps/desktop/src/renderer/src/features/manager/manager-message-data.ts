@@ -1,4 +1,4 @@
-import type { ContentPart } from 'cairnly-runtime-bindings/structured';
+import type { ContentPart } from 'psh-runtime-bindings/structured';
 
 /** needs_you notifies the user; fyi only marks the conversation unread. */
 export type ManagerUrgency = 'needs_you' | 'fyi';

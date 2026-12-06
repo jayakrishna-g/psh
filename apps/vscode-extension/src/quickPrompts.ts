@@ -1,5 +1,5 @@
 export type QuickPromptKind =
-  | 'askCairnly'
+  | 'askPsh'
   | 'explainSelection'
   | 'fixThis'
   | 'writeTests'
@@ -53,7 +53,7 @@ export function buildQuickPrompt(kind: QuickPromptKind, context: QuickPromptCont
   const diagnosticsBlock = buildDiagnosticsBlock(context);
   const hasSelection = selectionBlock.length > 0;
 
-  if (kind === 'askCairnly') {
+  if (kind === 'askPsh') {
     if (hasSelection) {
       return `Help me with this code from ${label}.${selectionBlock}`;
     }

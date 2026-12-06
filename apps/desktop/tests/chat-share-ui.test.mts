@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RuntimeError } from 'cairnly-runtime-bindings/api';
+import { RuntimeError } from 'psh-runtime-bindings/api';
 import { shareArtifactErrorKey, shareChatErrorKey } from '../src/renderer/src/features/share/share-error.ts';
 
 test('runtime share error codes map to localized copy', () => {

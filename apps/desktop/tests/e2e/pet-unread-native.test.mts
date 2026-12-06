@@ -19,7 +19,7 @@ test(
   "real native Pet unread delivery survives Main closing and account roundtrips",
   { timeout: 100_000 },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "cairnly-pet-unread-native-"));
+    const root = await mkdtemp(join(tmpdir(), "psh-pet-unread-native-"));
     let child: ReturnType<typeof spawn> | undefined;
     let deadline: ReturnType<typeof setTimeout> | undefined;
     t.after(async () => {
@@ -78,7 +78,7 @@ test(
       join(root, "out/renderer/index.html"),
       '<!doctype html><meta charset="utf-8"><title>Isolated Pet unread test</title><script src="renderer.js"></script>',
     );
-    const env = { ...process.env, CAIRNLY_PET_UNREAD_TEST_ROOT: root };
+    const env = { ...process.env, PSH_PET_UNREAD_TEST_ROOT: root };
     delete env.ELECTRON_RUN_AS_NODE;
     delete env.ELECTRON_RENDERER_URL;
     const launch = async (args: string[], checks: number) => {

@@ -35,7 +35,7 @@ from local_runtime.harness.permissions import (
 from pydantic_ai import DeferredToolRequests
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.tools import DeferredToolResults, ToolApproved, ToolDenied
-from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
 logger = structlog.get_logger(__name__)
 
@@ -91,7 +91,7 @@ async def request_external_approval(
     """Use the ordinary approval-response broker for an external execution turn.
 
     The turn supplies its publisher explicitly: a persistent ACP connection's
-    reader may have been created in an earlier turn's context. No Cairnly permission
+    reader may have been created in an earlier turn's context. No psh permission
     rule is persisted for a tool whose execution belongs to another harness.
     """
     request_id = uuid.uuid4().hex
@@ -174,7 +174,7 @@ async def request_approval(
     translate it into ``DeferredToolResults``.
 
     If a decision has ``persist=True`` and ``permissions`` is provided, a
-    matching rule is appended to ``.cairnly/permissions.json`` so future calls
+    matching rule is appended to ``.psh/permissions.json`` so future calls
     with the same canonical target auto-resolve without prompting.
 
     If ``timeout`` is provided and the client doesn't respond within that

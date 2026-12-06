@@ -36,7 +36,7 @@ function read(file) {
 }
 
 function newDestDir() {
-  return mkdtempSync(path.join(tmpdir(), 'cairnly-diagnostics-payload-'));
+  return mkdtempSync(path.join(tmpdir(), 'psh-diagnostics-payload-'));
 }
 
 test('windows payload carries the launchers, the wrapper, both scripts and the generated files', () => {
@@ -47,13 +47,13 @@ test('windows payload carries the launchers, the wrapper, both scripts and the g
     assert.deepEqual(fileSet, { from: destDir, to: 'diagnostics' });
     assert.deepEqual(readdirSync(destDir).sort(), [
       'README.txt',
-      'cairnly-doctor.ps1',
-      'cairnly-fix.ps1',
-      'cairnly_doctor_diagnose.cmd',
-      'cairnly_doctor_fix.cmd',
-      'cairnly_doctor_restart.cmd',
-      'cairnly_doctor_run.ps1',
-      'cairnly_doctor_stop.cmd',
+      'psh-doctor.ps1',
+      'psh-fix.ps1',
+      'psh_doctor_diagnose.cmd',
+      'psh_doctor_fix.cmd',
+      'psh_doctor_restart.cmd',
+      'psh_doctor_run.ps1',
+      'psh_doctor_stop.cmd',
       'variant.cmd',
     ]);
 
@@ -90,7 +90,7 @@ const RUNTIME_IMAGE_ASSERTIONS = [
   'the damaged-image rebuild is offered by -Fix',
   'every repair in the sequence is a function of this script',
   'the distribution cache path is where PyApp materialises its copy',
-  'the distribution cache is outside the Cairnly data folder',
+  'the distribution cache is outside the psh data folder',
   'an image whose imports all load is healthy',
   'a missing sqlite3 extension makes the image broken',
   'a non-file import failure does not condemn the image',
@@ -117,7 +117,7 @@ test('the doctor detects and can rebuild a damaged runtime image', (t) => {
 
   const run = spawnSync(
     shell,
-    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(sourceDir, 'cairnly-doctor.ps1'), '-SelfTest'],
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(sourceDir, 'psh-doctor.ps1'), '-SelfTest'],
     { encoding: 'utf8', timeout: 180_000 },
   );
   const output = `${run.stdout ?? ''}\n${run.stderr ?? ''}`;
@@ -148,11 +148,11 @@ test('the payload is rebuilt from scratch so a stale file cannot reach the insta
   const destDir = newDestDir();
   try {
     mkdirSync(destDir, { recursive: true });
-    writeFileSync(path.join(destDir, 'cairnly_doctor_legacy.cmd'), '@echo off\r\n');
+    writeFileSync(path.join(destDir, 'psh_doctor_legacy.cmd'), '@echo off\r\n');
 
     prepareDesktopDiagnosticsPayload({ variant: 'prod', destDir });
 
-    assert.equal(readdirSync(destDir).includes('cairnly_doctor_legacy.cmd'), false);
+    assert.equal(readdirSync(destDir).includes('psh_doctor_legacy.cmd'), false);
   } finally {
     rmSync(destDir, { recursive: true, force: true });
   }
@@ -161,7 +161,7 @@ test('the payload is rebuilt from scratch so a stale file cannot reach the insta
 test('an unusable variant fails the build instead of shipping a launcher that cannot run', () => {
   const destDir = newDestDir();
   try {
-    // 'all' is a valid cairnly-doctor.ps1 -Variant, but never a launcher's: a launcher
+    // 'all' is a valid psh-doctor.ps1 -Variant, but never a launcher's: a launcher
     // speaks for the package it came from.
     assert.throws(
       () => prepareDesktopDiagnosticsPayload({ variant: 'all', destDir }),
@@ -176,15 +176,15 @@ test('an unusable variant fails the build instead of shipping a launcher that ca
   }
 });
 
-test('every app launch from the diagnostics scripts keeps Cairnly off the diagnostic console', () => {
+test('every app launch from the diagnostics scripts keeps psh off the diagnostic console', () => {
   // Electron on Windows attaches to its parent's console unless
-  // ELECTRON_NO_ATTACH_CONSOLE is set. The restart and fix entries launch Cairnly
-  // from inside the diagnostics console, so without the opt-out Cairnly joins that
-  // console's process group: closing the window then kills Cairnly too (observed
+  // ELECTRON_NO_ATTACH_CONSOLE is set. The restart and fix entries launch psh
+  // from inside the diagnostics console, so without the opt-out psh joins that
+  // console's process group: closing the window then kills psh too (observed
   // 2026-09-21, the app's NetworkService died with 0xC000013A,
   // STATUS_CONTROL_C_EXIT), and the launcher's "press any key" cannot dismiss a
-  // window a still-running attached Cairnly is holding open.
-  for (const file of ['cairnly-fix.ps1', 'cairnly-doctor.ps1']) {
+  // window a still-running attached psh is holding open.
+  for (const file of ['psh-fix.ps1', 'psh-doctor.ps1']) {
     const lines = read(path.join(sourceDir, file)).split('\n');
     const launches = [];
     lines.forEach((line, i) => {
@@ -203,7 +203,7 @@ for (const platform of ['macos', 'linux']) {
     const destDir = newDestDir();
     try {
       const prepare = platform === 'macos' ? prepareMacDiagnosticsPayload : prepareLinuxDiagnosticsPayload;
-      const fileSet = prepare({ variant: 'beta', appName: 'CairnlyBeta', destDir });
+      const fileSet = prepare({ variant: 'beta', appName: 'pshBeta', destDir });
 
       assert.deepEqual(fileSet, { from: destDir, to: `diagnostics/${platform}` });
       const expected = [
@@ -215,7 +215,7 @@ for (const platform of ['macos', 'linux']) {
         'variant.env',
       ].sort();
       assert.deepEqual(readdirSync(destDir).sort(), expected);
-      assert.match(readFileSync(path.join(destDir, 'variant.env'), 'utf8'), /^CAIRNLY_DOCTOR_VARIANT=beta$/m);
+      assert.match(readFileSync(path.join(destDir, 'variant.env'), 'utf8'), /^PSH_DOCTOR_VARIANT=beta$/m);
 
       // Every entry has to be runnable: macOS will not open a .command without its
       // executable bit, and the packaging copy does not promise to keep the mode.
@@ -234,7 +234,7 @@ for (const platform of ['macos', 'linux']) {
       assert.match(readme, /its\s+folder\s+holds\s+the\s+transcript/);
       assert.match(readme, /removed once they\s+are seven/);
       assert.match(readme, /the "beta" variant/);
-      assert.match(readme, /CairnlyBeta installation/);
+      assert.match(readme, /pshBeta installation/);
       // report.json is the one artifact that is not always there, so every mention of
       // it has to be tied to the flag that writes it rather than listed with the rest:
       // none of the three entries passes --json, and a user who goes looking for it
@@ -253,7 +253,7 @@ for (const platform of ['macos', 'linux']) {
 test('the posix readme is the source readme, framed for the installed variant', () => {
   const source = posixSourceDir();
   const body = posixReadmeBody(source);
-  const readme = buildPosixReadme({ variant: 'beta', appName: 'CairnlyBeta', sourceDir: source });
+  const readme = buildPosixReadme({ variant: 'beta', appName: 'pshBeta', sourceDir: source });
 
   // One set of instructions for two audiences: the folder a user is sent by hand and
   // the folder the installer lays down. Packaging frames the body rather than
@@ -263,7 +263,7 @@ test('the posix readme is the source readme, framed for the installed variant', 
   assert.match(body, /chmod \+x \*\.sh \*\.command/);
   // A hand-sent copy has no variant.env, so the body has to explain the fallback it
   // will hit and how to aim somewhere else.
-  assert.match(body, /CAIRNLY_DOCTOR_VARIANT=beta bash cairnly_doctor_diagnose\.sh/);
+  assert.match(body, /PSH_DOCTOR_VARIANT=beta bash psh_doctor_diagnose\.sh/);
   assert.match(body, /assumes prod/);
 
   // One name, in the repository and in the package: no mapping to remember.
@@ -275,7 +275,7 @@ test('the posix readme is the source readme, framed for the installed variant', 
     () => preparePlatformDiagnosticsPayload({
       platform: 'linux',
       variant: 'prod',
-      coreDir: mkdtempSync(path.join(tmpdir(), 'cairnly-no-readme-')),
+      coreDir: mkdtempSync(path.join(tmpdir(), 'psh-no-readme-')),
     }),
     /posix diagnostics core source is missing/,
   );
@@ -289,14 +289,14 @@ test('the entry points the app looks for are the ones the payload stages', () =>
     [...new Set([...launcherSource.matchAll(pattern)].map((match) => match[0].slice(1, -1)))].sort();
 
   // Windows first: the batch files are what `win.extraFiles` installs and what a dev
-  // run points CAIRNLY_DIAGNOSTICS_DIR at, so a rename on one side only would break the
+  // run points PSH_DIAGNOSTICS_DIR at, so a rename on one side only would break the
   // menu silently - which is the failure this pairing exists to catch.
-  assert.deepEqual(names(/'cairnly_doctor_[a-z]+\.cmd'/g), LAUNCHERS.map((entry) => entry.file).sort());
+  assert.deepEqual(names(/'psh_doctor_[a-z]+\.cmd'/g), LAUNCHERS.map((entry) => entry.file).sort());
 
   // macOS and Linux: every scenario needs both the shell entry and the shim that
   // makes it double-clickable, and both come from the posix payload.
-  const shellNames = names(/'cairnly_doctor_[a-z]+\.sh'/g);
-  const macNames = names(/'cairnly_doctor_[a-z]+\.command'/g);
+  const shellNames = names(/'psh_doctor_[a-z]+\.sh'/g);
+  const macNames = names(/'psh_doctor_[a-z]+\.command'/g);
   assert.equal(shellNames.length, LAUNCHERS.length);
   assert.equal(macNames.length, LAUNCHERS.length);
   for (const file of [...shellNames, ...macNames]) {
@@ -307,17 +307,17 @@ test('the entry points the app looks for are the ones the payload stages', () =>
 test('the stop entry stages on every platform but never appears in the Help menu', () => {
 
   // POSIX payload stages the entry and its double-clickable shim, executable.
-  assert.equal(POSIX_ENTRY_FILES.includes('cairnly_doctor_stop.sh'), true);
-  assert.equal(MAC_EXTRA_FILES.includes('cairnly_doctor_stop.command'), true);
+  assert.equal(POSIX_ENTRY_FILES.includes('psh_doctor_stop.sh'), true);
+  assert.equal(MAC_EXTRA_FILES.includes('psh_doctor_stop.command'), true);
   const destDir = newDestDir();
   try {
     prepareLinuxDiagnosticsPayload({ variant: 'prod', destDir });
-    assert.equal(existsSync(path.join(destDir, 'cairnly_doctor_stop.sh')), true, 'the stop entry should be staged');
-    assert.equal(statSync(path.join(destDir, 'cairnly_doctor_stop.sh')).mode & 0o111, 0o111, 'the stop entry should be executable');
+    assert.equal(existsSync(path.join(destDir, 'psh_doctor_stop.sh')), true, 'the stop entry should be staged');
+    assert.equal(statSync(path.join(destDir, 'psh_doctor_stop.sh')).mode & 0o111, 0o111, 'the stop entry should be executable');
     const destDirMac = newDestDir();
     try {
       prepareMacDiagnosticsPayload({ variant: 'prod', destDir: destDirMac });
-      for (const file of ['cairnly_doctor_stop.sh', 'cairnly_doctor_stop.command']) {
+      for (const file of ['psh_doctor_stop.sh', 'psh_doctor_stop.command']) {
         assert.equal(existsSync(path.join(destDirMac, file)), true, `${file} should be staged`);
         assert.equal(statSync(path.join(destDirMac, file)).mode & 0o111, 0o111, `${file} should be executable`);
       }
@@ -332,7 +332,7 @@ test('the stop entry stages on every platform but never appears in the Help menu
   const destDirWin = newDestDir();
   try {
     prepareDesktopDiagnosticsPayload({ variant: 'prod', destDir: destDirWin });
-    assert.equal(existsSync(path.join(destDirWin, 'cairnly_doctor_stop.cmd')), true);
+    assert.equal(existsSync(path.join(destDirWin, 'psh_doctor_stop.cmd')), true);
   } finally {
     rmSync(destDirWin, { recursive: true, force: true });
   }
@@ -356,7 +356,7 @@ test('variant.env pins TMPDIR=/tmp so the session lands in /tmp, exported for th
     // The staged file carries the line, and the three entry scripts source it
     // before exec, so a sourced staged file must leave the exec'd child with
     // TMPDIR=/tmp even when the parent environment did not export one.
-    prepareLinuxDiagnosticsPayload({ variant: 'beta', appName: 'CairnlyBeta', destDir });
+    prepareLinuxDiagnosticsPayload({ variant: 'beta', appName: 'pshBeta', destDir });
     const staged = read(path.join(destDir, 'variant.env'));
     assert.match(staged, /^export TMPDIR=\/tmp$/m);
 
@@ -420,7 +420,7 @@ test('the variant is baked into variant.cmd so a prod package cannot restart the
       prepareDesktopDiagnosticsPayload({ variant, destDir });
       const variantCmd = read(path.join(destDir, 'variant.cmd'));
 
-      assert.match(variantCmd, new RegExp(`^set "CAIRNLY_DOCTOR_VARIANT=${variant}"\\r\\n`, 'm'));
+      assert.match(variantCmd, new RegExp(`^set "PSH_DOCTOR_VARIANT=${variant}"\\r\\n`, 'm'));
       assert.match(variantCmd, /^@echo off\r\n/);
       assert.equal(variantCmd, buildVariantCmd(variant));
     } finally {

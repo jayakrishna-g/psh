@@ -17,7 +17,7 @@ from local_runtime.harness.tools.approval import (
 from pydantic_ai import DeferredToolRequests
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.tools import ToolApproved, ToolDenied
-from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
 
 @pytest.fixture(autouse=True)
@@ -221,7 +221,7 @@ async def test_no_stream_bound_without_timeout_waits_until_cancelled() -> None:
 
 async def test_persist_true_appends_a_permissions_rule(tmp_path: Path) -> None:
     """A decision carrying ``persist=True`` writes a matching rule to
-    ``.cairnly/permissions.json`` before the run resumes."""
+    ``.psh/permissions.json`` before the run resumes."""
     from local_runtime.harness.permissions import load_permissions
 
     project = tmp_path / "project"
@@ -254,7 +254,7 @@ async def test_persist_true_appends_a_permissions_rule(tmp_path: Path) -> None:
         await request_approval(requests, timeout=5.0, permissions=evaluator)
 
     # Rule written to project file.
-    persisted_path = project / ".cairnly" / "permissions.json"
+    persisted_path = project / ".psh" / "permissions.json"
     assert persisted_path.exists()
     import json as _json
 
@@ -291,7 +291,7 @@ async def _run_a_write(mode: str, tmp_path: Path):
 
 
 def _written(tmp_path: Path) -> list[Path]:
-    return [path for path in tmp_path.rglob("*") if path.is_file() and ".cairnly" not in path.parts]
+    return [path for path in tmp_path.rglob("*") if path.is_file() and ".psh" not in path.parts]
 
 
 async def test_edit_mode_write_tool_requires_approval(tmp_path: Path) -> None:
@@ -310,7 +310,7 @@ async def test_dangerous_edit_mode_write_tool_is_autorun(tmp_path: Path) -> None
 
 async def test_persist_with_pattern_appends_a_scoped_rule(tmp_path: Path) -> None:
     """A persist decision carrying a matching ``pattern`` writes that pattern
-    (not the exact target) to ``.cairnly/permissions.json``."""
+    (not the exact target) to ``.psh/permissions.json``."""
     from local_runtime.harness.permissions import load_permissions
 
     project = tmp_path / "project"
@@ -350,7 +350,7 @@ async def test_persist_with_pattern_appends_a_scoped_rule(tmp_path: Path) -> Non
 
     import json as _json
 
-    raw = _json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = _json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw["rules"] == [
         {"tool": "write_file", "pattern": "src/app/*", "action": "allow"},
     ]
@@ -398,7 +398,7 @@ async def test_persist_with_mismatched_pattern_falls_back_to_exact_target(
 
     import json as _json
 
-    raw = _json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = _json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw["rules"] == [
         {"tool": "write_file", "pattern": "src/app/main.py", "action": "allow"},
     ]
@@ -449,7 +449,7 @@ async def test_persist_pattern_for_cd_chained_execute_command(
 
     import json as _json
 
-    raw = _json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = _json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw["rules"] == [
         {"tool": "execute", "pattern": "git rev-parse*", "action": "allow"},
     ]
@@ -495,7 +495,7 @@ async def test_persist_rejects_pattern_not_in_offered_options(tmp_path: Path) ->
 
     import json as _json
 
-    raw = _json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = _json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw["rules"] == [{"tool": "execute", "pattern": "ls", "action": "allow"}]
     # The blanket '*' rule was refused, so unrelated commands still prompt.
     assert evaluator.evaluate("execute", {"command": "rm -rf /"}) != "allow"

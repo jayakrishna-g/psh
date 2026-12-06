@@ -34,16 +34,16 @@ from local_runtime.runtime.queue_draining import _hand_to_scheduled_run as _hand
 from local_runtime.scratchpad.contracts import ScratchpadError
 from local_runtime.scratchpad.schema import ScratchRefInput as RuntimeScratchRefInput
 from starlette.concurrency import run_in_threadpool
-from cairnly_sdk.client import ws_protocol
-from cairnly_sdk.client.session import (
+from psh_sdk.client import ws_protocol
+from psh_sdk.client.session import (
     InMemoryStreamSessionStore,
     PendingInteractionKind,
     StreamSessionState,
     StreamStatus,
 )
-from cairnly_sdk.client.socketio import CairnlySocketIOServer
-from cairnly_sdk.elicitation import ElicitationRequest
-from cairnly_sdk.mcp.elicitation import find_handler as find_elicitation_handler
+from psh_sdk.client.socketio import PshSocketIOServer
+from psh_sdk.elicitation import ElicitationRequest
+from psh_sdk.mcp.elicitation import find_handler as find_elicitation_handler
 
 if TYPE_CHECKING:
     from local_runtime.mcp.desktop import DesktopMcpHost
@@ -51,7 +51,7 @@ if TYPE_CHECKING:
 logger = structlog.get_logger(__name__)
 
 
-class RuntimeSocketIOServer(CairnlySocketIOServer):
+class RuntimeSocketIOServer(PshSocketIOServer):
     """Socket.IO server for the local runtime."""
 
     # The runtime's queue store (main.py installs it), with the reads the
@@ -418,7 +418,7 @@ class RuntimeSocketIOServer(CairnlySocketIOServer):
         ``prompt_started`` with the item is what lets a connected client attach
         to the new stream and show the event's status line before the reply.
         """
-        from cairnly_sdk.client.ws_protocol import QueuedPrompt
+        from psh_sdk.client.ws_protocol import QueuedPrompt
 
         message = ws_protocol.PromptMessage(
             chat_id=chat_id,
@@ -672,7 +672,7 @@ class RuntimeSocketIOServer(CairnlySocketIOServer):
         """
         from local_runtime.chat.rate_limit_wait import RATE_LIMIT_STATUS, rate_limit_status_event
         from pydantic_ai.messages import ModelMessagesTypeAdapter
-        from cairnly_sdk.client.event_translator import StreamEventTranslator
+        from psh_sdk.client.event_translator import StreamEventTranslator
 
         if self.manager is None or self.stream_store is None:
             return

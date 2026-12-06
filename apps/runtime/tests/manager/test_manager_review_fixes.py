@@ -47,7 +47,7 @@ async def test_internal_registration_does_not_reuse_an_archived_project(runtime,
     await runtime.chat_repository.create_chat(workspace_id=workspace.id, user_id="test-user")
     await runtime.manager_thread.sync_workspace_archive("test-user", workspace.id, archived=True)
     internal = await register_workspace(runtime.manager_thread, "test-user", WorkspaceCreateRequest(
-        workspace_root=str(tmp_path), workspace_key="cairnly-internal:review-test",
+        workspace_root=str(tmp_path), workspace_key="psh-internal:review-test",
     ))
     assert internal.id != workspace.id
     assert await workspace_archived(runtime, "test-user", workspace.id)

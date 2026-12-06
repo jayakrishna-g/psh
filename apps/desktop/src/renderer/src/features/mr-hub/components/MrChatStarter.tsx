@@ -12,7 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Button } from '@/ui/button';
-import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences } from 'psh-runtime-bindings/types';
 import { MR_CHAT_ACTIONS } from '../lib/mr-agent-prompts';
 import { runMrChatAction } from '../lib/mr-chat-dispatcher';
 import {

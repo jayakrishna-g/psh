@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive a real chat turn against a running cairnly daemon and report what happened.
+"""Drive a real chat turn against a running psh daemon and report what happened.
 
 This goes the whole way round: HTTP to create the workspace and chat, Socket.IO
 to send the prompt, the runtime's own agent loop, the real LLM provider (a fake
@@ -18,7 +18,7 @@ from typing import Any
 import httpx
 import socketio
 
-RUNTIME = os.environ.get("CAIRNLY_URL", "http://127.0.0.1:8801")
+RUNTIME = os.environ.get("PSH_URL", "http://127.0.0.1:8801")
 API = f"{RUNTIME}/api"
 SCRIPT_PATH = os.environ.get("FAKE_LLM_SCRIPT", "/tmp/fake_llm_script.json")
 LLM_LOG = os.environ.get("FAKE_LLM_LOG", "/tmp/fake_llm_log.jsonl")

@@ -1,8 +1,8 @@
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, ArrowUpRight, ChevronRight, Square } from 'lucide-react';
-import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
-import { isActiveTask } from 'cairnly-runtime-bindings/structured';
+import type { SubAgentTask } from 'psh-runtime-bindings/structured';
+import { isActiveTask } from 'psh-runtime-bindings/structured';
 import { Button } from '@/ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/ui/hover-card';
 import { cn } from '@/lib/utils';

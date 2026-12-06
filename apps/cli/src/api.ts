@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import process from 'node:process';
 
-export * from 'cairnly-runtime-bindings/api';
+export * from 'psh-runtime-bindings/api';
 
 export async function runExternalUrlLauncher(file: string, args: string[]): Promise<boolean> {
   return await new Promise((resolveOpen) => {

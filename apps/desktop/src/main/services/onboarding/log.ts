@@ -1,6 +1,6 @@
 import { appendFile, mkdir, rename, rm, stat } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { setupLogPathForRuntimeInstance, variant } from 'cairnly-runtime-bindings/node';
+import { setupLogPathForRuntimeInstance, variant } from 'psh-runtime-bindings/node';
 import { desktopClientVersion, requiredRuntimeVersion } from '../../config/version.js';
 
 export type OnboardingLogLevel = 'debug' | 'info' | 'warn' | 'error';

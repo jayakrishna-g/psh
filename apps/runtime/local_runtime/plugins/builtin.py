@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from local_runtime.plugins.api import CairnlyPlugin
+from local_runtime.plugins.api import PshPlugin
 
 # The built-ins that join the agent before artifacts; the rest join after
 # them. Where a capability joins is where it sits in the agent's prompt.
 BEFORE_ARTIFACTS = ("time", "todo", "web", "memory", "plan")
 
 
-def builtin_plugins() -> list[CairnlyPlugin]:
+def builtin_plugins() -> list[PshPlugin]:
     """In the order their capabilities join the agent within their group."""
     # Imported here: a built-in imports the plugin API this package exports.
     from local_runtime.harness.capabilities.inline_html.plugin import InlineHtmlPlugin

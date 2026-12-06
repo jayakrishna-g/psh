@@ -19,20 +19,20 @@ assertTestFilesExist(selected);
 if (options.list) {
   console.log(JSON.stringify(Object.fromEntries(selected), null, 2));
 } else {
-  if (selected.some(([name]) => name === 'ssh') && process.env.CAIRNLY_RUN_SSH_E2E === '1') {
-    for (const key of ['CAIRNLY_SSH_E2E_TARGET', 'CAIRNLY_SSH_E2E_IDENTITY', 'CAIRNLY_SSH_E2E_REMOTE_PYTHON']) {
+  if (selected.some(([name]) => name === 'ssh') && process.env.PSH_RUN_SSH_E2E === '1') {
+    for (const key of ['PSH_SSH_E2E_TARGET', 'PSH_SSH_E2E_IDENTITY', 'PSH_SSH_E2E_REMOTE_PYTHON']) {
       if (!process.env[key]?.trim()) throw new Error(`Missing SSH test fixture: ${key}`);
     }
-    if (!existsSync(resolve(process.env.CAIRNLY_SSH_E2E_IDENTITY))) throw new Error('Missing SSH test identity');
+    if (!existsSync(resolve(process.env.PSH_SSH_E2E_IDENTITY))) throw new Error('Missing SSH test identity');
   }
   if (selected.some(([name]) => name === 'python')) {
-    for (const key of ['CAIRNLY_TEST_LEGACY_PACKAGE', 'CAIRNLY_TEST_LEGACY_PYTHON', 'CAIRNLY_TEST_PRELEASE_PYTHON']) {
+    for (const key of ['PSH_TEST_LEGACY_PACKAGE', 'PSH_TEST_LEGACY_PYTHON', 'PSH_TEST_PRELEASE_PYTHON']) {
       if (process.env[key] && !existsSync(resolve(process.env[key]))) throw new Error(`Missing test fixture: ${key}`);
     }
   }
   const rank = name => (runtimeGroupOrder.includes(name) ? runtimeGroupOrder.indexOf(name) : runtimeGroupOrder.length);
   const results = await runSuites(selected.slice().sort(([a], [b]) => rank(a) - rank(b)), {
     jobs: options.jobs, reports, summary: `${group}-summary.json`,
-    pythonPath: [runtime, join(stack, 'packages', 'cairnly-sdk'), join(stack, 'scripts')].join(delimiter) });
+    pythonPath: [runtime, join(stack, 'packages', 'psh-sdk'), join(stack, 'scripts')].join(delimiter) });
   if (results.some(result => !result.passed)) process.exitCode = 1;
 }

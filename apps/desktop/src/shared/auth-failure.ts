@@ -27,7 +27,7 @@ export function authCallbackFailureMessage({
   reason: string | null;
 }): string {
   if (isAuthConnectivityFailureReason(reason)) {
-    return "Cairnly couldn't reach its sign-in service over the network. Check your network connection and firewall, then sign in again.";
+    return "psh couldn't reach its sign-in service over the network. Check your network connection and firewall, then sign in again.";
   }
   if (kind === 'token_exchange_failed') {
     return 'The sign-in request could not be completed. Please sign in again.';

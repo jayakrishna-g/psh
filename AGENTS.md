@@ -18,7 +18,7 @@ pnpm workspaces driven by Turborepo:
 - `apps/runtime`: the Python local runtime, a uv project with its own
   `pyproject.toml` and `uv.lock`
 - `packages/runtime-bindings`, `packages/localization`
-- `packages/cairnly-sdk`: the desktop copy of the Python `cairnly_sdk`, pruned to what
+- `packages/psh-sdk`: the desktop copy of the Python `psh_sdk`, pruned to what
   `apps/runtime` imports; an editable uv path dependency of the runtime
 - `data/` (the runtime bundle only), `scripts/`, `tests/`, `docs/`
 
@@ -31,13 +31,13 @@ Supabase) are not in this repository. Do not add code that imports them.
 - `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` run through
   `turbo run`.
 - Python: `cd apps/runtime && uv sync && uv run pytest tests/<area> -q`;
-  `cd packages/cairnly-sdk && uv sync --extra dev && uv run pytest -q`.
+  `cd packages/psh-sdk && uv sync --extra dev && uv run pytest -q`.
 - `apps/runtime` needs the ripgrep wheels first:
-  `python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep`.
+  `python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep`.
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`OWNER/cairnly`, a placeholder the owner must set),
+Issues live in GitHub Issues (`OWNER/psh`, a placeholder the owner must set),
 worked with the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels

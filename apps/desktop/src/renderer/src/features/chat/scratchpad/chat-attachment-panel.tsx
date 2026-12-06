@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PaperclipIcon } from 'lucide-react';
-import { ScratchpadController } from 'cairnly-runtime-bindings/scratchpad';
+import { ScratchpadController } from 'psh-runtime-bindings/scratchpad';
 
 import { Separator } from '@/ui/separator';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';

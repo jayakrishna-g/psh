@@ -17,9 +17,9 @@ function runtimeIdentity(): RuntimeClientIdentity {
   const context = runtimeProcessContext();
   if (!context.clientIdentity) {
     context.clientIdentity = {
-      name: envValue('CAIRNLY_CLIENT_NAME') || 'cairnly-client',
-      version: envValue('CAIRNLY_CLIENT_VERSION') || '0.1.0',
-      variant: envValue('CAIRNLY_CLIENT_VARIANT') || envValue('CAIRNLY_VARIANT') || 'prod',
+      name: envValue('PSH_CLIENT_NAME') || 'psh-client',
+      version: envValue('PSH_CLIENT_VERSION') || '0.1.0',
+      variant: envValue('PSH_CLIENT_VARIANT') || envValue('PSH_VARIANT') || 'prod',
     };
   }
   return context.clientIdentity;

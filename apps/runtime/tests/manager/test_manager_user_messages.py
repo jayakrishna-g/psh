@@ -12,7 +12,7 @@ from local_runtime.manager.messages import user_message_from_result, visible_rep
 from local_runtime.persistence.chat.history_codec import load_for_ui
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from tests.manager import test_manager_capabilities as fixtures
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 manager_factory_runtime = fixtures.manager_factory_runtime
 
@@ -27,7 +27,7 @@ def test_escaped_unicode_display_results_obey_the_same_character_budget():
 @pytest.mark.parametrize("read_only", [False, True])
 async def test_manager_can_publish_a_message_without_approval_and_reload_it(manager_factory_runtime, read_only, urgency):
     factory = manager_factory_runtime
-    text = "The tests passed. [Open worker](cairnly://workspace/project/chat/worker)."
+    text = "The tests passed. [Open worker](psh://workspace/project/chat/worker)."
     arguments = {"message": text} if urgency is None else {"message": text, "urgency": urgency}
 
     def respond(messages, info):

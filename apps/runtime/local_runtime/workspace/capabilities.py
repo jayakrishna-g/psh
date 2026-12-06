@@ -5,9 +5,9 @@ progressively discover skills from five locations. ``SkillsToolset`` uses
 last-listed-wins for duplicate names, so the read-only defaults come last:
 
 1. ``~/.agents/skills/``           — cross-agent global
-2. ``~/.cairnly/skills/``              — cairnly global
+2. ``~/.psh/skills/``              — psh global
 3. ``<workspace>/.agents/skills/`` — cross-agent project
-4. ``<workspace>/.cairnly/skills/``    — cairnly project
+4. ``<workspace>/.psh/skills/``    — psh project
 5. packaged runtime bundle          — read-only defaults, highest precedence
 
 Filesystem operations and command execution come from the harness' native
@@ -68,7 +68,7 @@ class CapabilityRegistry:
             Path.home() / ".agents" / "skills",
             global_data / "skills",
             self.workspace_root / ".agents" / "skills",
-            self.workspace_root / ".cairnly" / "skills",
+            self.workspace_root / ".psh" / "skills",
             *bundled_skill_directories(),
         ]
         return [p.resolve() for p in candidates if p is not None and p.is_dir()]
@@ -115,7 +115,7 @@ class CapabilityRegistry:
 
         We construct a fresh ``SkillsToolset`` rather than calling
         ``self._skills_toolset.reload()`` because the *set of directories*
-        may have changed (e.g. the user just created ``~/.cairnly/skills/``).
+        may have changed (e.g. the user just created ``~/.psh/skills/``).
         """
         self.publish(self.prepare(refresh=True))
 

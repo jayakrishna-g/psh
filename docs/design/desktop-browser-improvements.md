@@ -42,7 +42,7 @@ against the real native page. The menu check fails when the per-view handler is
 removed.
 
 Run `npm run test:browser` in `apps/desktop` with an installed Electron
-binary. `CAIRNLY_ELECTRON_EXECUTABLE` can select an alternate matching binary.
+binary. `PSH_ELECTRON_EXECUTABLE` can select an alternate matching binary.
 Verification before the history batching follow-up on 2026-10-04 used
 `origin/master` at
 `399e59f1e349c218963ab119406c788c2ba357bd`. All 64 browser checks passed: 41 unit
@@ -169,7 +169,7 @@ Supported sources include:
   `places.sqlite` for bookmarks and history.
 - Netscape bookmark HTML, Chrome bookmark JSON and uncompressed Firefox bookmark
   backup JSON. Bookmark folders are flattened into the current bookmark list.
-- Google Takeout browser history, history JSON, Cairnly library JSON, history CSV and
+- Google Takeout browser history, history JSON, psh library JSON, history CSV and
   Chrome/Firefox SQLite databases. CSV accepts URL and visit-date columns, with
   optional title and visit count; ISO dates, Unix timestamps and known browser
   timestamp fields are interpreted by their format.
@@ -233,7 +233,7 @@ native fixture follows master's mode and appearance initialization APIs.
 | Main-process service | Open/focus/close panels through SurfaceDisplayService; maintain agent-visible tab records; await native registration | `apps/desktop/src/main/services/browser/ChatBrowserService.ts` |
 | Native browser | Create sandboxed views, own navigation, placement, leases, popups, dialog shim, diagnostics and CDP actions | `apps/desktop/src/main/services/browser/BrowserViewManager.ts` |
 | Agent interface | Browser tool schemas, routing, activity indicator and cancellation for text waits | `main/services/desktop-mcp/DesktopMcpToolRouter.ts`, `main/services/desktop-mcp/process/index.ts` |
-| Session | Shared persistent `persist:cairnly-browser` partition, Chrome cookie import, device-permission policy | `main/services/browser/chrome-cookie-importer.ts`, `BrowserViewManager.configureBrowserSession` |
+| Session | Shared persistent `persist:psh-browser` partition, Chrome cookie import, device-permission policy | `main/services/browser/chrome-cookie-importer.ts`, `BrowserViewManager.configureBrowserSession` |
 
 Shortened renderer paths above are relative to
 `apps/desktop/src/renderer/src/`; shortened main paths are relative to
@@ -310,12 +310,12 @@ lists both, and Google's [OAuth policy](https://developers.google.com/identity/p
 prohibits authorization requests in an app-controlled embedded user-agent.
 The screenshot does not establish the exact server-side rejection signal.
 
-Cairnly creates an Electron WebContentsView and already supplies a Chrome-style
+psh creates an Electron WebContentsView and already supplies a Chrome-style
 user agent. Changing that string or improving popup handling does not establish
-supported Google sign-in. For integrations Cairnly owns, use an external browser
+supported Google sign-in. For integrations psh owns, use an external browser
 authorization flow with an app callback. For arbitrary sites visited in the
 embedded browser, offer external opening with a clear explanation: Chrome and
-Cairnly use separate cookie stores, so signing in externally does not automatically
+psh use separate cookie stores, so signing in externally does not automatically
 sign in the embedded tab. Do not promise that an OAuth callback transfers a
 third-party website's browser session. Keep local OAuth-fixture success and
 actual provider acceptance as separate checks.

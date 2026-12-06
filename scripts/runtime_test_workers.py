@@ -18,10 +18,10 @@ def pytest_load_initial_conftests(early_config, parser, args):
         raise pytest.UsageError("Parallel Runtime tests require an absolute RUNTIME_TEST_ROOT and local worker id")
     base = Path(root) / "workers" / worker
     for key, leaf in {
-        "CAIRNLY_HOME": "home",
-        "CAIRNLY_RUNTIME_HOME": "runtime",
-        "CAIRNLY_DATA_DIR": "data",
-        "CAIRNLY_LOG_DIR": "logs",
-        "CAIRNLY_RUNTIME_LOG_DIR": "runtime-logs",
+        "PSH_HOME": "home",
+        "PSH_RUNTIME_HOME": "runtime",
+        "PSH_DATA_DIR": "data",
+        "PSH_LOG_DIR": "logs",
+        "PSH_RUNTIME_LOG_DIR": "runtime-logs",
     }.items():
         os.environ[key] = str(base / leaf)

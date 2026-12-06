@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { ExternalLinkIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { McpAppInfo } from 'cairnly-runtime-bindings/types';
+import type { McpAppInfo } from 'psh-runtime-bindings/types';
 import { Button } from '@/ui/button';
 
 type McpAppCalloutProps = {

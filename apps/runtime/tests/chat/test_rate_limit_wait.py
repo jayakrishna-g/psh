@@ -42,7 +42,7 @@ def per_minute_limit(cooldown_until: float | None) -> dict:
 def checkpoint(**changes) -> RecoveryCheckpoint:
     return RecoveryCheckpoint(
         request_id="request-1", chat_id="chat-1", workspace_id="workspace-1",
-        user_message_id="user-1", llm_id="cairnly-coding", history_revision="revision-1",
+        user_message_id="user-1", llm_id="psh-coding", history_revision="revision-1",
         payload={"pre_turn_count": 0},
     ).model_copy(update=changes)
 
@@ -51,7 +51,7 @@ def rate_limited(status: int = 429, headers: dict[str, str] | None = None) -> Ex
     from pydantic_ai.exceptions import ModelHTTPError
 
     request = httpx2.Request("POST", "https://model.invalid/v1/chat")
-    error = ModelHTTPError(status, "cairnly-coding", {"error": {"type": "rate_limit_error"}})
+    error = ModelHTTPError(status, "psh-coding", {"error": {"type": "rate_limit_error"}})
     error.__cause__ = httpx2.HTTPStatusError(
         "rate limited", request=request,
         response=httpx2.Response(status, headers=headers or {}, request=request),
@@ -98,7 +98,7 @@ async def test_rate_limited_request_waits_on_the_same_model_and_continues(tmp_pa
     recovery = ModelRequestRecovery(
         journal_factory=journal, sleep=clock.sleep, emit=emit,
         rate_limit_wait=ModelRateLimitWait(
-            model="cairnly-coding", clock=clock, sleep=clock.sleep, max_unexplained=limited_sends,
+            model="psh-coding", clock=clock, sleep=clock.sleep, max_unexplained=limited_sends,
         ),
     )
     async with make_llm_http_client(
@@ -107,7 +107,7 @@ async def test_rate_limited_request_waits_on_the_same_model_and_continues(tmp_pa
         async def model(messages, info):
             response = await client.post("https://model.invalid/v1/chat")
             if response.status_code != 200:
-                raise ModelHTTPError(response.status_code, "cairnly-coding", response.json())
+                raise ModelHTTPError(response.status_code, "psh-coding", response.json())
             yield "carried on"
 
         result = await Agent(FunctionModel(stream_function=model), capabilities=[recovery]).run("hello")
@@ -125,7 +125,7 @@ async def test_rate_limited_request_waits_on_the_same_model_and_continues(tmp_pa
     assert not any(event.get("status") in {"switching_model", "llm_retrying"} for event in events)
     saved = await store.get("chat-1")
     assert saved.state == "model_completed"
-    assert saved.llm_id == "cairnly-coding"
+    assert saved.llm_id == "psh-coding"
     assert saved.attempts == 1
 
 

@@ -14,7 +14,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
 
 // Before per-account keys, every account's cursors shared this one.
-const SHARED = 'cairnly:renderer:unread-chats:v1';
+const SHARED = 'psh:renderer:unread-chats:v1';
 const record = (chatId: string, title: string) => JSON.stringify({ version: 4, state: { activities: {
   [chatId]: { workspaceId: 'w', chatTitle: title, lastCompletedId: `${chatId}-turn`, lastCompletedAt: 1, lastReadId: null },
 } } });

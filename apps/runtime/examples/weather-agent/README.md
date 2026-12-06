@@ -1,4 +1,4 @@
-# Weather agent demo — Cairnly agent SDK
+# Weather agent demo — psh agent SDK
 
 A minimal agent loop that answers "上海天气怎么样？" by calling two custom tools
 that the SDK itself defines. No weather knowledge lives in the prompt: the
@@ -12,7 +12,7 @@ from [Open-Meteo](https://open-meteo.com) (free, no API key).
 
 ## 1. Get a Python environment with the SDK
 
-The agent SDK has no separate package: it ships inside the `cairnly-local-runtime`
+The agent SDK has no separate package: it ships inside the `psh-local-runtime`
 wheel, which already exists at `artifacts/`. The venv goes at the
 repo root so its absolute path is stable:
 
@@ -20,7 +20,7 @@ repo root so its absolute path is stable:
 cd <repo>                                    # repo root, the ai_tools checkout
 uv venv --python 3.12 .venv-weather
 uv pip install --python .venv-weather/bin/python \
-  artifacts/cairnly_local_runtime-*-py3-none-any.whl
+  artifacts/psh_local_runtime-*-py3-none-any.whl
 ```
 
 `<repo>/.venv-weather/bin/python` is the interpreter to use everywhere below.
@@ -35,21 +35,21 @@ above only when starting over — never to inspect. To query an existing venv us
 `uv pip list --python …`; to spill a venv back up use `--clear` only when that is
 what you mean.
 
-Do **not** also install the `cairnly-sdk` wheel into the same environment — see
+Do **not** also install the `psh-sdk` wheel into the same environment — see
 "Install notes" below.
 
 ## 2. Provide credentials
 
 ```bash
-export CAIRNLY_API_KEY="cairnly_sk_..."        # or: set -a; . <repo>/infra.env; set +a
-export CAIRNLY_LLM_ID="<model-id>"   # the model this key may use
+export PSH_API_KEY="psh_sk_..."        # or: set -a; . <repo>/infra.env; set +a
+export PSH_LLM_ID="<model-id>"   # the model this key may use
 ```
 
 Check which models your key actually has:
 
 ```bash
-curl -s -H "Authorization: Bearer $CAIRNLY_API_KEY" \
-  https://cairnly-gateway.example.com/v1/models
+curl -s -H "Authorization: Bearer $PSH_API_KEY" \
+  https://psh-gateway.example.com/v1/models
 ```
 
 A model missing from that list fails with `model_not_found`; a listed model can
@@ -86,7 +86,7 @@ is 1 if no weather tool was called.
 ## How the custom tools are wired
 
 ```python
-from cairnly_runtime import create_sdk_mcp_server, tool, cairnly
+from psh_runtime import create_sdk_mcp_server, tool, psh
 from weather_tools import get_forecast, get_weather
 
 server = create_sdk_mcp_server(
@@ -94,17 +94,17 @@ server = create_sdk_mcp_server(
     tools=[tool("get_weather", "查询实时天气 …", {...schema...})(get_weather)],
 )
 
-with cairnly(workspace=".", mode="read", sdk_mcp_servers=[server]) as agent:
+with psh(workspace=".", mode="read", sdk_mcp_servers=[server]) as agent:
     for message in agent.stream_prompt("上海的天气怎么样？"):
         ...
 ```
 
 Each tool runs in a **separate stdio MCP child process** started as
-`python -m cairnly_runtime.sdk_mcp_server <manifest.json>`, importing your module by
+`python -m psh_runtime.sdk_mcp_server <manifest.json>`, importing your module by
 name. Three consequences:
 
 - Tool functions must be top-level and importable — no lambdas, closures or
-  bound methods, or `tool()` raises `CairnlyConfigurationError`.
+  bound methods, or `tool()` raises `PshConfigurationError`.
 - The child process gets `PYTHONPATH` = agent `cwd` + workspace, which is why
   `weather_tools.py` sits next to the driver script.
 - The tool's type hints drive the schema FastMCP exposes; the `input_schema`
@@ -114,10 +114,10 @@ name. Three consequences:
 
 - `mode="read"` gives a read-only agent; the demo writes `hello.txt` nowhere,
   but runtime state (SQLite DB, auth, generated MCP config) goes to
-  `.cairnly-data/`, which is gitignored.
+  `.psh-data/`, which is gitignored.
 - Open-Meteo is a public internet service. On a network without egress the
   tools raise and the agent reports it cannot get the data.
-- **Install notes:** `cairnly-local-runtime` already vendors `cairnly_sdk/`. Installing
-  the standalone `cairnly-sdk` wheel into the same venv puts two distributions on
+- **Install notes:** `psh-local-runtime` already vendors `psh_sdk/`. Installing
+  the standalone `psh-sdk` wheel into the same venv puts two distributions on
   the same file paths, so uninstalling either one deletes the shared
-  `cairnly_sdk/` directory and breaks the survivor. Use one wheel per venv.
+  `psh_sdk/` directory and breaks the survivor. Use one wheel per venv.

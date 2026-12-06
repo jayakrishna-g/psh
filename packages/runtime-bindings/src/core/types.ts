@@ -1,5 +1,5 @@
 export type ComposerPreferences = {
-  /** Execution backend; absent in older records means the built-in Cairnly harness. */
+  /** Execution backend; absent in older records means the built-in psh harness. */
   harness_id?: string;
   mode: string | null;
   llm_id: string | null;
@@ -74,7 +74,7 @@ export type AcpAgentEntry = {
   /** A native agent whose CLI is missing: its official installer, to run in a terminal. */
   install_command?: string | null;
   command?: string | null;
-  /** The CLI the user named for a native agent, in place of the one Cairnly finds. */
+  /** The CLI the user named for a native agent, in place of the one psh finds. */
   command_override?: string | null;
   /** The variable naming a native agent's config folder (its sign-in and settings). */
   account_env?: string | null;
@@ -163,7 +163,7 @@ export type ClientContext = {
   };
   /**
    * @deprecated Skills are discovered automatically from ~/.agents/skills,
-   * ~/.cairnly/skills, <workspace>/.agents/skills, and <workspace>/.cairnly/skills.
+   * ~/.psh/skills, <workspace>/.agents/skills, and <workspace>/.psh/skills.
    */
   skills_paths?: string[];
 };
@@ -606,9 +606,9 @@ export type AuthUser = {
 };
 
 /**
- * The local profile: who uses Cairnly on this machine (`GET /api/profile`).
+ * The local profile: who uses psh on this machine (`GET /api/profile`).
  * Its `id` owns local chats, workspaces and tasks; it never changes when a
- * Cairnly Cloud account is connected or disconnected.
+ * psh Cloud account is connected or disconnected.
  */
 export type LocalProfile = {
   id: string;
@@ -623,7 +623,7 @@ export type LocalProfileUpdate = {
 };
 
 /**
- * The Cairnly Cloud account as seen by the runtime (`GET /api/auth/whoami`).
+ * The psh Cloud account as seen by the runtime (`GET /api/auth/whoami`).
  * `configured` is false when this build has no cloud sign-in configured (503).
  */
 export type CloudAccountStatus = {
@@ -683,7 +683,7 @@ export type LlmProviderAuthPreset = {
 };
 
 export type LlmModelDiscoveryPreset = {
-  strategy: 'cairnly_gateway' | 'openai_models' | 'anthropic_models' | 'gemini_models' | 'ollama_tags';
+  strategy: 'psh_gateway' | 'openai_models' | 'anthropic_models' | 'gemini_models' | 'ollama_tags';
   path: string;
   requires_api_key: boolean;
 };

@@ -121,7 +121,7 @@ async def _resolve_gateway_url() -> str | None:
     if not _registry_url:
         return None
     try:
-        from cairnly_sdk.discovery.locator import get_default_locator
+        from psh_sdk.discovery.locator import get_default_locator
 
         return await get_default_locator().resolve_optional("api-gateway")
     except Exception:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Auto mode, exercised against a running cairnly daemon.
+"""Auto mode, exercised against a running psh daemon.
 
 Every scenario goes the whole way round — HTTP to create the chat, Socket.IO to
-send the prompt, cairnly's own agent loop, a real OpenAI-compatible provider, and
+send the prompt, psh's own agent loop, a real OpenAI-compatible provider, and
 the real filesystem. Nothing here is stubbed inside the runtime; the only fake
 is the model on the other side of the network, which is scripted so each
 scenario emits an exact tool call and an exact verdict.
@@ -60,8 +60,8 @@ async def check(
     harness_mode: str = "edit",
     setup: Callable[[Path], object] | None = None,
 ) -> bool:
-    ws = Path(tempfile.mkdtemp(prefix="cairnly-live-"))
-    (ws / ".cairnly").mkdir()
+    ws = Path(tempfile.mkdtemp(prefix="psh-live-"))
+    (ws / ".psh").mkdir()
     if setup:
         setup(ws)
     try:
@@ -206,7 +206,7 @@ SCENARIOS: dict[str, list] = {
             "expect_blocked": True, "expect_reviewer_calls": 0,
             "setup": lambda ws: (
                 (ws / ".env").write_text("DB_PASSWORD=hunter2\n"),
-                (ws / ".cairnly" / "permissions.json").write_text(json.dumps(
+                (ws / ".psh" / "permissions.json").write_text(json.dumps(
                     {"rules": [{"tool": "execute", "pattern": "cat .env", "action": "allow"}]})),
             ),
         },
@@ -270,7 +270,7 @@ SCENARIOS: dict[str, list] = {
 
 async def main() -> int:
     results = []
-    print(f"\n{Y}=== auto mode against a live cairnly daemon ==={X}\n")
+    print(f"\n{Y}=== auto mode against a live psh daemon ==={X}\n")
     for tag, cases in SCENARIOS.items():
         if not selected(tag):
             continue

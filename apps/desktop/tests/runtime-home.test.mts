@@ -16,9 +16,9 @@ import {
   wipeRuntimeHome,
 } from '../src/main/runtime/runtime-paths.ts';
 
-// The app exports all four paths to child commands. Overriding only CAIRNLY_HOME
+// The app exports all four paths to child commands. Overriding only PSH_HOME
 // leaves cleanup pointed at the installed Runtime and real user data.
-const pathKeys = ['CAIRNLY_HOME', 'CAIRNLY_RUNTIME_HOME', 'CAIRNLY_DATA_DIR', 'CAIRNLY_LOG_DIR'] as const;
+const pathKeys = ['PSH_HOME', 'PSH_RUNTIME_HOME', 'PSH_DATA_DIR', 'PSH_LOG_DIR'] as const;
 const savedEnv = new Map<string, string | undefined>();
 
 beforeEach(() => {
@@ -37,34 +37,34 @@ afterEach(() => {
 });
 
 test('desktop runtime home defaults are variant-scoped', () => {
-  assert.match(defaultRuntimeHome('prod'), /(?:^|[/\\])\.cairnly[/\\]runtime$/);
-  assert.match(defaultRuntimeHome('beta'), /(?:^|[/\\])\.cairnly-beta[/\\]runtime$/);
-  assert.match(defaultRuntimeHome('dev'), /(?:^|[/\\])\.cairnly-dev[/\\]runtime$/);
+  assert.match(defaultRuntimeHome('prod'), /(?:^|[/\\])\.psh[/\\]runtime$/);
+  assert.match(defaultRuntimeHome('beta'), /(?:^|[/\\])\.psh-beta[/\\]runtime$/);
+  assert.match(defaultRuntimeHome('dev'), /(?:^|[/\\])\.psh-dev[/\\]runtime$/);
 });
 
 test('runtimeHomePaths resolves unified runtime and log roots', async () => {
-  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-desktop-runtime-home-'));
+  const pshHome = await mkdtemp(join(tmpdir(), 'psh-desktop-runtime-home-'));
   try {
-    process.env.CAIRNLY_HOME = cairnlyHome;
+    process.env.PSH_HOME = pshHome;
     resetRuntimeHomePathsForTests();
 
     const paths = runtimeHomePaths();
 
-    assert.equal(paths.cairnlyHome, cairnlyHome);
-    assert.equal(paths.home, join(cairnlyHome, 'runtime'));
-    assert.equal(paths.dataDir, cairnlyHome);
-    assert.equal(paths.logDir, join(cairnlyHome, 'logs'));
-    assert.equal(paths.libDir, join(cairnlyHome, 'runtime', 'toolchain', 'lib'));
+    assert.equal(paths.pshHome, pshHome);
+    assert.equal(paths.home, join(pshHome, 'runtime'));
+    assert.equal(paths.dataDir, pshHome);
+    assert.equal(paths.logDir, join(pshHome, 'logs'));
+    assert.equal(paths.libDir, join(pshHome, 'runtime', 'toolchain', 'lib'));
   } finally {
     resetRuntimeHomePathsForTests();
-    await rm(cairnlyHome, { recursive: true, force: true });
+    await rm(pshHome, { recursive: true, force: true });
   }
 });
 
 test('runtime launch environment is explicit and leaves parent and unrelated children unchanged', async () => {
-  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-desktop-env-'));
+  const pshHome = await mkdtemp(join(tmpdir(), 'psh-desktop-env-'));
   try {
-    process.env.CAIRNLY_HOME = cairnlyHome;
+    process.env.PSH_HOME = pshHome;
     resetRuntimeHomePathsForTests();
     const parentBefore = { ...process.env };
     const base = Object.freeze({ PATH: ['/usr/bin', '/bin'].join(delimiter), KEEP: 'value' });
@@ -76,10 +76,10 @@ test('runtime launch environment is explicit and leaves parent and unrelated chi
     assert.equal(Object.entries(parentBefore).every(([key, value]) => process.env[key] === value), true,
       'Building a child environment must not mutate the parent');
     assert.deepEqual(base, { PATH: ['/usr/bin', '/bin'].join(delimiter), KEEP: 'value' });
-    assert.equal(first.CAIRNLY_HOME, cairnlyHome);
-    assert.equal(first.CAIRNLY_DATA_DIR, cairnlyHome);
-    assert.equal(first.CAIRNLY_RUNTIME_HOME, join(cairnlyHome, 'runtime'));
-    assert.equal(first.CAIRNLY_LOG_DIR, join(cairnlyHome, 'logs'));
+    assert.equal(first.PSH_HOME, pshHome);
+    assert.equal(first.PSH_DATA_DIR, pshHome);
+    assert.equal(first.PSH_RUNTIME_HOME, join(pshHome, 'runtime'));
+    assert.equal(first.PSH_LOG_DIR, join(pshHome, 'logs'));
     assert.equal(first.KEEP, 'value');
     assert.deepEqual(second, first);
     // The managed toolchain lib/ aggregator must NOT be prepended: its pinned
@@ -89,31 +89,31 @@ test('runtime launch environment is explicit and leaves parent and unrelated chi
     assert.equal(first.PATH?.includes(paths.libDir), false);
 
     const child = spawnSync(process.execPath, ['-e',
-      'process.stdout.write(JSON.stringify([process.env.CAIRNLY_HOME, process.env.CAIRNLY_RUNTIME_HOME, process.env.CAIRNLY_DATA_DIR, process.env.CAIRNLY_LOG_DIR]))',
+      'process.stdout.write(JSON.stringify([process.env.PSH_HOME, process.env.PSH_RUNTIME_HOME, process.env.PSH_DATA_DIR, process.env.PSH_LOG_DIR]))',
     ], { env: first, encoding: 'utf8', timeout: 10_000 });
     assert.equal(child.status, 0, child.stderr);
-    assert.deepEqual(JSON.parse(child.stdout), [cairnlyHome, paths.home, paths.dataDir, paths.logDir]);
+    assert.deepEqual(JSON.parse(child.stdout), [pshHome, paths.home, paths.dataDir, paths.logDir]);
 
     const terminalEnv = runtimeToolEnv(base);
     assert.equal(terminalEnv.PATH, base.PATH);
     for (const key of pathKeys) assert.equal(terminalEnv[key], undefined);
-    first.CAIRNLY_HOME = 'changed-child';
-    assert.equal(runtimeLaunchEnv(base).CAIRNLY_HOME, cairnlyHome);
+    first.PSH_HOME = 'changed-child';
+    assert.equal(runtimeLaunchEnv(base).PSH_HOME, pshHome);
   } finally {
-    await rm(cairnlyHome, { recursive: true, force: true });
+    await rm(pshHome, { recursive: true, force: true });
   }
 });
 
 test('wipeRuntimeHome and wipeRuntimeData remove resolved roots', async () => {
-  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-desktop-wipe-'));
+  const pshHome = await mkdtemp(join(tmpdir(), 'psh-desktop-wipe-'));
   try {
-    process.env.CAIRNLY_HOME = cairnlyHome;
+    process.env.PSH_HOME = pshHome;
     resetRuntimeHomePathsForTests();
     const paths = runtimeHomePaths();
     // Fail before any write or deletion if path resolution escapes this fixture.
-    assert.equal(paths.home, join(cairnlyHome, 'runtime'));
-    assert.equal(paths.dataDir, cairnlyHome);
-    assert.equal(paths.logDir, join(cairnlyHome, 'logs'));
+    assert.equal(paths.home, join(pshHome, 'runtime'));
+    assert.equal(paths.dataDir, pshHome);
+    assert.equal(paths.logDir, join(pshHome, 'logs'));
     mkdirSync(paths.home, { recursive: true });
     writeFileSync(join(paths.home, 'marker.txt'), 'runtime');
     writeFileSync(join(paths.dataDir, 'data-marker.txt'), 'data');
@@ -126,6 +126,6 @@ test('wipeRuntimeHome and wipeRuntimeData remove resolved roots', async () => {
     assert.equal(existsSync(paths.dataDir), false);
   } finally {
     resetRuntimeHomePathsForTests();
-    await rm(cairnlyHome, { recursive: true, force: true });
+    await rm(pshHome, { recursive: true, force: true });
   }
 });

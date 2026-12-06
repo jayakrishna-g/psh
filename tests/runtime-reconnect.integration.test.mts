@@ -25,7 +25,7 @@ async function waitFor(predicate: () => boolean | Promise<boolean>, message: str
 for (const Manager of [BindingsManager]) {
 	const label = 'runtime-bindings';
 	async function setup(t: TestContext, promptCommitTimeoutMs = 5_000, serverEnv: Record<string, string> = {}) {
-		const root = await mkdtemp(join(tmpdir(), 'cairnly-runtime-reconnect-'));
+		const root = await mkdtemp(join(tmpdir(), 'psh-runtime-reconnect-'));
 		// Cleanup order is explicit: disconnect clients and stop our processes
 		// before removing only the test-owned database directory.
 		const servers: Awaited<ReturnType<typeof startPythonServer>>[] = [];
@@ -42,9 +42,9 @@ for (const Manager of [BindingsManager]) {
 		});
 		const launch = async (port?: number) => {
 			const server = await startPythonServer(t, fixture, {
-				CAIRNLY_RECONNECT_TEST_ROOT: root,
+				PSH_RECONNECT_TEST_ROOT: root,
 				...serverEnv,
-				...(port === undefined ? {} : { CAIRNLY_RECONNECT_TEST_PORT: String(port) }),
+				...(port === undefined ? {} : { PSH_RECONNECT_TEST_PORT: String(port) }),
 			});
 			servers.push(server);
 			return server;

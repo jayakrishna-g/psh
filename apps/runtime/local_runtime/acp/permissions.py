@@ -1,7 +1,7 @@
-"""Which of an ACP agent's permission requests Cairnly answers, and what "for this chat" covers.
+"""Which of an ACP agent's permission requests psh answers, and what "for this chat" covers.
 
 An agent asks before a tool runs (``session/request_permission``). Like T3
-Code, Cairnly answers some by policy and lets the user allow the rest for the
+Code, psh answers some by policy and lets the user allow the rest for the
 rest of the chat:
 
 - Reads, searches and thinking inside the chat's folder are allowed without
@@ -10,7 +10,7 @@ rest of the chat:
   scope: a command's program (``git``), edits inside the folder, a host to
   fetch from, or the one tool. The grant lives with the chat's agent, in
   memory, and is never written to the agent's own rules (``allow_always``)
-  or to Cairnly's project permissions.
+  or to psh's project permissions.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def _program(command: Any) -> str | None:
 
 
 def allowed_by_policy(fields: dict[str, Any], folder: Path) -> bool:
-    """A request Cairnly allows without asking."""
+    """A request psh allows without asking."""
     paths = _paths(fields)
     return fields.get("kind") in _READ_ONLY_KINDS and bool(paths) and _inside(paths, folder)
 
@@ -84,7 +84,7 @@ def allowed_by_policy(fields: dict[str, Any], folder: Path) -> bool:
 def chat_scope(fields: dict[str, Any], folder: Path, *, bridged: str | None) -> ChatScope | None:
     """What allowing this request for the chat would cover, if anything sensible."""
     if bridged is not None:
-        return ChatScope(f"cairnly:{bridged}", f"{bridged} (Cairnly)")
+        return ChatScope(f"psh:{bridged}", f"{bridged} (psh)")
     kind = fields.get("kind")
     raw = fields.get("raw_input")
     raw = raw if isinstance(raw, dict) else {}

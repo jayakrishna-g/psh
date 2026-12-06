@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoaderIcon, Trash2Icon } from 'lucide-react';
-import { purgeChat } from 'cairnly-runtime-bindings/api';
+import { purgeChat } from 'psh-runtime-bindings/api';
 import { Button } from '@/ui/button';
 import { Checkbox } from '@/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/ui/dialog';

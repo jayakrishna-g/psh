@@ -34,7 +34,7 @@ export default defineConfig({
     modulePreload: false,
     lib: {
       entry: path.resolve(__dirname, 'src/main.tsx'),
-      name: 'CairnlyWebview',
+      name: 'PshWebview',
       formats: ['iife'],
       fileName: () => 'assets/index.js',
     },

@@ -5,7 +5,7 @@
  * preserves the small API used by Settings and NewChatPage.
  */
 
-import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences } from 'psh-runtime-bindings/types';
 import {
   DEFAULT_DEFAULTS,
   useRendererPreferencesStore,

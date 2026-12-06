@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
+import type { ScratchRefPart } from 'psh-runtime-bindings/scratchpad';
 
 export function isScratchImage(reference: ScratchRefPart): boolean {
   return reference.scratchType === 'file'

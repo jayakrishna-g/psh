@@ -157,7 +157,7 @@ test('runtime utility formatters produce compact text for non-React clients', ()
       {
         name: 'writer',
         description: 'Draft project docs',
-        source_path: '/workspace/.cairnly/skills/writer',
+        source_path: '/workspace/.psh/skills/writer',
         scope: 'workspace',
       },
     ]),
@@ -169,7 +169,7 @@ test('runtime utility formatters produce compact text for non-React clients', ()
       {
         mcp_servers: {
           docs: {
-            command: 'cairnly-docs',
+            command: 'psh-docs',
             transport: 'stdio',
           },
         },
@@ -177,7 +177,7 @@ test('runtime utility formatters produce compact text for non-React clients', ()
       },
       'workspace',
     ),
-    'workspace MCP config:\n  docs - stdio cairnly-docs\nEnabled runtime MCP servers:\n  Search',
+    'workspace MCP config:\n  docs - stdio psh-docs\nEnabled runtime MCP servers:\n  Search',
   );
 
   assert.equal(
@@ -228,7 +228,7 @@ test('runtime catalog skill normalization merges AIF, YAML, and community source
   assert.deepEqual(
     runtimeCatalogSkillItems({
       aifSkills: [{ id: 'aif/docs', display_name: 'AIF Docs' }],
-      storeSkills: [{ skill_id: 'yaml-docs', display_name: 'YAML Docs', vercel_repo: 'cairnly/skills@yaml-docs' }],
+      storeSkills: [{ skill_id: 'yaml-docs', display_name: 'YAML Docs', vercel_repo: 'psh/skills@yaml-docs' }],
       communitySkills: [{ id: 'github.com/acme/docs', slug: 'docs', name: 'Community Docs', source: 'acme' }],
     }).map((item) => ({
       source: item.source,
@@ -239,7 +239,7 @@ test('runtime catalog skill normalization merges AIF, YAML, and community source
     [
       { source: 'aif', item_id: 'aif/docs', display_name: 'AIF Docs', installable: true },
       { source: 'community', item_id: 'github.com/acme/docs', display_name: 'Community Docs', installable: true },
-      { source: 'yaml', item_id: 'cairnly/skills@yaml-docs', display_name: 'YAML Docs', installable: true },
+      { source: 'yaml', item_id: 'psh/skills@yaml-docs', display_name: 'YAML Docs', installable: true },
     ],
   );
 });
@@ -248,14 +248,14 @@ test('runtime catalog leaves uploaded skills out and searches word by word', () 
   const items = runtimeCatalogSkillItems({
     storeSkills: [
       { skill_id: 'uploads/skill-submit', display_name: 'skill-submit', install_source: 'upload', item_id: 'uploads/skill-submit' },
-      { skill_id: 'submit-skill', display_name: 'skill-submit', vercel_repo: 'cairnly/skills@skill-submit' },
-      { skill_id: 'yaml-docs', display_name: 'YAML Docs', vercel_repo: 'cairnly/skills@yaml-docs' },
+      { skill_id: 'submit-skill', display_name: 'skill-submit', vercel_repo: 'psh/skills@skill-submit' },
+      { skill_id: 'yaml-docs', display_name: 'YAML Docs', vercel_repo: 'psh/skills@yaml-docs' },
     ],
     query: 'submit-skill',
   });
   assert.deepEqual(
     items.map((item) => ({ source: item.source, item_id: item.item_id, installable: item.installable })),
-    [{ source: 'yaml', item_id: 'cairnly/skills@skill-submit', installable: true }],
+    [{ source: 'yaml', item_id: 'psh/skills@skill-submit', installable: true }],
   );
 });
 

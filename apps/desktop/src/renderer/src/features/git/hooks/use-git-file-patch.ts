@@ -6,7 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { queryKeys } from '@/lib/query-keys';
-import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
+import { RuntimeGitClient } from 'psh-runtime-bindings/git';
 
 export function useGitFilePatch(
   workspaceId: string | null,

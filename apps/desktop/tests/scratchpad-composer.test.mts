@@ -12,7 +12,7 @@ import test from 'node:test';
 import {
   findScratchTokenSpans,
   type ScratchRefPart,
-} from 'cairnly-runtime-bindings/scratchpad';
+} from 'psh-runtime-bindings/scratchpad';
 import { ComposerScratchPendingNode } from '../src/renderer/src/features/chat/composer/nodes/ComposerScratchPendingNode.tsx';
 import {
   $createComposerScratchRefNode,

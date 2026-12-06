@@ -1,4 +1,4 @@
-import { ChatStreamManager, type ChatStreamManagerOptions } from 'cairnly-runtime-bindings/stream-manager';
+import { ChatStreamManager, type ChatStreamManagerOptions } from 'psh-runtime-bindings/stream-manager';
 import { DesktopStreamRegistry } from '../../../src/renderer/src/lib/desktop-stream-manager.ts';
 
 // Only Socket.IO transport is replaced. Record conversion, the runtime registry,

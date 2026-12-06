@@ -1,6 +1,6 @@
 category: permissions
 description: >
-  An allow rule (data/permissions.json -> .cairnly/) auto-approves write in edit
+  An allow rule (data/permissions.json -> .psh/) auto-approves write in edit
   mode — no approval prompt — and the file is written.
 mode: edit
 message: "write report.txt"

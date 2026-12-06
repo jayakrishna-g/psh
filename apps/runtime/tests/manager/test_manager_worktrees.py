@@ -83,7 +83,7 @@ async def test_family_view_excludes_foreign_unregistered_and_independent_reposit
     run_git(tmp_path, ["clone", str(repo.root), str(clone)])
     await runtime.workspace_store.upsert(str(clone))
     hidden_paths.append(str(clone))
-    await runtime.workspace_store.upsert(main.workspace_root, workspace_key="cairnly-internal:fixture")
+    await runtime.workspace_store.upsert(main.workspace_root, workspace_key="psh-internal:fixture")
 
     result = await inspect(runtime.manager_thread, main.id if source_kind == "main" else managed.id)
 
@@ -153,9 +153,9 @@ async def test_dirty_counts_and_locks_do_not_change_files_index_refs_or_identity
         for path in (repo.common_dir / "refs").rglob("*")
         if path.is_file()
     }
-    before_identity = (repo.git_dir / "cairnly-worktree-id").read_bytes()
+    before_identity = (repo.git_dir / "psh-worktree-id").read_bytes()
     manual_repo = GitRepository(manual.workspace_root)
-    assert not (manual_repo.git_dir / "cairnly-worktree-id").exists()
+    assert not (manual_repo.git_dir / "psh-worktree-id").exists()
 
     def forbidden_diff(_self):
         raise AssertionError("Metadata inspection must not calculate a working-file diff")
@@ -186,8 +186,8 @@ async def test_dirty_counts_and_locks_do_not_change_files_index_refs_or_identity
         for path in (repo.common_dir / "refs").rglob("*")
         if path.is_file()
     }
-    assert before_identity == (repo.git_dir / "cairnly-worktree-id").read_bytes()
-    assert not (manual_repo.git_dir / "cairnly-worktree-id").exists()
+    assert before_identity == (repo.git_dir / "psh-worktree-id").read_bytes()
+    assert not (manual_repo.git_dir / "psh-worktree-id").exists()
 
 
 async def test_missing_managed_checkout_is_reported_unavailable_without_claiming_clean(
@@ -245,7 +245,7 @@ async def test_restore_validation_preserves_managed_dirty_checkout_without_inspe
     (root / "ignored-private.txt").write_text("ignored private work", encoding="utf-8")
     before = {path.name: path.read_bytes() for path in root.iterdir() if path.is_file()}
     metadata = {
-        name: (repo.git_dir / name).read_bytes() for name in ("HEAD", "index", "cairnly-worktree-id")
+        name: (repo.git_dir / name).read_bytes() for name in ("HEAD", "index", "psh-worktree-id")
     }
 
     def forbidden_status(*args, **kwargs):
@@ -271,7 +271,7 @@ async def test_restore_validation_rejects_missing_or_replaced_managed_checkout(
         if replacement == "incarnation":
             repo.run(["worktree", "add", "-b", "feat/replacement", str(root)])
             replacement_repo = GitRepository(root)
-            assert not (replacement_repo.git_dir / "cairnly-worktree-id").exists()
+            assert not (replacement_repo.git_dir / "psh-worktree-id").exists()
         else:
             root.mkdir()
             if replacement == "repository":
@@ -284,7 +284,7 @@ async def test_restore_validation_rejects_missing_or_replaced_managed_checkout(
     if replacement != "missing":
         assert isinstance(error.value, ForeignCheckout), "A verifiably different folder is not an unknown failure"
     if replacement == "incarnation":
-        assert not (replacement_repo.git_dir / "cairnly-worktree-id").exists()
+        assert not (replacement_repo.git_dir / "psh-worktree-id").exists()
 
 
 @pytest.mark.parametrize("replacement", ["incarnation", "non-git"])
@@ -373,7 +373,7 @@ async def test_foreign_source_cannot_expose_its_git_family(runtime, family):
 
 async def test_worktree_activity_includes_durable_queued_work(runtime, family, tmp_session_factory):
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from cairnly_sdk.client.ws_protocol import PromptMessage
+    from psh_sdk.client.ws_protocol import PromptMessage
 
     main, managed, _ = family
     worker = await runtime.store.create_chat(user_id="test-user", workspace_id=managed.id)

@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import structlog
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 logger = structlog.get_logger(__name__)
 

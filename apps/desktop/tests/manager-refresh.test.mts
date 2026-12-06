@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { createStore } from 'zustand/vanilla';
 import * as managerApi from '../src/renderer/src/features/manager/api.ts';
 

@@ -1,4 +1,4 @@
-import type { GitLabCloneRequest } from 'cairnly-runtime-bindings/git';
+import type { GitLabCloneRequest } from 'psh-runtime-bindings/git';
 import type { SSHService } from '../../ssh/service.js';
 import type { Orchestrator } from '../../workspaces/orchestrator.js';
 import type { RuntimeHostGitTransport } from './runtime.js';

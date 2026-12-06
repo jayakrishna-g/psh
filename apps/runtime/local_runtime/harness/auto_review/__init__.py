@@ -11,7 +11,7 @@ The layers, outermost first:
 ``budget``    stop delegating when a run keeps hitting the boundary
 ``adaptive``  turn a user's countermand into a durable permission rule
 ``audit``     what ran unattended, for the user to review afterwards
-``settings``  ``.cairnly/auto-review.json``
+``settings``  ``.psh/auto-review.json``
 
 The invariant every layer preserves: auto mode can only turn an "ask" into a
 "run". It never turns a "deny" into anything, and every failure — no model, a

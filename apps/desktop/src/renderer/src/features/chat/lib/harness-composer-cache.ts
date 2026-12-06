@@ -1,11 +1,11 @@
-import type { HarnessCommand, HarnessOption } from 'cairnly-runtime-bindings/types';
+import type { HarnessCommand, HarnessOption } from 'psh-runtime-bindings/types';
 
 /**
  * What each external agent last offered the composer (its settings and its
  * slash commands), kept across chats and restarts. Asking an agent can start
  * it, so the composer draws these at once and asks again in the background.
  */
-const STORAGE_KEY = 'cairnly:composer:harness-controls:v1';
+const STORAGE_KEY = 'psh:composer:harness-controls:v1';
 
 type Remembered = { options?: HarnessOption[]; commands?: HarnessCommand[] };
 

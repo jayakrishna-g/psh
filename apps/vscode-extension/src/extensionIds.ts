@@ -1,6 +1,6 @@
-export type CairnlyCommandKey =
+export type PshCommandKey =
   | 'focusSidebar'
-  | 'askCairnly'
+  | 'askPsh'
   | 'explainSelection'
   | 'fixThis'
   | 'login'
@@ -9,7 +9,7 @@ export type CairnlyCommandKey =
   | 'summarizeFile'
   | 'writeTests';
 
-export type CairnlyExtensionIds = {
+export type PshExtensionIds = {
   commandPrefix: string;
   titlePrefix: string;
   outputChannel: string;
@@ -17,12 +17,12 @@ export type CairnlyExtensionIds = {
   sidebarViewType: string;
   runtimePanelViewType: string;
   mcpAppPanelViewType: string;
-  commands: Record<CairnlyCommandKey, string>;
+  commands: Record<PshCommandKey, string>;
 };
 
-const COMMAND_KEYS: CairnlyCommandKey[] = [
+const COMMAND_KEYS: PshCommandKey[] = [
   'focusSidebar',
-  'askCairnly',
+  'askPsh',
   'explainSelection',
   'fixThis',
   'login',
@@ -32,17 +32,17 @@ const COMMAND_KEYS: CairnlyCommandKey[] = [
   'writeTests',
 ];
 
-export function cairnlyExtensionIdsForVariant(
+export function pshExtensionIdsForVariant(
   variantName: string | null | undefined,
   packageName?: string | null,
-): CairnlyExtensionIds {
-  const isNightly = variantName === 'nightly' || packageName === 'cairnly-vscode-extension-nightly';
-  const isBeta = variantName === 'beta' || packageName === 'cairnly-vscode-extension-beta';
-  const commandPrefix = isNightly ? 'cairnlyNightly' : isBeta ? 'cairnlyBeta' : 'cairnly';
-  const title = isNightly ? 'Cairnly Nightly' : isBeta ? 'Cairnly Beta' : 'Cairnly';
+): PshExtensionIds {
+  const isNightly = variantName === 'nightly' || packageName === 'psh-vscode-extension-nightly';
+  const isBeta = variantName === 'beta' || packageName === 'psh-vscode-extension-beta';
+  const commandPrefix = isNightly ? 'pshNightly' : isBeta ? 'pshBeta' : 'psh';
+  const title = isNightly ? 'psh Nightly' : isBeta ? 'psh Beta' : 'psh';
   const commands = Object.fromEntries(
     COMMAND_KEYS.map((key) => [key, `${commandPrefix}.${key}`]),
-  ) as Record<CairnlyCommandKey, string>;
+  ) as Record<PshCommandKey, string>;
 
   return {
     commandPrefix,

@@ -108,12 +108,12 @@ export type ClientViewState = {
   runtimeError: string | null;
   /**
    * The local user (from the runtime's local profile). Set whenever the
-   * runtime is ready; it never depends on a Cairnly Cloud sign-in.
+   * runtime is ready; it never depends on a psh Cloud sign-in.
    */
   user: AuthUser | null;
-  /** The connected Cairnly Cloud account, or null when not connected. */
+  /** The connected psh Cloud account, or null when not connected. */
   cloudAccount: AuthUser | null;
-  /** Whether this build can connect to Cairnly Cloud at all. */
+  /** Whether this build can connect to psh Cloud at all. */
   cloudAvailable: boolean;
   chat: ChatSummary | null;
   chatUsage: ChatUsageSummary | null;

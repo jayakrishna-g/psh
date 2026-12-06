@@ -7,20 +7,20 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 test('runtime home tests preserve inherited installation and user data', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-runtime-home-isolation-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-runtime-home-isolation-'));
   try {
     // Simulate a test command launched from an installed app. All inherited
     // paths are disposable fixtures, never the actual parent application paths.
     const env = { ...process.env };
     for (const key of Object.keys(env)) {
-      if (/^(CAIRNLY_|PYAPP|RUNTIME_)/.test(key)) delete env[key];
+      if (/^(PSH_|PYAPP|RUNTIME_)/.test(key)) delete env[key];
     }
     delete env.NODE_TEST_CONTEXT;
     const paths = {
-      CAIRNLY_HOME: join(root, 'beta'),
-      CAIRNLY_RUNTIME_HOME: join(root, 'beta', 'runtime'),
-      CAIRNLY_DATA_DIR: join(root, 'beta', 'data'),
-      CAIRNLY_LOG_DIR: join(root, 'beta', 'logs'),
+      PSH_HOME: join(root, 'beta'),
+      PSH_RUNTIME_HOME: join(root, 'beta', 'runtime'),
+      PSH_DATA_DIR: join(root, 'beta', 'data'),
+      PSH_LOG_DIR: join(root, 'beta', 'logs'),
     };
     for (const path of Object.values(paths)) {
       await mkdir(path, { recursive: true });

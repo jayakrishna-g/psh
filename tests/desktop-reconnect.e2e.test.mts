@@ -17,7 +17,7 @@ const electron = createRequire(new URL('package.json', desktop))('electron') as 
 
 for (const scenario of ['streaming', 'admission-timeout', 'cancel-admission', 'server-disconnect', 'blackhole', 'offline-stop']) {
   test(`Electron production composer: ${scenario} recovers without Cmd+R`, { timeout: 60_000 }, async (t) => {
-    const root = await mkdtemp(join(tmpdir(), 'cairnly-composer-reconnect-'));
+    const root = await mkdtemp(join(tmpdir(), 'psh-composer-reconnect-'));
     let child: ReturnType<typeof spawn> | undefined;
     let runtime: Awaited<ReturnType<typeof startPythonServer>> | undefined;
     t.after(async () => {
@@ -30,9 +30,9 @@ for (const scenario of ['streaming', 'admission-timeout', 'cancel-admission', 's
       await rm(root, { recursive: true, force: true });
     });
     runtime = await startPythonServer(t, new URL('../apps/runtime/tests/integration/socket_runtime_fixture.py', import.meta.url), {
-      CAIRNLY_RECONNECT_TEST_ROOT: root,
+      PSH_RECONNECT_TEST_ROOT: root,
       ...(scenario === 'blackhole' ? {
-        CAIRNLY_RECONNECT_TEST_PING_INTERVAL: '0.5', CAIRNLY_RECONNECT_TEST_PING_TIMEOUT: '0.5',
+        PSH_RECONNECT_TEST_PING_INTERVAL: '0.5', PSH_RECONNECT_TEST_PING_TIMEOUT: '0.5',
       } : {}),
     });
     const network = await networkProxy(t, runtime.url);
@@ -43,7 +43,7 @@ for (const scenario of ['streaming', 'admission-timeout', 'cancel-admission', 's
       tsconfig: fileURLToPath(new URL('tsconfig.json', desktop)),
       // Optional isolated dependency overlay for partially synced worktrees.
       nodePaths: [
-        ...(process.env.CAIRNLY_E2E_NODE_MODULES ? [process.env.CAIRNLY_E2E_NODE_MODULES] : []),
+        ...(process.env.PSH_E2E_NODE_MODULES ? [process.env.PSH_E2E_NODE_MODULES] : []),
         fileURLToPath(new URL('../node_modules', desktop)),
       ],
       define: { 'process.env.NODE_ENV': '"test"', 'import.meta.env': '{}', TEST_CONFIG: JSON.stringify({ url: network.url, chatId: scenario, ...runtime.info }) },

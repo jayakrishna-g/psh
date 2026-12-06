@@ -9,8 +9,8 @@
  * ordinary, visible message (the chat shows its instructions as a chip).
  */
 
-import { cloneSharedArtifact, fetchArtifact, forkArtifact, updateArtifact } from 'cairnly-runtime-bindings/api';
-import type { ArtifactSummary } from 'cairnly-runtime-bindings/types';
+import { cloneSharedArtifact, fetchArtifact, forkArtifact, updateArtifact } from 'psh-runtime-bindings/api';
+import type { ArtifactSummary } from 'psh-runtime-bindings/types';
 
 import type { DesktopChatTarget } from '@/lib/desktop-stream-manager';
 import type { ArtifactIntent } from './artifact-intent';

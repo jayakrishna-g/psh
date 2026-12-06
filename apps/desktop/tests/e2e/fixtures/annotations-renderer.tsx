@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { Toaster } from 'sonner';
-import type { ChatSummary } from 'cairnly-runtime-bindings/types';
+import type { ChatSummary } from 'psh-runtime-bindings/types';
 import translations from '../../../../../packages/localization/renderer/en/chat.json';
 import {
   registerComposerAnnotationHandler,

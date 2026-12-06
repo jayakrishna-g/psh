@@ -1,10 +1,10 @@
 {
   "variant": "prod",
-  "appName": "Cairnly",
-  "appId": "com.cairnly",
-  "dataDir": "cairnly",
-  "runtimeCommand": "cairnly-local-runtime",
-  "cliCommand": "cairnly",
-  "cliPackageName": "cairnly-cli",
+  "appName": "psh",
+  "appId": "com.psh",
+  "dataDir": "psh",
+  "runtimeCommand": "psh-local-runtime",
+  "cliCommand": "psh",
+  "cliPackageName": "psh-cli",
   "electronUpdateChannel": "latest"
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
+import { RuntimeGitClient } from 'psh-runtime-bindings/git';
 import { LegacyGitMetadataMigration, navigationRecord } from '../src/main/services/git/legacy-metadata.ts';
 import { WorkspaceRepositoryIdentityService } from '../src/main/services/git/repository-identity.ts';
 import { RuntimeGitTransport } from '../src/main/services/git/runtime.ts';

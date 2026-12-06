@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { ChatStreamManagerOptions } from 'cairnly-runtime-bindings/stream-manager';
+import type { ChatStreamManagerOptions } from 'psh-runtime-bindings/stream-manager';
 import { DesktopStreamRegistry } from '../src/renderer/src/lib/desktop-stream-manager.ts';
 const RUNTIME = 'http://127.0.0.1:47101';
 

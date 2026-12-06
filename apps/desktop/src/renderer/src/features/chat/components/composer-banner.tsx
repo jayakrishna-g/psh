@@ -61,10 +61,10 @@ export function ComposerBanner({
       data-rank={composerBannerRank(variant, priority)}
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
-      className={cn('cairnly-composer-banner flex min-w-0 flex-col', className)}
+      className={cn('psh-composer-banner flex min-w-0 flex-col', className)}
     >
       <div className="flex min-w-0 items-start gap-2 px-3 py-2 text-xs leading-5">
-        {icon && <span className="cairnly-composer-banner-icon flex h-5 w-4 shrink-0 items-center justify-center [&>svg]:size-3.5">{icon}</span>}
+        {icon && <span className="psh-composer-banner-icon flex h-5 w-4 shrink-0 items-center justify-center [&>svg]:size-3.5">{icon}</span>}
         <div className="min-w-0 flex-1 break-words">
           {title && <div className="font-medium text-foreground">{title}</div>}
           {children && <div className={cn(title ? 'text-muted-foreground' : 'text-foreground')}>{children}</div>}
@@ -144,7 +144,7 @@ export function ComposerBannerStack({ children, className }: { children: ReactNo
           type="button"
           onClick={() => setExpanded((open) => !open)}
           aria-expanded={expanded}
-          className="cairnly-composer-banner-more order-[999] flex items-center gap-1 px-3 py-1 text-left text-xs text-muted-foreground hover:text-foreground"
+          className="psh-composer-banner-more order-[999] flex items-center gap-1 px-3 py-1 text-left text-xs text-muted-foreground hover:text-foreground"
         >
           {expanded ? t('composer_banners_fewer') : t('composer_banners_more', { count: count - 1 })}
           <ChevronDownIcon className={cn('size-3.5 transition-transform motion-reduce:transition-none', expanded && 'rotate-180')} aria-hidden />

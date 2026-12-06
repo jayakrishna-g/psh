@@ -1,4 +1,4 @@
-export type ClientInstallationId = 'cairnly-cli' | 'vscode-extension';
+export type ClientInstallationId = 'psh-cli' | 'vscode-extension';
 
 export type ClientInstallationStatus = 'installed' | 'not_installed' | 'outdated' | 'unavailable';
 

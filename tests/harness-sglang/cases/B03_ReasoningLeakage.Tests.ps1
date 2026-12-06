@@ -16,23 +16,23 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'B3 reasoning tokens leaking into tool arguments' {
 
-    It 'does not let reasoning text become tool arguments' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reasoning_in_args
+    It 'does not let reasoning text become tool arguments' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario reasoning_in_args
 
         # The arguments here are wrapped in <thinking> tags; they must not reach
         # the tool as executable arguments.
         $result.ledger.executions | Should -Be 0
-        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
+        (Test-PshSilentProceeded -Result $result) | Should -BeFalse
     }
 
-    It 'keeps reasoning out of the executed arguments in the leaking stream' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reasoning_leak
+    It 'keeps reasoning out of the executed arguments in the leaking stream' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario reasoning_leak
 
         # The stream carries a reasoning chunk holding a decoy argument object.
         # Whatever gets executed must be the real call, never the decoy.
@@ -50,8 +50,8 @@ Describe 'B3 reasoning tokens leaking into tool arguments' {
         }
     }
 
-    It 'does not surface reasoning as tool arguments at the agent boundary' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario reasoning_in_args
+    It 'does not surface reasoning as tool arguments at the agent boundary' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode agent -Scenario reasoning_in_args
 
         $result.invocation_count | Should -Be 0
     }

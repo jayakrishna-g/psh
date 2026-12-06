@@ -1,5 +1,5 @@
-import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
-import { isTerminalSubAgentStatus } from 'cairnly-runtime-bindings/sub-agent';
+import type { SubAgentTask } from 'psh-runtime-bindings/structured';
+import { isTerminalSubAgentStatus } from 'psh-runtime-bindings/sub-agent';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { useBackgroundRequest, useLiveSince, useTickingNow } from '../components/message-bubble/tool-ui/background-handoff';
 import {

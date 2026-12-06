@@ -48,10 +48,10 @@ import {
   type ScratchDraftItem,
   type ScratchpadProviderAvailability,
   type ScratchpadSelection,
-} from 'cairnly-runtime-bindings/scratchpad';
+} from 'psh-runtime-bindings/scratchpad';
 import { ChatContextIndicator } from './chat-context-indicator';
 import { QueuedPrompts } from './queued-prompts';
-import type { FollowUp, SteeringPrompt, SteerQueuedPromptResult } from 'cairnly-runtime-bindings/types';
+import type { FollowUp, SteeringPrompt, SteerQueuedPromptResult } from 'psh-runtime-bindings/types';
 import { ModelPicker } from './model-picker';
 import { HarnessPicker } from './harness-picker';
 import { HarnessOptionPickers } from './harness-option-pickers';
@@ -87,7 +87,7 @@ import type {
   ComposerPreferences,
   QueuedPrompt,
   StoreLlm,
-} from 'cairnly-runtime-bindings';
+} from 'psh-runtime-bindings';
 import {
   useConnectivityStatus,
   useRuntimeUrlForWorkspace,
@@ -530,7 +530,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
 }: ChatInputComposerProps) {
   const { t } = useTranslation('chat');
   const workspaceId = chat.workspace_id ?? null;
-  const managementOnly = chat.metadata?.cairnly_internal_purpose === 'manager';
+  const managementOnly = chat.metadata?.psh_internal_purpose === 'manager';
   const scratchpadClaimChatId = scratchpadClaimChatIdOverride
     ?? (chat.chat_id === '__new__' ? null : chat.chat_id);
   // Set by `/schedule`, which opens the New task form seeded from this chat.
@@ -652,11 +652,11 @@ export const ChatInputComposer = memo(function ChatInputComposer({
   // Trigger sources for the inline picker.
   const workspaceRuntimeUrl = useRuntimeUrlForWorkspace(workspaceId);
   const runtimeUrl = runtimeUrlOverride ?? workspaceRuntimeUrl;
-  const selectedHarnessId = effectivePreferences.harness_id ?? 'cairnly';
-  const nativeHarness = selectedHarnessId === 'cairnly';
+  const selectedHarnessId = effectivePreferences.harness_id ?? 'psh';
+  const nativeHarness = selectedHarnessId === 'psh';
   // External agents are experimental: off, the picker shows only on a chat
-  // already using one, so it can be switched back to Cairnly. Space Coordinator
-  // always runs on Cairnly: its tools are the runtime's own.
+  // already using one, so it can be switched back to psh. Space Coordinator
+  // always runs on psh: its tools are the runtime's own.
   const acpAgentsEnabled = useExperimentalFeature('acp_harnesses');
   const showHarnessPicker = !managementOnly && (acpAgentsEnabled || !nativeHarness);
   const harnessCatalog = useExecutionHarnesses(runtimeUrl, workspaceId ?? undefined);
@@ -1170,7 +1170,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
     return () => registerComposerImageHandler(paneId, null);
   }, [paneId, addFiles]);
 
-  // …and put a prompt in it to read and send (an artifact's "Ask Cairnly to fix").
+  // …and put a prompt in it to read and send (an artifact's "Ask psh to fix").
   useEffect(() => {
     if (!paneId) return;
     registerComposerFillHandler(paneId, (text) => {
@@ -1204,7 +1204,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
         apply: () => {},
         insertText: `/${command.name} `,
       }));
-      // An agent that compacts itself on request gets Cairnly's /compact, marker and all.
+      // An agent that compacts itself on request gets psh's /compact, marker and all.
       const compacts = selectedHarness?.history_modes?.includes('compact')
         && !harnessCommands.some(command => command.name === 'compact');
       return onCompact && compacts && !isBusy
@@ -1291,7 +1291,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
   // The runtime requires a concrete `llm_id` before it will accept a prompt
   // — there is no auto-routing in the local runtime.
   useEffect(() => {
-    // An external agent's chat keeps one too, for Cairnly's sub-agent.
+    // An external agent's chat keeps one too, for psh's sub-agent.
     if (!canUseLlms) return;
     if (scopedLlms.length > 0 && !isLlmIdInRegistry(scopedLlms, selectedLlmId)) {
       if (activeLlmId) updatePreferences({ llm_id: activeLlmId });
@@ -1384,11 +1384,11 @@ export const ChatInputComposer = memo(function ChatInputComposer({
           toast.error(t('composer_harness_unavailable'));
           return false;
         }
-        // Cairnly's own commands, unless the agent offers one of the same name;
+        // psh's own commands, unless the agent offers one of the same name;
         // /compact has an agent that compacts itself compact its own context.
-        const cairnlyCommand = /^\/(compact|schedule|goal)(?=\s|$)/.exec(text.trim())?.[1];
-        const agentCompacts = cairnlyCommand === 'compact' && selectedHarness?.history_modes?.includes('compact');
-        if (cairnlyCommand && !agentCompacts && !harnessCommands.some(command => command.name === cairnlyCommand)) {
+        const pshCommand = /^\/(compact|schedule|goal)(?=\s|$)/.exec(text.trim())?.[1];
+        const agentCompacts = pshCommand === 'compact' && selectedHarness?.history_modes?.includes('compact');
+        if (pshCommand && !agentCompacts && !harnessCommands.some(command => command.name === pshCommand)) {
           toast.error(t('composer_harness_unsupported_command'));
           return false;
         }
@@ -1542,7 +1542,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
       const submittedPreferences = {
         ...effectivePreferencesRef.current,
         harness_id: selectedHarnessId,
-        // Kept for an external agent too: Cairnly's sub-agent runs on it.
+        // Kept for an external agent too: psh's sub-agent runs on it.
         llm_id: activeLlmId,
         thinking_level: nativeHarness ? effectiveThinkingLevel : null,
         ...(!nativeHarness ? { incognito: false, auto_mode: false } : {}),
@@ -2037,7 +2037,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
               const current = effectivePreferencesRef.current;
               updatePreferences({
                 harness_options: { ...(current.harness_options ?? {}), [optionId]: value },
-                // Cairnly's Plan mode is the agent's plan mode, so they change together.
+                // psh's Plan mode is the agent's plan mode, so they change together.
                 mode: isPlan ? 'plan' : current.mode === 'plan' ? 'edit' : current.mode,
               });
             }}
@@ -2081,7 +2081,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                   aria-pressed={incognito}
                   onClick={() => handleIncognitoChange(!incognito)}
                   className={cn(
-                    'cairnly-chat-composer-control shrink-0 font-normal shadow-none',
+                    'psh-chat-composer-control shrink-0 font-normal shadow-none',
                     // On is tinted and edged, so it never reads as a hover.
                     incognito
                       ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 hover:bg-primary/15 hover:text-primary'
@@ -2112,7 +2112,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                   role="img"
                   tabIndex={0}
                   aria-label={t('incognito')}
-                  className="cairnly-chat-composer-control inline-flex h-7 w-7 items-center justify-center rounded-md text-primary"
+                  className="psh-chat-composer-control inline-flex h-7 w-7 items-center justify-center rounded-md text-primary"
                 />
               }
             >
@@ -2167,7 +2167,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
       : nativeHarness && onResume && !isSubmitting ? 'resume' : 'send';
 
   return (
-    <div className="cairnly-chat-composer bg-transparent" {...wakeHandlers}>
+    <div className="psh-chat-composer bg-transparent" {...wakeHandlers}>
       <div className={cn(
         'mx-auto flex w-full flex-col px-2',
         compact ? 'max-w-3xl gap-0.5' : 'max-w-chat gap-1',
@@ -2203,7 +2203,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
             compact ? 'gap-0.5' : 'gap-1',
             // One card, as the proposal and T3 Code have it: the editor on
             // top, then mode, model and the input actions on one row.
-            !composerExpanded && 'cairnly-chat-composer-frame',
+            !composerExpanded && 'psh-chat-composer-frame',
             composerExpanded && 'min-h-0 flex-1 gap-2',
           )}
           data-composer-unified-actions={!composerExpanded ? '' : undefined}
@@ -2212,15 +2212,15 @@ export const ChatInputComposer = memo(function ChatInputComposer({
         >
           {/* Input box: editor + inline send */}
           <div className={cn(
-            'cairnly-chat-composer-layout-shell relative flex flex-col',
+            'psh-chat-composer-layout-shell relative flex flex-col',
             composerExpanded && 'min-h-0 flex-1',
           )}>
             <div
               className={cn(
-                'cairnly-chat-composer-panel relative',
+                'psh-chat-composer-panel relative',
                 'flex flex-col overflow-hidden rounded-(--radius) border border-border/50 bg-background shadow-[0_2px_12px_hsl(0_0%_0%/0.04),0_1px_3px_hsl(0_0%_0%/0.03)] dark:shadow-[0_6px_20px_-4px_hsl(0_0%_0%/0.28),0_2px_4px_hsl(0_0%_0%/0.25),inset_0_1px_0_hsl(0_0%_100%/0.03)] transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none',
                 'dark:border-border/40',
-                prominentInput && !composerExpanded && 'cairnly-chat-composer-prominent-surface',
+                prominentInput && !composerExpanded && 'psh-chat-composer-prominent-surface',
                 activeDropKind && 'border-ring ring-2 ring-ring/20',
                 composerExpanded && 'min-h-0 flex-1',
               )}
@@ -2333,7 +2333,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                   key={`${composerDraftKey}:${composerExpanded ? 'expanded' : 'inline'}:${composerSurface.restoreVersion}`}
                   ref={editorRef}
                   className={cn(
-                    'cairnly-chat-composer-input',
+                    'psh-chat-composer-input',
                     composerExpanded && 'min-h-[42vh]',
                   )}
                   compact={compact && !composerExpanded}
@@ -2394,7 +2394,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                         size="icon-sm"
                         // Attachments reach an external agent as saved files too.
                         disabled={isSubmitting || !workspaceId || !runtimeUrl}
-                        className="cairnly-chat-composer-control rounded-full text-muted-foreground shadow-none hover:bg-hover hover:text-foreground"
+                        className="psh-chat-composer-control rounded-full text-muted-foreground shadow-none hover:bg-hover hover:text-foreground"
                         title={t('scratchpad_add')}
                         aria-label={t('scratchpad_add')}
                         data-composer-add-menu
@@ -2529,7 +2529,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                     variant="ghost"
                     size="icon-sm"
                     disabled={isSubmitting || isCompacting}
-                    className="cairnly-chat-composer-control rounded-full text-muted-foreground shadow-none hover:bg-hover hover:text-foreground"
+                    className="psh-chat-composer-control rounded-full text-muted-foreground shadow-none hover:bg-hover hover:text-foreground"
                     onClick={() => handleComposerExpandedChange(!composerExpanded)}
                     title={t(composerExpanded ? 'composer_collapse' : 'composer_expand')}
                     aria-label={t(composerExpanded ? 'composer_collapse' : 'composer_expand')}
@@ -2547,7 +2547,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
                   type="button"
                   size="sm"
                   className={cn(
-                    'cairnly-chat-composer-send',
+                    'psh-chat-composer-send',
                     // No edge: the default button's border-primary rings the fill.
                     // Nothing to send is a neutral well with a muted arrow (T3's new design), not a faded accent.
                     'flex h-7 w-7 items-center justify-center rounded-full border-transparent text-xs font-semibold shadow-none not-disabled:inset-shadow-none disabled:opacity-100 transition-[background-color,color,opacity] duration-150 ease-out motion-reduce:transition-none',
@@ -2620,7 +2620,7 @@ export const ChatInputComposer = memo(function ChatInputComposer({
         )}
       </div>
 
-      {/* Keep native tool diagnostics mounted for Cairnly chats. */}
+      {/* Keep native tool diagnostics mounted for psh chats. */}
       {nativeHarness && !managementOnly && <ToolsSkillsDialog
         open={toolsOpen}
         onOpenChange={setToolsOpen}

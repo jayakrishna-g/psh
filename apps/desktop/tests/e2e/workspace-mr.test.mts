@@ -396,7 +396,7 @@ for (const customTitleBar of [false, true]) test(
     : 'chat MR discovery and creation belong to the project Space and credential lifetime',
   { timeout: 120_000 },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), 'cairnly-workspace-mr-'));
+    const root = await mkdtemp(join(tmpdir(), 'psh-workspace-mr-'));
     let child: ReturnType<typeof spawn> | undefined;
     t.after(async () => {
       if (child && child.exitCode === null) child.kill('SIGKILL');

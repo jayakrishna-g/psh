@@ -29,13 +29,13 @@ class AgentSetting(BaseModel):
     """One configured agent. Commands come only from here, never from a chat."""
 
     # ``runtime`` and ``native`` only record the switch and label of an agent
-    # the runtime's trusted settings define, or one Cairnly speaks natively.
+    # the runtime's trusted settings define, or one psh speaks natively.
     source: Literal["runtime", "registry", "local", "native"]
     # The registry agent (for ``registry``); its id is usually the entry's id.
     agent_id: str | None = None
     label: str | None = Field(default=None, max_length=80)
     # A local agent's executable; for a registry or native agent, an override
-    # of the one Cairnly would use (a registry agent's arguments and environment
+    # of the one psh would use (a registry agent's arguments and environment
     # still apply).
     command: str | None = Field(default=None, max_length=1024)
     args: list[str] = Field(default_factory=list, max_length=64)

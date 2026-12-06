@@ -38,7 +38,7 @@ function Slider<Value extends number | readonly number[]>({
                   key={index}
                   data-shape={index % 4 === 0 ? 'glint' : 'dot'}
                   className={cn(
-                    'cairnly-effort-spark absolute',
+                    'psh-effort-spark absolute',
                     index % 4 === 0 ? 'size-1.5' : index % 3 === 0 ? 'size-1' : 'size-0.5',
                   )}
                   style={{

@@ -11,7 +11,7 @@ import log from 'electron-log/main.js';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type Store from 'electron-store';
-import { fetchRuntimeActivity, variant } from 'cairnly-runtime-bindings/node';
+import { fetchRuntimeActivity, variant } from 'psh-runtime-bindings/node';
 import { desktopFetch } from '../net/desktop-fetch.js';
 import type { DesktopStoreSchema } from '../config/store.js';
 import { normalizeIssue } from '../issues/issue-normalizer.js';
@@ -34,7 +34,7 @@ import { IPC } from '../../shared/channels.js';
 import { settingsPath } from '../../shared/settings-sections.js';
 import { installAppMenu } from './app-menu.js';
 import { installWindowTheme, windowBackground } from './window-theme.js';
-import { installCairnlyFileProtocol } from './protocol.js';
+import { installPshFileProtocol } from './protocol.js';
 import { installRuntimeAttachmentRequests } from './runtime-attachment-requests.js';
 import { QuitCleanupCoordinator } from './quit-cleanup.js';
 import { RuntimeTrayController } from './runtime-tray.js';
@@ -308,7 +308,7 @@ export function setupAppLifecycle(deps: LifecycleDeps): AppLifecycleController {
     rememberFolder: (workspacePath) => rememberRecentFolder(store, workspacePath),
     getPendingPath: () => store.get('pendingOpenWorkspacePath'),
     setPendingPath: (workspacePath) => store.set('pendingOpenWorkspacePath', workspacePath),
-    // `cairnly <folder>`, Finder and second-instance opens explicitly choose this folder.
+    // `psh <folder>`, Finder and second-instance opens explicitly choose this folder.
     initializeWorkspace: (workspacePath) => orchestrator.initializeForWorkspace(workspacePath, false, null, { restoreArchived: true }),
     navigateToWorkspace: (workspaceId, source) => {
       openRendererRoute(
@@ -472,7 +472,7 @@ export function setupAppLifecycle(deps: LifecycleDeps): AppLifecycleController {
     session.defaultSession.setPermissionCheckHandler((_wc, perm) => isAllowedPermission(perm));
 
     // Serve workspace file bytes (images/pdf/video/audio) to the renderer.
-    installCairnlyFileProtocol(filesystemService);
+    installPshFileProtocol(filesystemService);
     // Native attachment viewers connect straight to the local/tunneled runtime.
     installRuntimeAttachmentRequests(
       session.defaultSession,

@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import type { WorkspaceFilesChangedPayload } from 'cairnly-runtime-bindings/socket';
+import type { WorkspaceFilesChangedPayload } from 'psh-runtime-bindings/socket';
 import type { WorkspaceFileListResult } from '@/lib/rpc';
 import { workspaceDirectoryExists } from './workspace-directory-listings';
 

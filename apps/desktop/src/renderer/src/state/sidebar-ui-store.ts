@@ -179,7 +179,7 @@ export const useSidebarUiStore = create<SidebarUiState>()(
       setDoneShelfExpanded: (expanded) => set({ doneShelfExpanded: expanded }),
     }),
     {
-      name: 'cairnly:renderer:sidebar-ui:v1',
+      name: 'psh:renderer:sidebar-ui:v1',
       // v2 kept one sort mode per section; v3 has one for the Projects section
       // (the Local section's mode carries over) and adds grouping; v4 moves
       // every list to the inbox once; v5 moves every list back to project

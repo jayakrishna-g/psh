@@ -1,9 +1,9 @@
 import { realpath, stat } from 'node:fs/promises';
 import { isAbsolute, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { workspaceProtocolScheme } from 'cairnly-runtime-bindings/node';
+import { workspaceProtocolScheme } from 'psh-runtime-bindings/node';
 
-export { buildWorkspaceDeepLink } from 'cairnly-runtime-bindings/node';
+export { buildWorkspaceDeepLink } from 'psh-runtime-bindings/node';
 export { workspaceProtocolScheme };
 
 export const OPEN_WORKSPACE_FLAG = '--open-workspace';

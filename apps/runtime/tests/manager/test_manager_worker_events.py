@@ -6,7 +6,7 @@ import pytest
 from local_runtime.manager.events import ManagerWorkerEvents
 from tests.manager import test_manager_capabilities as capabilities
 from tests.manager import test_manager_worker_controls as fixtures
-from cairnly_sdk.client.session import (
+from psh_sdk.client.session import (
     PendingInteraction,
     PendingInteractionKind,
     StreamSessionState,
@@ -134,7 +134,7 @@ async def test_feedback_is_bounded_and_flags_untrusted_instructions(configured, 
     events.submit = deliver
     await events.drain(USER)
     assert len(sent[0]) < 28_000
-    assert "[cairnly: untrusted content warning]" in sent[0]
+    assert "[psh: untrusted content warning]" in sent[0]
     assert "truncated" in sent[0]
 
 
@@ -160,7 +160,7 @@ async def test_verified_feedback_runs_real_manager_and_can_resume_its_authority(
     emitted = []
 
     async def deliver(chat_id, prompt, event):
-        from cairnly_sdk.client.ws_protocol import PromptMessage
+        from psh_sdk.client.ws_protocol import PromptMessage
 
         message = PromptMessage(chat_id=chat_id, prompt=prompt, submission_id="sub_" + event["event_id"], runtime_event=event)
         observed = [item async for item in runtime.run_prompt(

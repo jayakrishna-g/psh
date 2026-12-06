@@ -3,17 +3,17 @@
 ``WorkspaceWatchLoop`` watches one workspace's config surface and triggers
 ``Workspace.refresh()`` once per debounced batch:
 
-  - ``<workspace>/.cairnly/mcp.json``, ``.mcp.json``, and ``mcp.json``
+  - ``<workspace>/.psh/mcp.json``, ``.mcp.json``, and ``mcp.json``
   - An explicitly configured MCP file (including outside the workspace)
-  - ``<workspace>/.cairnly/Agents.md``
+  - ``<workspace>/.psh/Agents.md``
   - ``<workspace>/AGENTS.md``
   - ``<workspace>/CLAUDE.md``
-  - ``<workspace>/.cairnly/agents/*.agent.md``
-  - ``<workspace>/.cairnly/skills/**``
+  - ``<workspace>/.psh/agents/*.agent.md``
+  - ``<workspace>/.psh/skills/**``
   - ``<workspace>/.agents/skills/**``
-  - ``<user_data_dir>/skills/**``       (typically ``~/.cairnly/skills``)
-  - ``<workspace>/.cairnly/permissions.json``
-  - ``<user_data_dir>/permissions.json`` (typically ``~/.cairnly/permissions.json``)
+  - ``<user_data_dir>/skills/**``       (typically ``~/.psh/skills``)
+  - ``<workspace>/.psh/permissions.json``
+  - ``<user_data_dir>/permissions.json`` (typically ``~/.psh/permissions.json``)
   - ``~/.agents/skills/**``
 
 The global ``<user_data_dir>/mcp.json`` is deliberately NOT here: the
@@ -208,7 +208,7 @@ class WorkspaceWatchLoop(_AWatchLoop):
         self.mcp_config_path = (
             (self.workspace_root / mcp_config_path).resolve()
             if mcp_config_path is not None
-            else self.workspace_root / ".cairnly" / "mcp.json"
+            else self.workspace_root / ".psh" / "mcp.json"
         )
         self._on_change = on_change
 
@@ -219,18 +219,18 @@ class WorkspaceWatchLoop(_AWatchLoop):
             )),
             ConfigChangeKind.context: {
                 self.workspace_root / "AGENTS.md",
-                self.workspace_root / ".cairnly" / "Agents.md",
+                self.workspace_root / ".psh" / "Agents.md",
                 # Keep in sync with workspace._CONTEXT_FILE_NAMES for prompt §3.
                 self.workspace_root / "CLAUDE.md",
             },
             ConfigChangeKind.permissions: {
-                self.workspace_root / ".cairnly" / "permissions.json",
+                self.workspace_root / ".psh" / "permissions.json",
                 self.user_data_dir / "permissions.json",
             },
         }
         self._tracked_files: set[Path] = set().union(*self._files_by_kind.values())
         self._tracked_dirs: tuple[Path, ...] = (
-            self.workspace_root / ".cairnly" / "skills",
+            self.workspace_root / ".psh" / "skills",
             self.workspace_root / ".agents" / "skills",
             self.user_data_dir / "skills",
             Path.home() / ".agents" / "skills",
@@ -241,7 +241,7 @@ class WorkspaceWatchLoop(_AWatchLoop):
         entries: list[tuple[str, tuple[int, int, int] | None]] = [
             (str(path), _stat_key(path)) for path in sorted(self._tracked_files)
         ]
-        for root in (*self._tracked_dirs, self.workspace_root / ".cairnly" / "agents"):
+        for root in (*self._tracked_dirs, self.workspace_root / ".psh" / "agents"):
             entries.append((str(root), _stat_key(root)))
             for directory, dirnames, filenames in os.walk(root):
                 dirnames.sort()
@@ -271,7 +271,7 @@ class WorkspaceWatchLoop(_AWatchLoop):
         for kind, files in self._files_by_kind.items():
             if path in files:
                 return kind
-        subagents_dir = self.workspace_root / ".cairnly" / "agents"
+        subagents_dir = self.workspace_root / ".psh" / "agents"
         if path == subagents_dir or path.is_relative_to(subagents_dir):
             return ConfigChangeKind.subagents
         for d in self._tracked_dirs:
@@ -289,7 +289,7 @@ class WorkspaceWatchLoop(_AWatchLoop):
         return {
             "files": [str(path) for path in self._tracked_files],
             "directories": [str(path) for path in (
-                *self._tracked_dirs, self.workspace_root / ".cairnly" / "agents",
+                *self._tracked_dirs, self.workspace_root / ".psh" / "agents",
             )],
         }
 

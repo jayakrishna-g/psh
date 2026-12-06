@@ -83,7 +83,7 @@ def outside_is_not_scratch(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def runtime_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RuntimeSettings:
     """Runtime settings pointing to temporary paths."""
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     return RuntimeSettings(
         dev_mode=True,
         api_gateway_url="http://mock-gateway:8000",

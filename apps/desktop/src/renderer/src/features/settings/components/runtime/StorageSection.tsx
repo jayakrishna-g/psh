@@ -27,7 +27,7 @@ import {
   type StorageRemovalProgress,
   type StorageRemovalResult,
   type StorageUsageReport,
-} from 'cairnly-runtime-bindings/storage';
+} from 'psh-runtime-bindings/storage';
 import { getElectronAPI } from '@/lib/rpc';
 import { useActiveSpace } from '@/providers/space-provider';
 import {
@@ -71,7 +71,7 @@ const CATEGORY_COLOR: Record<StorageCategoryId, string> = {
 };
 
 /**
- * Settings → Storage: what Cairnly keeps on the active Space's computer (chats,
+ * Settings → Storage: what psh keeps on the active Space's computer (chats,
  * worktrees, the runtime) and what of it is still used, with ways to clean it
  * up. The Space's runtime measures and removes, so an SSH host works the same.
  */
@@ -201,7 +201,7 @@ export function StorageSection({ onOpenRecycleBin }: { onOpenRecycleBin?: () => 
     setRescanning(false);
   }, [client, queryClient, reportKey, worktreesKey]);
 
-  // One action removes everything Cairnly no longer uses; the runtime checks each
+  // One action removes everything psh no longer uses; the runtime checks each
   // path again and keeps what a runtime is using or wrote in the last 15 minutes.
   const reclaim = useCallback(async (summaries: UnusedSummary[]) => {
     if (reclaiming || summaries.length === 0 || !client) return;

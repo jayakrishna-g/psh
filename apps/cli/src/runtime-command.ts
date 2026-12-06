@@ -4,7 +4,7 @@ import {
 	serializeRuntimeStatusJson,
 	type RuntimeBootstrapEvent,
 	type RuntimeCliAdapter,
-} from 'cairnly-runtime-bindings/node';
+} from 'psh-runtime-bindings/node';
 
 import type { RuntimeCommandOptions } from './cli-command.js';
 import { createBootProgress, type BootProgressSink } from './boot-progress.js';
@@ -35,7 +35,7 @@ function writeIfPresent(writer: (chunk: string) => void, chunk: string): void {
 /**
  * Run a daemon command that may have to install the runtime first.
  *
- * `start` and `restart` go through the same first-launch setup as `cairnly chat`,
+ * `start` and `restart` go through the same first-launch setup as `psh chat`,
  * so they report the slow phases; without this the command appears to hang for
  * minutes. `status` and `stop` never install anything and stay silent.
  */

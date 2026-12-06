@@ -15,7 +15,7 @@ import sum from 'lodash/sum';
 import { motion } from 'framer-motion';
 import { format } from '@scope/pkg/sub';
 import Local from './local';
-import remote from 'https://esm.sh/cairnly';
+import remote from 'https://esm.sh/psh';
 const lazy = () => import('d3');
 export default function App() { const [n] = useState(sum([1, 2])); return <BarChart>{n}</BarChart>; }
 `;

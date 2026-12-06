@@ -1,4 +1,4 @@
-"""Tests for the .cairnly/permissions.json rule loader + PermissionEvaluator."""
+"""Tests for the .psh/permissions.json rule loader + PermissionEvaluator."""
 
 from __future__ import annotations
 
@@ -152,26 +152,26 @@ def test_read_only_execute_real_profile_allows_inspection_commands(
     [
         "npm install",
         "sed -n '1,5p' README.md",
-        "sed '1w /tmp/cairnly-out' README.md",
-        "ls(){ touch /tmp/cairnly-pwn; }; ls",
-        "function git { touch /tmp/cairnly-pwn; }; git status",
-        'GIT_EXTERNAL_DIFF="sh -c touch /tmp/cairnly-pwn" git diff',
-        'GIT_PAGER="sh -c touch /tmp/cairnly-pwn" git log',
+        "sed '1w /tmp/psh-out' README.md",
+        "ls(){ touch /tmp/psh-pwn; }; ls",
+        "function git { touch /tmp/psh-pwn; }; git status",
+        'GIT_EXTERNAL_DIFF="sh -c touch /tmp/psh-pwn" git diff',
+        'GIT_PAGER="sh -c touch /tmp/psh-pwn" git log',
         "FOO=bar ls",
         "ls $(rm -rf /)",
-        "git status > /tmp/cairnly-out",
+        "git status > /tmp/psh-out",
         "npm audit fix --force",
         "pnpm list --fix-lockfile",
-        "git diff --output=cairnly-diff",
+        "git diff --output=psh-diff",
         "git show --textconv HEAD:file",
         "git log --ext-diff -p",
-        "find . -fprint cairnly-find-out",
-        "sort -o cairnly-sort-out README.md",
-        "uniq README.md cairnly-uniq-out",
+        "find . -fprint psh-find-out",
+        "sort -o psh-sort-out README.md",
+        "uniq README.md psh-uniq-out",
         "yq -i . file.yml",
-        'bat --pager "sh -c touch /tmp/cairnly-pwn" README.md',
-        'ag --pager "sh -c touch /tmp/cairnly-pwn" needle',
-        'ack --pager="sh -c touch /tmp/cairnly-pwn" needle',
+        'bat --pager "sh -c touch /tmp/psh-pwn" README.md',
+        'ag --pager "sh -c touch /tmp/psh-pwn" needle',
+        'ack --pager="sh -c touch /tmp/psh-pwn" needle',
         "gh pr view 1 --web",
     ],
 )
@@ -190,8 +190,8 @@ def test_read_only_execute_real_profile_denies_mutating_constructs(
     "command",
     [
         "sed -n '1,5p' README.md",
-        "ls(){ touch /tmp/cairnly-pwn; }; ls",
-        'GIT_EXTERNAL_DIFF="sh -c touch /tmp/cairnly-pwn" git diff',
+        "ls(){ touch /tmp/psh-pwn; }; ls",
+        'GIT_EXTERNAL_DIFF="sh -c touch /tmp/psh-pwn" git diff',
     ],
 )
 def test_edit_mode_prompts_for_commands_outside_read_only_profile(
@@ -320,8 +320,8 @@ def test_load_permissions_with_no_files_returns_defaults_only(tmp_path: Path) ->
 def test_load_permissions_reads_project_file(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    (project / ".cairnly").mkdir()
-    (project / ".cairnly" / "permissions.json").write_text(
+    (project / ".psh").mkdir()
+    (project / ".psh" / "permissions.json").write_text(
         json.dumps(
             {
                 "rules": [
@@ -340,8 +340,8 @@ def test_load_permissions_reads_project_file(tmp_path: Path) -> None:
 def test_project_rules_win_over_global(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    (project / ".cairnly").mkdir()
-    (project / ".cairnly" / "permissions.json").write_text(
+    (project / ".psh").mkdir()
+    (project / ".psh" / "permissions.json").write_text(
         json.dumps({"rules": [{"tool": "execute", "pattern": "foo", "action": "allow"}]})
     )
     global_file = tmp_path / "global.json"
@@ -356,8 +356,8 @@ def test_project_rules_win_over_global(tmp_path: Path) -> None:
 def test_malformed_rule_entries_are_skipped(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    (project / ".cairnly").mkdir()
-    (project / ".cairnly" / "permissions.json").write_text(
+    (project / ".psh").mkdir()
+    (project / ".psh" / "permissions.json").write_text(
         json.dumps(
             {
                 "rules": [
@@ -381,13 +381,13 @@ def test_append_rule_writes_to_project_file(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
     ev = load_permissions(project, global_file=tmp_path / "nonexistent.json")
-    assert not (project / ".cairnly" / "permissions.json").exists()
+    assert not (project / ".psh" / "permissions.json").exists()
 
     ev.append_rule(
         PermissionRule(tool="execute", pattern="git status", action="allow")
     )
 
-    raw = json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw == {
         "rules": [
             {"tool": "execute", "pattern": "git status", "action": "allow"},
@@ -401,8 +401,8 @@ def test_append_rule_writes_to_project_file(tmp_path: Path) -> None:
 def test_append_rule_preserves_execute_policy_config(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    (project / ".cairnly").mkdir()
-    (project / ".cairnly" / "permissions.json").write_text(
+    (project / ".psh").mkdir()
+    (project / ".psh" / "permissions.json").write_text(
         json.dumps(
             {
                 "execute_policy": {"add_cmds": ["my-tool inspect"]},
@@ -416,7 +416,7 @@ def test_append_rule_preserves_execute_policy_config(tmp_path: Path) -> None:
         PermissionRule(tool="execute", pattern="git status", action="allow")
     )
 
-    raw = json.loads((project / ".cairnly" / "permissions.json").read_text())
+    raw = json.loads((project / ".psh" / "permissions.json").read_text())
     assert raw["execute_policy"] == {"add_cmds": ["my-tool inspect"]}
     assert raw["rules"] == [
         {"tool": "execute", "pattern": "git status", "action": "allow"},
@@ -426,8 +426,8 @@ def test_append_rule_preserves_execute_policy_config(tmp_path: Path) -> None:
 def test_appended_rules_prepend_so_new_rules_win(tmp_path: Path) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    (project / ".cairnly").mkdir()
-    (project / ".cairnly" / "permissions.json").write_text(
+    (project / ".psh").mkdir()
+    (project / ".psh" / "permissions.json").write_text(
         json.dumps(
             {"rules": [{"tool": "execute", "pattern": "ls", "action": "deny"}]}
         )
@@ -522,7 +522,7 @@ def test_strip_leading_cd_handles_chains_and_quotes() -> None:
 def test_suggest_persist_patterns_skips_leading_cd_for_prefix() -> None:
     from local_runtime.harness.permissions import suggest_persist_patterns
 
-    command = "cd /Users/me/dev/cairnly && git rev-parse --show-toplevel"
+    command = "cd /Users/me/dev/psh && git rev-parse --show-toplevel"
     options = suggest_persist_patterns("execute", {"command": command})
 
     assert options[0] == {"label": "Any `git` command", "pattern": "git*"}
@@ -792,16 +792,16 @@ def test_sticky_npm_family_covers_env_prefix_pipes_and_abspath(
 def test_binary_family_allow_dual_writes_global(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Sticky ``npm*`` should also land in ``~/.cairnly`` for new MR worktrees."""
+    """Sticky ``npm*`` should also land in ``~/.psh`` for new MR worktrees."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     ws = tmp_path / "ws"
     ws.mkdir()
-    project_file = ws / ".cairnly" / "permissions.json"
+    project_file = ws / ".psh" / "permissions.json"
     ev = PermissionEvaluator(rules=[], project_file=project_file, workspace_root=ws)
     ev.append_rule(PermissionRule(tool="execute", pattern="npm*", action="allow"))
-    global_file = home / ".cairnly" / "permissions.json"
+    global_file = home / ".psh" / "permissions.json"
     assert project_file.is_file()
     assert global_file.is_file()
     raw = json.loads(global_file.read_text())

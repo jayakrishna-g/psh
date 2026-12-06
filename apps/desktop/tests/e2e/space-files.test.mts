@@ -15,7 +15,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('Files keeps its rendered tree through failed refresh and offers recovery without an empty-state flash', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-files-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-space-files-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({

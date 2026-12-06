@@ -53,7 +53,7 @@ def test_resolve_dest_rejects_paths_outside_skill_root(
     workspace_root = tmp_path / "workspace"
     workspace_root.mkdir()
     data_root = tmp_path / "data"
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(data_root))
+    monkeypatch.setenv("PSH_DATA_DIR", str(data_root))
 
     with pytest.raises(HTTPException) as exc:
         _resolve_dest(target, str(workspace_root), "../escape")
@@ -67,7 +67,7 @@ def test_resolve_dest_keeps_valid_workspace_skill_under_skill_root(tmp_path: Pat
 
     dest = _resolve_dest("workspace", str(workspace_root), "skill-name")
 
-    assert dest == (workspace_root / ".cairnly" / "skills" / "skill-name").resolve()
+    assert dest == (workspace_root / ".psh" / "skills" / "skill-name").resolve()
 
 
 def test_resolve_dest_keeps_valid_global_skill_under_data_dir(
@@ -75,7 +75,7 @@ def test_resolve_dest_keeps_valid_global_skill_under_data_dir(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     data_root = tmp_path / "data"
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(data_root))
+    monkeypatch.setenv("PSH_DATA_DIR", str(data_root))
 
     dest = _resolve_dest("global", None, "skill-name")
 

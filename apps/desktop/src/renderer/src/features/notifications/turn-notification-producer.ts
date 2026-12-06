@@ -1,7 +1,7 @@
 import type {
   ChatStreamState,
   PendingInteraction,
-} from 'cairnly-runtime-bindings/stream-manager';
+} from 'psh-runtime-bindings/stream-manager';
 
 import { isManagerChat } from '@shared/chat-route';
 import { useUnreadChatsStore } from '@/state/unread-chats-store';

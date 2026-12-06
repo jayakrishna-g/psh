@@ -18,7 +18,7 @@ from pydantic_ai.messages import ModelRequest, UserPromptPart
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.tools import RunContext
 from pydantic_ai.usage import RunUsage
-from cairnly_sdk.mcp.elicitation import (
+from psh_sdk.mcp.elicitation import (
     _GLOBAL_HANDLERS,
     reset_current_elicitation_emitter,
     set_current_elicitation_emitter,
@@ -48,8 +48,8 @@ async def build(tmp_path, model, *, mode="edit", rules=(), auto=True):
     # not about the in-workspace default. Running a script in the project is
     # trusted now, which would skip the model entirely and leave nothing here
     # to assert, so the project asks for the stricter behaviour explicitly.
-    (tmp_path / ".cairnly").mkdir(exist_ok=True)
-    (tmp_path / ".cairnly" / "auto-review.json").write_text(
+    (tmp_path / ".psh").mkdir(exist_ok=True)
+    (tmp_path / ".psh" / "auto-review.json").write_text(
         '{"trust_workspace_commands": false}'
     )
     command = f"{shlex.quote(sys.executable)} runner.py"

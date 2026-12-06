@@ -22,14 +22,14 @@ const SUPABASE_USER = {
 
 export function isolatedSmokeEnvironment(environment, root, upstream) {
   const env = Object.fromEntries(Object.entries(environment).filter(([key]) =>
-    !/^(CAIRNLY_|RUNTIME_|PYAPP_)/.test(key)
+    !/^(PSH_|RUNTIME_|PYAPP_)/.test(key)
     && !['DB_PATH', 'AUTH_PATH', 'LOCK_PATH', 'OSS_BUCKET'].includes(key)));
   Object.assign(env, {
     LOAD_INFRA_ENV: '0', DEV_MODE: 'false', ENVIRONMENT: 'production',
-    CAIRNLY_DATA_DIR: join(root, 'data'), CAIRNLY_RUNTIME_HOME: join(root, 'runtime'),
-    CAIRNLY_LOG_DIR: join(root, 'logs'), CAIRNLY_MESH_SECRET: 'isolated-smoke-mesh',
-    CAIRNLY_RUNTIME_CLIENT_ID: 'desktop', CAIRNLY_RUNTIME_CLIENT_UID: 'artifact-smoke',
-    'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME': join(root, 'pyapp'),
+    PSH_DATA_DIR: join(root, 'data'), PSH_RUNTIME_HOME: join(root, 'runtime'),
+    PSH_LOG_DIR: join(root, 'logs'), PSH_MESH_SECRET: 'isolated-smoke-mesh',
+    PSH_RUNTIME_CLIENT_ID: 'desktop', PSH_RUNTIME_CLIENT_UID: 'artifact-smoke',
+    'PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME': join(root, 'pyapp'),
     SUPABASE_ANON_KEY: ANON_KEY, RUNTIME_SUPABASE_ANON_KEY: ANON_KEY,
   });
   for (const name of ['API_GATEWAY_URL', 'REGISTRY_URL', 'SUPABASE_URL',
@@ -111,7 +111,7 @@ async function fixtureServer() {
           response.writeHead(204);
           return response.end();
         default:
-          // A feature may reject a request independently of the Cairnly session.
+          // A feature may reject a request independently of the psh session.
           return send(401, { detail: 'Feature credential unavailable' });
       }
     } catch {
@@ -130,7 +130,7 @@ async function fixtureServer() {
 }
 
 export async function runRuntimeSmoke({ command, args = [], env = process.env, timeoutMs = 240_000, verifyClient }) {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-artifact-smoke-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-artifact-smoke-'));
   const fixture = await fixtureServer().catch(async error => {
     await rm(root, { recursive: true, force: true });
     throw error;
@@ -193,7 +193,7 @@ export async function runRuntimeSmoke({ command, args = [], env = process.env, t
     assert.equal((await request('/api/workspaces', {}, false)).status, 401);
     assert.equal((await request('/api/store/mcp-servers')).status, 401);
     assert.equal((await json('/api/auth/whoami?force=true')).id, SUPABASE_USER.id,
-      'a feature 401 must preserve a valid Cairnly session');
+      'a feature 401 must preserve a valid psh session');
 
     const workspaceRoot = join(root, 'project');
     await mkdir(workspaceRoot);

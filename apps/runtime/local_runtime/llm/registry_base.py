@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 import httpx2
-from cairnly_sdk.marketplace import Marketplacer
+from psh_sdk.marketplace import Marketplacer
 
 from local_runtime.auth.facade import AuthFacade
 from local_runtime.gateway.proxy import GatewayProxy
@@ -19,7 +19,7 @@ from local_runtime.gateway.settings import GatewaySettings, GatewaySettingsStore
 from local_runtime.network import http as network_http
 from local_runtime.settings import RuntimeSettings
 
-from .clients import CairnlyGatewayLlmClient
+from .clients import PshGatewayLlmClient
 from .presets import provider_preset_catalog_json
 from .pricing import ModelMetadataMap
 from .schemas import (
@@ -37,8 +37,8 @@ if TYPE_CHECKING:
     from local_runtime.llm.clients import LlmProviderClient
     from local_runtime.llm.schemas import ProviderKind
 
-CAIRNLY_GATEWAY_PROVIDER_ID = "cairnly_gateway"
-SYSTEM_PROVIDER_IDS = {CAIRNLY_GATEWAY_PROVIDER_ID}
+PSH_GATEWAY_PROVIDER_ID = "psh_gateway"
+SYSTEM_PROVIDER_IDS = {PSH_GATEWAY_PROVIDER_ID}
 DEFAULT_CONTEXT_WINDOW = 32_000
 
 # Portable reasoning-effort vocabulary: pydantic-ai's unified ``Thinking`` with
@@ -101,7 +101,7 @@ class LlmRegistryBase:
         # edit, delete). A model built earlier still holds the closed client,
         # whatever the provider's config says now; see build_fingerprint.
         self._provider_client_epochs: dict[str, int] = {}
-        self._cairnly_gateway_client: CairnlyGatewayLlmClient | None = None
+        self._psh_gateway_client: PshGatewayLlmClient | None = None
         self._gateway_model_payload_cache: dict[str, Any] | None = None
         self._gateway_model_cache_expires_at = 0.0
         self._gateway_model_retry_at = 0.0
@@ -141,9 +141,9 @@ class LlmRegistryBase:
         for client in self._http_clients.values():
             await client.aclose()
         self._http_clients.clear()
-        if self._cairnly_gateway_client is not None:
-            await self._cairnly_gateway_client.aclose()
-            self._cairnly_gateway_client = None
+        if self._psh_gateway_client is not None:
+            await self._psh_gateway_client.aclose()
+            self._psh_gateway_client = None
         if self._marketplace is not None:
             await self._marketplace.close()
             self._marketplace = None

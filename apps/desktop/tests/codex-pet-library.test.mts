@@ -42,10 +42,10 @@ test('Codex manifests accept v1 and v2 package conventions but reject unsafe pat
 });
 
 test('installed Codex pets are discovered from packages and invalid ones are skipped', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
   const installed = join(root, 'codex', 'pets');
-  const imported = join(root, 'cairnly', 'pets');
+  const imported = join(root, 'psh', 'pets');
   await mkdir(join(installed, 'blue'), { recursive: true });
   await writeFile(join(installed, 'blue', 'pet.json'), JSON.stringify({ id: 'blue', displayName: 'Blue', spriteVersionNumber: 2 }));
   await writeFile(join(installed, 'blue', 'spritesheet.webp'), atlas(2));
@@ -61,10 +61,10 @@ test('installed Codex pets are discovered from packages and invalid ones are ski
 });
 
 test('legacy Codex avatar packages are discovered without copying their files', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
   const paths = { installed: join(root, 'codex', 'pets'), legacy: join(root, 'codex', 'avatars'),
-    imported: join(root, 'cairnly', 'pets') };
+    imported: join(root, 'psh', 'pets') };
   const folder = join(paths.legacy, 'classic');
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, 'avatar.json'), JSON.stringify({ displayName: 'Classic' }));
@@ -74,9 +74,9 @@ test('legacy Codex avatar packages are discovered without copying their files', 
 });
 
 test('installed package names are not limited to ASCII gallery slugs', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
-  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'cairnly', 'pets') };
+  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'psh', 'pets') };
   const folder = join(paths.installed, 'かわいい pet');
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, 'pet.json'), JSON.stringify({ id: 'かわいい', displayName: 'かわいい' }));
@@ -87,9 +87,9 @@ test('installed package names are not limited to ASCII gallery slugs', async (t)
 });
 
 test('custom Codex frame grid and animation indices travel with the loaded asset', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
-  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'cairnly', 'pets') };
+  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'psh', 'pets') };
   const folder = join(paths.installed, 'custom');
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, 'pet.json'), JSON.stringify({ displayName: 'Custom',
@@ -104,9 +104,9 @@ test('custom Codex frame grid and animation indices travel with the loaded asset
 });
 
 test('ZIP import accepts a gallery package without trusting archive paths or extra files', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
-  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'cairnly', 'pets') };
+  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'psh', 'pets') };
   const zip = new JSZip();
   zip.file('some-gallery/preview.webp', 'ignored');
   zip.file('some-gallery/pet.json', JSON.stringify({ id: 'blue', displayName: 'Blue', spriteVersionNumber: 2 }));
@@ -122,10 +122,10 @@ test('ZIP import accepts a gallery package without trusting archive paths or ext
 });
 
 test('extracted package import is independent of the gallery origin', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
   const folder = join(root, 'any-gallery-pet');
-  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'cairnly', 'pets') };
+  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'psh', 'pets') };
   await mkdir(join(folder, 'assets'), { recursive: true });
   await writeFile(join(folder, 'pet.json'), JSON.stringify({ id: 'blue', displayName: 'Blue', spriteVersionNumber: 2,
     spritesheetPath: 'assets/atlas.webp' }));
@@ -137,9 +137,9 @@ test('extracted package import is independent of the gallery origin', async (t) 
 });
 
 test('ZIP import refuses path traversal and does not write outside the pet library', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-codex-pets-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-codex-pets-'));
   t.after(async () => { const { rm } = await import('node:fs/promises'); await rm(root, { recursive: true, force: true }); });
-  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'cairnly', 'pets') };
+  const paths = { installed: join(root, 'codex', 'pets'), imported: join(root, 'psh', 'pets') };
   const zip = new JSZip();
   zip.file('pet.json', JSON.stringify({ id: 'blue', displayName: 'Blue' }));
   zip.file('spritesheet.webp', atlas(1));

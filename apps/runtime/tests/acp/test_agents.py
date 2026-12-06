@@ -239,7 +239,7 @@ async def test_agent_ids_follow_the_composers_rules(registry: HarnessRegistry):
     from fastapi import HTTPException
 
     manager = SimpleNamespace(harnesses=registry)
-    for bad in ("cairnly", "Bad", "1st"):
+    for bad in ("psh", "Bad", "1st"):
         with pytest.raises(HTTPException):
             await put_agent(bad, AgentInput(source="local", command="x"), manager)
     with pytest.raises(HTTPException):

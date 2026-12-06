@@ -427,7 +427,7 @@ export function parseTodosArg(args: string | undefined): TodoItemView[] | null {
 
 export type WebResultView = { title: string; url: string; snippet?: string };
 
-const PROBE_WARNING_KEYS = ['_cairnly_untrusted_content_warning', '_cairnly_content_scan_warning'];
+const PROBE_WARNING_KEYS = ['_psh_untrusted_content_warning', '_psh_content_scan_warning'];
 
 /**
  * A tool's own value when the Runtime's injection probe has wrapped it as

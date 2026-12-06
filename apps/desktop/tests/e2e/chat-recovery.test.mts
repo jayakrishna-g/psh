@@ -16,7 +16,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('chat recovery retries only the affected chat without reloading retained Spaces', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-chat-recovery-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-chat-recovery-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -61,7 +61,7 @@ test('chat recovery retries only the affected chat without reloading retained Sp
       await wait('document.body.textContent.includes("Loaded remote-chat")');
       await read('window.chatRecovery.desktop({ gatewayReachable: false })');
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-      assert.equal(await read('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("Cairnly services are not responding"))'), false, 'A remote composer must not inherit local gateway health');
+      assert.equal(await read('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("psh services are not responding"))'), false, 'A remote composer must not inherit local gateway health');
       await read('window.chatRecovery.desktop({ gatewayReachable: true })');
       await read('window.chatRecovery.localStatus("error")');
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -72,11 +72,11 @@ test('chat recovery retries only the affected chat without reloading retained Sp
       await read('window.chatRecovery.fail(true, "cold-chat"); window.chatRecovery.replaceEndpoint("http://remote-new.test"); window.chatRecovery.showChat("cold-chat")');
       await wait('window.chatRecovery.hydration("cold-chat")?.state === "error"');
       await wait('document.body.textContent.includes("Build")');
-      if (process.env.CAIRNLY_CHAT_RECOVERY_SCREENSHOT) {
+      if (process.env.PSH_CHAT_RECOVERY_SCREENSHOT) {
         win.setContentSize(440, 650);
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
         assert.equal(await read('document.documentElement.scrollWidth <= innerWidth'), true, 'Cold recovery fits a narrow window');
-        await require('node:fs/promises').writeFile(process.env.CAIRNLY_CHAT_RECOVERY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await require('node:fs/promises').writeFile(process.env.PSH_CHAT_RECOVERY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         win.setContentSize(1000, 700);
       }
       await read('window.chatRecovery.disconnect()');
@@ -135,10 +135,10 @@ test('chat recovery retries only the affected chat without reloading retained Sp
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       assert.equal(await read('window.chatRecovery.loaded("session-chat", "local-project")'), 'Loaded session-chat', 'A new login must never join an earlier session read, even for the same account and URL');
       await read('window.chatRecovery.selectSpace("space_remote"); window.chatRecovery.desktop({ gatewayReachable: false })');
-      await wait('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("Cairnly services are not responding"))');
+      await wait('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("psh services are not responding"))');
       await read('window.chatRecovery.localStatus("starting")');
       await wait('!!document.querySelector("[data-space-connection=connecting]")');
-      assert.equal(await read('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("Cairnly services are not responding"))'), false, 'Local startup uses the machine notice, not a stale gateway warning');
+      assert.equal(await read('Array.from(document.querySelectorAll("[role=img][aria-label]")).some(e => e.getAttribute("aria-label").includes("psh services are not responding"))'), false, 'Local startup uses the machine notice, not a stale gateway warning');
       // Logout clears the real transport registry. Reconnect the remote machine
       // explicitly before testing a new chat in the replacement login session.
       await read('window.chatRecovery.localStatus("ready"); window.chatRecovery.replaceEndpoint("http://background.test"); window.chatRecovery.showChat("background-chat")');

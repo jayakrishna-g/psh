@@ -121,7 +121,7 @@ function assertRuntimeVendorsSdk(pyproject) {
   const buildHook = readFileSync(join(root, 'apps', 'runtime', 'hatch_build.py'), 'utf8');
   assert.match(
     buildHook,
-    /force_include\[str\(sdk_root\)\]\s*=\s*"cairnly_sdk"/,
+    /force_include\[str\(sdk_root\)\]\s*=\s*"psh_sdk"/,
     'runtime wheel build hook must vendor the SDK package',
   );
 }
@@ -172,13 +172,13 @@ function validReleaseEnv(overrides = {}) {
     WEB_CLIENT_BFF_URL: 'https://bff.example.test',
     PYPI_INDEX_URL: 'https://pypi-primary.example.test/simple/',
     ARTIFACT_BASE_URL: 'https://artifacts.example.test/ai_tools',
-    CAIRNLY_UPDATE_GITHUB_OWNER: 'example-org',
+    PSH_UPDATE_GITHUB_OWNER: 'example-org',
     ...overrides,
   };
 }
 
 function withTempReleaseDir(files, fn) {
-  const releaseDir = mkdtempSync(join(tmpdir(), 'cairnly-release-files-'));
+  const releaseDir = mkdtempSync(join(tmpdir(), 'psh-release-files-'));
   try {
     for (const file of files) {
       writeFileSync(join(releaseDir, file), '');
@@ -190,7 +190,7 @@ function withTempReleaseDir(files, fn) {
 }
 
 function withTempArtifactsDir(files, fn) {
-  const artifactsDir = mkdtempSync(join(tmpdir(), 'cairnly-artifacts-'));
+  const artifactsDir = mkdtempSync(join(tmpdir(), 'psh-artifacts-'));
   try {
     for (const file of files) {
       writeFileSync(join(artifactsDir, file), '');
@@ -279,7 +279,7 @@ test('release script exposes the expected graph-aware build tasks', () => {
 // has. These tests are about the manifests, so a stand-in records the call on
 // any host (CI runs them on Linux).
 function fakeCodesign() {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-fake-codesign-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-fake-codesign-'));
   const log = join(dir, 'calls.txt');
   writeFileSync(join(dir, 'codesign'), `#!/bin/sh\necho "$@" >> "${log}"\n`, { mode: 0o755 });
   return { dir, log, path: `${dir}${delimiter}${process.env.PATH}` };
@@ -287,23 +287,23 @@ function fakeCodesign() {
 
 test('runtime PyApp staging writes package manifests for the active platform', async () => {
   const codesign = fakeCodesign();
-  const binarySourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-binary-source-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-binary-package-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-binary-output-'));
+  const binarySourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-binary-source-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-binary-package-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-binary-output-'));
   try {
-    const inputBinary = join(binarySourceDir, 'cairnly-local-runtime');
+    const inputBinary = join(binarySourceDir, 'psh-local-runtime');
     const variantPath = join(packageRoot, 'variant.json');
     writeFileSync(inputBinary, 'fake-runtime-binary');
     writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'pkg', version: '1.2.3-beta.4' }));
-    writeFileSync(variantPath, JSON.stringify({ runtimeCommand: 'cairnly-local-runtime-beta' }));
+    writeFileSync(variantPath, JSON.stringify({ runtimeCommand: 'psh-local-runtime-beta' }));
     mkdirSync(join(packageRoot, 'runtime-bin', 'linux-x64'), { recursive: true });
     writeFileSync(join(packageRoot, 'runtime-bin', 'README.md'), 'keep me\n');
-    writeFileSync(join(packageRoot, 'runtime-bin', 'linux-x64', 'cairnly-local-runtime'), 'stale');
+    writeFileSync(join(packageRoot, 'runtime-bin', 'linux-x64', 'psh-local-runtime'), 'stale');
     writeFileSync(join(packageRoot, 'runtime-bin', 'manifest.json'), JSON.stringify({
       schemaVersion: 1,
       platforms: {
         'linux-x64': {
-          path: 'linux-x64/cairnly-local-runtime',
+          path: 'linux-x64/psh-local-runtime',
           sha256: 'stale',
           size: 5,
         },
@@ -326,15 +326,15 @@ test('runtime PyApp staging writes package manifests for the active platform', a
       uvSource: 'https://artifacts.example.test/binaries/uv/0.11.11/darwin-arm64.tar.gz',
       env: {
         VERSION: '1.2.3-beta.4',
-        CAIRNLY_VARIANT_FILE: variantPath,
+        PSH_VARIANT_FILE: variantPath,
         PATH: codesign.path,
       },
     });
 
-    const stagedBinary = join(packageRoot, 'runtime-bin', 'darwin-arm64', 'cairnly-local-runtime-beta');
-    assert.match(readFileSync(codesign.log, 'utf8'), /--force --sign - .*cairnly-local-runtime-beta/, 'a macOS launcher is ad-hoc signed');
+    const stagedBinary = join(packageRoot, 'runtime-bin', 'darwin-arm64', 'psh-local-runtime-beta');
+    assert.match(readFileSync(codesign.log, 'utf8'), /--force --sign - .*psh-local-runtime-beta/, 'a macOS launcher is ad-hoc signed');
     const manifest = readJson(join(packageRoot, 'runtime-bin', 'manifest.json'));
-    assert.equal(result.executableName, 'cairnly-local-runtime-beta');
+    assert.equal(result.executableName, 'psh-local-runtime-beta');
     assert.equal(existsSync(stagedBinary), true);
     assert.equal(existsSync(join(packageRoot, 'runtime-bin', 'README.md')), true);
     assert.equal(existsSync(join(packageRoot, 'runtime-bin', 'linux-x64')), false);
@@ -345,7 +345,7 @@ test('runtime PyApp staging writes package manifests for the active platform', a
     assert.equal(manifest.installModel.indexUrl, 'https://pypi.example.test/simple');
     assert.equal(manifest.installModel.extraIndexUrl, null);
     assert.equal(manifest.platforms['linux-x64'], undefined);
-    assert.equal(manifest.platforms['darwin-arm64'].path, 'darwin-arm64/cairnly-local-runtime-beta');
+    assert.equal(manifest.platforms['darwin-arm64'].path, 'darwin-arm64/psh-local-runtime-beta');
     assert.equal(manifest.platforms['darwin-arm64'].size, 'fake-runtime-binary'.length);
     assert.match(manifest.platforms['darwin-arm64'].sha256, /^[a-f0-9]{64}$/);
     assert.equal(
@@ -375,12 +375,12 @@ test('runtime PyApp staging writes package manifests for the active platform', a
 
 test('runtime PyApp package manifest keeps per-platform embedded project entries', async () => {
   const codesign = fakeCodesign();
-  const binarySourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-platform-links-source-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-platform-links-package-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-platform-links-output-'));
+  const binarySourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-platform-links-source-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-platform-links-package-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-platform-links-output-'));
   try {
-    const inputBinary = join(binarySourceDir, 'cairnly-local-runtime');
-    const projectPath = join(binarySourceDir, 'cairnly_local_runtime-1.2.3b4-py3-none-any.whl');
+    const inputBinary = join(binarySourceDir, 'psh-local-runtime');
+    const projectPath = join(binarySourceDir, 'psh_local_runtime-1.2.3b4-py3-none-any.whl');
     writeFileSync(inputBinary, 'fake-runtime-binary');
     writeFileSync(projectPath, 'fake-runtime-wheel');
     writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'pkg', version: '1.2.3-beta.4' }));
@@ -446,12 +446,12 @@ test('runtime PyApp package manifest keeps per-platform embedded project entries
 });
 
 test('runtime PyApp package manifest can opt out of embedded remote Python', async () => {
-  const binarySourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-remote-python-source-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-remote-python-package-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-remote-python-output-'));
+  const binarySourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-remote-python-source-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-remote-python-package-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-remote-python-output-'));
   try {
-    const inputBinary = join(binarySourceDir, 'cairnly-local-runtime');
-    const projectPath = join(binarySourceDir, 'cairnly_local_runtime-1.2.3b4-py3-none-any.whl');
+    const inputBinary = join(binarySourceDir, 'psh-local-runtime');
+    const projectPath = join(binarySourceDir, 'psh_local_runtime-1.2.3b4-py3-none-any.whl');
     writeFileSync(inputBinary, 'fake-runtime-binary');
     writeFileSync(projectPath, 'fake-runtime-wheel');
     writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'pkg', version: '1.2.3-beta.4' }));
@@ -490,12 +490,12 @@ test('runtime PyApp package manifest can opt out of embedded remote Python', asy
 });
 
 test('runtime PyApp managed defaults use inventory uv URL with upstream artifact name', async () => {
-  const binarySourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-managed-source-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-managed-package-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-managed-output-'));
+  const binarySourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-managed-source-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-managed-package-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-managed-output-'));
   try {
-    const inputBinary = join(binarySourceDir, 'cairnly-local-runtime');
-    const projectPath = join(binarySourceDir, 'cairnly_local_runtime-1.2.3b4-py3-none-any.whl');
+    const inputBinary = join(binarySourceDir, 'psh-local-runtime');
+    const projectPath = join(binarySourceDir, 'psh_local_runtime-1.2.3b4-py3-none-any.whl');
     writeFileSync(inputBinary, 'fake-runtime-binary');
     writeFileSync(projectPath, 'fake-runtime-wheel');
     writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'pkg', version: '1.2.3-beta.4' }));
@@ -542,8 +542,8 @@ test('runtime PyApp managed defaults use inventory uv URL with upstream artifact
 });
 
 test('runtime PyApp source builds keep upstream-named uv handling while preserving dependency pins', async () => {
-  const sourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-source-nopatch-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-source-nopatch-output-'));
+  const sourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-source-nopatch-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-source-nopatch-output-'));
   const uvBuildRs = [
     'fn set_uv_source() {',
     '    let source = String::from("https://artifacts.example.test/ai-tools/binaries/uv/0.11.11/uv-aarch64-unknown-linux-gnu.tar.gz");',
@@ -581,10 +581,10 @@ test('runtime PyApp source builds keep upstream-named uv handling while preservi
     const buildRs = readFileSync(join(sourceDir, 'build.rs'), 'utf8');
     // The embedded-wheel install path is patched, but uv source handling stays
     // on PyApp's stock build.rs path.
-    assert.match(buildRs, /CAIRNLY_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
+    assert.match(buildRs, /PSH_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
     assert.match(buildRs, /set_runtime_variable\("PYAPP__UV_ARTIFACT_NAME", filename_from_url\(&source\)\);/);
     assert.doesNotMatch(buildRs, /env::var\("PYAPP__UV_ARTIFACT_NAME"\)/);
-    assert.match(readFileSync(join(sourceDir, 'src', 'distribution.rs'), 'utf8'), /CAIRNLY_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
+    assert.match(readFileSync(join(sourceDir, 'src', 'distribution.rs'), 'utf8'), /PSH_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
   } finally {
     rmSync(sourceDir, { recursive: true, force: true });
     rmSync(outputRoot, { recursive: true, force: true });
@@ -592,7 +592,7 @@ test('runtime PyApp source builds keep upstream-named uv handling while preservi
 });
 
 test('runtime PyApp rejects a uv source whose filename is not the upstream archive name', async () => {
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-uv-mismatch-output-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-uv-mismatch-output-'));
   try {
     await assert.rejects(
       stageRuntimePyapp({
@@ -619,14 +619,14 @@ test('runtime PyApp rejects a uv source whose filename is not the upstream archi
   }
 });
 
-test('runtime PyApp build env embeds runtime wheel without cairnly-sdk refresh', () => {
+test('runtime PyApp build env embeds runtime wheel without psh-sdk refresh', () => {
   const env = buildPyAppEnv(
     {
       env: {},
       runtimeVersion: '1.2.3b4',
       indexUrl: 'https://pypi.example.test/simple',
       extraIndexUrl: 'null',
-      projectPath: '/tmp/cairnly_local_runtime-1.2.3b4-py3-none-any.whl',
+      projectPath: '/tmp/psh_local_runtime-1.2.3b4-py3-none-any.whl',
       pythonVersion: '3.12',
       uvEnabled: true,
     },
@@ -637,11 +637,11 @@ test('runtime PyApp build env embeds runtime wheel without cairnly-sdk refresh',
     env.PYAPP_PIP_EXTRA_ARGS,
     '--only-binary :all: --index-url https://pypi.example.test/simple',
   );
-  assert.equal(env.PYAPP_PROJECT_PATH, '/tmp/cairnly_local_runtime-1.2.3b4-py3-none-any.whl');
+  assert.equal(env.PYAPP_PROJECT_PATH, '/tmp/psh_local_runtime-1.2.3b4-py3-none-any.whl');
   assert.equal(env.PYAPP_EXPOSE_PIP, 'true');
-  assert.doesNotMatch(env.PYAPP_PIP_EXTRA_ARGS, /cairnly-sdk/);
+  assert.doesNotMatch(env.PYAPP_PIP_EXTRA_ARGS, /psh-sdk/);
   assert.doesNotMatch(env.PYAPP_PIP_EXTRA_ARGS, /--refresh-package/);
-  assert.doesNotMatch(env.PYAPP_PIP_EXTRA_ARGS, /cairnly-local-runtime/);
+  assert.doesNotMatch(env.PYAPP_PIP_EXTRA_ARGS, /psh-local-runtime/);
 });
 
 test('runtime PyApp offline build env skips every first-run installer and index', () => {
@@ -651,7 +651,7 @@ test('runtime PyApp offline build env skips every first-run installer and index'
       runtimeVersion: '1.2.3b4',
       indexUrl: 'https://pypi.example.test/simple',
       extraIndexUrl: 'https://pypi-internal.example.test/simple',
-      projectPath: '/tmp/cairnly_local_runtime-1.2.3b4-py3-none-any.whl',
+      projectPath: '/tmp/psh_local_runtime-1.2.3b4-py3-none-any.whl',
       pyappDistributionPath: '/tmp/offline-runtime-image-darwin-arm64.tar.gz',
       distributionPathPrefix: 'python',
       distributionPythonPath: 'bin/python3',
@@ -717,7 +717,7 @@ test('runtime PyApp offline install ignores the repo pyproject uv config', () =>
 });
 
 test('runtime PyApp offline image uses target-native package and script paths', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-target-layout-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-target-layout-'));
   try {
     const windows = offlineRuntimeImagePaths({
       platform: 'win32',
@@ -760,7 +760,7 @@ function hostPython() {
 
 test('runtime PyApp offline image ships unchecked-hash stdlib bytecode and checked-hash package bytecode, not tests', { skip: !hostPython() && 'needs python3' }, async () => {
   const python = hostPython();
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-bytecode-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-bytecode-'));
   try {
     const paths = offlineRuntimeImagePaths({ platform: 'linux', pythonVersion: python.version }, root);
     const lib = dirname(paths.sitePackagesPath);
@@ -829,7 +829,7 @@ test('runtime PyApp keeps on disk every package the runtime locates by file path
 
 test('runtime PyApp archive self-check fails the build when an archived package cannot be imported from the archive', { skip: !hostPython() && 'needs python3' }, async () => {
   const python = hostPython();
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-selfcheck-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-selfcheck-'));
   try {
     const paths = offlineRuntimeImagePaths({ platform: 'win32', pythonVersion: python.version }, root);
     const sp = paths.sitePackagesPath;
@@ -870,8 +870,8 @@ const SELF_CHECK_FAILURES = {
     'pkg/__init__.py': '',
     'pkg/once.py': [
       'import builtins, pathlib',
-      'seen = hasattr(builtins, "_cairnly_seen")',
-      'builtins._cairnly_seen = True',
+      'seen = hasattr(builtins, "_psh_seen")',
+      'builtins._psh_seen = True',
       'if not seen:',
       '    list(pathlib.Path(__spec__.origin).parent.iterdir())',
       '',
@@ -881,11 +881,11 @@ const SELF_CHECK_FAILURES = {
   // importing the failed module again afterwards would succeed.
   'a module that fails while another module imports it first': {
     'pkg/__init__.py': '',
-    'pkg/a.py': 'import pkg.b\nimport cairnly_missing_optional_dependency\n',
+    'pkg/a.py': 'import pkg.b\nimport psh_missing_optional_dependency\n',
     'pkg/b.py': [
       'import builtins, pathlib',
-      'seen = hasattr(builtins, "_cairnly_seen_b")',
-      'builtins._cairnly_seen_b = True',
+      'seen = hasattr(builtins, "_psh_seen_b")',
+      'builtins._psh_seen_b = True',
       'if not seen:',
       '    list(pathlib.Path(__spec__.origin).parent.iterdir())',
       '',
@@ -900,7 +900,7 @@ const SELF_CHECK_FAILURES = {
 for (const [label, files] of Object.entries(SELF_CHECK_FAILURES)) {
   test(`runtime PyApp archive self-check fails the build for ${label}`, { skip: !hostPython() && 'needs python3' }, async () => {
     const python = hostPython();
-    const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-selfcheck-case-'));
+    const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-selfcheck-case-'));
     try {
       const paths = offlineRuntimeImagePaths({ platform: 'win32', pythonVersion: python.version }, root);
       const sp = paths.sitePackagesPath;
@@ -923,7 +923,7 @@ for (const [label, files] of Object.entries(SELF_CHECK_FAILURES)) {
 
 test('runtime PyApp archive self-check restores the tree and removes the archive when it fails', { skip: !hostPython() && 'needs python3' }, async () => {
   const python = hostPython();
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-selfcheck-restore-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-selfcheck-restore-'));
   try {
     const paths = offlineRuntimeImagePaths({ platform: 'win32', pythonVersion: python.version }, root);
     const sp = paths.sitePackagesPath;
@@ -943,8 +943,8 @@ test('runtime PyApp archive self-check restores the tree and removes the archive
     assert.equal(existsSync(join(sp, 'pkg', '__init__.py')), true);
     assert.equal(existsSync(join(sp, 'okmod.py')), true);
     assert.equal(existsSync(join(sp, '.archived-packages')), false);
-    assert.equal(existsSync(join(sp, 'cairnly-packages.zip')), false);
-    assert.equal(existsSync(join(sp, 'cairnly-packages.pth')), false);
+    assert.equal(existsSync(join(sp, 'psh-packages.zip')), false);
+    assert.equal(existsSync(join(sp, 'psh-packages.pth')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -952,7 +952,7 @@ test('runtime PyApp archive self-check restores the tree and removes the archive
 
 test('runtime PyApp archive self-check judges packages that import native Windows extension modules on a non-Windows host', { skip: (process.platform === 'win32' || !hostPython()) && 'needs a non-Windows host with python3' }, async () => {
   const python = hostPython();
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-selfcheck-native-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-selfcheck-native-'));
   try {
     const paths = offlineRuntimeImagePaths({ platform: 'win32', pythonVersion: python.version }, root);
     const sp = paths.sitePackagesPath;
@@ -1030,7 +1030,7 @@ test('runtime PyApp image metadata records bytecode everywhere and the package a
     assert.equal(shouldArchiveOfflineRuntimePackages(options), archived, platformKey);
     const metadata = offlineRuntimeImageMetadata(options, paths, { ...facts, packageArchive: shouldArchiveOfflineRuntimePackages(options) });
     assert.equal(metadata.bytecode, 'stdlib-unchecked-hash+site-packages-checked-hash', `${platformKey} still ships bytecode`);
-    assert.equal(metadata.packageArchive, archived ? 'cairnly-packages.zip' : null, platformKey);
+    assert.equal(metadata.packageArchive, archived ? 'psh-packages.zip' : null, platformKey);
     assert.equal(metadata.pythonVersion, '3.12');
     assert.equal(metadata.platformKey, platformKey);
   }
@@ -1041,7 +1041,7 @@ test('runtime PyApp compiles bytecode for the image\'s pinned Python, not the bu
   await compileOfflineRuntimeBytecode(
     '/host/python3.9',
     { sitePackagesPath: '/image/Lib/site-packages', pythonVersion: '3.12' },
-    { workDir: mkdtempSync(join(tmpdir(), 'cairnly-bytecode-pinned-')), env: {} },
+    { workDir: mkdtempSync(join(tmpdir(), 'psh-bytecode-pinned-')), env: {} },
     { runCommand: async (command, args) => { calls.push([command, ...args]); } },
   );
   assert.equal(calls.length, 1);
@@ -1053,7 +1053,7 @@ test('runtime PyApp compiles bytecode for the image\'s pinned Python, not the bu
 });
 
 test('runtime PyApp Windows image drops Tk and its demos but keeps pip, include and libs', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-trim-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-trim-'));
   try {
     const keep = ['python.exe', 'DLLs/_ssl.pyd', 'Lib/json/__init__.py', 'Lib/site-packages/pip/__init__.py', 'include/Python.h', 'libs/python312.lib'];
     const drop = ['tcl/tcl8.6/init.tcl', 'Lib/tkinter/__init__.py', 'Lib/idlelib/idle.py', 'Lib/turtledemo/clock.py', 'DLLs/_tkinter.pyd', 'DLLs/tcl86t.dll', 'DLLs/tk86t.dll'];
@@ -1100,7 +1100,7 @@ test('runtime PyApp offline image compiles bytecode with a same-version host Pyt
   assert.deepEqual(calls, [['uv', 'python', 'find', '--no-project', '3.12']]);
 
   // CI hosts have no Python 3.12 of their own: fetch this host's mirrored one.
-  const workDir = mkdtempSync(join(tmpdir(), 'cairnly-bytecode-host-'));
+  const workDir = mkdtempSync(join(tmpdir(), 'psh-bytecode-host-'));
   const fetched = [];
   const spec = { version: '3.12.14', tag: '20260825', platforms: ['linux-x64', 'win32-x64'] };
   try {
@@ -1142,7 +1142,7 @@ test('runtime PyApp offline image compiles bytecode with a same-version host Pyt
 });
 
 test('runtime PyApp offline requirements contain only the minimal baseline', () => {
-  const workDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-offline-requirements-'));
+  const workDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-offline-requirements-'));
   try {
     const requirements = readFileSync(copyConstraintsToRequirements({
       workDir,
@@ -1154,7 +1154,7 @@ test('runtime PyApp offline requirements contain only the minimal baseline', () 
     assert.match(requirements, /^safecmd==/m);
     assert.match(requirements, /^shfmt-py(?:==|\s*@)/m);
     // So does ripgrep, or the console grep tool walks the tree in Python.
-    assert.match(requirements, /^cairnly-ripgrep\s*@/m);
+    assert.match(requirements, /^psh-ripgrep\s*@/m);
     assert.doesNotMatch(requirements, /^markitdown==/m);
     assert.doesNotMatch(requirements, /^oss2==/m);
   } finally {
@@ -1172,7 +1172,7 @@ test('local runtime wheel build stages into the PyApp artifact directory', () =>
 
 test('runtime PyApp args default to public PyPI with no fallback index', () => {
   const keys = [
-    'CAIRNLY_PYPI_INDEX_URL', 'PYPI_INDEX_URL', 'CAIRNLY_PYPI_EXTRA_INDEX_URL',
+    'PSH_PYPI_INDEX_URL', 'PYPI_INDEX_URL', 'PSH_PYPI_EXTRA_INDEX_URL',
     'PYPI_EXTRA_INDEX_URL', 'UV_EXTRA_INDEX_URL',
   ];
   const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
@@ -1225,7 +1225,7 @@ function pyappBuildRsProjectPathFixture(extra = '') {
 }
 
 test('runtime PyApp source patch constrains embedded wheel installs', () => {
-  const sourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-constraint-patch-'));
+  const sourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-constraint-patch-'));
   try {
     mkdirSync(join(sourceDir, 'src'), { recursive: true });
     writeFileSync(join(sourceDir, 'Cargo.toml'), '[package]\nname = "pyapp"\nversion = "0.29.0"\nedition = "2021"\n');
@@ -1235,9 +1235,9 @@ test('runtime PyApp source patch constrains embedded wheel installs', () => {
     patchPyappSource(sourceDir);
     const buildRs = readFileSync(join(sourceDir, 'build.rs'), 'utf8');
     const once = readFileSync(join(sourceDir, 'src', 'distribution.rs'), 'utf8');
-    assert.match(buildRs, /CAIRNLY_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
+    assert.match(buildRs, /PSH_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
     assert.match(buildRs, /env::var\("PYAPP_PROJECT_DEPENDENCY_FILE"\)/);
-    assert.match(once, /CAIRNLY_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
+    assert.match(once, /PSH_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
     assert.match(once, /let dependency_file = app::project_dependency_file\(\);/);
     assert.match(once, /command\.args\(\["--constraint", dependency_path\.to_string_lossy\(\)\.as_ref\(\)\]\);/);
 
@@ -1249,9 +1249,9 @@ test('runtime PyApp source patch constrains embedded wheel installs', () => {
   }
 });
 
-const rawPyappSmokeBinary = process.env.CAIRNLY_RUNTIME_PYAPP_RAW_SMOKE_BINARY || '';
+const rawPyappSmokeBinary = process.env.PSH_RUNTIME_PYAPP_RAW_SMOKE_BINARY || '';
 test('runtime PyApp raw binary cold-starts from its embedded offline image', {
-  skip: rawPyappSmokeBinary ? false : 'set CAIRNLY_RUNTIME_PYAPP_RAW_SMOKE_BINARY=/path/to/cairnly-local-runtime to run the cold raw-binary smoke test',
+  skip: rawPyappSmokeBinary ? false : 'set PSH_RUNTIME_PYAPP_RAW_SMOKE_BINARY=/path/to/psh-local-runtime to run the cold raw-binary smoke test',
   timeout: 240_000,
 }, async () => {
   const binary = resolve(rawPyappSmokeBinary);
@@ -1259,12 +1259,12 @@ test('runtime PyApp raw binary cold-starts from its embedded offline image', {
 
   const runtimeVersion = releaseVersionFromPep440(pyprojectVersion(join(root, 'apps', 'runtime', 'pyproject.toml')));
   const platformKey = `${process.platform}-${process.arch}`;
-  const tempRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-raw-smoke-'));
-  const copiedBinary = join(tempRoot, 'bin', process.platform === 'win32' ? 'cairnly-local-runtime.exe' : 'cairnly-local-runtime');
-  const cairnlyHome = join(tempRoot, 'cairnly-home');
-  const runtimeHome = join(cairnlyHome, 'runtime');
+  const tempRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-raw-smoke-'));
+  const copiedBinary = join(tempRoot, 'bin', process.platform === 'win32' ? 'psh-local-runtime.exe' : 'psh-local-runtime');
+  const pshHome = join(tempRoot, 'psh-home');
+  const runtimeHome = join(pshHome, 'runtime');
   const instanceDir = join(runtimeHome, 'instances', 'raw-smoke');
-  const logDir = join(cairnlyHome, 'logs', 'runtime', 'raw-smoke');
+  const logDir = join(pshHome, 'logs', 'runtime', 'raw-smoke');
   const installDir = join(runtimeHome, 'versions', runtimeVersion, 'pyapp', platformKey, 'pyapp');
   const uvCacheDir = join(runtimeHome, 'cache', 'uv');
   const lockPath = join(instanceDir, 'runtime.lock');
@@ -1287,22 +1287,22 @@ test('runtime PyApp raw binary cold-starts from its embedded offline image', {
     ...process.env,
     HOME: join(tempRoot, 'home'),
     XDG_CACHE_HOME: join(tempRoot, 'cache'),
-    CAIRNLY_HOME: cairnlyHome,
-    CAIRNLY_DATA_DIR: cairnlyHome,
-    CAIRNLY_RUNTIME_HOME: runtimeHome,
-    CAIRNLY_LOG_DIR: join(cairnlyHome, 'logs'),
-    CAIRNLY_RUNTIME_INSTANCE_DIR: instanceDir,
-    CAIRNLY_RUNTIME_LOG_DIR: logDir,
-    CAIRNLY_RUNTIME_LOG_ID: 'raw-smoke',
-    CAIRNLY_RUNTIME_VERSION: runtimeVersion,
-    CAIRNLY_RUNTIME_INSTANCE: 'desktop',
-    CAIRNLY_RUNTIME_CLIENT_ID: 'desktop',
-    CAIRNLY_RUNTIME_CLIENT_UID: 'raw-smoke-client',
-    CAIRNLY_RUNTIME_CLIENT_UID_HASH: 'rawsmokeclient',
-    CAIRNLY_RUNTIME_INSTANCE_ID: 'raw-smoke',
-    CAIRNLY_RUNTIME_PLATFORM_KEY: platformKey,
-    CAIRNLY_RUNTIME_REGISTRY_RECORD: join(runtimeHome, 'registry', 'instances', 'raw-smoke.json'),
-    'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME': installDir,
+    PSH_HOME: pshHome,
+    PSH_DATA_DIR: pshHome,
+    PSH_RUNTIME_HOME: runtimeHome,
+    PSH_LOG_DIR: join(pshHome, 'logs'),
+    PSH_RUNTIME_INSTANCE_DIR: instanceDir,
+    PSH_RUNTIME_LOG_DIR: logDir,
+    PSH_RUNTIME_LOG_ID: 'raw-smoke',
+    PSH_RUNTIME_VERSION: runtimeVersion,
+    PSH_RUNTIME_INSTANCE: 'desktop',
+    PSH_RUNTIME_CLIENT_ID: 'desktop',
+    PSH_RUNTIME_CLIENT_UID: 'raw-smoke-client',
+    PSH_RUNTIME_CLIENT_UID_HASH: 'rawsmokeclient',
+    PSH_RUNTIME_INSTANCE_ID: 'raw-smoke',
+    PSH_RUNTIME_PLATFORM_KEY: platformKey,
+    PSH_RUNTIME_REGISTRY_RECORD: join(runtimeHome, 'registry', 'instances', 'raw-smoke.json'),
+    'PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME': installDir,
     UV_CACHE_DIR: uvCacheDir,
     HTTP_PROXY: 'http://127.0.0.1:9',
     HTTPS_PROXY: 'http://127.0.0.1:9',
@@ -1422,7 +1422,7 @@ test('runtime PyApp raw binary cold-starts from its embedded offline image', {
 
 test('runtime PyApp prefetches embedded remote Python before invoking cargo', async () => {
   const previousFetch = globalThis.fetch;
-  const workDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-prefetch-'));
+  const workDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-prefetch-'));
   const remote = 'https://artifacts.example.test/binaries/python/3.12.14/cpython-3.12.14+20260825-aarch64-apple-darwin-install_only_stripped.tar.gz';
   let calls = 0;
   try {
@@ -1485,9 +1485,9 @@ test('runtime PyApp linux launchers use zigbuild with a portable glibc floor', (
 });
 
 test('runtime PyApp build prepares source from archive with embedded wheel constraint patch', async () => {
-  const sourceParent = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-source-archive-input-'));
-  const outputRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-source-archive-output-'));
-  const preparedSourceDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-pyapp-source-archive-prepared-'));
+  const sourceParent = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-source-archive-input-'));
+  const outputRoot = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-source-archive-output-'));
+  const preparedSourceDir = mkdtempSync(join(tmpdir(), 'psh-runtime-pyapp-source-archive-prepared-'));
   const archivePath = join(sourceParent, 'pyapp-0.29.0.crate');
   try {
     rmSync(preparedSourceDir, { recursive: true, force: true });
@@ -1526,9 +1526,9 @@ test('runtime PyApp build prepares source from archive with embedded wheel const
     const buildRs = readFileSync(join(preparedSourceDir, 'build.rs'), 'utf8');
     const distributionRs = readFileSync(join(preparedSourceDir, 'src', 'distribution.rs'), 'utf8');
     assert.equal(existsSync(join(preparedSourceDir, 'Cargo.toml')), true);
-    assert.match(distributionRs, /CAIRNLY_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
+    assert.match(distributionRs, /PSH_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
     assert.match(distributionRs, /command\.args\(\["--constraint", dependency_path\.to_string_lossy\(\)\.as_ref\(\)\]\);/);
-    assert.match(buildRs, /CAIRNLY_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
+    assert.match(buildRs, /PSH_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
     // Source is prepared for the build, but PyApp's build.rs keeps the stock uv
     // artifact name behavior.
     assert.match(buildRs, /set_runtime_variable\("PYAPP__UV_ARTIFACT_NAME", filename_from_url\(&source\)\);/);
@@ -1591,26 +1591,26 @@ test('runtimeBinaryTargets defaults to the full matrix and honors the env overri
     'darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64',
   ]);
   assert.deepEqual(
-    runtimeBinaryTargets({ CAIRNLY_RUNTIME_BINARY_PLATFORMS: 'linux-x64, linux-arm64' }),
+    runtimeBinaryTargets({ PSH_RUNTIME_BINARY_PLATFORMS: 'linux-x64, linux-arm64' }),
     ['linux-x64', 'linux-arm64'],
   );
   assert.throws(
-    () => runtimeBinaryTargets({ CAIRNLY_RUNTIME_BINARY_PLATFORMS: 'win32-arm64' }),
+    () => runtimeBinaryTargets({ PSH_RUNTIME_BINARY_PLATFORMS: 'win32-arm64' }),
     /Unsupported runtime binary target/,
   );
 });
 
 test('verifyStagedRuntimeBinaries fails when a target launcher or manifest entry is missing', () => {
-  const packageDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-verify-'));
+  const packageDir = mkdtempSync(join(tmpdir(), 'psh-runtime-bin-verify-'));
   const runtimeBinDir = join(packageDir, 'runtime-bin');
   try {
     mkdirSync(join(runtimeBinDir, 'linux-x64'), { recursive: true });
-    writeFileSync(join(runtimeBinDir, 'linux-x64', 'cairnly-local-runtime'), 'bin');
+    writeFileSync(join(runtimeBinDir, 'linux-x64', 'psh-local-runtime'), 'bin');
     writeFileSync(join(runtimeBinDir, 'manifest.json'), JSON.stringify({
       platforms: {
-        'linux-x64': { path: 'linux-x64/cairnly-local-runtime' },
+        'linux-x64': { path: 'linux-x64/psh-local-runtime' },
         // linux-arm64 listed in the manifest but the launcher file is absent.
-        'linux-arm64': { path: 'linux-arm64/cairnly-local-runtime' },
+        'linux-arm64': { path: 'linux-arm64/psh-local-runtime' },
       },
     }));
 
@@ -1632,20 +1632,20 @@ test('verifyStagedRuntimeBinaries fails when a target launcher or manifest entry
 });
 
 test('verifyStagedRuntimeBinaries fails when beta staging carries stable-named launchers', () => {
-  const packageDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-channel-verify-'));
+  const packageDir = mkdtempSync(join(tmpdir(), 'psh-runtime-bin-channel-verify-'));
   const runtimeBinDir = join(packageDir, 'runtime-bin');
   try {
     mkdirSync(join(runtimeBinDir, 'darwin-arm64'), { recursive: true });
-    writeFileSync(join(runtimeBinDir, 'darwin-arm64', 'cairnly-local-runtime'), 'bin');
+    writeFileSync(join(runtimeBinDir, 'darwin-arm64', 'psh-local-runtime'), 'bin');
     writeFileSync(join(runtimeBinDir, 'manifest.json'), JSON.stringify({
       platforms: {
-        'darwin-arm64': { path: 'darwin-arm64/cairnly-local-runtime' },
+        'darwin-arm64': { path: 'darwin-arm64/psh-local-runtime' },
       },
     }));
 
     assert.throws(
       () => verifyStagedRuntimeBinaries([packageDir], ['darwin-arm64'], {
-        expectedCommand: 'cairnly-local-runtime-beta',
+        expectedCommand: 'psh-local-runtime-beta',
       }),
       /wrong launcher command for darwin-arm64/,
     );
@@ -1659,25 +1659,25 @@ test('desktop runtime platform keys follow desktop platform arch settings', () =
   assert.deepEqual(desktopRuntimePlatformKeys(['win'], {}), ['win32-x64']);
   assert.deepEqual(
     desktopRuntimePlatformKeys(['win', 'linux'], {
-      CAIRNLY_WIN_ARCH: 'x64',
-      CAIRNLY_LINUX_ARCH: 'x64, arm64',
+      PSH_WIN_ARCH: 'x64',
+      PSH_LINUX_ARCH: 'x64, arm64',
     }),
     ['win32-x64', 'linux-x64', 'linux-arm64'],
   );
   assert.deepEqual(
-    desktopBuildJobs(['mac'], { CAIRNLY_MAC_ARCH: 'arm64,x64' }).map((job) => ({
+    desktopBuildJobs(['mac'], { PSH_MAC_ARCH: 'arm64,x64' }).map((job) => ({
       desktopPlatform: job.desktopPlatform,
       platformKey: job.platformKey,
       arch: job.arch,
       archEnvName: job.archEnvName,
     })),
     [
-      { desktopPlatform: 'mac', platformKey: 'darwin-arm64', arch: 'arm64', archEnvName: 'CAIRNLY_MAC_ARCH' },
-      { desktopPlatform: 'mac', platformKey: 'darwin-x64', arch: 'x64', archEnvName: 'CAIRNLY_MAC_ARCH' },
+      { desktopPlatform: 'mac', platformKey: 'darwin-arm64', arch: 'arm64', archEnvName: 'PSH_MAC_ARCH' },
+      { desktopPlatform: 'mac', platformKey: 'darwin-x64', arch: 'x64', archEnvName: 'PSH_MAC_ARCH' },
     ],
   );
   assert.throws(
-    () => desktopRuntimePlatformKeys(['win'], { CAIRNLY_WIN_ARCH: 'arm64' }),
+    () => desktopRuntimePlatformKeys(['win'], { PSH_WIN_ARCH: 'arm64' }),
     /Unsupported desktop runtime target/,
   );
 });
@@ -1689,18 +1689,18 @@ test('first-party release versions and dependency edges stay aligned', () => {
   assert.equal(readJson(join(root, 'apps', 'desktop', 'package.json')).version, version);
   assert.equal(readJson(join(root, 'apps', 'vscode-extension', 'package.json')).version, version);
   assert.equal(pyprojectVersion(join(root, 'apps', 'runtime', 'pyproject.toml')), pythonVersion);
-  assert.equal(pyprojectVersion(join(root, 'packages', 'cairnly-sdk', 'pyproject.toml')), pythonVersion);
-  assert.equal(pythonModuleVersion(join(root, 'packages', 'cairnly-sdk', 'cairnly_sdk', '__init__.py')), pythonVersion);
+  assert.equal(pyprojectVersion(join(root, 'packages', 'psh-sdk', 'pyproject.toml')), pythonVersion);
+  assert.equal(pythonModuleVersion(join(root, 'packages', 'psh-sdk', 'psh_sdk', '__init__.py')), pythonVersion);
 
   const runtimePyproject = readFileSync(join(root, 'apps', 'runtime', 'pyproject.toml'), 'utf8');
-  assert.doesNotMatch(pyprojectDependenciesBlock(runtimePyproject), /cairnly-sdk/);
-  assert.match(runtimePyproject, new RegExp(`"cairnly-sdk\\[[^"]+\\]==${pythonVersion.replaceAll('.', '\\.')}"`));
+  assert.doesNotMatch(pyprojectDependenciesBlock(runtimePyproject), /psh-sdk/);
+  assert.match(runtimePyproject, new RegExp(`"psh-sdk\\[[^"]+\\]==${pythonVersion.replaceAll('.', '\\.')}"`));
   assertRuntimeVendorsSdk(runtimePyproject);
   const desktopPackage = readJson(join(root, 'apps', 'desktop', 'package.json'));
   // Workspace edges: pnpm links the local package and `pnpm pack` pins the version.
-  assert.equal(desktopPackage.dependencies['cairnly-runtime-bindings'], 'workspace:*');
-  assert.equal(readJson(join(root, 'apps', 'cli', 'package.json')).dependencies['cairnly-runtime-bindings'], 'workspace:*');
-  assert.equal(readJson(join(root, 'apps', 'vscode-extension', 'package.json')).dependencies['cairnly-runtime-bindings'], 'workspace:*');
+  assert.equal(desktopPackage.dependencies['psh-runtime-bindings'], 'workspace:*');
+  assert.equal(readJson(join(root, 'apps', 'cli', 'package.json')).dependencies['psh-runtime-bindings'], 'workspace:*');
+  assert.equal(readJson(join(root, 'apps', 'vscode-extension', 'package.json')).dependencies['psh-runtime-bindings'], 'workspace:*');
   assert.ok(readJson(join(root, 'packages', 'runtime-bindings', 'package.json')).files.includes('runtime-bin/manifest.json'));
   assert.equal(readJson(join(root, 'apps', 'cli', 'package.json')).files.includes('runtime-bin'), false);
   assert.equal(readJson(join(root, 'apps', 'vscode-extension', 'package.json')).files.includes('runtime-bin'), false);
@@ -1720,7 +1720,7 @@ test('runtime constraints exclude vendored sdk and local path entries', () => {
   const requirements = constraintsByName['runtime-constraints.txt'];
 
   for (const [fileName, fileRequirements] of Object.entries(constraintsByName)) {
-    assert.doesNotMatch(fileRequirements, /^cairnly-sdk==/m, `${fileName} must not include cairnly-sdk`);
+    assert.doesNotMatch(fileRequirements, /^psh-sdk==/m, `${fileName} must not include psh-sdk`);
     assert.doesNotMatch(fileRequirements, /^-e\s/m, `${fileName} must not include editable deps`);
     assert.doesNotMatch(fileRequirements, /^\.$/m, `${fileName} must not include project deps`);
     assert.doesNotMatch(fileRequirements, /\.\.\//, `${fileName} must not include local path deps`);
@@ -1728,12 +1728,12 @@ test('runtime constraints exclude vendored sdk and local path entries', () => {
   assert.doesNotMatch(constraintsByName['runtime-constraints-minimal.txt'], /^markdownify==|^markitdown==/m);
   assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^safecmd==/m);
   assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^shfmt-py\s@/m);
-  assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^cairnly-ripgrep\s@ https:\/\//m);
+  assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^psh-ripgrep\s@ https:\/\//m);
   // The Windows image is built on a Mac with `--python-platform
   // x86_64-pc-windows-msvc`, where uv reports platform_machine `x86_64`, not
   // the native `AMD64`. Without that arm the Windows image has no rg, and
   // takes shfmt-py from the registry instead of the private-index pin.
-  for (const name of ['cairnly-ripgrep', 'shfmt-py']) {
+  for (const name of ['psh-ripgrep', 'shfmt-py']) {
     assert.match(
       constraintsByName['runtime-constraints-minimal.txt'],
       new RegExp(`^${name}\\s@ \\S+win_amd64\\.whl ; .*platform_machine == 'x86_64' and sys_platform == 'win32'`, 'm'),
@@ -1788,7 +1788,7 @@ test('runtime constraints align FastMCP meta and slim distributions after the pa
     /"fastmcp>=4\.1\.0,<5\.0\.0"/,
   );
   assert.match(
-    readFileSync(join(root, 'packages', 'cairnly-sdk', 'pyproject.toml'), 'utf8'),
+    readFileSync(join(root, 'packages', 'psh-sdk', 'pyproject.toml'), 'utf8'),
     /"fastmcp>=3\.3\.0,<5\.0\.0"/,
   );
 });
@@ -1828,8 +1828,8 @@ test('runtime bootstrap constraints only pin versions resolved by the runtime lo
   }
 });
 
-test('runtime wheel embeds release config and variant, vendors cairnly_sdk, and omits external sdk/observability requirements', () => {
-  const outDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-wheel-vendored-sdk-'));
+test('runtime wheel embeds release config and variant, vendors psh_sdk, and omits external sdk/observability requirements', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'psh-runtime-wheel-vendored-sdk-'));
   try {
     const wheelEnv = {
       ...process.env,
@@ -1838,14 +1838,14 @@ test('runtime wheel embeds release config and variant, vendors cairnly_sdk, and 
       RUNTIME_SUPABASE_URL: 'https://supabase.embedded.example',
       RUNTIME_SUPABASE_ANON_KEY: 'embedded-supabase-anon-key',
       WEB_CLIENT_BFF_URL: 'https://bff.embedded.example',
-      CAIRNLY_VARIANT_FILE: join(root, 'variant.prod.json'),
+      PSH_VARIANT_FILE: join(root, 'variant.prod.json'),
     };
     execFileSync('uv', ['build', '--wheel', '--out-dir', outDir], {
       cwd: join(root, 'apps', 'runtime'),
       env: wheelEnv,
       stdio: 'pipe',
     });
-    const wheelName = readdirSync(outDir).find((name) => /^cairnly_local_runtime-.*\.whl$/.test(name));
+    const wheelName = readdirSync(outDir).find((name) => /^psh_local_runtime-.*\.whl$/.test(name));
     assert.ok(wheelName, `runtime wheel not found in ${outDir}`);
     const wheelPath = join(outDir, wheelName);
     const python = process.env.PYTHON || 'python3';
@@ -1868,7 +1868,7 @@ test('runtime wheel embeds release config and variant, vendors cairnly_sdk, and 
       python,
       [join(root, 'scripts', 'verify-runtime-wheel-config.py'), wheelPath],
       {
-        env: { ...wheelEnv, CAIRNLY_VARIANT_FILE: join(root, 'variant.beta.json') },
+        env: { ...wheelEnv, PSH_VARIANT_FILE: join(root, 'variant.beta.json') },
         stdio: 'pipe',
       },
     ));
@@ -1880,7 +1880,7 @@ test('runtime wheel embeds release config and variant, vendors cairnly_sdk, and 
       python,
       [join(root, 'scripts', 'verify-runtime-wheel-config.py'), wheelPath],
       {
-        env: { ...wheelEnv, CAIRNLY_VARIANT_FILE: incompleteVariant },
+        env: { ...wheelEnv, PSH_VARIANT_FILE: incompleteVariant },
         stdio: 'pipe',
       },
     ));
@@ -1899,9 +1899,9 @@ data_root = repo / "data"
 declared = json.loads((data_root / "runtime-bundle.json").read_text())
 with zipfile.ZipFile(wheel) as z:
     names = z.namelist()
-    assert any(name.startswith("cairnly_sdk/") for name in names), "cairnly_sdk package is missing"
+    assert any(name.startswith("psh_sdk/") for name in names), "psh_sdk package is missing"
     for name, source in {
-        "cairnly_sdk/client/socketio.py": repo / "packages/cairnly-sdk/cairnly_sdk/client/socketio.py",
+        "psh_sdk/client/socketio.py": repo / "packages/psh-sdk/psh_sdk/client/socketio.py",
         "local_runtime/main.py": repo / "apps/runtime/local_runtime/main.py",
     }.items():
         assert z.read(name) == source.read_bytes(), f"wheel contains stale source: {name}"
@@ -1933,7 +1933,7 @@ with zipfile.ZipFile(wheel) as z:
             assert hashlib.sha256(payload).hexdigest() == entry["sha256"]
     metadata_name = next(name for name in names if name.endswith(".dist-info/METADATA"))
     metadata = z.read(metadata_name).decode()
-    assert "Requires-Dist: cairnly-sdk" not in metadata, metadata
+    assert "Requires-Dist: psh-sdk" not in metadata, metadata
     for dep in [
         "prometheus-fastapi-instrumentator",
         "opentelemetry-sdk",
@@ -1998,10 +1998,10 @@ test('release bootstrap generation writes beta variant manifests', () => {
     for (const target of variantTargets) {
       const manifest = readJson(target);
       assert.equal(manifest.variant, 'beta');
-      assert.equal(manifest.appName, 'CairnlyBeta');
-      assert.equal(manifest.appId, 'com.cairnly.beta');
-      assert.equal(manifest.dataDir, 'cairnly-beta');
-      assert.equal(manifest.runtimeCommand, 'cairnly-local-runtime-beta');
+      assert.equal(manifest.appName, 'pshBeta');
+      assert.equal(manifest.appId, 'com.psh.beta');
+      assert.equal(manifest.dataDir, 'psh-beta');
+      assert.equal(manifest.runtimeCommand, 'psh-local-runtime-beta');
       assert.equal(manifest.electronUpdateChannel, 'beta');
     }
   } finally {
@@ -2069,8 +2069,8 @@ test('release env applies channel to release and updater metadata', () => {
     assert.equal(env.CHANNEL, 'beta');
     assert.equal(env.ELECTRON_UPDATE_CHANNEL, 'beta');
     assert.equal(env.NPM_DIST_TAG, 'beta');
-    assert.equal(env.CAIRNLY_VARIANT, 'beta');
-    assert.equal(env.CAIRNLY_VARIANT_FILE, join(root, 'variant.beta.json'));
+    assert.equal(env.PSH_VARIANT, 'beta');
+    assert.equal(env.PSH_VARIANT_FILE, join(root, 'variant.beta.json'));
   } finally {
     if (previous === undefined) {
       delete process.env.NPM_DIST_TAG;
@@ -2085,8 +2085,8 @@ test('release env keeps stable on the prod variant', () => {
 
   assert.equal(env.RELEASE_CHANNEL, 'stable');
   assert.equal(env.ELECTRON_UPDATE_CHANNEL, 'latest');
-  assert.equal(env.CAIRNLY_VARIANT, 'prod');
-  assert.equal(env.CAIRNLY_VARIANT_FILE, join(root, 'variant.prod.json'));
+  assert.equal(env.PSH_VARIANT, 'prod');
+  assert.equal(env.PSH_VARIANT_FILE, join(root, 'variant.prod.json'));
 });
 
 test('release env derives npm dist tag mechanically from channel', () => {
@@ -2141,12 +2141,12 @@ test('release version resolver separates stable and beta artifact versions', () 
       runtimePackageVersion: '26.515.0',
       sdkVersion: '26.515.0',
       cliVersion: '26.515.0',
-      cliPackageName: 'cairnly-cli',
-      cliBinaryName: 'cairnly',
+      cliPackageName: 'psh-cli',
+      cliBinaryName: 'psh',
       desktopVersion: '26.515.0',
       vscodeVersion: '26.515.0',
-      vscodePackageName: 'cairnly-vscode-extension',
-      vscodeVsixFilename: 'cairnly-vscode-extension-26.515.0.vsix',
+      vscodePackageName: 'psh-vscode-extension',
+      vscodeVsixFilename: 'psh-vscode-extension-26.515.0.vsix',
       gitTag: 'v26.515.0',
       betaNumber: null,
       hotfixNumber: null,
@@ -2176,12 +2176,12 @@ test('release version resolver separates stable and beta artifact versions', () 
       runtimePackageVersion: '26.515.0b1',
       sdkVersion: '26.515.0b1',
       cliVersion: '26.515.0-beta.1',
-      cliPackageName: 'cairnly-cli-beta',
-      cliBinaryName: 'cairnly-beta',
+      cliPackageName: 'psh-cli-beta',
+      cliBinaryName: 'psh-beta',
       desktopVersion: '26.515.0-beta.1',
       vscodeVersion: '26.515.0-beta.1',
-      vscodePackageName: 'cairnly-vscode-extension-beta',
-      vscodeVsixFilename: 'cairnly-vscode-extension-beta-26.515.0-beta.1.vsix',
+      vscodePackageName: 'psh-vscode-extension-beta',
+      vscodeVsixFilename: 'psh-vscode-extension-beta-26.515.0-beta.1.vsix',
       gitTag: 'v26.515.0-beta.1',
       betaNumber: 1,
       hotfixNumber: null,
@@ -2281,9 +2281,9 @@ test('release version env avoids Python interpreter variable names', () => {
   assert.match(env, /^export TARGET_RELEASE_DATE='2026-05-15'$/m);
   assert.match(env, /^export PYTHON_PACKAGE_VERSION='26\.515\.0b2'$/m);
   assert.match(env, /^export PYTHON_NORMALIZED_PACKAGE_VERSION='26\.515\.0b2'$/m);
-  assert.match(env, /^export CAIRNLY_RUNTIME_VERSION='26\.515\.0-beta\.2'$/m);
-  assert.match(env, /^export CAIRNLY_RUNTIME_PACKAGE_VERSION='26\.515\.0b2'$/m);
-  assert.match(env, /^export CAIRNLY_SDK_VERSION='26\.515\.0b2'$/m);
+  assert.match(env, /^export PSH_RUNTIME_VERSION='26\.515\.0-beta\.2'$/m);
+  assert.match(env, /^export PSH_RUNTIME_PACKAGE_VERSION='26\.515\.0b2'$/m);
+  assert.match(env, /^export PSH_SDK_VERSION='26\.515\.0b2'$/m);
 });
 
 test('release version resolver rejects manual version overrides', () => {
@@ -2301,8 +2301,8 @@ test('release version check rejects beta channel on stable artifact version', ()
 });
 
 test('release script excludes debug sidecars from desktop publish artifacts', () => {
-  assert.equal(isDesktopPublishArtifact('Cairnly-0.1.0-arm64.dmg'), true);
-  assert.equal(isDesktopPublishArtifact('Cairnly-0.1.0-arm64.dmg.blockmap'), true);
+  assert.equal(isDesktopPublishArtifact('psh-0.1.0-arm64.dmg'), true);
+  assert.equal(isDesktopPublishArtifact('psh-0.1.0-arm64.dmg.blockmap'), true);
   assert.equal(isDesktopPublishArtifact('latest-mac.yml'), true);
   assert.equal(isDesktopPublishArtifact('beta-mac.yml'), true);
   assert.equal(isDesktopPublishArtifact('builder-debug.yml'), false);
@@ -2330,7 +2330,7 @@ test('remote Windows build sync keeps top-level release prereq metadata', () => 
 test('runtime-bindings prereq lock stays in sync with the release lock', () => {
   // Two hand-maintained copies exist: release/prereqs.lock.json (consumed by
   // electron-builder extraResources + the mirror tooling) and
-  // runtime-bindings/prereqs.lock.json (packed into the cairnly-runtime-bindings
+  // runtime-bindings/prereqs.lock.json (packed into the psh-runtime-bindings
   // package and read FIRST at runtime by bundledManagedToolLockCandidates).
   // They must carry the same pins — a tool present in one but not the other
   // makes the runtime fail with "Missing managed tool pin(s)".
@@ -2353,26 +2353,26 @@ test('release script redacts secret values from output', () => {
 test('release script only substitutes Desktop-owned package and web endpoints', () => {
   const replacements = replacementMap({});
 
-  assert.equal(replacements.get('__CAIRNLY_WEB_CLIENT_URL__'), 'http://localhost:3000');
+  assert.equal(replacements.get('__PSH_WEB_CLIENT_URL__'), 'http://localhost:3000');
   for (const placeholder of [
-    '__CAIRNLY_PYPI_EXTRA_INDEX_URL__',
-    '__CAIRNLY_ARTIFACT_BASE_URL__',
-    '__CAIRNLY_RUNTIME_API_GATEWAY_URL__',
-    '__CAIRNLY_RUNTIME_REGISTRY_URL__',
-    '__CAIRNLY_RUNTIME_SUPABASE_URL__',
-    '__CAIRNLY_RUNTIME_SUPABASE_ANON_KEY__',
-    '__CAIRNLY_WEB_CLIENT_BFF_URL__',
-    '__CAIRNLY_MESH_SECRET__',
+    '__PSH_PYPI_EXTRA_INDEX_URL__',
+    '__PSH_ARTIFACT_BASE_URL__',
+    '__PSH_RUNTIME_API_GATEWAY_URL__',
+    '__PSH_RUNTIME_REGISTRY_URL__',
+    '__PSH_RUNTIME_SUPABASE_URL__',
+    '__PSH_RUNTIME_SUPABASE_ANON_KEY__',
+    '__PSH_WEB_CLIENT_BFF_URL__',
+    '__PSH_MESH_SECRET__',
   ]) {
     assert.equal(replacements.has(placeholder), false, placeholder);
   }
 
   const configured = replacementMap({
-    CAIRNLY_PYPI_EXTRA_INDEX_URL: 'https://pypi.example.test/simple',
+    PSH_PYPI_EXTRA_INDEX_URL: 'https://pypi.example.test/simple',
     WEB_CLIENT_URL: 'https://app.example.test',
   });
-  assert.equal(configured.get('__CAIRNLY_PYPI_EXTRA_INDEX_URL__'), 'https://pypi.example.test/simple');
-  assert.equal(configured.get('__CAIRNLY_WEB_CLIENT_URL__'), 'https://app.example.test');
+  assert.equal(configured.get('__PSH_PYPI_EXTRA_INDEX_URL__'), 'https://pypi.example.test/simple');
+  assert.equal(configured.get('__PSH_WEB_CLIENT_URL__'), 'https://app.example.test');
 });
 
 test('release script defaults beta runtime endpoints to local services', () => {
@@ -2380,16 +2380,16 @@ test('release script defaults beta runtime endpoints to local services', () => {
   assert.equal(env.RUNTIME_API_GATEWAY_URL, 'http://localhost:8000');
   assert.equal(env.RUNTIME_REGISTRY_URL, 'http://localhost:8001');
   assert.equal(env.WEB_CLIENT_URL, 'http://localhost:3000');
-  assert.equal(replacementMap(env).get('__CAIRNLY_WEB_CLIENT_URL__'), 'http://localhost:3000');
+  assert.equal(replacementMap(env).get('__PSH_WEB_CLIENT_URL__'), 'http://localhost:3000');
 });
 
-test('release script reads the source-dev web client from CAIRNLY_DEV_WEB_CLIENT_URL', () => {
+test('release script reads the source-dev web client from PSH_DEV_WEB_CLIENT_URL', () => {
   const replacements = replacementMap({
-    CAIRNLY_VARIANT: 'dev',
-    CAIRNLY_DEV_WEB_CLIENT_URL: 'https://dev.example.test',
+    PSH_VARIANT: 'dev',
+    PSH_DEV_WEB_CLIENT_URL: 'https://dev.example.test',
   });
-  assert.equal(replacements.get('__CAIRNLY_WEB_CLIENT_URL__'), 'https://dev.example.test');
-  assert.equal(replacements.has('__CAIRNLY_RUNTIME_API_GATEWAY_URL__'), false);
+  assert.equal(replacements.get('__PSH_WEB_CLIENT_URL__'), 'https://dev.example.test');
+  assert.equal(replacements.has('__PSH_RUNTIME_API_GATEWAY_URL__'), false);
 });
 
 test('release env check accepts complete infra values and summarizes secrets redacted', () => {
@@ -2405,15 +2405,15 @@ test('release env check accepts complete infra values and summarizes secrets red
       source: 'RUNTIME_API_GATEWAY_URL',
     },
   );
-  assert.equal(summary.find((entry) => entry.key === 'CAIRNLY_MESH_SECRET'), undefined);
+  assert.equal(summary.find((entry) => entry.key === 'PSH_MESH_SECRET'), undefined);
   // The encrypted secrets bundle only carried the private update feed's token.
-  assert.equal(summary.find((entry) => entry.key === 'CAIRNLY_DESKTOP_SECRETS_KEY'), undefined);
+  assert.equal(summary.find((entry) => entry.key === 'PSH_DESKTOP_SECRETS_KEY'), undefined);
   assert.deepEqual(
-    summary.find((entry) => entry.key === 'CAIRNLY_UPDATE_GITHUB_OWNER'),
+    summary.find((entry) => entry.key === 'PSH_UPDATE_GITHUB_OWNER'),
     {
-      key: 'CAIRNLY_UPDATE_GITHUB_OWNER',
+      key: 'PSH_UPDATE_GITHUB_OWNER',
       value: 'example-org',
-      source: 'CAIRNLY_UPDATE_GITHUB_OWNER',
+      source: 'PSH_UPDATE_GITHUB_OWNER',
     },
   );
   assert.deepEqual(
@@ -2444,7 +2444,7 @@ test('release env check accepts complete infra values and summarizes secrets red
   assert.equal(summary.find((entry) => entry.key === 'OSS_ACCESS_KEY_SECRET'), undefined);
 });
 
-test('release env check accepts a release with no Cairnly Cloud settings', () => {
+test('release env check accepts a release with no psh Cloud settings', () => {
   const env = { PYPI_INDEX_URL: 'https://pypi-primary.example.test/simple/' };
 
   assert.doesNotThrow(() => checkReleaseEnv(env, { log: false }));
@@ -2455,8 +2455,8 @@ test('release env check accepts a release with no Cairnly Cloud settings', () =>
   // Desktop updates fall back to the placeholder GitHub repository, shown as
   // such in the summary rather than failing the release.
   assert.deepEqual(
-    summary.find((entry) => entry.key === 'CAIRNLY_UPDATE_GITHUB_OWNER'),
-    { key: 'CAIRNLY_UPDATE_GITHUB_OWNER', value: 'OWNER', source: 'default' },
+    summary.find((entry) => entry.key === 'PSH_UPDATE_GITHUB_OWNER'),
+    { key: 'PSH_UPDATE_GITHUB_OWNER', value: 'OWNER', source: 'default' },
   );
   assert.equal(desktopUpdateFeedProvider(env), 'github');
   assert.equal(desktopUpdateFeedProvider({ DESKTOP_UPDATE_GATEWAY_URL: 'https://gateway.example.test' }), 'generic');
@@ -2480,28 +2480,28 @@ test('release env check accepts the unprefixed Supabase aliases', () => {
 });
 
 test('release env check accepts the older GitHub release owner spelling', () => {
-  const env = validReleaseEnv({ CAIRNLY_UPDATE_GITHUB_OWNER: '', CAIRNLY_GITHUB_RELEASE_OWNER: 'legacy-org' });
+  const env = validReleaseEnv({ PSH_UPDATE_GITHUB_OWNER: '', PSH_GITHUB_RELEASE_OWNER: 'legacy-org' });
 
   assert.doesNotThrow(() => checkReleaseEnv(env, { log: false }));
   assert.deepEqual(
-    releaseEnvSummary(env).find((entry) => entry.key === 'CAIRNLY_UPDATE_GITHUB_OWNER'),
-    { key: 'CAIRNLY_UPDATE_GITHUB_OWNER', value: 'legacy-org', source: 'CAIRNLY_GITHUB_RELEASE_OWNER' },
+    releaseEnvSummary(env).find((entry) => entry.key === 'PSH_UPDATE_GITHUB_OWNER'),
+    { key: 'PSH_UPDATE_GITHUB_OWNER', value: 'legacy-org', source: 'PSH_GITHUB_RELEASE_OWNER' },
   );
 });
 
 test('release env check rejects fallback defaults unless explicitly bypassed', () => {
   assert.throws(
     () => checkReleaseEnv({}, { log: false }),
-    /CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV=1/,
+    /PSH_ALLOW_DEFAULT_RELEASE_ENV=1/,
   );
 
   assert.doesNotThrow(() => checkReleaseEnv({
-    CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV: '1',
+    PSH_ALLOW_DEFAULT_RELEASE_ENV: '1',
   }, { log: false }));
 });
 
 test('release infra env loading preserves shell env overrides', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-release-env-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-release-env-'));
   try {
     const infraEnv = join(dir, 'infra.env');
     writeFileSync(infraEnv, [
@@ -2513,12 +2513,12 @@ test('release infra env loading preserves shell env overrides', () => {
       'WEB_CLIENT_BFF_URL=https://infra-bff.example.test',
       'PYPI_INDEX_URL=https://pypi-primary.example.test/simple/',
       'ARTIFACT_BASE_URL=https://infra-artifacts.example.test/ai_tools',
-      'CAIRNLY_MESH_SECRET=infra-mesh-secret',
-      'CAIRNLY_DESKTOP_SECRETS_KEY=infra-desktop-secrets-key',
+      'PSH_MESH_SECRET=infra-mesh-secret',
+      'PSH_DESKTOP_SECRETS_KEY=infra-desktop-secrets-key',
       '',
     ].join('\n'));
     const env = {
-      CAIRNLY_INFRA_ENV: infraEnv,
+      PSH_INFRA_ENV: infraEnv,
       RUNTIME_API_GATEWAY_URL: 'https://shell-gateway.example.test',
     };
 
@@ -2542,54 +2542,54 @@ test('release script does not bake desktop runtime OSS upload config', () => {
     OSS_ACCESS_KEY_SECRET: 'oss-access-key-secret',
   });
 
-  assert.equal(replacements.has('__CAIRNLY_OSS_ENDPOINT_HOST__'), false);
-  assert.equal(replacements.has('__CAIRNLY_OSS_BUCKET__'), false);
-  assert.equal(replacements.has('__CAIRNLY_OSS_REGION__'), false);
-  assert.equal(replacements.has('__CAIRNLY_OSS_SCHEME__'), false);
-  assert.equal(replacements.has('__CAIRNLY_OSS_ACCESS_KEY_ID__'), false);
-  assert.equal(replacements.has('__CAIRNLY_OSS_ACCESS_KEY_SECRET__'), false);
+  assert.equal(replacements.has('__PSH_OSS_ENDPOINT_HOST__'), false);
+  assert.equal(replacements.has('__PSH_OSS_BUCKET__'), false);
+  assert.equal(replacements.has('__PSH_OSS_REGION__'), false);
+  assert.equal(replacements.has('__PSH_OSS_SCHEME__'), false);
+  assert.equal(replacements.has('__PSH_OSS_ACCESS_KEY_ID__'), false);
+  assert.equal(replacements.has('__PSH_OSS_ACCESS_KEY_SECRET__'), false);
 });
 
 test('release script does not bake runtime public secrets pointer', () => {
   const replacements = replacementMap({
     ...validReleaseEnv(),
     RUNTIME_API_GATEWAY_URL: 'https://gateway.example.test/',
-    CAIRNLY_DESKTOP_SECRETS_KEY: 'desktop-secrets-key',
+    PSH_DESKTOP_SECRETS_KEY: 'desktop-secrets-key',
   });
 
-  assert.equal(replacements.has('__CAIRNLY_PUBLIC_SECRETS_URL__'), false);
-  assert.equal(replacements.has('__CAIRNLY_PUBLIC_SECRETS_KEY__'), false);
+  assert.equal(replacements.has('__PSH_PUBLIC_SECRETS_URL__'), false);
+  assert.equal(replacements.has('__PSH_PUBLIC_SECRETS_KEY__'), false);
 
   const explicit = replacementMap({
     ...validReleaseEnv(),
-    CAIRNLY_DESKTOP_SECRETS_URL: 'https://secrets.example.test/public.json',
+    PSH_DESKTOP_SECRETS_URL: 'https://secrets.example.test/public.json',
     SECRETS_KEY: 'fallback-secrets-key',
   });
-  assert.equal(explicit.has('__CAIRNLY_PUBLIC_SECRETS_URL__'), false);
-  assert.equal(explicit.has('__CAIRNLY_PUBLIC_SECRETS_KEY__'), false);
+  assert.equal(explicit.has('__PSH_PUBLIC_SECRETS_URL__'), false);
+  assert.equal(explicit.has('__PSH_PUBLIC_SECRETS_KEY__'), false);
 });
 
 test('web client URL honours WEB_CLIENT_URL override', () => {
   const replacements = replacementMap({ WEB_CLIENT_URL: 'https://my-web.example.com' });
-  assert.equal(replacements.get('__CAIRNLY_WEB_CLIENT_URL__'), 'https://my-web.example.com');
+  assert.equal(replacements.get('__PSH_WEB_CLIENT_URL__'), 'https://my-web.example.com');
 });
 
 test('artifact base URL is only substituted when ARTIFACT_BASE_URL is set', () => {
-  assert.equal(replacementMap({}).has('__CAIRNLY_ARTIFACT_BASE_URL__'), false);
+  assert.equal(replacementMap({}).has('__PSH_ARTIFACT_BASE_URL__'), false);
   assert.equal(
-    replacementMap({ ARTIFACT_BASE_URL: 'https://artifacts.example.test/cairnly' }).get('__CAIRNLY_ARTIFACT_BASE_URL__'),
-    'https://artifacts.example.test/cairnly',
+    replacementMap({ ARTIFACT_BASE_URL: 'https://artifacts.example.test/psh' }).get('__PSH_ARTIFACT_BASE_URL__'),
+    'https://artifacts.example.test/psh',
   );
 });
 
 test('artifact base URL honours ARTIFACT_BASE_URL override', () => {
   const replacements = replacementMap({ ARTIFACT_BASE_URL: 'https://artifacts.example.com/foo' });
-  assert.equal(replacements.get('__CAIRNLY_ARTIFACT_BASE_URL__'), 'https://artifacts.example.com/foo');
+  assert.equal(replacements.get('__PSH_ARTIFACT_BASE_URL__'), 'https://artifacts.example.com/foo');
 });
 
 test('CLI package depends on runtime-bindings instead of carrying runtime payloads', () => {
   const packageJson = JSON.parse(readFileSync(join(root, 'apps', 'cli', 'package.json'), 'utf8'));
-  assert.equal(packageJson.dependencies?.['cairnly-runtime-bindings'], 'workspace:*');
+  assert.equal(packageJson.dependencies?.['psh-runtime-bindings'], 'workspace:*');
   assert.equal(packageJson.files.includes('scripts/runtime-bootstrap'), false);
   assert.ok(packageJson.files.includes('variant.json'));
   assert.equal(packageJson.files.includes('runtime-bin'), false);
@@ -2606,7 +2606,7 @@ test('runtime-bindings package carries runtime bootstrap assets', () => {
   assert.ok(packageJson.files.includes('runtime-bin/manifest.json'));
   assert.equal(packageJson.files.includes('runtime-bin'), false);
   assert.ok(packageJson.files.includes('variant.json'));
-  assert.doesNotMatch(constraints, /^cairnly-sdk==/m);
+  assert.doesNotMatch(constraints, /^psh-sdk==/m);
   assert.doesNotMatch(minimalConstraints, /^markdownify==|^markitdown==/m);
   assert.match(minimalConstraints, /^safecmd==/m);
   assert.match(minimalConstraints, /^shfmt-py\s@/m);
@@ -2627,7 +2627,7 @@ test('desktop package includes runtime constraints as extra resources', () => {
 test('desktop package bundles only the host-arch runtime binary, not the full matrix', () => {
   const builderConfig = readFileSync(join(root, 'apps', 'desktop', 'electron-builder.config.cjs'), 'utf8');
   // The dependency's runtime-bin is still kept out of the asar.
-  assert.match(builderConfig, /!node_modules\/cairnly-runtime-bindings\/runtime-bin\/\*\*/);
+  assert.match(builderConfig, /!node_modules\/psh-runtime-bindings\/runtime-bin\/\*\*/);
   // The whole runtime-bin dir (all platforms) must NOT be copied wholesale via
   // extraResources — that bundled ~312 MB into every installer.
   assert.doesNotMatch(builderConfig, /to:\s*'runtime-bin'/);
@@ -2649,12 +2649,12 @@ test('desktop container entrypoint builds direct workspace dependencies before p
   assert.ok(
     branchBody.indexOf('await buildRuntimeBindings(env)') <
       branchBody.indexOf('await packageDesktopNative(env, resolveDesktopPlatforms(env))'),
-    'runtime-bindings dist must exist before Electron packaging resolves cairnly-runtime-bindings/node',
+    'runtime-bindings dist must exist before Electron packaging resolves psh-runtime-bindings/node',
   );
 });
 
 test('the desktop installer no longer bundles a CLI', () => {
-  // CLI distribution is npm-only (`npm install -g cairnly-cli[-beta]`): the
+  // CLI distribution is npm-only (`npm install -g psh-cli[-beta]`): the
   // installer must not carry a second copy of the CLI, and the build graph
   // must not produce one for it.
   const builderConfig = readFileSync(join(root, 'apps', 'desktop', 'electron-builder.config.cjs'), 'utf8');
@@ -2682,7 +2682,7 @@ test('the CLI build script no longer emits a standalone bundle', () => {
   assert.doesNotMatch(buildScript, /dist\/standalone/);
   // The npm bundle keeps its external-declared bindings specifiers: they are
   // real dependencies of the published package.
-  assert.match(buildScript, /external:\s*\['cairnly-runtime-bindings',\s*'cairnly-runtime-bindings\/\*'\]/);
+  assert.match(buildScript, /external:\s*\['psh-runtime-bindings',\s*'psh-runtime-bindings\/\*'\]/);
 });
 
 test('mac desktop package build verifies code signatures before artifact normalization', () => {
@@ -2704,7 +2704,7 @@ test('workspace dev scripts point at the shared dev variant file', () => {
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
   for (const name of ['dev:cli', 'dev:desktop', 'dev:desktop:attached']) {
-    assert.match(packageJson.scripts[name], /CAIRNLY_VARIANT_FILE=\.\.\/\.\.\/variant\.dev\.json/);
+    assert.match(packageJson.scripts[name], /PSH_VARIANT_FILE=\.\.\/\.\.\/variant\.dev\.json/);
   }
 });
 
@@ -2716,8 +2716,8 @@ test('desktop-local release entrypoints stay on the canonical release CLI', () =
   assert.match(packageJson.scripts['release:beta'], /release-cli\.mjs release --only=desktop --channel=beta/);
   assert.match(packageJson.scripts['package:stable'], /release-cli\.mjs generate --channel=stable/);
   assert.match(packageJson.scripts['package:beta'], /release-cli\.mjs generate --channel=beta/);
-  assert.match(packageJson.scripts['package:stable'], /CAIRNLY_VARIANT_FILE=\.\.\/variant\.prod\.json/);
-  assert.match(packageJson.scripts['package:beta'], /CAIRNLY_VARIANT_FILE=\.\.\/variant\.beta\.json/);
+  assert.match(packageJson.scripts['package:stable'], /PSH_VARIANT_FILE=\.\.\/variant\.prod\.json/);
+  assert.match(packageJson.scripts['package:beta'], /PSH_VARIANT_FILE=\.\.\/variant\.beta\.json/);
   assert.doesNotMatch(packageJson.scripts['release:beta'], /npm run package/);
 });
 
@@ -2729,24 +2729,24 @@ test('release graph module rejects direct CLI use', () => {
 });
 
 test('release version resolver names the beta CLI as a separate npm package', () => {
-  // CR-001: beta ships as `cairnly-cli-beta` with bin `cairnly-beta`; stable
-  // stays at `cairnly-cli` with bin `cairnly`. The resolver carries both fields
+  // CR-001: beta ships as `psh-cli-beta` with bin `psh-beta`; stable
+  // stays at `psh-cli` with bin `psh`. The resolver carries both fields
   // so `applyReleaseVersions` can rewrite cli/package.json per channel.
   const beta = resolveReleaseVersions({
     channel: 'beta',
     currentVersion: '0.1.20',
     releaseDate: '2026-05-13',
   });
-  assert.equal(beta.cliPackageName, 'cairnly-cli-beta');
-  assert.equal(beta.cliBinaryName, 'cairnly-beta');
+  assert.equal(beta.cliPackageName, 'psh-cli-beta');
+  assert.equal(beta.cliBinaryName, 'psh-beta');
 
   const stable = resolveReleaseVersions({
     channel: 'stable',
     currentVersion: '0.1.20',
     releaseDate: '2026-05-15',
   });
-  assert.equal(stable.cliPackageName, 'cairnly-cli');
-  assert.equal(stable.cliBinaryName, 'cairnly');
+  assert.equal(stable.cliPackageName, 'psh-cli');
+  assert.equal(stable.cliBinaryName, 'psh');
 });
 
 test('release env disables cross-channel updater metadata generation', () => {
@@ -2797,8 +2797,8 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
     join(root, 'apps', 'desktop', 'package.json'),
     join(root, 'apps', 'vscode-extension', 'package.json'),
     join(root, 'apps', 'runtime', 'pyproject.toml'),
-    join(root, 'packages', 'cairnly-sdk', 'pyproject.toml'),
-    join(root, 'packages', 'cairnly-sdk', 'cairnly_sdk', '__init__.py'),
+    join(root, 'packages', 'psh-sdk', 'pyproject.toml'),
+    join(root, 'packages', 'psh-sdk', 'psh_sdk', '__init__.py'),
     join(root, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'),
   ];
   const snapshots = realPaths.map((path) => ({ path, contents: readFileSync(path, 'utf8') }));
@@ -2811,19 +2811,19 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
     applyReleaseVersions(beta);
 
     const cliPkg = readJson(join(root, 'apps', 'cli', 'package.json'));
-    assert.equal(cliPkg.name, 'cairnly-cli-beta');
-    assert.deepEqual(cliPkg.bin, { 'cairnly-beta': './dist/index.js' });
+    assert.equal(cliPkg.name, 'psh-cli-beta');
+    assert.deepEqual(cliPkg.bin, { 'psh-beta': './dist/index.js' });
     assert.equal(cliPkg.version, beta.version);
-    assert.equal(cliPkg.dependencies['cairnly-runtime-bindings'], 'workspace:*');
+    assert.equal(cliPkg.dependencies['psh-runtime-bindings'], 'workspace:*');
 
     const runtimeBindingsPkg = readJson(join(root, 'packages', 'runtime-bindings', 'package.json'));
-    assert.equal(runtimeBindingsPkg.name, 'cairnly-runtime-bindings');
+    assert.equal(runtimeBindingsPkg.name, 'psh-runtime-bindings');
     assert.equal(runtimeBindingsPkg.version, beta.version);
 
 
     const desktopPkg = readJson(join(root, 'apps', 'desktop', 'package.json'));
     assert.equal(desktopPkg.version, beta.version);
-    assert.equal(desktopPkg.dependencies['cairnly-runtime-bindings'], 'workspace:*');
+    assert.equal(desktopPkg.dependencies['psh-runtime-bindings'], 'workspace:*');
 
     const betaVscode = vscodeExtensionMetadataForChannel('beta');
     const vscodePkg = readJson(join(root, 'apps', 'vscode-extension', 'package.json'));
@@ -2831,24 +2831,24 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
     assert.equal(vscodePkg.displayName, betaVscode.displayName);
     assert.equal(vscodePkg.version, beta.version);
     assert.ok(vscodePkg.activationEvents.includes(`onView:${betaVscode.sidebarViewId}`));
-    assert.ok(vscodePkg.activationEvents.includes(`onCommand:${betaVscode.commands.askCairnly.command}`));
+    assert.ok(vscodePkg.activationEvents.includes(`onCommand:${betaVscode.commands.askPsh.command}`));
     assert.equal(vscodePkg.contributes.viewsContainers.activitybar[0].id, betaVscode.activityBarId);
     assert.equal(vscodePkg.contributes.viewsContainers.activitybar[0].title, betaVscode.activityBarTitle);
     assert.equal(vscodePkg.contributes.viewsContainers.activitybar[0].icon, 'resources/activitybar.svg');
     assert.equal(vscodePkg.icon, 'resources/icon.png');
     assert.equal(vscodePkg.contributes.views[betaVscode.activityBarId][0].id, betaVscode.sidebarViewId);
-    assert.equal(vscodePkg.dependencies['cairnly-runtime-bindings'], 'workspace:*');
+    assert.equal(vscodePkg.dependencies['psh-runtime-bindings'], 'workspace:*');
     assert.ok(
       vscodePkg.contributes.commands.some((entry) => entry.command === betaVscode.commands.restartRuntime.command),
       'beta VS Code command ids must use the beta prefix',
     );
     assert.doesNotMatch(
       readFileSync(join(root, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'), 'utf8'),
-      /^cairnly-sdk==/m,
+      /^psh-sdk==/m,
     );
     const betaRuntimePyproject = readFileSync(join(root, 'apps', 'runtime', 'pyproject.toml'), 'utf8');
-    assert.doesNotMatch(pyprojectDependenciesBlock(betaRuntimePyproject), /cairnly-sdk/);
-    assert.match(betaRuntimePyproject, /"cairnly-sdk\[mcp,socketio,redis\]==26\.515\.0b1"/);
+    assert.doesNotMatch(pyprojectDependenciesBlock(betaRuntimePyproject), /psh-sdk/);
+    assert.match(betaRuntimePyproject, /"psh-sdk\[mcp,socketio,redis\]==26\.515\.0b1"/);
 
     // Round-trip back to stable.
     const stable = resolveReleaseVersions({
@@ -2859,28 +2859,28 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
     applyReleaseVersions(stable);
 
     const cliPkgAfter = readJson(join(root, 'apps', 'cli', 'package.json'));
-    assert.equal(cliPkgAfter.name, 'cairnly-cli');
-    assert.deepEqual(cliPkgAfter.bin, { cairnly: './dist/index.js' });
-    assert.equal(cliPkgAfter.dependencies['cairnly-runtime-bindings'], 'workspace:*');
+    assert.equal(cliPkgAfter.name, 'psh-cli');
+    assert.deepEqual(cliPkgAfter.bin, { psh: './dist/index.js' });
+    assert.equal(cliPkgAfter.dependencies['psh-runtime-bindings'], 'workspace:*');
 
 
     const desktopPkgAfter = readJson(join(root, 'apps', 'desktop', 'package.json'));
     assert.equal(desktopPkgAfter.version, stable.version);
-    assert.equal(desktopPkgAfter.dependencies['cairnly-runtime-bindings'], 'workspace:*');
+    assert.equal(desktopPkgAfter.dependencies['psh-runtime-bindings'], 'workspace:*');
     assert.doesNotMatch(
       readFileSync(join(root, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'), 'utf8'),
-      /^cairnly-sdk==/m,
+      /^psh-sdk==/m,
     );
     const stableRuntimePyproject = readFileSync(join(root, 'apps', 'runtime', 'pyproject.toml'), 'utf8');
-    assert.doesNotMatch(pyprojectDependenciesBlock(stableRuntimePyproject), /cairnly-sdk/);
-    assert.match(stableRuntimePyproject, /"cairnly-sdk\[mcp,socketio,redis\]==26\.515\.0"/);
+    assert.doesNotMatch(pyprojectDependenciesBlock(stableRuntimePyproject), /psh-sdk/);
+    assert.match(stableRuntimePyproject, /"psh-sdk\[mcp,socketio,redis\]==26\.515\.0"/);
 
     const stableVscode = vscodeExtensionMetadataForChannel('stable');
     const vscodePkgAfter = readJson(join(root, 'apps', 'vscode-extension', 'package.json'));
     assert.equal(vscodePkgAfter.name, stableVscode.packageName);
     assert.equal(vscodePkgAfter.displayName, stableVscode.displayName);
     assert.ok(vscodePkgAfter.activationEvents.includes(`onView:${stableVscode.sidebarViewId}`));
-    assert.ok(vscodePkgAfter.activationEvents.includes(`onCommand:${stableVscode.commands.askCairnly.command}`));
+    assert.ok(vscodePkgAfter.activationEvents.includes(`onCommand:${stableVscode.commands.askPsh.command}`));
     assert.equal(vscodePkgAfter.contributes.viewsContainers.activitybar[0].id, stableVscode.activityBarId);
     assert.equal(vscodePkgAfter.contributes.viewsContainers.activitybar[0].icon, 'resources/activitybar.svg');
     assert.equal(vscodePkgAfter.icon, 'resources/icon.png');
@@ -2901,13 +2901,13 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
 
 test('verify() looks for the channel-appropriate CLI tarball name', () => {
   // CR-001: the released-tooling-fix reviewer caught that verify() was
-  // hardcoded to `cairnly-cli-<version>.tgz`, breaking beta builds where
-  // the package is renamed to `cairnly-cli-beta`. Verify the code now reads
+  // hardcoded to `psh-cli-<version>.tgz`, breaking beta builds where
+  // the package is renamed to `psh-cli-beta`. Verify the code now reads
   // the name from cli/package.json so beta and stable both land.
   const releaseScript = readFileSync(join(root, 'scripts', 'release.mjs'), 'utf8');
   assert.doesNotMatch(
     releaseScript,
-    /required\.push\(`cairnly-cli-\$\{env\.VERSION\}\.tgz`\)/,
+    /required\.push\(`psh-cli-\$\{env\.VERSION\}\.tgz`\)/,
     'verify() must not hardcode the stable CLI tarball name',
   );
   assert.match(
@@ -2917,21 +2917,21 @@ test('verify() looks for the channel-appropriate CLI tarball name', () => {
   );
   assert.match(
     releaseScript,
-    /cairnly-runtime-bindings-\$\{env\.VERSION\}\.tgz/,
+    /psh-runtime-bindings-\$\{env\.VERSION\}\.tgz/,
     'verify() must require the runtime-bindings npm tarball when that target is selected',
   );
 });
 
-test('runtime pyproject vendors cairnly-sdk and only pins it for dev', () => {
-  // Runtime wheels vendor cairnly_sdk directly, so PyApp first run must not resolve
-  // cairnly-sdk from a package index. The dev group keeps local editable SDK
+test('runtime pyproject vendors psh-sdk and only pins it for dev', () => {
+  // Runtime wheels vendor psh_sdk directly, so PyApp first run must not resolve
+  // psh-sdk from a package index. The dev group keeps local editable SDK
   // ergonomics, and the release version resolver keeps that dev-only pin exact.
   const pyproject = readFileSync(join(root, 'apps', 'runtime', 'pyproject.toml'), 'utf8');
   const installDependencies = pyprojectDependenciesBlock(pyproject);
   assert.doesNotMatch(
     installDependencies,
-    /cairnly-sdk/,
-    'runtime install dependencies must not include cairnly-sdk; it is vendored into the wheel',
+    /psh-sdk/,
+    'runtime install dependencies must not include psh-sdk; it is vendored into the wheel',
   );
   assert.doesNotMatch(
     installDependencies,
@@ -2940,24 +2940,24 @@ test('runtime pyproject vendors cairnly-sdk and only pins it for dev', () => {
   );
   assert.match(
     pyproject,
-    /"cairnly-sdk\[[^"]+\]==\d/,
-    'runtime/pyproject.toml dev group must pin cairnly-sdk with exact == operator',
+    /"psh-sdk\[[^"]+\]==\d/,
+    'runtime/pyproject.toml dev group must pin psh-sdk with exact == operator',
   );
   assertRuntimeVendorsSdk(pyproject);
   assert.doesNotMatch(
     pyproject,
-    /"cairnly-sdk\[[^"]*\]>=/,
-    'runtime/pyproject.toml must not use >= for cairnly-sdk',
+    /"psh-sdk\[[^"]*\]>=/,
+    'runtime/pyproject.toml must not use >= for psh-sdk',
   );
   assert.doesNotMatch(
     pyproject,
-    /"cairnly-sdk\[[^"]*\]~=/,
-    'runtime/pyproject.toml must not use ~= for cairnly-sdk',
+    /"psh-sdk\[[^"]*\]~=/,
+    'runtime/pyproject.toml must not use ~= for psh-sdk',
   );
 });
 
 test('uv tool install command uses exact == version pin', () => {
-  // Belt: the local Node bootstrap must request `cairnly-local-runtime==<exact>`.
+  // Belt: the local Node bootstrap must request `psh-local-runtime==<exact>`.
   // A loose pin (e.g. `>=<version>`) on a private PyPI index would let uv promote to a
   // newer version — including a beta if --prerelease were enabled by a future
   // refactor. Even without a runtime-constraints.txt file (which the
@@ -2967,8 +2967,8 @@ test('uv tool install command uses exact == version pin', () => {
   const inCode = readFileSync(join(root, 'packages', 'runtime-bindings', 'src', 'node-runtime', 'runtime-bootstrap.ts'), 'utf8');
   assert.match(
     inCode,
-    /`cairnly-local-runtime==\$\{targetVersion\(options\)\}`/,
-    'runtime-bindings runtime-bootstrap must use exact == on cairnly-local-runtime',
+    /`psh-local-runtime==\$\{targetVersion\(options\)\}`/,
+    'runtime-bindings runtime-bootstrap must use exact == on psh-local-runtime',
   );
   // And it must never pass `--prerelease=allow` (or `--pre`)
   // — that would let uv pick up beta versions of dependencies.
@@ -3024,7 +3024,7 @@ function loadDesktopBuilderConfig(channel) {
     ELECTRON_UPDATE_CHANNEL: channel === 'beta' ? 'beta' : '',
     RELEASE_CHANNEL: '',
     CHANNEL: '',
-    CAIRNLY_VARIANT_FILE: '',
+    PSH_VARIANT_FILE: '',
   });
   delete requireDesktopConfig.cache[requireDesktopConfig.resolve(configPath)];
   try {
@@ -3055,23 +3055,23 @@ test('channel-isolation matrix — distinct paths for every channel-keyed artifa
 
   // npm package / binary name
   assert.notEqual(stable.cliPackageName, beta.cliPackageName, 'cliPackageName must differ');
-  assert.equal(stable.cliPackageName, 'cairnly-cli');
-  assert.equal(beta.cliPackageName, 'cairnly-cli-beta');
+  assert.equal(stable.cliPackageName, 'psh-cli');
+  assert.equal(beta.cliPackageName, 'psh-cli-beta');
   assert.notEqual(stable.cliBinaryName, beta.cliBinaryName, 'cliBinaryName must differ');
 
   // VS Code extension id / VSIX package name. Beta must install
-  // side-by-side with stable instead of replacing cairnly.cairnly-vscode-extension.
+  // side-by-side with stable instead of replacing psh.psh-vscode-extension.
   assert.notEqual(stable.vscodePackageName, beta.vscodePackageName, 'vscodePackageName must differ');
-  assert.equal(stable.vscodePackageName, 'cairnly-vscode-extension');
-  assert.equal(beta.vscodePackageName, 'cairnly-vscode-extension-beta');
+  assert.equal(stable.vscodePackageName, 'psh-vscode-extension');
+  assert.equal(beta.vscodePackageName, 'psh-vscode-extension-beta');
   assert.notEqual(stable.vscodeVsixFilename, beta.vscodeVsixFilename, 'vscode VSIX filenames must differ');
   const stableVscode = vscodeExtensionMetadataForChannel('stable');
   const betaVscode = vscodeExtensionMetadataForChannel('beta');
   assert.notEqual(stableVscode.activityBarId, betaVscode.activityBarId, 'VS Code activity bar ids must differ');
   assert.notEqual(stableVscode.sidebarViewId, betaVscode.sidebarViewId, 'VS Code sidebar view ids must differ');
   assert.notEqual(
-    stableVscode.commands.askCairnly.command,
-    betaVscode.commands.askCairnly.command,
+    stableVscode.commands.askPsh.command,
+    betaVscode.commands.askPsh.command,
     'VS Code command ids must differ',
   );
 
@@ -3103,8 +3103,8 @@ test('channel-isolation matrix — distinct paths for every channel-keyed artifa
   const stableDesktop = loadDesktopBuilderConfig('stable');
   const betaDesktop = loadDesktopBuilderConfig('beta');
   assert.notEqual(stableDesktop.extraMetadata.name, betaDesktop.extraMetadata.name, 'desktop packaged name must differ');
-  assert.equal(stableDesktop.extraMetadata.name, 'cairnly-desktop-client');
-  assert.equal(betaDesktop.extraMetadata.name, 'cairnly-desktop-client-beta');
+  assert.equal(stableDesktop.extraMetadata.name, 'psh-desktop-client');
+  assert.equal(betaDesktop.extraMetadata.name, 'psh-desktop-client-beta');
 });
 
 test('desktop main applies variant identity before persistent Electron state', () => {
@@ -3153,7 +3153,7 @@ test('CR-003: assertChannelMetadataIsClean refuses cross-channel YAML', () => {
   // Stable publish must reject any beta*.yml in its file set.
   assert.throws(
     () => assertChannelMetadataIsClean('latest', [
-      'release/Cairnly-26.515.0-arm64.dmg',
+      'release/psh-26.515.0-arm64.dmg',
       'release/latest-mac.yml',
       'release/beta-mac.yml',
     ]),
@@ -3162,7 +3162,7 @@ test('CR-003: assertChannelMetadataIsClean refuses cross-channel YAML', () => {
   // And vice versa.
   assert.throws(
     () => assertChannelMetadataIsClean('beta', [
-      'release/CairnlyBeta-26.515.0-beta.1-arm64.dmg',
+      'release/pshBeta-26.515.0-beta.1-arm64.dmg',
       'release/beta-mac.yml',
       'release/latest-mac.yml',
     ]),
@@ -3170,18 +3170,18 @@ test('CR-003: assertChannelMetadataIsClean refuses cross-channel YAML', () => {
   );
   // Clean lists pass.
   assert.doesNotThrow(() => assertChannelMetadataIsClean('latest', [
-    'release/Cairnly-26.515.0-arm64.dmg',
+    'release/psh-26.515.0-arm64.dmg',
     'release/latest-mac.yml',
   ]));
   assert.doesNotThrow(() => assertChannelMetadataIsClean('beta', [
-    'release/CairnlyBeta-26.515.0-beta.1-arm64.dmg',
+    'release/pshBeta-26.515.0-beta.1-arm64.dmg',
     'release/beta-mac.yml',
   ]));
   // Nightly has its own metadata: beta*.yml in a nightly upload would point
-  // CairnlyBeta installs at a Cairnly Nightly bundle, and vice versa.
+  // pshBeta installs at a psh Nightly bundle, and vice versa.
   assert.throws(
     () => assertChannelMetadataIsClean('nightly', [
-      'release/Cairnly-Nightly-26.515.0-beta.2-arm64.dmg',
+      'release/psh-Nightly-26.515.0-beta.2-arm64.dmg',
       'release/nightly-mac.yml',
       'release/beta-mac.yml',
     ]),
@@ -3192,7 +3192,7 @@ test('CR-003: assertChannelMetadataIsClean refuses cross-channel YAML', () => {
     /cross-channel updater metadata "release\/nightly-mac\.yml"/,
   );
   assert.doesNotThrow(() => assertChannelMetadataIsClean('nightly', [
-    'release/Cairnly-Nightly-26.515.0-beta.2-arm64.dmg',
+    'release/psh-Nightly-26.515.0-beta.2-arm64.dmg',
     'release/nightly-mac.yml',
   ]));
 });
@@ -3201,65 +3201,65 @@ test('CR-001 (4th): currentVersionBinaryRegex matches the current version across
   // Stable run: version=26.515.0
   const stable = currentVersionBinaryRegex('26.515.0');
   // mac (dmg + zip, arm64/x64)
-  assert.ok(stable.test('Cairnly-26.515.0-arm64.dmg'));
-  assert.ok(stable.test('Cairnly-26.515.0-arm64.dmg.blockmap'));
-  assert.ok(stable.test('Cairnly-26.515.0-x64.dmg'));
-  assert.ok(stable.test('Cairnly-26.515.0-arm64-mac.zip'));
-  assert.ok(stable.test('Cairnly-26.515.0-arm64-mac.zip.blockmap'));
+  assert.ok(stable.test('psh-26.515.0-arm64.dmg'));
+  assert.ok(stable.test('psh-26.515.0-arm64.dmg.blockmap'));
+  assert.ok(stable.test('psh-26.515.0-x64.dmg'));
+  assert.ok(stable.test('psh-26.515.0-arm64-mac.zip'));
+  assert.ok(stable.test('psh-26.515.0-arm64-mac.zip.blockmap'));
   // win (NSIS — universal, no arch in the name; and per-arch)
-  assert.ok(stable.test('Cairnly-Setup-26.515.0.exe'));
-  assert.ok(stable.test('Cairnly-Setup-26.515.0.exe.blockmap'));
-  assert.ok(stable.test('Cairnly-26.515.0-x64.exe'));
+  assert.ok(stable.test('psh-Setup-26.515.0.exe'));
+  assert.ok(stable.test('psh-Setup-26.515.0.exe.blockmap'));
+  assert.ok(stable.test('psh-26.515.0-x64.exe'));
   // linux (AppImage x64=no-arch / arm64; deb uses `_<ver>_<arch>`)
-  assert.ok(stable.test('Cairnly-26.515.0.AppImage'));
-  assert.ok(stable.test('Cairnly-26.515.0-arm64.AppImage'));
-  assert.ok(stable.test('cairnly-desktop-client_26.515.0_amd64.deb'));
-  assert.ok(stable.test('cairnly-desktop-client_26.515.0_arm64.deb'));
+  assert.ok(stable.test('psh-26.515.0.AppImage'));
+  assert.ok(stable.test('psh-26.515.0-arm64.AppImage'));
+  assert.ok(stable.test('psh-desktop-client_26.515.0_amd64.deb'));
+  assert.ok(stable.test('psh-desktop-client_26.515.0_arm64.deb'));
   // Stale beta builds must NOT ride along on a stable publish — `-beta` is not
   // an arch/extension boundary, so the version token doesn't close.
-  assert.ok(!stable.test('CairnlyBeta-26.515.0-beta.1-arm64.dmg'));
-  assert.ok(!stable.test('CairnlyBeta-Setup-26.515.0-beta.1.exe'));
-  assert.ok(!stable.test('CairnlyBeta-26.515.0-beta.1.AppImage'));
-  assert.ok(!stable.test('cairnly-desktop-client-beta_26.515.0-beta.1_amd64.deb'));
+  assert.ok(!stable.test('pshBeta-26.515.0-beta.1-arm64.dmg'));
+  assert.ok(!stable.test('pshBeta-Setup-26.515.0-beta.1.exe'));
+  assert.ok(!stable.test('pshBeta-26.515.0-beta.1.AppImage'));
+  assert.ok(!stable.test('psh-desktop-client-beta_26.515.0-beta.1_amd64.deb'));
   // Stale prior-version installer must NOT ride along.
-  assert.ok(!stable.test('Cairnly-26.514.0-arm64.dmg'));
-  assert.ok(!stable.test('Cairnly-26.515.10-arm64.dmg'));
+  assert.ok(!stable.test('psh-26.514.0-arm64.dmg'));
+  assert.ok(!stable.test('psh-26.515.10-arm64.dmg'));
 
   // Beta run: version=26.515.0-beta.1
   const beta = currentVersionBinaryRegex('26.515.0-beta.1');
-  assert.ok(beta.test('CairnlyBeta-26.515.0-beta.1-arm64.dmg'));
-  assert.ok(beta.test('CairnlyBeta-26.515.0-beta.1-arm64-mac.zip'));
-  assert.ok(beta.test('CairnlyBeta-Setup-26.515.0-beta.1.exe'));
-  assert.ok(beta.test('CairnlyBeta-26.515.0-beta.1.AppImage'));
-  assert.ok(beta.test('CairnlyBeta-26.515.0-beta.1-arm64.AppImage'));
-  assert.ok(beta.test('cairnly-desktop-client-beta_26.515.0-beta.1_amd64.deb'));
+  assert.ok(beta.test('pshBeta-26.515.0-beta.1-arm64.dmg'));
+  assert.ok(beta.test('pshBeta-26.515.0-beta.1-arm64-mac.zip'));
+  assert.ok(beta.test('pshBeta-Setup-26.515.0-beta.1.exe'));
+  assert.ok(beta.test('pshBeta-26.515.0-beta.1.AppImage'));
+  assert.ok(beta.test('pshBeta-26.515.0-beta.1-arm64.AppImage'));
+  assert.ok(beta.test('psh-desktop-client-beta_26.515.0-beta.1_amd64.deb'));
   // Other beta numbers must not ride along.
-  assert.ok(!beta.test('CairnlyBeta-26.515.0-beta.2-arm64.dmg'));
-  assert.ok(!beta.test('CairnlyBeta-Setup-26.515.0-beta.2.exe'));
-  assert.ok(!beta.test('cairnly-desktop-client-beta_26.515.0-beta.2_amd64.deb'));
+  assert.ok(!beta.test('pshBeta-26.515.0-beta.2-arm64.dmg'));
+  assert.ok(!beta.test('pshBeta-Setup-26.515.0-beta.2.exe'));
+  assert.ok(!beta.test('psh-desktop-client-beta_26.515.0-beta.2_amd64.deb'));
   // The corresponding stable build must not ride along on a beta publish.
-  assert.ok(!beta.test('Cairnly-26.515.0-arm64.dmg'));
-  assert.ok(!beta.test('Cairnly-Setup-26.515.0.exe'));
+  assert.ok(!beta.test('psh-26.515.0-arm64.dmg'));
+  assert.ok(!beta.test('psh-Setup-26.515.0.exe'));
 });
 
 test('CR-001 (4th): selectDesktopPublishFiles returns only current stable artifacts', () => {
   withTempReleaseDir([
     '.DS_Store',
     'builder-debug.yml',
-    'Cairnly-26.515.0-arm64.dmg',
-    'Cairnly-26.515.0-arm64.dmg.blockmap',
-    'Cairnly-26.515.0-arm64-mac.zip',
-    'Cairnly-26.515.0-arm64-mac.zip.blockmap',
+    'psh-26.515.0-arm64.dmg',
+    'psh-26.515.0-arm64.dmg.blockmap',
+    'psh-26.515.0-arm64-mac.zip',
+    'psh-26.515.0-arm64-mac.zip.blockmap',
     'latest-mac.yml',
   ], (releaseDir) => {
     assert.deepEqual(
       selectDesktopPublishFiles('latest', '26.515.0', { releaseDir }),
       [
-        'release/Cairnly-26.515.0-arm64-mac.zip',
-        'release/Cairnly-26.515.0-arm64-mac.zip.blockmap',
-        'release/Cairnly-26.515.0-arm64.dmg',
-        'release/Cairnly-26.515.0-arm64.dmg.blockmap',
         'release/latest-mac.yml',
+        'release/psh-26.515.0-arm64-mac.zip',
+        'release/psh-26.515.0-arm64-mac.zip.blockmap',
+        'release/psh-26.515.0-arm64.dmg',
+        'release/psh-26.515.0-arm64.dmg.blockmap',
       ],
     );
   });
@@ -3270,14 +3270,14 @@ test('mac updater metadata keeps ARM64 on the established filename and snapshots
     'latest-mac.yml',
   ], (releaseDir) => {
     writeMacUpdaterMetadataSnapshots('latest', new Map([
-      ['arm64', 'version: 26.814.5\npath: Cairnly-26.814.5-arm64-mac.zip\n'],
-      ['x64', 'version: 26.814.5\npath: Cairnly-26.814.5-mac.zip\n'],
+      ['arm64', 'version: 26.814.5\npath: psh-26.814.5-arm64-mac.zip\n'],
+      ['x64', 'version: 26.814.5\npath: psh-26.814.5-mac.zip\n'],
     ]), { releaseDir });
 
     assert.equal(macUpdaterMetadataFilename('latest', 'arm64'), 'latest-mac.yml');
     assert.equal(macUpdaterMetadataFilename('latest', 'x64'), 'latest-mac-x86.yml');
     assert.match(readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8'), /arm64-mac\.zip/);
-    assert.match(readFileSync(join(releaseDir, 'latest-mac-x86.yml'), 'utf8'), /Cairnly-26\.814\.5-mac\.zip/);
+    assert.match(readFileSync(join(releaseDir, 'latest-mac-x86.yml'), 'utf8'), /psh-26\.814\.5-mac\.zip/);
   });
 });
 
@@ -3286,8 +3286,8 @@ test('mac updater metadata keeps macOS 12 installs off builds that need macOS 13
     'latest-mac.yml',
   ], (releaseDir) => {
     writeMacUpdaterMetadataSnapshots('latest', new Map([
-      ['arm64', 'version: 26.814.5\npath: Cairnly-26.814.5-arm64-mac.zip\n'],
-      ['x64', 'version: 26.814.5\npath: Cairnly-26.814.5-mac.zip\nminimumSystemVersion: 20.0.0'],
+      ['arm64', 'version: 26.814.5\npath: psh-26.814.5-arm64-mac.zip\n'],
+      ['x64', 'version: 26.814.5\npath: psh-26.814.5-mac.zip\nminimumSystemVersion: 20.0.0'],
     ]), { releaseDir });
 
     // electron-updater compares this with os.release(), the Darwin version:
@@ -3305,7 +3305,7 @@ test('mac updater metadata fails closed for an x64-only build', () => {
     'latest-mac.yml',
   ], (releaseDir) => {
     writeMacUpdaterMetadataSnapshots('latest', new Map([
-      ['x64', 'version: 26.814.5\npath: Cairnly-26.814.5-mac.zip\n'],
+      ['x64', 'version: 26.814.5\npath: psh-26.814.5-mac.zip\n'],
     ]), { releaseDir });
 
     assert.equal(existsSync(join(releaseDir, 'latest-mac.yml')), false);
@@ -3317,13 +3317,13 @@ test('mac updater metadata lists both architectures in one file for the GitHub f
   const arm64 = [
     'version: 26.814.5',
     'files:',
-    '  - url: Cairnly-26.814.5-arm64-mac.zip',
+    '  - url: psh-26.814.5-arm64-mac.zip',
     '    sha512: arm-zip',
     '    size: 10',
-    '  - url: Cairnly-26.814.5-arm64.dmg',
+    '  - url: psh-26.814.5-arm64.dmg',
     '    sha512: arm-dmg',
     '    size: 11',
-    'path: Cairnly-26.814.5-arm64-mac.zip',
+    'path: psh-26.814.5-arm64-mac.zip',
     'sha512: arm-zip',
     "releaseDate: '2026-11-19T00:00:00.000Z'",
     '',
@@ -3331,10 +3331,10 @@ test('mac updater metadata lists both architectures in one file for the GitHub f
   const x64 = [
     'version: 26.814.5',
     'files:',
-    '  - url: Cairnly-26.814.5-mac.zip',
+    '  - url: psh-26.814.5-mac.zip',
     '    sha512: x64-zip',
     '    size: 12',
-    'path: Cairnly-26.814.5-mac.zip',
+    'path: psh-26.814.5-mac.zip',
     'sha512: x64-zip',
     '',
   ].join('\n');
@@ -3346,31 +3346,31 @@ test('mac updater metadata lists both architectures in one file for the GitHub f
 
     const merged = readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8');
     const urls = [...merged.matchAll(/^ {2}- url: (.+)$/gm)].map((match) => match[1]);
-    assert.deepEqual(urls, ['Cairnly-26.814.5-arm64-mac.zip', 'Cairnly-26.814.5-arm64.dmg', 'Cairnly-26.814.5-mac.zip']);
-    assert.match(merged, /^path: Cairnly-26\.814\.5-arm64-mac\.zip$/m);
+    assert.deepEqual(urls, ['psh-26.814.5-arm64-mac.zip', 'psh-26.814.5-arm64.dmg', 'psh-26.814.5-mac.zip']);
+    assert.match(merged, /^path: psh-26\.814\.5-arm64-mac\.zip$/m);
     assert.match(merged, /^minimumSystemVersion: 22\.0\.0$/m);
     // The gateway's separate Intel file is still written.
-    assert.match(readFileSync(join(releaseDir, 'latest-mac-x86.yml'), 'utf8'), /Cairnly-26\.814\.5-mac\.zip/);
+    assert.match(readFileSync(join(releaseDir, 'latest-mac-x86.yml'), 'utf8'), /psh-26\.814\.5-mac\.zip/);
   });
   withTempReleaseDir([], (releaseDir) => {
     writeMacUpdaterMetadataSnapshots('latest', new Map([['arm64', arm64], ['x64', x64]]), { releaseDir });
-    assert.doesNotMatch(readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8'), /Cairnly-26\.814\.5-mac\.zip/);
+    assert.doesNotMatch(readFileSync(join(releaseDir, 'latest-mac.yml'), 'utf8'), /psh-26\.814\.5-mac\.zip/);
   });
 });
 
 // A stand-in for one electron-builder run: what it leaves in its output dir.
 function fakeMacPack(log, { failArch, hold } = {}) {
   return async (job, env, signal, options) => {
-    const out = options.env.CAIRNLY_DESKTOP_RELEASE_DIR;
+    const out = options.env.PSH_DESKTOP_RELEASE_DIR;
     log.push(`start ${job.arch}`);
     await hold?.(job, signal);
     if (job.arch === failArch) throw new Error(`${job.arch} failed`);
     const suffix = job.arch === 'arm64' ? '-arm64' : '';
-    mkdirSync(join(out, `mac${suffix}`, 'CairnlyBeta.app', 'Contents'), { recursive: true });
-    for (const file of [`CairnlyBeta-1.0.0${suffix}.dmg`, `CairnlyBeta-1.0.0${suffix}.dmg.blockmap`, 'builder-debug.yml']) {
+    mkdirSync(join(out, `mac${suffix}`, 'pshBeta.app', 'Contents'), { recursive: true });
+    for (const file of [`pshBeta-1.0.0${suffix}.dmg`, `pshBeta-1.0.0${suffix}.dmg.blockmap`, 'builder-debug.yml']) {
       writeFileSync(join(out, file), job.arch);
     }
-    writeFileSync(join(out, 'beta-mac.yml'), `path: CairnlyBeta-1.0.0${suffix}-mac.zip\n`);
+    writeFileSync(join(out, 'beta-mac.yml'), `path: pshBeta-1.0.0${suffix}-mac.zip\n`);
     // electron-builder's icon scratch: one per run, never an artifact.
     mkdirSync(join(out, '.icon-icns'), { recursive: true });
     log.push(`end ${job.arch}`);
@@ -3378,12 +3378,12 @@ function fakeMacPack(log, { failArch, hold } = {}) {
 }
 
 const MAC_JOBS = ['x64', 'arm64'].map((arch) => ({
-  desktopPlatform: 'mac', platformKey: `darwin-${arch}`, arch, archEnvName: 'CAIRNLY_MAC_ARCH',
+  desktopPlatform: 'mac', platformKey: `darwin-${arch}`, arch, archEnvName: 'PSH_MAC_ARCH',
 }));
 
 test('mac architectures package concurrently, each into its own output and staging dir', { timeout: 10_000 }, async () => {
-  const releaseDir = mkdtempSync(join(tmpdir(), 'cairnly-release-'));
-  const stagingRoot = mkdtempSync(join(tmpdir(), 'cairnly-pack-'));
+  const releaseDir = mkdtempSync(join(tmpdir(), 'psh-release-'));
+  const stagingRoot = mkdtempSync(join(tmpdir(), 'psh-pack-'));
   try {
     const log = [];
     const dirs = [];
@@ -3399,18 +3399,18 @@ test('mac architectures package concurrently, each into its own output and stagi
     });
 
     assert.deepEqual(log.slice(0, 2).sort(), ['start arm64', 'start x64']);
-    assert.notEqual(dirs[0].CAIRNLY_DESKTOP_RELEASE_DIR, dirs[1].CAIRNLY_DESKTOP_RELEASE_DIR);
-    assert.notEqual(dirs[0].CAIRNLY_DESKTOP_STAGING_DIR, dirs[1].CAIRNLY_DESKTOP_STAGING_DIR);
+    assert.notEqual(dirs[0].PSH_DESKTOP_RELEASE_DIR, dirs[1].PSH_DESKTOP_RELEASE_DIR);
+    assert.notEqual(dirs[0].PSH_DESKTOP_STAGING_DIR, dirs[1].PSH_DESKTOP_STAGING_DIR);
     // Merged back into the layout one sequential run per arch left.
     assert.deepEqual(readdirSync(releaseDir).sort(), [
-      'CairnlyBeta-1.0.0-arm64.dmg', 'CairnlyBeta-1.0.0-arm64.dmg.blockmap', 'CairnlyBeta-1.0.0.dmg', 'CairnlyBeta-1.0.0.dmg.blockmap',
       'builder-debug.yml', 'mac', 'mac-arm64',
+      'pshBeta-1.0.0-arm64.dmg', 'pshBeta-1.0.0-arm64.dmg.blockmap', 'pshBeta-1.0.0.dmg', 'pshBeta-1.0.0.dmg.blockmap',
     ]);
-    assert.equal(existsSync(join(releaseDir, 'mac-arm64', 'CairnlyBeta.app')), true);
+    assert.equal(existsSync(join(releaseDir, 'mac-arm64', 'pshBeta.app')), true);
     assert.equal(readFileSync(join(releaseDir, 'builder-debug.yml'), 'utf8'), 'arm64', 'the later arch wins, as run by run');
     // Each arch's own metadata, never one run's file overwritten by the other's.
-    assert.match(snapshots.get('x64'), /CairnlyBeta-1\.0\.0-mac\.zip/);
-    assert.match(snapshots.get('arm64'), /CairnlyBeta-1\.0\.0-arm64-mac\.zip/);
+    assert.match(snapshots.get('x64'), /pshBeta-1\.0\.0-mac\.zip/);
+    assert.match(snapshots.get('arm64'), /pshBeta-1\.0\.0-arm64-mac\.zip/);
   } finally {
     rmSync(releaseDir, { recursive: true, force: true });
     rmSync(stagingRoot, { recursive: true, force: true });
@@ -3418,7 +3418,7 @@ test('mac architectures package concurrently, each into its own output and stagi
 });
 
 test('a failed mac architecture stops the other and fails the build', { timeout: 10_000 }, async () => {
-  const releaseDir = mkdtempSync(join(tmpdir(), 'cairnly-release-'));
+  const releaseDir = mkdtempSync(join(tmpdir(), 'psh-release-'));
   try {
     const log = [];
     const pack = fakeMacPack(log, {
@@ -3441,17 +3441,17 @@ test('a failed mac architecture stops the other and fails the build', { timeout:
 });
 
 test('two mac architectures producing one artifact name is a collision, not an overwrite', async () => {
-  const releaseDir = mkdtempSync(join(tmpdir(), 'cairnly-release-'));
+  const releaseDir = mkdtempSync(join(tmpdir(), 'psh-release-'));
   try {
     const pack = async (job, env, signal, options) => {
-      mkdirSync(options.env.CAIRNLY_DESKTOP_RELEASE_DIR, { recursive: true });
-      writeFileSync(join(options.env.CAIRNLY_DESKTOP_RELEASE_DIR, 'CairnlyBeta-1.0.0.dmg'), job.arch);
+      mkdirSync(options.env.PSH_DESKTOP_RELEASE_DIR, { recursive: true });
+      writeFileSync(join(options.env.PSH_DESKTOP_RELEASE_DIR, 'pshBeta-1.0.0.dmg'), job.arch);
     };
     await assert.rejects(
       packageMacJobsConcurrently(MAC_JOBS, { ELECTRON_UPDATE_CHANNEL: 'beta' }, undefined, {
         releaseDir, stagingRoot: join(releaseDir, '.staging'), pack,
       }),
-      /darwin-arm64.*CairnlyBeta-1\.0\.0\.dmg/,
+      /darwin-arm64.*pshBeta-1\.0\.0\.dmg/,
     );
   } finally {
     rmSync(releaseDir, { recursive: true, force: true });
@@ -3460,30 +3460,30 @@ test('two mac architectures producing one artifact name is a collision, not an o
 
 test('CR-001 (4th): selectDesktopPublishFiles returns space-free beta Electron Builder artifacts', () => {
   withTempReleaseDir([
-    'CairnlyBeta-26.522.0-beta.2-arm64.dmg',
-    'CairnlyBeta-26.522.0-beta.2-arm64.dmg.blockmap',
-    'CairnlyBeta-26.522.0-beta.2-arm64-mac.zip',
-    'CairnlyBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
-    'CairnlyBeta-26.522.0-beta.2.dmg',
-    'CairnlyBeta-26.522.0-beta.2.dmg.blockmap',
-    'CairnlyBeta-26.522.0-beta.2-mac.zip',
-    'CairnlyBeta-26.522.0-beta.2-mac.zip.blockmap',
+    'pshBeta-26.522.0-beta.2-arm64.dmg',
+    'pshBeta-26.522.0-beta.2-arm64.dmg.blockmap',
+    'pshBeta-26.522.0-beta.2-arm64-mac.zip',
+    'pshBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
+    'pshBeta-26.522.0-beta.2.dmg',
+    'pshBeta-26.522.0-beta.2.dmg.blockmap',
+    'pshBeta-26.522.0-beta.2-mac.zip',
+    'pshBeta-26.522.0-beta.2-mac.zip.blockmap',
     'beta-mac.yml',
     'beta-mac-x86.yml',
   ], (releaseDir) => {
     assert.deepEqual(
       selectDesktopPublishFiles('beta', '26.522.0-beta.2', { releaseDir }),
       [
-        'release/CairnlyBeta-26.522.0-beta.2-arm64-mac.zip',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64.dmg',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64.dmg.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2-mac.zip',
-        'release/CairnlyBeta-26.522.0-beta.2-mac.zip.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2.dmg',
-        'release/CairnlyBeta-26.522.0-beta.2.dmg.blockmap',
         'release/beta-mac-x86.yml',
         'release/beta-mac.yml',
+        'release/pshBeta-26.522.0-beta.2-arm64-mac.zip',
+        'release/pshBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
+        'release/pshBeta-26.522.0-beta.2-arm64.dmg',
+        'release/pshBeta-26.522.0-beta.2-arm64.dmg.blockmap',
+        'release/pshBeta-26.522.0-beta.2-mac.zip',
+        'release/pshBeta-26.522.0-beta.2-mac.zip.blockmap',
+        'release/pshBeta-26.522.0-beta.2.dmg',
+        'release/pshBeta-26.522.0-beta.2.dmg.blockmap',
       ],
     );
   });
@@ -3544,16 +3544,16 @@ test('CR-005: normalizeDesktopReleaseArtifacts rewrites spaced artifact names an
 
 test('CR-001 (4th): selectDesktopPublishFiles rejects stale artifacts instead of silently dropping them', () => {
   withTempReleaseDir([
-    'Cairnly-26.515.0-arm64.dmg',
+    'psh-26.515.0-arm64.dmg',
     'latest-mac.yml',
-    'CairnlyBeta-26.515.0-beta.1-arm64.dmg',
-    'Cairnly-26.514.0-arm64.zip',
+    'pshBeta-26.515.0-beta.1-arm64.dmg',
+    'psh-26.514.0-arm64.zip',
     'beta-mac.yml',
   ], (releaseDir) => {
     const error = captureThrown(() => selectDesktopPublishFiles('latest', '26.515.0', { releaseDir }));
     assert.match(error.message, /Refusing to publish desktop/);
-    assert.match(error.message, /CairnlyBeta-26\.515\.0-beta\.1-arm64\.dmg/);
-    assert.match(error.message, /Cairnly-26\.514\.0-arm64\.zip/);
+    assert.match(error.message, /pshBeta-26\.515\.0-beta\.1-arm64\.dmg/);
+    assert.match(error.message, /psh-26\.514\.0-arm64\.zip/);
     assert.match(error.message, /beta-mac\.yml/);
     assert.match(error.message, /release-cli build --channel/);
   });
@@ -3561,22 +3561,22 @@ test('CR-001 (4th): selectDesktopPublishFiles rejects stale artifacts instead of
 
 test('CR-001 (4th): selectDesktopPublishFiles requires per-platform metadata and matching blockmaps', () => {
   withTempReleaseDir([
-    'Cairnly-26.515.0-arm64.dmg.blockmap',
-    'Cairnly-26.515.0-arm64.zip',
+    'psh-26.515.0-arm64.dmg.blockmap',
+    'psh-26.515.0-arm64.zip',
   ], (releaseDir) => {
     const error = captureThrown(() => selectDesktopPublishFiles('latest', '26.515.0', { releaseDir }));
     assert.match(error.message, /Refusing to publish desktop/);
     // A mac installer (the .zip) is present, so its updater metadata is now required.
     assert.match(error.message, /missing latest-mac\.yml/);
-    assert.match(error.message, /missing blockmap\(s\): Cairnly-26\.515\.0-arm64\.zip\.blockmap/);
-    assert.match(error.message, /orphan blockmap\(s\): Cairnly-26\.515\.0-arm64\.dmg\.blockmap/);
+    assert.match(error.message, /missing blockmap\(s\): psh-26\.515\.0-arm64\.zip\.blockmap/);
+    assert.match(error.message, /orphan blockmap\(s\): psh-26\.515\.0-arm64\.dmg\.blockmap/);
   });
 });
 
 test('selectDesktopPublishFiles requires separate metadata for a macOS Intel installer', () => {
   withTempReleaseDir([
-    'Cairnly-26.515.0.dmg',
-    'Cairnly-26.515.0.dmg.blockmap',
+    'psh-26.515.0.dmg',
+    'psh-26.515.0.dmg.blockmap',
     'latest-mac.yml',
   ], (releaseDir) => {
     const error = captureThrown(() => selectDesktopPublishFiles('latest', '26.515.0', { releaseDir }));
@@ -3597,48 +3597,48 @@ test('CR-007: selectDesktopPublishFiles publishes the full mac+win+linux artifac
   withTempReleaseDir([
     'builder-debug.yml',
     // mac (arm64 + x64)
-    'CairnlyBeta-26.522.0-beta.2-arm64.dmg',
-    'CairnlyBeta-26.522.0-beta.2-arm64.dmg.blockmap',
-    'CairnlyBeta-26.522.0-beta.2-arm64-mac.zip',
-    'CairnlyBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
-    'CairnlyBeta-26.522.0-beta.2.dmg',
-    'CairnlyBeta-26.522.0-beta.2.dmg.blockmap',
-    'CairnlyBeta-26.522.0-beta.2-mac.zip',
-    'CairnlyBeta-26.522.0-beta.2-mac.zip.blockmap',
+    'pshBeta-26.522.0-beta.2-arm64.dmg',
+    'pshBeta-26.522.0-beta.2-arm64.dmg.blockmap',
+    'pshBeta-26.522.0-beta.2-arm64-mac.zip',
+    'pshBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
+    'pshBeta-26.522.0-beta.2.dmg',
+    'pshBeta-26.522.0-beta.2.dmg.blockmap',
+    'pshBeta-26.522.0-beta.2-mac.zip',
+    'pshBeta-26.522.0-beta.2-mac.zip.blockmap',
     'beta-mac.yml',
     'beta-mac-x86.yml',
     // win (universal NSIS)
-    'CairnlyBeta-Setup-26.522.0-beta.2.exe',
-    'CairnlyBeta-Setup-26.522.0-beta.2.exe.blockmap',
+    'pshBeta-Setup-26.522.0-beta.2.exe',
+    'pshBeta-Setup-26.522.0-beta.2.exe.blockmap',
     'beta.yml',
     // linux (AppImage x64+arm64, deb amd64+arm64)
-    'CairnlyBeta-26.522.0-beta.2.AppImage',
-    'CairnlyBeta-26.522.0-beta.2-arm64.AppImage',
-    'cairnly-desktop-client-beta_26.522.0-beta.2_amd64.deb',
-    'cairnly-desktop-client-beta_26.522.0-beta.2_arm64.deb',
+    'pshBeta-26.522.0-beta.2.AppImage',
+    'pshBeta-26.522.0-beta.2-arm64.AppImage',
+    'psh-desktop-client-beta_26.522.0-beta.2_amd64.deb',
+    'psh-desktop-client-beta_26.522.0-beta.2_arm64.deb',
     'beta-linux.yml',
   ], (releaseDir) => {
     assert.deepEqual(
       selectDesktopPublishFiles('beta', '26.522.0-beta.2', { releaseDir }),
       [
-        'release/CairnlyBeta-26.522.0-beta.2-arm64-mac.zip',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64.AppImage',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64.dmg',
-        'release/CairnlyBeta-26.522.0-beta.2-arm64.dmg.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2-mac.zip',
-        'release/CairnlyBeta-26.522.0-beta.2-mac.zip.blockmap',
-        'release/CairnlyBeta-26.522.0-beta.2.AppImage',
-        'release/CairnlyBeta-26.522.0-beta.2.dmg',
-        'release/CairnlyBeta-26.522.0-beta.2.dmg.blockmap',
-        'release/CairnlyBeta-Setup-26.522.0-beta.2.exe',
-        'release/CairnlyBeta-Setup-26.522.0-beta.2.exe.blockmap',
         'release/beta-linux.yml',
         'release/beta-mac-x86.yml',
         'release/beta-mac.yml',
         'release/beta.yml',
-        'release/cairnly-desktop-client-beta_26.522.0-beta.2_amd64.deb',
-        'release/cairnly-desktop-client-beta_26.522.0-beta.2_arm64.deb',
+        'release/psh-desktop-client-beta_26.522.0-beta.2_amd64.deb',
+        'release/psh-desktop-client-beta_26.522.0-beta.2_arm64.deb',
+        'release/pshBeta-26.522.0-beta.2-arm64-mac.zip',
+        'release/pshBeta-26.522.0-beta.2-arm64-mac.zip.blockmap',
+        'release/pshBeta-26.522.0-beta.2-arm64.AppImage',
+        'release/pshBeta-26.522.0-beta.2-arm64.dmg',
+        'release/pshBeta-26.522.0-beta.2-arm64.dmg.blockmap',
+        'release/pshBeta-26.522.0-beta.2-mac.zip',
+        'release/pshBeta-26.522.0-beta.2-mac.zip.blockmap',
+        'release/pshBeta-26.522.0-beta.2.AppImage',
+        'release/pshBeta-26.522.0-beta.2.dmg',
+        'release/pshBeta-26.522.0-beta.2.dmg.blockmap',
+        'release/pshBeta-Setup-26.522.0-beta.2.exe',
+        'release/pshBeta-Setup-26.522.0-beta.2.exe.blockmap',
       ],
     );
   });
@@ -3646,9 +3646,9 @@ test('CR-007: selectDesktopPublishFiles publishes the full mac+win+linux artifac
 
 test('CR-007: selectDesktopPublishFiles demands each platform ship its own updater metadata', () => {
   withTempReleaseDir([
-    'CairnlyBeta-Setup-26.522.0-beta.2.exe',
-    'CairnlyBeta-Setup-26.522.0-beta.2.exe.blockmap',
-    'CairnlyBeta-26.522.0-beta.2.AppImage',
+    'pshBeta-Setup-26.522.0-beta.2.exe',
+    'pshBeta-Setup-26.522.0-beta.2.exe.blockmap',
+    'pshBeta-26.522.0-beta.2.AppImage',
     'beta-mac.yml', // wrong platform's metadata — win + linux are missing theirs
   ], (releaseDir) => {
     const error = captureThrown(() => selectDesktopPublishFiles('beta', '26.522.0-beta.2', { releaseDir }));
@@ -3660,45 +3660,45 @@ test('CR-007: selectDesktopPublishFiles demands each platform ship its own updat
 test('CR-001 (5th): currentVersionWheelRegex matches only the current PEP-440 version', () => {
   // Stable run: env.VERSION=26.515.0 → pyVersion=26.515.0
   const stableRuntime = currentVersionWheelRegex('runtime', '26.515.0');
-  assert.ok(stableRuntime.test('cairnly_local_runtime-26.515.0-py3-none-any.whl'));
+  assert.ok(stableRuntime.test('psh_local_runtime-26.515.0-py3-none-any.whl'));
   // Stale beta wheel must NOT ride along on a stable publish (boundary
   // matters: 26.515.0b1 starts with 26.515.0 but has no `-` after 0).
-  assert.ok(!stableRuntime.test('cairnly_local_runtime-26.515.0b1-py3-none-any.whl'));
+  assert.ok(!stableRuntime.test('psh_local_runtime-26.515.0b1-py3-none-any.whl'));
   // Older stable wheel must NOT match.
-  assert.ok(!stableRuntime.test('cairnly_local_runtime-26.514.0-py3-none-any.whl'));
+  assert.ok(!stableRuntime.test('psh_local_runtime-26.514.0-py3-none-any.whl'));
   // Other dist must not match.
-  assert.ok(!stableRuntime.test('cairnly_sdk-26.515.0-py3-none-any.whl'));
+  assert.ok(!stableRuntime.test('psh_sdk-26.515.0-py3-none-any.whl'));
 
   // Beta run: env.VERSION=26.515.0-beta.1 → pyVersion=26.515.0b1
   const betaRuntime = currentVersionWheelRegex('runtime', '26.515.0-beta.1');
-  assert.ok(betaRuntime.test('cairnly_local_runtime-26.515.0b1-py3-none-any.whl'));
+  assert.ok(betaRuntime.test('psh_local_runtime-26.515.0b1-py3-none-any.whl'));
   // Neighboring beta number must not match.
-  assert.ok(!betaRuntime.test('cairnly_local_runtime-26.515.0b2-py3-none-any.whl'));
+  assert.ok(!betaRuntime.test('psh_local_runtime-26.515.0b2-py3-none-any.whl'));
   // The corresponding stable wheel must not match either.
-  assert.ok(!betaRuntime.test('cairnly_local_runtime-26.515.0-py3-none-any.whl'));
+  assert.ok(!betaRuntime.test('psh_local_runtime-26.515.0-py3-none-any.whl'));
 });
 
 test('CR-001 (5th): selectWheel returns the single current-version wheel', () => {
   withTempArtifactsDir([
-    'cairnly_local_runtime-26.515.0-py3-none-any.whl',
+    'psh_local_runtime-26.515.0-py3-none-any.whl',
   ], (artifactsDir) => {
     const result = selectWheel('runtime', '26.515.0', { artifactsDir });
-    assert.equal(result, join(artifactsDir, 'cairnly_local_runtime-26.515.0-py3-none-any.whl'));
+    assert.equal(result, join(artifactsDir, 'psh_local_runtime-26.515.0-py3-none-any.whl'));
   });
 });
 
 test('CR-001 (5th): selectWheel rejects stale wheels (prior version) instead of silently picking one', () => {
   // Reproduces the reviewer's exact scenario: a stale prior-version wheel
   // sitting in artifacts/ alongside the current one. The pre-fix
-  // `findArtifact((file) => /^cairnly_local_runtime-.*\.whl$/.test(file))`
+  // `findArtifact((file) => /^psh_local_runtime-.*\.whl$/.test(file))`
   // would have picked the lexically-last (i.e. usually the wrong) wheel.
   withTempArtifactsDir([
-    'cairnly_local_runtime-26.515.0-py3-none-any.whl',
-    'cairnly_local_runtime-26.514.0-py3-none-any.whl',
+    'psh_local_runtime-26.515.0-py3-none-any.whl',
+    'psh_local_runtime-26.514.0-py3-none-any.whl',
   ], (artifactsDir) => {
     const error = captureThrown(() => selectWheel('runtime', '26.515.0', { artifactsDir }));
     assert.match(error.message, /Refusing to publish runtime wheel/);
-    assert.match(error.message, /stale runtime wheel\(s\) in artifacts\/: cairnly_local_runtime-26\.514\.0-py3-none-any\.whl/);
+    assert.match(error.message, /stale runtime wheel\(s\) in artifacts\/: psh_local_runtime-26\.514\.0-py3-none-any\.whl/);
     assert.match(error.message, /release-cli build/);
   });
 });
@@ -3708,18 +3708,18 @@ test('CR-001 (5th): selectWheel rejects a stale beta wheel on a stable publish',
   // appears in `26.515.0b1` but the trailing `-` after the version
   // segment differs.
   withTempArtifactsDir([
-    'cairnly_local_runtime-26.515.0-py3-none-any.whl',
-    'cairnly_local_runtime-26.515.0b1-py3-none-any.whl',
+    'psh_local_runtime-26.515.0-py3-none-any.whl',
+    'psh_local_runtime-26.515.0b1-py3-none-any.whl',
   ], (artifactsDir) => {
     const error = captureThrown(() => selectWheel('runtime', '26.515.0', { artifactsDir }));
     assert.match(error.message, /stale runtime wheel\(s\)/);
-    assert.match(error.message, /cairnly_local_runtime-26\.515\.0b1-py3-none-any\.whl/);
+    assert.match(error.message, /psh_local_runtime-26\.515\.0b1-py3-none-any\.whl/);
   });
 });
 
 test('CR-001 (5th): selectWheel fail-closes when no wheel for the current version exists', () => {
   withTempArtifactsDir([
-    'cairnly_local_runtime-26.514.0-py3-none-any.whl',
+    'psh_local_runtime-26.514.0-py3-none-any.whl',
   ], (artifactsDir) => {
     const error = captureThrown(() => selectWheel('runtime', '26.515.0', { artifactsDir }));
     assert.match(error.message, /no runtime wheel for VERSION=26\.515\.0/);
@@ -3733,8 +3733,8 @@ test('CR-001 (5th): selectWheel fail-closes when multiple wheels for the same ve
   // Defensive: belt-and-suspenders against an upstream that emitted two
   // wheels for the same version (broken build, hand-renamed file, etc.).
   withTempArtifactsDir([
-    'cairnly_local_runtime-26.515.0-py3-none-any.whl',
-    'cairnly_local_runtime-26.515.0-py3-none-macosx_11_0_arm64.whl',
+    'psh_local_runtime-26.515.0-py3-none-any.whl',
+    'psh_local_runtime-26.515.0-py3-none-macosx_11_0_arm64.whl',
   ], (artifactsDir) => {
     const error = captureThrown(() => selectWheel('runtime', '26.515.0', { artifactsDir }));
     assert.match(error.message, /multiple runtime wheels match/);
@@ -3743,14 +3743,14 @@ test('CR-001 (5th): selectWheel fail-closes when multiple wheels for the same ve
 
 test('CR-001 (5th): selectWheel uses the right dist name per target (sdk vs runtime)', () => {
   withTempArtifactsDir([
-    'cairnly_sdk-26.515.0-py3-none-any.whl',
-    'cairnly_local_runtime-26.515.0-py3-none-any.whl',
+    'psh_sdk-26.515.0-py3-none-any.whl',
+    'psh_local_runtime-26.515.0-py3-none-any.whl',
   ], (artifactsDir) => {
     // Each call must select its own dist, not cross over.
     const sdk = selectWheel('sdk', '26.515.0', { artifactsDir });
-    assert.match(sdk, /cairnly_sdk-26\.515\.0-/);
+    assert.match(sdk, /psh_sdk-26\.515\.0-/);
     const runtime = selectWheel('runtime', '26.515.0', { artifactsDir });
-    assert.match(runtime, /cairnly_local_runtime-26\.515\.0-/);
+    assert.match(runtime, /psh_local_runtime-26\.515\.0-/);
   });
 });
 
@@ -3794,7 +3794,7 @@ test('runtime uv indexes preserve managed primary and fallback priority', () => 
 });
 
 test('verify-runtime-wheels resolves against the primary index with a configured fallback', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-wheel-verify-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-runtime-wheel-verify-'));
   const constraintsPath = join(dir, 'runtime-constraints.txt');
   writeFileSync(constraintsPath, [
     '# Generated fixture',
@@ -3808,7 +3808,7 @@ test('verify-runtime-wheels resolves against the primary index with a configured
       {
         VERSION: '26.605.0-beta.5',
         PYPI_INDEX_URL: 'https://pypi-primary.example.test/simple/',
-        CAIRNLY_PYPI_EXTRA_INDEX_URL: 'https://pypi.example.test/simple',
+        PSH_PYPI_EXTRA_INDEX_URL: 'https://pypi.example.test/simple',
         // Public PyPI is NOT used as a fallback without --allow-public-downloads.
         UV_EXTRA_INDEX_URL: 'https://pypi.org/simple',
       },
@@ -3845,8 +3845,8 @@ test('verify-runtime-wheels resolves against the primary index with a configured
     assert.ok(seen.every((entry) => !entry.args.includes('--extra-index-url')));
     assert.ok(seen.every((entry) => entry.options.env.UV_EXTRA_INDEX_URL === undefined));
     assert.ok(seen.every((entry) => entry.options.env.UV_NO_CONFIG === '1'));
-    assert.ok(seen.every((entry) => /cairnly-local-runtime==26\.605\.0b5/.test(entry.requirements)));
-    assert.ok(seen.every((entry) => !/cairnly-sdk==/.test(entry.requirements)));
+    assert.ok(seen.every((entry) => /psh-local-runtime==26\.605\.0b5/.test(entry.requirements)));
+    assert.ok(seen.every((entry) => !/psh-sdk==/.test(entry.requirements)));
     assert.ok(seen.every((entry) => /anyio==4\.12\.1/.test(entry.requirements)));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -3854,7 +3854,7 @@ test('verify-runtime-wheels resolves against the primary index with a configured
 });
 
 test('verify-runtime-wheels uses only the primary index when no private fallback is set', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-wheel-fallback-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-runtime-wheel-fallback-'));
   const constraintsPath = join(dir, 'runtime-constraints.txt');
   writeFileSync(constraintsPath, ['aiofile==3.9.0', ''].join('\n'));
 
@@ -3884,7 +3884,7 @@ test('verify-runtime-wheels uses only the primary index when no private fallback
 });
 
 test('verify-runtime-wheels can explicitly override the fallback index', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-wheel-explicit-fallback-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-runtime-wheel-explicit-fallback-'));
   const constraintsPath = join(dir, 'runtime-constraints.txt');
   writeFileSync(constraintsPath, ['aiofile==3.9.0', ''].join('\n'));
 
@@ -3997,15 +3997,15 @@ test('isolationCheck: requires env.VERSION', () => {
 });
 
 test('isolationCheck: scoped desktop publish does not require unrelated wheel artifacts', () => {
-  const constraintsDir = mkdtempSync(join(tmpdir(), 'cairnly-constraints-'));
+  const constraintsDir = mkdtempSync(join(tmpdir(), 'psh-constraints-'));
   const constraintsPath = join(constraintsDir, 'runtime-constraints.txt');
   writeFileSync(constraintsPath, 'aiofile==3.9.0\n');
   try {
     withTempReleaseDir([
-      'Cairnly-26.515.0-arm64.dmg',
-      'Cairnly-26.515.0-arm64.dmg.blockmap',
-      'Cairnly-26.515.0-arm64-mac.zip',
-      'Cairnly-26.515.0-arm64-mac.zip.blockmap',
+      'psh-26.515.0-arm64.dmg',
+      'psh-26.515.0-arm64.dmg.blockmap',
+      'psh-26.515.0-arm64-mac.zip',
+      'psh-26.515.0-arm64-mac.zip.blockmap',
       'latest-mac.yml',
     ], (releaseDir) => {
       const issues = isolationCheck({
@@ -4027,11 +4027,11 @@ test('isolationCheck: scoped desktop publish does not require unrelated wheel ar
 });
 
 test('isolationCheck: scoped runtime-bindings publish rejects direct sdk constraints', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bindings-isolation-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-runtime-bindings-isolation-'));
   const packagePath = join(dir, 'package.json');
   const constraintsPath = join(dir, 'runtime-constraints.txt');
   try {
-    writeFileSync(packagePath, JSON.stringify({ name: 'cairnly-runtime-bindings', version: '26.515.0-beta.1' }));
+    writeFileSync(packagePath, JSON.stringify({ name: 'psh-runtime-bindings', version: '26.515.0-beta.1' }));
     writeFileSync(constraintsPath, 'aiofile==3.9.0\n');
 
     const env = {
@@ -4046,7 +4046,7 @@ test('isolationCheck: scoped runtime-bindings publish rejects direct sdk constra
       variantSiblings: [],
     }), []);
 
-    writeFileSync(constraintsPath, 'cairnly-sdk==26.514.0\n');
+    writeFileSync(constraintsPath, 'psh-sdk==26.514.0\n');
     const issues = isolationCheck(env, {
       targets: ['runtime-bindings'],
       runtimeBindingsPackagePath: packagePath,
@@ -4054,7 +4054,7 @@ test('isolationCheck: scoped runtime-bindings publish rejects direct sdk constra
       variantSiblings: [],
     });
     assert.ok(
-      issues.some((issue) => /runtime-bindings runtime-constraints\.txt must not include cairnly-sdk/.test(issue)),
+      issues.some((issue) => /runtime-bindings runtime-constraints\.txt must not include psh-sdk/.test(issue)),
       `expected stale runtime-bindings constraints issue; saw: ${issues.join('; ')}`,
     );
   } finally {

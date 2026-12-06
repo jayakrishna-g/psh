@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { ActivityStep, ToolCallItem } from 'cairnly-runtime-bindings/timeline';
+import type { ActivityStep, ToolCallItem } from 'psh-runtime-bindings/timeline';
 import {
   callFailed,
   groupActivitySteps,

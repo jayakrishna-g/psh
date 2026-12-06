@@ -30,7 +30,7 @@ async def test_child_compaction_through_task(tmp_path, profile, scenario):
         reset_current_context_compaction_handler,
         set_current_context_compaction_handler,
     )
-    profile_path = tmp_path / ".cairnly/agents/Researcher.agent.md"
+    profile_path = tmp_path / ".psh/agents/Researcher.agent.md"
     profile_path.parent.mkdir(parents=True)
     profile_path.write_text("---\ndescription: Research\n---\nRead the requested file.")
     (tmp_path / "big.txt").write_text("example content " * 1500)
@@ -116,7 +116,7 @@ async def test_child_compaction_through_task(tmp_path, profile, scenario):
 @pytest.mark.parametrize("profile", ["general-purpose", "Researcher"])
 @pytest.mark.parametrize("scenario", ["long_run", "tool_error"])
 async def test_child_survives_long_runs_and_tool_errors(tmp_path, monkeypatch, profile, scenario):
-    profile_path = tmp_path / ".cairnly/agents/Researcher.agent.md"
+    profile_path = tmp_path / ".psh/agents/Researcher.agent.md"
     profile_path.parent.mkdir(parents=True)
     profile_path.write_text("---\ndescription: Research\n---\nRead the requested file.")
     backend = build_backend(tmp_path)

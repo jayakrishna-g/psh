@@ -1,7 +1,8 @@
 import { access, cp, mkdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { app } from 'electron';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
+import { earlierAppNames } from './app-name-history';
 
 export type AppIdentity = {
   appId: string;
@@ -42,14 +43,13 @@ async function migrateUserDataIfNeeded(source: string, target: string): Promise<
   }
 }
 
-// The app was called Zod before it was Cairnly: "Zod Dev", "ZodBeta" and so on.
-export function preRenameAppName(appName: string): string {
-  return appName.replace(/Cairnly/g, 'Zod');
-}
 
 async function userDataPathForVariant(appDataPath: string, appName: string): Promise<string> {
-  // Copied, not moved: an older Zod build still running keeps its own folder.
-  await migrateUserDataIfNeeded(join(appDataPath, preRenameAppName(appName)), join(appDataPath, appName));
+  // Copied, not moved: an older build still running keeps its own folder. The
+  // newest earlier folder wins; once the new one exists the rest are skipped.
+  for (const earlier of earlierAppNames(appName)) {
+    await migrateUserDataIfNeeded(join(appDataPath, earlier), join(appDataPath, appName));
+  }
 
   if (variant.variant === 'prod') {
     const stablePath = join(appDataPath, appName);
@@ -95,7 +95,7 @@ export async function configureAppIdentity(): Promise<AppIdentity> {
   // identity. Keep it aligned with electron-builder's generated .desktop file.
   if (process.platform === 'linux') {
     // Electron added the typed setter after the version currently bundled by
-    // Cairnly. Use it when present; older releases derive the identity from the
+    // psh. Use it when present; older releases derive the identity from the
     // generated .desktop entry and app user model id.
     (app as typeof app & { setDesktopName?: (name: string) => void })
       .setDesktopName?.(appId);

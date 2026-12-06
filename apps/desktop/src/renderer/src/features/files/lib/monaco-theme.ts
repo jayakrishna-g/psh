@@ -5,7 +5,7 @@ import { cssColorToHex, observeThemeChanges, resolveThemeColors } from '@/lib/th
 import { withReadableLightSyntax } from '@/lib/theme/readable-syntax';
 import { monacoRulesFromTextMate } from './monaco-syntax';
 
-const THEME = 'cairnly-editor';
+const THEME = 'psh-editor';
 
 export { cssColorToHex };
 

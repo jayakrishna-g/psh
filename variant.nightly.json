@@ -1,10 +1,10 @@
 {
   "variant": "nightly",
-  "appName": "Cairnly Nightly",
-  "appId": "com.cairnly.nightly",
-  "dataDir": "cairnly-nightly",
-  "runtimeCommand": "cairnly-local-runtime-nightly",
-  "cliCommand": "cairnly-nightly",
-  "cliPackageName": "cairnly-cli-nightly",
+  "appName": "psh Nightly",
+  "appId": "com.psh.nightly",
+  "dataDir": "psh-nightly",
+  "runtimeCommand": "psh-local-runtime-nightly",
+  "cliCommand": "psh-nightly",
+  "cliPackageName": "psh-cli-nightly",
   "electronUpdateChannel": "nightly"
 }

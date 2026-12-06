@@ -7,7 +7,7 @@ import {
   runtimeLogRoot,
   runtimeRegistryInstancesDir,
   variant,
-} from 'cairnly-runtime-bindings/node';
+} from 'psh-runtime-bindings/node';
 import type {
   LaunchLogFile,
   RuntimeManagerElectronLogReadResult,
@@ -93,7 +93,7 @@ export async function listRuntimeInstances(): Promise<RuntimeManagerOverview> {
   await collectNestedRuntimeInstances(instancesRoot, instances, seen);
   await collectLegacyRuntimeInstances(runtimeHome, instances, seen);
   const legacyRuntimeHome = legacyRuntimeInstallRoot({ variant });
-  if (!process.env.CAIRNLY_RUNTIME_HOME && legacyRuntimeHome !== runtimeHome) {
+  if (!process.env.PSH_RUNTIME_HOME && legacyRuntimeHome !== runtimeHome) {
     await collectLegacyRuntimeInstances(legacyRuntimeHome, instances, seen);
   }
 

@@ -17,7 +17,7 @@ import { useBackgroundTasks } from '@/features/chat/hooks/use-stream-state';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { useRenderTrace } from '@/lib/render-trace';
-import type { BackgroundTask } from 'cairnly-runtime-bindings/stream-manager';
+import type { BackgroundTask } from 'psh-runtime-bindings/stream-manager';
 import { settle } from '@/lib/settle';
 
 type BackgroundTasksPanelProps = {

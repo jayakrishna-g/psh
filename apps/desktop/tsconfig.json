@@ -17,10 +17,10 @@
       "@preload/*": [
         "src/preload/*"
       ],
-      "cairnly-runtime-bindings": [
+      "psh-runtime-bindings": [
         "../../packages/runtime-bindings/src/entrypoints/index.ts"
       ],
-      "cairnly-runtime-bindings/*": [
+      "psh-runtime-bindings/*": [
         "../../packages/runtime-bindings/src/entrypoints/*"
       ]
     }

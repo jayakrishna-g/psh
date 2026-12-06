@@ -45,7 +45,7 @@ export function MrReviewCommentsPanel({ mr }: MrReviewCommentsPanelProps) {
             onClick={() => dispatchMrLauncherAction("address-review")}
           >
             <Sparkles data-icon="inline-start" />
-            Fix with Cairnly
+            Fix with psh
           </Button>
         ) : null}
       </div>
@@ -90,8 +90,8 @@ export function MrReviewCommentsPanel({ mr }: MrReviewCommentsPanelProps) {
                         onClick={() =>
                           dispatchMrLauncherAction("address-review")
                         }
-                        title="Ask Cairnly to fix this review thread"
-                        aria-label="Fix this review comment with Cairnly"
+                        title="Ask psh to fix this review thread"
+                        aria-label="Fix this review comment with psh"
                       >
                         <Sparkles data-icon="inline-start" />
                       </Button>

@@ -13,12 +13,12 @@ test('probe command asks for OS, arch, libc, musl, and shell in one round trip',
   assert.match(command, /getconf GNU_LIBC_VERSION/);
   assert.match(command, /ldd --version/);
   assert.match(command, /ld-musl/);
-  assert.match(command, /__CAIRNLY_SHELL__/);
+  assert.match(command, /__PSH_SHELL__/);
   assert.match(command, /\$\{SHELL:-\}/);
 });
 
 test('classifies glibc Linux x86_64 as linux-x64', () => {
-  const probe = parseRemotePlatformProbe('Linux\nx86_64\nglibc 2.35\n__CAIRNLY_SHELL__=/bin/bash\n');
+  const probe = parseRemotePlatformProbe('Linux\nx86_64\nglibc 2.35\n__PSH_SHELL__=/bin/bash\n');
   assert.deepEqual(probe, {
     ok: true,
     platformKey: 'linux-x64',

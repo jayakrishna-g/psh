@@ -146,7 +146,7 @@ def _runtime_command_args(*, current_interpreter: bool = False) -> list[str]:
         # PATH contains another channel or version of the runtime command.
         return _runtime_interpreter_argv()
 
-    explicit_path = os.environ.get("CAIRNLY_RUNTIME_COMMAND_PATH")
+    explicit_path = os.environ.get("PSH_RUNTIME_COMMAND_PATH")
     if explicit_path:
         path = Path(explicit_path).expanduser()
         if path.exists() and os.access(path, os.X_OK):
@@ -154,13 +154,13 @@ def _runtime_command_args(*, current_interpreter: bool = False) -> list[str]:
 
     if sys.argv:
         current = Path(sys.argv[0]).expanduser()
-        if current.exists() and os.access(current, os.X_OK) and current.name.startswith("cairnly-local-runtime"):
+        if current.exists() and os.access(current, os.X_OK) and current.name.startswith("psh-local-runtime"):
             return [str(current)]
 
     command_names = [
-        os.environ.get("CAIRNLY_RUNTIME_COMMAND"),
-        VARIANT.get("runtimeCommand", "cairnly-local-runtime"),
-        "cairnly-local-runtime",
+        os.environ.get("PSH_RUNTIME_COMMAND"),
+        VARIANT.get("runtimeCommand", "psh-local-runtime"),
+        "psh-local-runtime",
     ]
     for command_name in command_names:
         if not command_name:

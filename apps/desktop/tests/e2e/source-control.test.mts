@@ -18,7 +18,7 @@ test(
   "source control scopes repository actions, opens both index areas, renders graph and reports missing Git",
   { timeout: 90_000 },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "cairnly-source-control-test-"));
+    const root = await mkdtemp(join(tmpdir(), "psh-source-control-test-"));
     let child: ReturnType<typeof spawn> | undefined;
     t.after(async () => {
       if (child && child.exitCode === null) child.kill("SIGKILL");
@@ -129,7 +129,7 @@ test(
       await read('document.querySelector("[data-git-history] > button").click()');
       assert.equal(await read('!!document.querySelector("[data-history-scroll]")'), false);
       await read('document.querySelector("[data-git-history] > button").click(); document.getElementById("root").style.height = "800px"');
-      if (process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT + '.large.png', (await w.webContents.capturePage()).toPNG());
+      if (process.env.PSH_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.PSH_SOURCE_CONTROL_SCREENSHOT + '.large.png', (await w.webContents.capturePage()).toPNG());
       await read('window.sourceControlTest.setManyFiles(false)');
       await wait('document.querySelectorAll("[data-change-scroll] button").length < 30');
       await click('View changes as tree');
@@ -160,7 +160,7 @@ test(
       assert.deepEqual(await read('window.sourceControlTest.commitDiffs[0]'), { repository: 'frontend', commit: 'frontend-merge', path: 'README.md' });
       await wait('Array.from(document.querySelectorAll("diffs-container")).some(e => e.shadowRoot?.textContent.includes("new"))');
       await new Promise(resolve => setTimeout(resolve, 250));
-      if (process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT + '.commit.png', (await w.webContents.capturePage()).toPNG());
+      if (process.env.PSH_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.PSH_SOURCE_CONTROL_SCREENSHOT + '.commit.png', (await w.webContents.capturePage()).toPNG());
       await read('document.querySelector("[data-commit-diff-workbench] button[aria-pressed]").click()');
       assert.equal(await read('document.querySelector("[data-commit-diff-workbench] button[aria-pressed]").getAttribute("aria-pressed")'), 'true');
       await click('Close commit diff');
@@ -169,7 +169,7 @@ test(
       await click('Open staged diff for README.md');
       await click('Open unstaged diff for README.md');
       assert.deepEqual(await read('window.sourceControlTest.opened.map(f => [f.repositoryPath, f.area])'), [['frontend', 'staged'], ['frontend', 'unstaged']]);
-      if (process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT, (await w.webContents.capturePage()).toPNG());
+      if (process.env.PSH_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.PSH_SOURCE_CONTROL_SCREENSHOT, (await w.webContents.capturePage()).toPNG());
       assert.equal(await read('document.getElementById("root").scrollWidth <= 320'), true);
       for (const mode of ['light', 'dark']) {
         await read('window.sourceControlTest.setTheme(' + JSON.stringify(mode) + ')');
@@ -181,7 +181,7 @@ test(
         }
         await read('document.getElementById("root").style.width = "320px"');
         await new Promise(resolve => setTimeout(resolve, 100));
-        if (process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.CAIRNLY_SOURCE_CONTROL_SCREENSHOT + '.' + mode + '.png', (await w.webContents.capturePage()).toPNG());
+        if (process.env.PSH_SOURCE_CONTROL_SCREENSHOT) await fs.writeFile(process.env.PSH_SOURCE_CONTROL_SCREENSHOT + '.' + mode + '.png', (await w.webContents.capturePage()).toPNG());
       }
 
       await read('Array.from(document.querySelectorAll("button")).find(b => b.getAttribute("aria-label") === "Repository actions").click();');

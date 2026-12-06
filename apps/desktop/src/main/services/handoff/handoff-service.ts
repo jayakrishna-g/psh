@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
-import * as handoffApi from 'cairnly-runtime-bindings/handoff';
-import { HANDOFF_REVISION_HEADER, type HandoffPlan, type HandoffProjectInfo } from 'cairnly-runtime-bindings/handoff';
+import * as handoffApi from 'psh-runtime-bindings/handoff';
+import { HANDOFF_REVISION_HEADER, type HandoffPlan, type HandoffProjectInfo } from 'psh-runtime-bindings/handoff';
 import type {
   HandoffEndpoint,
   HandoffPhase,
@@ -125,7 +125,7 @@ export class HandoffService extends EventEmitter {
       return await call();
     } catch (error) {
       if (isMissingRoute(error)) {
-        throw new HandoffError(`${endpoint.space.name} runs a Cairnly version without hand-off. Update Cairnly there and reconnect.`);
+        throw new HandoffError(`${endpoint.space.name} runs a psh version without hand-off. Update psh there and reconnect.`);
       }
       throw error;
     }

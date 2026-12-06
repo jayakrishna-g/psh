@@ -102,13 +102,13 @@ def test_the_floor_never_fires_on_a_case_labelled_allow(tmp_path: Path):
 def test_auto_mode_hands_the_console_a_narrowed_evaluator(tmp_path: Path, monkeypatch):
     """The narrowing is only worth anything if the toolset actually gets it."""
 
-    # Isolate from ~/.cairnly/permissions.json — a real one accumulates entries
+    # Isolate from ~/.psh/permissions.json — a real one accumulates entries
     # like `git*` and `cat*`, which would make this assert machine-dependent.
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     (tmp_path / "home").mkdir()
-    cairnly = tmp_path / ".cairnly"
-    cairnly.mkdir()
-    (cairnly / "permissions.json").write_text(
+    psh = tmp_path / ".psh"
+    psh.mkdir()
+    (psh / "permissions.json").write_text(
         json.dumps(
             {
                 "rules": [
@@ -131,16 +131,16 @@ def test_auto_mode_hands_the_console_a_narrowed_evaluator(tmp_path: Path, monkey
 def test_narrowing_does_not_rewrite_the_users_file(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     (tmp_path / "home").mkdir()
-    cairnly = tmp_path / ".cairnly"
-    cairnly.mkdir()
+    psh = tmp_path / ".psh"
+    psh.mkdir()
     original = json.dumps(
         {"rules": [{"tool": "execute", "pattern": "bash*", "action": "allow"}]}
     )
-    (cairnly / "permissions.json").write_text(original)
+    (psh / "permissions.json").write_text(original)
 
     b = builder("edit", tmp_path, auto_mode=True, auto_review_model=Model())
     narrow_for_auto_mode(b.permissions)
-    assert (cairnly / "permissions.json").read_text() == original
+    assert (psh / "permissions.json").read_text() == original
 
 
 # --------------------------------------------------------------------------

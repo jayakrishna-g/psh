@@ -60,7 +60,7 @@ def test_bundled_default_overrides_global_and_workspace_skills(
         "name: example\ndescription: Global install",
     )
     _write_skill(
-        workspace_root / ".cairnly" / "skills",
+        workspace_root / ".psh" / "skills",
         "example",
         "name: example\ndescription: Workspace install",
     )
@@ -89,8 +89,8 @@ def test_bundled_skill_path_has_default_scope(
 
 
 def test_global_skills_folder_is_global_outside_home(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # A data dir outside $HOME (custom CAIRNLY_HOME): its skills folder is still global.
-    data = tmp_path / "cairnly-home"
+    # A data dir outside $HOME (custom PSH_HOME): its skills folder is still global.
+    data = tmp_path / "psh-home"
     skill_file = data / "skills" / "vtest-skill" / "SKILL.md"
     skill_file.parent.mkdir(parents=True)
     skill_file.write_text("---\nname: vtest-skill\n---\n")
@@ -103,7 +103,7 @@ def test_global_skills_folder_is_global_outside_home(tmp_path, monkeypatch: pyte
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "skill_name", ["find-skills", "init", "author-skill", "cairnly-report-issue", "skill-submit"]
+    "skill_name", ["find-skills", "init", "author-skill", "psh-report-issue", "skill-submit"]
 )
 async def test_bundled_skill_is_listed_without_install(
     skill_name: str,
@@ -124,8 +124,8 @@ async def test_bundled_skill_is_listed_without_install(
     assert skill.description
 
 
-@pytest.mark.parametrize("skill_name", ["init", "author-skill", "cairnly-report-issue"])
-def test_workspace_discovers_bundled_skills_before_cairnly_config_exists(
+@pytest.mark.parametrize("skill_name", ["init", "author-skill", "psh-report-issue"])
+def test_workspace_discovers_bundled_skills_before_psh_config_exists(
     skill_name: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -137,7 +137,7 @@ def test_workspace_discovers_bundled_skills_before_cairnly_config_exists(
 
     registry.initialize()
 
-    assert not (workspace_root / ".cairnly").exists()
+    assert not (workspace_root / ".psh").exists()
     assert registry.skills_toolset is not None
     skill = registry.skills_toolset.get_skill(skill_name)
     assert skill.content

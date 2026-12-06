@@ -757,7 +757,7 @@ def test_transient_migration_error_predicate_only_retries_preserved_permission_e
     wrapped OS failures and schema failures stay terminal."""
     from local_runtime.persistence.sql.upgrade import MigrationPreservedError
 
-    db_path = Path("cairnly.db")
+    db_path = Path("psh.db")
     preserved_permission = MigrationPreservedError(
         db_path, PermissionError(13, "Access is denied")
     )

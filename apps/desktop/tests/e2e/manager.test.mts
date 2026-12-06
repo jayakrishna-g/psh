@@ -14,7 +14,7 @@ const fixtures = new URL('./fixtures/', import.meta.url);
 const electron = createRequire(new URL('package.json', desktop))('electron') as string;
 
 test('rendered Manager coordinates chats and exposes only management controls', { timeout: 60_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-manager-e2e-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-manager-e2e-'));
   const processState: { child?: ReturnType<typeof spawn> } = {};
   t.after(async () => {
     const child = processState.child;

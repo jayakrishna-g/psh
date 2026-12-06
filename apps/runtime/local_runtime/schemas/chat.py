@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from cairnly_sdk.chat import FeedbackReason
+from psh_sdk.chat import FeedbackReason
 
 from local_runtime.schemas.common import ClientContext, ComposerPreferences, LocalToolSummary
 

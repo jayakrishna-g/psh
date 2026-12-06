@@ -1,1 +1,1 @@
-"""Provider integrations exposed to Cairnly through private A2A endpoints."""
+"""Provider integrations exposed to psh through private A2A endpoints."""

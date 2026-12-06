@@ -12,7 +12,7 @@ import {
 } from '../src/main/ssh/connection-log.ts';
 
 test('SSH connection logs are private ordered JSON lines', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'cairnly-ssh-connection-log-'));
+  const directory = await mkdtemp(join(tmpdir(), 'psh-ssh-connection-log-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
 
   const path = await createSSHConnectionLog(directory, {
@@ -47,7 +47,7 @@ test('SSH connection logs are private ordered JSON lines', async (t) => {
 });
 
 test('SSH connection log reads flush queued writes and return complete bounded tail lines', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'cairnly-ssh-connection-log-read-'));
+  const directory = await mkdtemp(join(tmpdir(), 'psh-ssh-connection-log-read-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
 
   const path = await createSSHConnectionLog(directory, {

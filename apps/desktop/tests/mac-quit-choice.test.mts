@@ -7,7 +7,7 @@ import {
 } from '../src/main/app/mac-quit-choice.ts';
 
 test('macOS quit can retain a discoverable background host when the tray exists', () => {
-  const options = macQuitChoiceOptions('Cairnly', true);
+  const options = macQuitChoiceOptions('psh', true);
 
   assert.deepEqual(options.buttons, [
     'Keep Running in Background',
@@ -22,7 +22,7 @@ test('macOS quit can retain a discoverable background host when the tray exists'
 });
 
 test('macOS quit fails safe when no tray can make a background host discoverable', () => {
-  const options = macQuitChoiceOptions('Cairnly', false);
+  const options = macQuitChoiceOptions('psh', false);
 
   assert.deepEqual(options.buttons, ['Quit Completely', 'Cancel']);
   assert.equal(options.defaultId, 1);

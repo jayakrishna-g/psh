@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ChatFolderUsage, StorageUsageReport } from 'cairnly-runtime-bindings/storage';
+import type { ChatFolderUsage, StorageUsageReport } from 'psh-runtime-bindings/storage';
 import {
   chatCleanupRows,
   chatKey,
@@ -30,7 +30,7 @@ test('a chat belongs to a listed project, the Recycle bin, or a project the app 
   assert.equal(chatPlace(chat('ws_listed', 'chat_old', 1), facts), 'archived');
   assert.equal(chatPlace(chat('ws_binned', 'chat_a', 1), facts), 'removed-project');
   assert.equal(chatPlace(chat('ws_forgotten', 'chat_b', 1), facts), 'removed-project');
-  // Cairnly's own workspaces are never listed or known: their chats are Cairnly's.
+  // psh's own workspaces are never listed or known: their chats are psh's.
   assert.equal(chatPlace(chat('ws_internal', 'chat_c', 1), facts), 'active');
 });
 
@@ -78,11 +78,11 @@ test('chats to clean up are those the runtime knows, largest first, by how long 
     [chat('ws_listed', 'chat_now', 200), chat('ws_listed', 'chat_old', 60), chat('ws_binned', 'chat_a', 40), chat('ws_listed', 'no_record', 999)],
     records,
     facts,
-    new Map([['ws_listed', 'cairnly']]),
+    new Map([['ws_listed', 'psh']]),
   );
   assert.deepEqual(rows.map((row) => [row.chatId, row.place, row.projectLabel]), [
-    ['chat_now', 'active', 'cairnly'],
-    ['chat_old', 'archived', 'cairnly'],
+    ['chat_now', 'active', 'psh'],
+    ['chat_old', 'archived', 'psh'],
     ['chat_a', 'removed-project', null],
   ]);
   assert.deepEqual(inactiveFor(rows, 30, now).map((row) => row.chatId), ['chat_old', 'chat_a']);
@@ -90,7 +90,7 @@ test('chats to clean up are those the runtime knows, largest first, by how long 
   assert.equal(inactiveFor(rows, null, now).length, 3);
 });
 
-test('Cairnly\'s own chats are never archived or offered for cleanup, whatever their status', () => {
+test('psh\'s own chats are never archived or offered for cleanup, whatever their status', () => {
   const report = {
     chats: [
       { ...chat('ws_listed', 'chat_now', 10), title: 'Now', status: 'active', updatedAt: null },
@@ -99,11 +99,11 @@ test('Cairnly\'s own chats are never archived or offered for cleanup, whatever t
       { ...chat('ws_listed', 'no_record', 10), title: null, status: null, updatedAt: null },
     ],
     workspaces: [
-      { id: 'ws_listed', root: '/p/cairnly', internal: false },
+      { id: 'ws_listed', root: '/p/psh', internal: false },
       { id: 'ws_internal', root: '/z/virtual-workspaces/internal', internal: true },
     ],
   } as unknown as StorageUsageReport;
-  const projects = { listed: [{ id: 'ws_listed', label: 'cairnly', root: '/p/cairnly' }], removed: [] };
+  const projects = { listed: [{ id: 'ws_listed', label: 'psh', root: '/p/psh' }], removed: [] };
 
   const storage = chatStorage(report, projects);
   assert.deepEqual([...storage.facts!.archived], [chatKey('ws_listed', 'chat_old')]);

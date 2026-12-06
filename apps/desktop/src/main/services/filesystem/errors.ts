@@ -1,5 +1,5 @@
 /**
- * Typed filesystem read errors so the `cairnly-file://` protocol handler can map
+ * Typed filesystem read errors so the `psh-file://` protocol handler can map
  * them to HTTP status codes (403 / 404 / 416) without string-sniffing.
  */
 

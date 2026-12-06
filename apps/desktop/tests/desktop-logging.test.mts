@@ -24,12 +24,12 @@ import { createRuntimeSetupLogLine } from '../src/main/workspaces/runtime-setup-
 test('packaged builds log at info, development at debug, and the env overrides both', () => {
   assert.equal(desktopLogLevel({}, true), 'info');
   assert.equal(desktopLogLevel({}, false), 'debug');
-  assert.equal(desktopLogLevel({ CAIRNLY_DESKTOP_LOG_LEVEL: ' DEBUG ' }, true), 'debug');
-  assert.equal(desktopLogLevel({ CAIRNLY_DESKTOP_LOG_LEVEL: 'loud' }, true), 'info');
+  assert.equal(desktopLogLevel({ PSH_DESKTOP_LOG_LEVEL: ' DEBUG ' }, true), 'debug');
+  assert.equal(desktopLogLevel({ PSH_DESKTOP_LOG_LEVEL: 'loud' }, true), 'info');
 });
 
 test('every launch starts a new main.log; earlier ones are named by when they started', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-desktop-log-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-desktop-log-'));
   await writeFile(join(dir, 'main.log'), '[2026-10-10 01:15:00.000] [info]  [main] configured app identity: {}\n');
   await writeFile(join(dir, 'main.old.log'), '[2026-09-30 22:00:00.000] [info]  from an older version\n');
   // Same second as the main.log above: the second one gets a suffix.
@@ -52,7 +52,7 @@ test('every launch starts a new main.log; earlier ones are named by when they st
 });
 
 test('a long launch continues in a new file named by when the full one started', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-desktop-log-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-desktop-log-'));
   const started = new Date(2026, 9, 10, 3, 38, 6).getTime();
   await writeFile(join(dir, 'main.log'), 'first part');
   assert.equal(continueInNewLogFile(join(dir, 'main.log'), started).archivedTo, join(dir, 'main.2026-10-10_03-38-06.log'));
@@ -70,7 +70,7 @@ test('a long launch continues in a new file named by when the full one started',
 });
 
 test('a launch that keeps logging stays within the same budget as earlier launches', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-desktop-log-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-desktop-log-'));
   const started = new Date(2026, 9, 12, 16, 9, 0).getTime();
   const part = 'x'.repeat(1024);
   for (let second = 0; second < 30; second += 1) {
@@ -87,7 +87,7 @@ test('a launch that keeps logging stays within the same budget as earlier launch
 });
 
 test('only the newest launches are kept, within a size budget, and the newest always stays', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-desktop-log-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-desktop-log-'));
   for (let day = 1; day <= 12; day += 1) {
     await writeFile(join(dir, `main.2026-10-${String(day).padStart(2, '0')}_09-00-00.log`), 'x'.repeat(10));
   }
@@ -111,13 +111,13 @@ test('only the newest launches are kept, within a size budget, and the newest al
 });
 
 test('the Logs page lists this launch first, then earlier launches with their version', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-desktop-log-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-desktop-log-'));
   await writeFile(join(dir, 'main.log'), [
-    "[2026-10-10 03:38:06.000] [info]  [main] configured app identity: { appId: 'com.cairnly.desktop' }",
+    "[2026-10-10 03:38:06.000] [info]  [main] configured app identity: { appId: 'com.psh.desktop' }",
     "[2026-10-10 03:38:06.100] [info]  [main] launch { version: '26.1010.0', variant: 'prod', pid: 3 }",
   ].join('\n'));
   await writeFile(join(dir, 'main.2026-10-10_01-15-00.log'), [
-    "[2026-10-10 01:15:00.000] [info]  [main] configured app identity: { appId: 'com.cairnly.desktop' }",
+    "[2026-10-10 01:15:00.000] [info]  [main] configured app identity: { appId: 'com.psh.desktop' }",
     "[2026-10-10 01:15:00.100] [info]  [main] launch { version: '26.1009.2', pid: 2 }",
   ].join('\n'));
   await writeFile(join(dir, 'main.2026-10-10_02-00-00.log'), '[2026-10-10 02:00:00.000] [info]  [chat-browser] navigate {}');
@@ -137,7 +137,7 @@ test('runtime setup logs one line per change instead of one per poll', () => {
   const detail = { mode: 'packaged', command: '/runtime', expectedRuntimeVersion: '26.1009.2' };
   const polling = {
     phase: 'checking_health',
-    message: 'Starting Cairnly.',
+    message: 'Starting psh.',
     detail: { ...detail, startup: { phase: 'initializing' } },
   };
 
@@ -145,19 +145,19 @@ test('runtime setup logs one line per change instead of one per poll', () => {
     line({ phase: 'spawning', message: 'Asking Runtime CLI', detail }, 1),
     `[runtime-setup] spawning: Asking Runtime CLI ${JSON.stringify(detail)}`,
   );
-  assert.equal(line(polling, 1), '[runtime-setup] checking_health/initializing: Starting Cairnly.');
+  assert.equal(line(polling, 1), '[runtime-setup] checking_health/initializing: Starting psh.');
   assert.equal(line(polling, 1), null);
   assert.equal(line(polling, 1), null);
   assert.equal(
     line({ ...polling, detail: { ...detail, startup: { phase: 'migrating', delayed: true } } }, 1),
-    '[runtime-setup] checking_health/migrating (delayed): Starting Cairnly.',
+    '[runtime-setup] checking_health/migrating (delayed): Starting psh.',
   );
   assert.equal(
     line({ phase: 'ready', message: 'Runtime is ready', detail: { runtimeUrl: 'http://127.0.0.1:1' } }, 1),
     '[runtime-setup] ready: Runtime is ready {"runtimeUrl":"http://127.0.0.1:1"}',
   );
   // A new startup run logs its first event in full even when it repeats.
-  assert.match(line(polling, 2) ?? '', /^\[runtime-setup\] checking_health\/initializing: Starting Cairnly\. \{"mode"/);
+  assert.match(line(polling, 2) ?? '', /^\[runtime-setup\] checking_health\/initializing: Starting psh\. \{"mode"/);
 });
 
 test('renderer console lines electron-log printed itself are not copied into main.log again', () => {

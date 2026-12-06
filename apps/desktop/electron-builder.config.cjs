@@ -39,7 +39,7 @@ function applyEnvFile(file) {
 
 function loadInfraEnv() {
   const candidates = [
-    process.env.CAIRNLY_INFRA_ENV ? path.resolve(process.env.CAIRNLY_INFRA_ENV) : null,
+    process.env.PSH_INFRA_ENV ? path.resolve(process.env.PSH_INFRA_ENV) : null,
     path.resolve(__dirname, '..', '..', 'infra.env'),
   ].filter(Boolean);
 
@@ -63,8 +63,8 @@ loadInfraEnv();
 // Every config load rewrites the diagnostics payloads,
 // so each run stages its own copy here; one shared copy could be packaged
 // half-written while the other run rewrites it. Unset: <repo>/.generated.
-const stagingDir = process.env.CAIRNLY_DESKTOP_STAGING_DIR
-  ? path.resolve(process.env.CAIRNLY_DESKTOP_STAGING_DIR)
+const stagingDir = process.env.PSH_DESKTOP_STAGING_DIR
+  ? path.resolve(process.env.PSH_DESKTOP_STAGING_DIR)
   : null;
 
 function readJson(file) {
@@ -79,8 +79,8 @@ function loadVariant() {
       process.env.RELEASE_CHANNEL ||
       process.env.CHANNEL,
   );
-  const variantFile = process.env.CAIRNLY_VARIANT_FILE
-    ? path.resolve(process.env.CAIRNLY_VARIANT_FILE)
+  const variantFile = process.env.PSH_VARIANT_FILE
+    ? path.resolve(process.env.PSH_VARIANT_FILE)
     : path.join(root, channel === 'beta' ? 'variant.beta.json'
       : channel === 'nightly' ? 'variant.nightly.json'
       : 'variant.prod.json');
@@ -88,21 +88,21 @@ function loadVariant() {
     ...(channel === 'nightly'
       ? {
           variant: 'nightly',
-          appName: 'Cairnly Nightly',
-          appId: 'com.cairnly.nightly',
+          appName: 'psh Nightly',
+          appId: 'com.psh.nightly',
           electronUpdateChannel: 'nightly',
         }
       : channel === 'beta'
       ? {
           variant: 'beta',
-          appName: 'CairnlyBeta',
-          appId: 'com.cairnly.beta',
+          appName: 'pshBeta',
+          appId: 'com.psh.beta',
           electronUpdateChannel: 'beta',
         }
       : {
           variant: 'prod',
-          appName: 'Cairnly',
-          appId: 'com.cairnly',
+          appName: 'psh',
+          appId: 'com.psh',
           electronUpdateChannel: 'latest',
         }),
   };
@@ -135,10 +135,10 @@ function desktopAppId(appId) {
 // sanitized packaged package.json `name` — NOT from productName or appId — so
 // channels sharing it install into the same %LOCALAPPDATA%\Programs\<name>
 // and overwrite each other's resources. Stable must keep the original
-// `cairnly-desktop-client`: in-the-wild installs live in that directory and the
+// `psh-desktop-client`: in-the-wild installs live in that directory and the
 // updater installs into it. Other channels append their variant suffix,
-// mirroring the cairnly-cli / cairnly-cli-beta convention. Nightly becomes
-// `cairnly-desktop-client-nightly`, so its install dir, uninstaller GUID scope,
+// mirroring the psh-cli / psh-cli-beta convention. Nightly becomes
+// `psh-desktop-client-nightly`, so its install dir, uninstaller GUID scope,
 // and updater install path are fully disjoint from stable and beta.
 // macOS is unaffected (the bundle path comes from productName), and runtime
 // identity is unaffected — configureAppIdentity() overrides app name,
@@ -146,8 +146,8 @@ function desktopAppId(appId) {
 // before first use.
 function desktopPackageName(variant) {
   return variant.variant === 'prod'
-    ? 'cairnly-desktop-client'
-    : `cairnly-desktop-client-${variant.variant}`;
+    ? 'psh-desktop-client'
+    : `psh-desktop-client-${variant.variant}`;
 }
 
 function normalizeBaseUrl(value) {
@@ -161,32 +161,32 @@ function joinUrl(baseUrl, relpath) {
 // App updates come from GitHub Releases by default (electron-updater's
 // `github` provider). The repository has no public GitHub remote yet, so the
 // owner defaults to the placeholder `OWNER` (the same placeholder AGENTS.md
-// uses for `OWNER/cairnly`); set the real one before shipping a release:
+// uses for `OWNER/psh`); set the real one before shipping a release:
 //
-//   CAIRNLY_UPDATE_GITHUB_OWNER   repository owner (default: OWNER)
-//   CAIRNLY_UPDATE_GITHUB_REPO    stable repository (default: cairnly)
-//   CAIRNLY_UPDATE_GITHUB_REPO_BETA / CAIRNLY_UPDATE_GITHUB_REPO_NIGHTLY
+//   PSH_UPDATE_GITHUB_OWNER   repository owner (default: OWNER)
+//   PSH_UPDATE_GITHUB_REPO    stable repository (default: psh)
+//   PSH_UPDATE_GITHUB_REPO_BETA / PSH_UPDATE_GITHUB_REPO_NIGHTLY
 //                             prerelease channel repositories
 //                             (default: <stable repo>-beta / -nightly)
 //
-// CAIRNLY_GITHUB_RELEASE_OWNER / CAIRNLY_GITHUB_RELEASE_REPO are accepted as older
+// PSH_GITHUB_RELEASE_OWNER / PSH_GITHUB_RELEASE_REPO are accepted as older
 // spellings of the first two.
 //
-// Each channel is its own app (Cairnly, CairnlyBeta, Cairnly Nightly: different bundle ids
+// Each channel is its own app (psh, pshBeta, psh Nightly: different bundle ids
 // and install directories), so each reads its own repository. electron-updater
 // cannot keep them apart inside one repository: with prereleases allowed, a
 // beta install takes whichever stable-or-beta tag is newest and would be
-// offered the stable `Cairnly` bundle, and nightly versions carry `-beta.N` tags.
+// offered the stable `psh` bundle, and nightly versions carry `-beta.N` tags.
 //
 // Beta publishes GitHub prereleases. Nightly publishes ordinary releases in
 // its own repository, because its `-beta.N` tags would never match the
 // `nightly` channel through electron-updater's prerelease lookup; the updater
 // reads its newest release (`/releases/latest`) and then `nightly*.yml`.
 //
-// The Cairnly Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
+// The psh Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
 // an explicit opt-in: set DESKTOP_UPDATE_GATEWAY_URL to package against it.
 const GITHUB_UPDATE_OWNER_PLACEHOLDER = 'OWNER';
-const GITHUB_UPDATE_REPO_DEFAULT = 'cairnly';
+const GITHUB_UPDATE_REPO_DEFAULT = 'psh';
 
 function firstEnv(...names) {
   for (const name of names) {
@@ -197,13 +197,13 @@ function firstEnv(...names) {
 }
 
 function githubUpdateRepository(channel) {
-  const owner = firstEnv('CAIRNLY_UPDATE_GITHUB_OWNER', 'CAIRNLY_GITHUB_RELEASE_OWNER')
+  const owner = firstEnv('PSH_UPDATE_GITHUB_OWNER', 'PSH_GITHUB_RELEASE_OWNER')
     || GITHUB_UPDATE_OWNER_PLACEHOLDER;
-  const stableRepo = firstEnv('CAIRNLY_UPDATE_GITHUB_REPO', 'CAIRNLY_GITHUB_RELEASE_REPO')
+  const stableRepo = firstEnv('PSH_UPDATE_GITHUB_REPO', 'PSH_GITHUB_RELEASE_REPO')
     || GITHUB_UPDATE_REPO_DEFAULT;
   const repo = channel === 'latest'
     ? stableRepo
-    : firstEnv(`CAIRNLY_UPDATE_GITHUB_REPO_${channel.toUpperCase()}`) || `${stableRepo}-${channel}`;
+    : firstEnv(`PSH_UPDATE_GITHUB_REPO_${channel.toUpperCase()}`) || `${stableRepo}-${channel}`;
   return { owner, repo };
 }
 
@@ -362,7 +362,7 @@ async function afterPack(context) {
     platform: context.electronPlatformName,
     arch: context.arch,
     log: (message) => console.log(`[electron-builder] ${message}`),
-    required: process.env.CAIRNLY_DESKTOP_REQUIRE_RUNTIME_BIN === '1',
+    required: process.env.PSH_DESKTOP_REQUIRE_RUNTIME_BIN === '1',
   });
 }
 
@@ -377,7 +377,7 @@ const diagnosticsDestDir = (name) => (stagingDir
   : {});
 // Windows only: the offline diagnostics launchers and the scripts they drive,
 // staged here so `win.extraFiles` below is a plain path. The variant is baked
-// into the payload because cairnly-fix.ps1 defaults -Variant to beta.
+// into the payload because psh-fix.ps1 defaults -Variant to beta.
 const diagnosticsPayload = prepareDesktopDiagnosticsPayload({
   variant: variant.variant,
   appName: variant.appName,
@@ -399,7 +399,7 @@ const linuxDiagnosticsPayload = prepareLinuxDiagnosticsPayload({
 });
 
 // Per-platform target architectures. A comma-separated env override (e.g.
-// `CAIRNLY_MAC_ARCH=arm64,x64`) wins; otherwise we fall back to the defaults below.
+// `PSH_MAC_ARCH=arm64,x64`) wins; otherwise we fall back to the defaults below.
 // Desktop runtime executable support is mac arm64+x64, linux arm64+x64, and
 // Windows x64. Windows ARM64 is intentionally not built in this phase.
 function commaList(envName, fallback) {
@@ -422,17 +422,17 @@ function targetList(envName, fallback, supported) {
   }
   return targets;
 }
-const macArches = archList('CAIRNLY_MAC_ARCH', ['arm64', 'x64']);
-const winArches = archList('CAIRNLY_WIN_ARCH', ['x64']);
-const linuxArches = archList('CAIRNLY_LINUX_ARCH', ['x64', 'arm64']);
-const macTargets = targetList('CAIRNLY_MAC_TARGETS', ['dmg', 'zip'], new Set(['dmg', 'zip']));
+const macArches = archList('PSH_MAC_ARCH', ['arm64', 'x64']);
+const winArches = archList('PSH_WIN_ARCH', ['x64']);
+const linuxArches = archList('PSH_LINUX_ARCH', ['x64', 'arm64']);
+const macTargets = targetList('PSH_MAC_TARGETS', ['dmg', 'zip'], new Set(['dmg', 'zip']));
 // Source dir holding the per-platform runtime binaries + manifest.json. We do
 // NOT bundle the whole dir (all platforms, ~312 MB) into every installer — the
 // `afterPack` hook copies only the host-arch binary plus its manifest. CI
 // manifests may point at the canonical cross-platform artifact manifest for
 // consumers that need another platform.
-const runtimeBinResourceDir = process.env.CAIRNLY_DESKTOP_RUNTIME_BIN_RESOURCE_DIR
-  ? path.resolve(process.env.CAIRNLY_DESKTOP_RUNTIME_BIN_RESOURCE_DIR)
+const runtimeBinResourceDir = process.env.PSH_DESKTOP_RUNTIME_BIN_RESOURCE_DIR
+  ? path.resolve(process.env.PSH_DESKTOP_RUNTIME_BIN_RESOURCE_DIR)
   : path.resolve(__dirname, '..', '..', 'packages', 'runtime-bindings', 'runtime-bin');
 
 module.exports = {
@@ -453,7 +453,7 @@ module.exports = {
   directories: {
     // A concurrent per-arch run writes its own <channel>-mac.yml; release.mjs
     // merges the runs back into release/.
-    output: process.env.CAIRNLY_DESKTOP_RELEASE_DIR || 'release',
+    output: process.env.PSH_DESKTOP_RELEASE_DIR || 'release',
   },
   // node-pty 1.2.x is N-API and ships prebuilt binaries for every platform under
   // `prebuilds/<platform>-<arch>/`. We never want a host-only `build/Release`
@@ -469,7 +469,7 @@ module.exports = {
     'resources/tray-light@2x.png',
     'node_modules/node-pty/**/*',
     '!node_modules/node-pty/build/**/*',
-    '!node_modules/cairnly-runtime-bindings/runtime-bin/**',
+    '!node_modules/psh-runtime-bindings/runtime-bin/**',
     'package.json',
   ],
   // node-pty ships all-platform N-API prebuilts, so electron-builder must not
@@ -483,7 +483,7 @@ module.exports = {
   ],
   extraResources: [
     {
-      from: process.env.CAIRNLY_RUNTIME_BOOTSTRAP_RESOURCE_DIR || '../../packages/runtime-bindings/scripts/runtime-bootstrap',
+      from: process.env.PSH_RUNTIME_BOOTSTRAP_RESOURCE_DIR || '../../packages/runtime-bindings/scripts/runtime-bootstrap',
       to: 'runtime-bootstrap',
       // Constraints only — consumed by the LOCAL packaged runtime
       // (lifecycle/runtime-constraints.ts). SSH remotes are provisioned by
@@ -559,7 +559,7 @@ module.exports = {
     // `.deb` requires package metadata (homepage comes from package.json;
     // maintainer + category are set here) — AppImage doesn't, but deb errors
     // without them.
-    maintainer: 'Cairnly <noreply@example.com>',
+    maintainer: 'psh <noreply@example.com>',
     category: 'Development',
     mimeTypes: ['inode/directory'],
     target: [
@@ -570,11 +570,11 @@ module.exports = {
   },
   // Pre-fix non-stable debs shipped under the stable package name and own the
   // same /opt/<productName> paths; without Replaces, dpkg aborts the upgrade
-  // to the renamed package with a file conflict against cairnly-desktop-client.
-  // Nightly debs (cairnly-desktop-client-nightly) need the same Replaces escape
+  // to the renamed package with a file conflict against psh-desktop-client.
+  // Nightly debs (psh-desktop-client-nightly) need the same Replaces escape
   // hatch if a machine ever had a pre-fix nightly installed under the stable
   // name — harmless when it never did.
   deb: variant.variant === 'prod'
     ? undefined
-    : { fpm: ['--replaces', 'cairnly-desktop-client'] },
+    : { fpm: ['--replaces', 'psh-desktop-client'] },
 };

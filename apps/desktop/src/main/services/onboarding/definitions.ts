@@ -8,8 +8,8 @@ export const ONBOARDING_STEPS: OnboardingStepDefinition[] = [
   },
   {
     id: 'login',
-    label: 'Cairnly Cloud',
-    description: "Optionally connect to Cairnly Cloud for hosted models, sharing and the store.",
+    label: 'psh Cloud',
+    description: "Optionally connect to psh Cloud for hosted models, sharing and the store.",
   },
 ];
 
@@ -26,9 +26,9 @@ export const ONBOARDING_ITEMS: OnboardingItemDefinition[] = [
     id: 'account-login',
     stepId: 'login',
     serviceId: 'account-login',
-    label: 'Cairnly Cloud (optional)',
-    description: "Connect to Cairnly Cloud now, or skip and connect later in Settings.",
-    // Cairnly works without any account; the cloud only adds cloud features.
+    label: 'psh Cloud (optional)',
+    description: "Connect to psh Cloud now, or skip and connect later in Settings.",
+    // psh works without any account; the cloud only adds cloud features.
     required: false,
   },
 ];

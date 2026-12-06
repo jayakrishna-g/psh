@@ -1,6 +1,6 @@
-"""Weather tools for the Cairnly agent SDK demo.
+"""Weather tools for the psh agent SDK demo.
 
-These functions are plain, top-level, importable Python functions. The Cairnly SDK
+These functions are plain, top-level, importable Python functions. The psh SDK
 hands each one to a stdio MCP server child process that imports this module by
 name, so keep every tool at module level (no closures, no bound methods).
 
@@ -56,7 +56,7 @@ def _get_json(url: str, params: dict[str, Any]) -> dict[str, Any]:
     query = urllib.parse.urlencode(params)
     request = urllib.request.Request(
         f"{url}?{query}",
-        headers={"User-Agent": "cairnly-sdk-weather-demo/1.0"},
+        headers={"User-Agent": "psh-sdk-weather-demo/1.0"},
     )
     with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
         payload = json.loads(response.read().decode("utf-8"))

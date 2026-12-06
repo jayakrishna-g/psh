@@ -41,16 +41,16 @@ test('streaming blocks are direct children of the root, which the block fade-in 
   const html = renderToStaticMarkup(
     React.createElement(
       Streamdown,
-      { mode: 'streaming', isAnimating: true, className: 'cairnly-markdown cairnly-markdown-streaming' },
+      { mode: 'streaming', isAnimating: true, className: 'psh-markdown psh-markdown-streaming' },
       ['First paragraph.', '', '- item', '', 'Second paragraph'].join('\n'),
     ),
   );
 
-  // globals.css fades `.cairnly-markdown-streaming > *` in when inserted, so each
+  // globals.css fades `.psh-markdown-streaming > *` in when inserted, so each
   // parsed block must be its own root child and plain text must not be wrapped.
-  assert.match(html, /^<div class="[^"]*cairnly-markdown-streaming[^"]*"[^>]*><p>First paragraph\.<\/p><ul/);
+  assert.match(html, /^<div class="[^"]*psh-markdown-streaming[^"]*"[^>]*><p>First paragraph\.<\/p><ul/);
   assert.match(html, /<\/ul><p>Second paragraph<\/p><\/div>$/);
-  assert.doesNotMatch(html, /data-cairnly-stream-batch/);
+  assert.doesNotMatch(html, /data-psh-stream-batch/);
 
 });
 

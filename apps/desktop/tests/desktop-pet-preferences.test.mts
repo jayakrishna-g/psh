@@ -10,7 +10,7 @@ Object.defineProperty(globalThis, "localStorage", {
     removeItem: (key: string) => entries.delete(key),
   },
 });
-const key = "cairnly:renderer:preferences:v1";
+const key = "psh:renderer:preferences:v1";
 const { useRendererPreferencesStore: store, installRendererPreferenceStorageSync } =
   await import("../src/renderer/src/state/preferences-store.ts");
 

@@ -9,7 +9,7 @@ import { bundledCliRuntimeResourceRoot, createRuntimeCliAdapter } from '../src/r
 import type { RuntimeCliAdapterDeps } from '../src/runtime.js';
 import { bootstrapRuntime } from '../src/bootstrap.js';
 import type { BootProgressSink } from '../src/boot-progress.js';
-import type { RuntimeCliAdapter } from 'cairnly-runtime-bindings/node';
+import type { RuntimeCliAdapter } from 'psh-runtime-bindings/node';
 
 // The seam's own parameter/return types, taken from the deps contract so this
 // fixture cannot drift from what runtime.ts actually calls.
@@ -34,9 +34,9 @@ test('createRuntimeCliAdapter uses repo-source runtime mode from the CLI source 
 	assert.match(info.cwd ?? '', /apps\/runtime$/);
 });
 
-test('createRuntimeCliAdapter attaches to CAIRNLY_RUNTIME_URL when provided', async () => {
-	const previous = process.env.CAIRNLY_RUNTIME_URL;
-	process.env.CAIRNLY_RUNTIME_URL = ' http://127.0.0.1:54321/ ';
+test('createRuntimeCliAdapter attaches to PSH_RUNTIME_URL when provided', async () => {
+	const previous = process.env.PSH_RUNTIME_URL;
+	process.env.PSH_RUNTIME_URL = ' http://127.0.0.1:54321/ ';
 
 	try {
 		const info = (await createRuntimeCliAdapter()).commandInfo();
@@ -46,34 +46,34 @@ test('createRuntimeCliAdapter attaches to CAIRNLY_RUNTIME_URL when provided', as
 		assert.deepEqual(info.argsPrefix, []);
 	} finally {
 		if (previous === undefined) {
-			delete process.env.CAIRNLY_RUNTIME_URL;
+			delete process.env.PSH_RUNTIME_URL;
 		} else {
-			process.env.CAIRNLY_RUNTIME_URL = previous;
+			process.env.PSH_RUNTIME_URL = previous;
 		}
 	}
 });
 
-function withBundledCliEnv(stagedResources: string | null, fn: () => void): void {	const previousBundled = process.env.CAIRNLY_BUNDLED_CLI;
+function withBundledCliEnv(stagedResources: string | null, fn: () => void): void {	const previousBundled = process.env.PSH_BUNDLED_CLI;
 	// Non-dev-source run: the test runs from src/, so point the module dir at
 	// a staged Resources/cli layout by faking the bundled marker + entry dir.
-	process.env.CAIRNLY_BUNDLED_CLI = '1';
-	process.env.CAIRNLY_TEST_CLI_ENTRY_DIR = stagedResources
+	process.env.PSH_BUNDLED_CLI = '1';
+	process.env.PSH_TEST_CLI_ENTRY_DIR = stagedResources
 		? join(stagedResources, 'cli')
 		: '';
 	try {
 		fn();
 	} finally {
 		if (previousBundled === undefined) {
-			delete process.env.CAIRNLY_BUNDLED_CLI;
+			delete process.env.PSH_BUNDLED_CLI;
 		} else {
-			process.env.CAIRNLY_BUNDLED_CLI = previousBundled;
+			process.env.PSH_BUNDLED_CLI = previousBundled;
 		}
-		delete process.env.CAIRNLY_TEST_CLI_ENTRY_DIR;
+		delete process.env.PSH_TEST_CLI_ENTRY_DIR;
 	}
 }
 
 test('bundledCliRuntimeResourceRoot finds sibling runtime-bin next to the staged CLI entry', () => {
-	const resources = mkdtempSync(join(tmpdir(), 'cairnly-cli-resources-'));
+	const resources = mkdtempSync(join(tmpdir(), 'psh-cli-resources-'));
 	try {
 		mkdirSync(join(resources, 'cli'), { recursive: true });
 		mkdirSync(join(resources, 'runtime-bin', 'darwin-arm64'), { recursive: true });
@@ -89,7 +89,7 @@ test('bundledCliRuntimeResourceRoot finds sibling runtime-bin next to the staged
 });
 
 test('bundledCliRuntimeResourceRoot returns null without a sibling runtime-bin', () => {
-	const resources = mkdtempSync(join(tmpdir(), 'cairnly-cli-resources-'));
+	const resources = mkdtempSync(join(tmpdir(), 'psh-cli-resources-'));
 	try {
 		mkdirSync(join(resources, 'cli'), { recursive: true });
 
@@ -102,14 +102,14 @@ test('bundledCliRuntimeResourceRoot returns null without a sibling runtime-bin',
 });
 
 test('bundledCliRuntimeResourceRoot returns null when not bundled', () => {
-	const resources = mkdtempSync(join(tmpdir(), 'cairnly-cli-resources-'));
+	const resources = mkdtempSync(join(tmpdir(), 'psh-cli-resources-'));
 	try {
 		mkdirSync(join(resources, 'cli'), { recursive: true });
 		mkdirSync(join(resources, 'runtime-bin'), { recursive: true });
 		writeFileSync(join(resources, 'runtime-bin', 'manifest.json'), FIXTURE_MANIFEST);
 
 		withBundledCliEnv(resources, () => {
-			delete process.env.CAIRNLY_BUNDLED_CLI;
+			delete process.env.PSH_BUNDLED_CLI;
 			assert.equal(bundledCliRuntimeResourceRoot(), null);
 		});
 	} finally {
@@ -118,11 +118,11 @@ test('bundledCliRuntimeResourceRoot returns null when not bundled', () => {
 });
 
 // ── npm installs: the manifest-only launcher download flow ──────────────────
-// An `npm install cairnly-cli` ships runtime-bin/manifest.json (launcher URLs) but
+// An `npm install psh-cli` ships runtime-bin/manifest.json (launcher URLs) but
 // no launcher bytes. The CLI must download the platform launcher from the
 // manifest into the shared runtime cache and run the packaged flow — not fall
 // back to a uv/PyPI wheel install, because a CLI-only release (the cli-npm-release
-// step) never publishes cairnly-local-runtime wheels to PyPI.
+// step) never publishes psh-local-runtime wheels to PyPI.
 
 function npmDeps(calls: Array<[string, unknown]>, overrides: Partial<RuntimeCliAdapterDeps> = {}): RuntimeCliAdapterDeps {
 	return {
@@ -308,7 +308,7 @@ test('a launcher download reaches the terminal', async () => {
 		{ phase: 'installing_bootstrap', message: 'raw' },
 	])), output.sink);
 
-	assert.match(output.text(), /Downloading the Cairnly runtime/);
+	assert.match(output.text(), /Downloading the psh runtime/);
 });
 
 test('a successful start returns the runtime URL', async () => {

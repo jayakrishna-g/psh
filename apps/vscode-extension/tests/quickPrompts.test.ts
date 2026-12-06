@@ -27,6 +27,6 @@ test('buildQuickPrompt includes diagnostics for fix this when there is no select
   assert.match(prompt, /Missing return statement/);
 });
 
-test('buildQuickPrompt keeps Ask Cairnly empty without editor context', () => {
-  assert.equal(buildQuickPrompt('askCairnly', {}), '');
+test('buildQuickPrompt keeps Ask psh empty without editor context', () => {
+  assert.equal(buildQuickPrompt('askPsh', {}), '');
 });

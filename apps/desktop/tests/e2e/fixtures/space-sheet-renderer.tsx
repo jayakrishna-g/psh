@@ -9,7 +9,7 @@ function Pane({ id, visible }: { id: string; visible: boolean }) {
   const [open, setOpen] = useState(true);
   return <section data-pane={id} hidden={!visible}>
     <ConversationSurfaceVisibility visible={visible}>
-      <textarea aria-label={`Composer ${id}`} className="cairnly-chat-composer-input" />
+      <textarea aria-label={`Composer ${id}`} className="psh-chat-composer-input" />
       <button type="button" onClick={() => setOpen(true)}>Open {id}</button>
       <ChatBottomSheet open={open} ariaLabel={`Sheet ${id}`} onEscape={() => { escapes.push(id); setOpen(false); }}>
         <button type="button">Action {id}</button>

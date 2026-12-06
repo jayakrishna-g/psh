@@ -24,7 +24,7 @@ const { DEFAULT_TRANSCRIPT_SETTINGS, useRendererPreferencesStore } = await impor
   '../src/renderer/src/state/preferences-store.ts'
 );
 
-const STORAGE_KEY = 'cairnly:renderer:preferences:v1';
+const STORAGE_KEY = 'psh:renderer:preferences:v1';
 
 afterEach(() => {
   useRendererPreferencesStore.setState({ transcript: { ...DEFAULT_TRANSCRIPT_SETTINGS } });

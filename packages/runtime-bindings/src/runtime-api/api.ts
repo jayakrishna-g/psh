@@ -331,9 +331,9 @@ function createRuntimeClient(runtimeUrl: string, streaming = false): KyInstance 
       beforeRequest: [
         ({ request }) => {
           const identity = runtimeClientIdentity();
-          request.headers.set('X-Cairnly-Client-Name', identity.name);
-          request.headers.set('X-Cairnly-Client-Version', identity.version);
-          request.headers.set('X-Cairnly-Client-Variant', identity.variant);
+          request.headers.set('X-psh-Client-Name', identity.name);
+          request.headers.set('X-psh-Client-Version', identity.version);
+          request.headers.set('X-psh-Client-Variant', identity.variant);
           const authHeaders = runtimeAuthHeaders(runtimeUrl);
           for (const [key, value] of Object.entries(authHeaders)) {
             request.headers.set(key, value);
@@ -481,7 +481,7 @@ export async function runtimeJson<T>(runtimeUrl: string, path: string, options: 
 }
 
 /** On `GET /api/chats/search`: readable chats the Runtime index has not reached yet. */
-export const RUNTIME_INDEX_PENDING_HEADER = 'X-Cairnly-Index-Pending';
+export const RUNTIME_INDEX_PENDING_HEADER = 'X-psh-Index-Pending';
 
 /** Raw/streamed transport with the same auth, identity and error contract as JSON. */
 export async function runtimeResponse(runtimeUrl: string, path: string, options: Options = {}): Promise<Response> {
@@ -560,7 +560,7 @@ export function normalizeComposerPreferences(
 
   return {
     harness_id: typeof composerPreferences?.harness_id === 'string' && composerPreferences.harness_id.trim()
-      ? composerPreferences.harness_id.trim() : 'cairnly',
+      ? composerPreferences.harness_id.trim() : 'psh',
     mode,
     llm_id:
       typeof composerPreferences?.llm_id === 'string' && composerPreferences.llm_id.trim().length > 0
@@ -1747,7 +1747,7 @@ export async function logoutUser(runtimeUrl: string): Promise<void> {
 }
 
 /**
- * The Cairnly Cloud account, if connected. A 503 means this build has no cloud
+ * The psh Cloud account, if connected. A 503 means this build has no cloud
  * sign-in configured; that is a normal state, not an error.
  */
 export async function fetchCloudAccount(

@@ -37,8 +37,8 @@ function measure(frame: HTMLElement): Geometry {
   // between the two layouts.
   return {
     height: rect.height,
-    prompt: place('.cairnly-composer-rich > *'),
-    actions: place('.cairnly-chat-composer-send'),
+    prompt: place('.psh-composer-rich > *'),
+    actions: place('.psh-chat-composer-send'),
   };
 }
 
@@ -132,7 +132,7 @@ export function useComposerRestTransition(
 
     // The mode and model row sits in the strip under the card when resting,
     // and back in the card otherwise; it fades in where it lands.
-    const composer = frame.closest('.cairnly-chat-composer') ?? frame;
+    const composer = frame.closest('.psh-chat-composer') ?? frame;
     const fade = composer.querySelector<HTMLElement>('[data-composer-lower-controls]')?.animate(
       [
         { opacity: 0, transform: `translateY(${resting ? -DRIFT_PX : DRIFT_PX}px)` },

@@ -14,7 +14,7 @@
  * this list without further wiring.
  */
 
-import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences } from 'psh-runtime-bindings/types';
 
 export type SlashCommandCtx = {
   updatePreferences: (patch: Partial<ComposerPreferences>) => void;

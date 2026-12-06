@@ -7,7 +7,7 @@ const { setup } = createRequire(__filename)('../../desktop/tests/fixtures/client
 const h = setup();
 after(() => h.cleanup());
 beforeEach(() => { h.requests.length = 0; });
-const { CairnlySidebarProvider } = h.sourceImport('apps/vscode-extension/src/provider.ts');
+const { PshSidebarProvider } = h.sourceImport('apps/vscode-extension/src/provider.ts');
 const { WorkspaceChatStore } = h.sourceImport('apps/vscode-extension/src/chatStore.ts');
 const { createEmptySidebarState } = h.sourceImport('apps/vscode-extension/shared/protocol.ts');
 const { ChatOperations, TabManager, RuntimeManager, StructuredMessageBuilder, resolveWorkspaceBinding } =
@@ -15,7 +15,7 @@ const { ChatOperations, TabManager, RuntimeManager, StructuredMessageBuilder, re
 
 const workspaceId = 'ws_aaaaaaaaaaaa';
 const runtimeUrl = 'http://runtime.test';
-const automatic = { harness_id: 'cairnly', mode: null, llm_id: null, incognito: false, auto_mode: false, thinking_level: null,
+const automatic = { harness_id: 'psh', mode: null, llm_id: null, incognito: false, auto_mode: false, thinking_level: null,
   extra_tool_server_ids: [], disabled_mcp_server_ids: [], enabled_runtime_default_mcp_server_ids: [], harness_options: {} };
 const preferences = { ...automatic, mode: 'plan', llm_id: 'selected-model', extra_tool_server_ids: ['tool-server'] };
 type RuntimeRequest = { method: string; path: string; body: Record<string, unknown> | null };
@@ -25,7 +25,7 @@ function fixture({ ready = true, restoredWorkspaceId = workspaceId, beforeMutati
 } = {}) {
   const folder = { uri: { fsPath: h.syntheticRoot, toString: () => `file://${h.syntheticRoot}` }, name: 'Project' };
   const values = new Map();
-  const provider = Object.create(CairnlySidebarProvider.prototype);
+  const provider = Object.create(PshSidebarProvider.prototype);
   Object.assign(provider, {
     log: () => {}, getWorkspaceFolder: () => folder,
     bindingForFolder: () => resolveWorkspaceBinding({ cwd: h.syntheticRoot, hostClient: 'vscode', clientName: 'test' }),

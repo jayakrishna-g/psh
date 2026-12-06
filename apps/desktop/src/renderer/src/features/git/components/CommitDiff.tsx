@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   RuntimeGitClient,
   type GitGraphCommit,
-} from "cairnly-runtime-bindings/git";
+} from "psh-runtime-bindings/git";
 const CommitDiffViewer = lazy(() =>
   import("./PierreDiffViewer").then((module) => ({
     default: module.PierreDiffViewer,

@@ -168,7 +168,7 @@ export class RuntimeTrayController {
         sublabel: autostart.requiresApproval
           ? 'Approval required in system settings'
           : startAtLoginDesired && !autostart.enabled
-            ? 'Configured in Cairnly, but disabled by the operating system'
+            ? 'Configured in psh, but disabled by the operating system'
             : undefined,
         enabled: autostart.supported && this.operationInFlight === null,
         click: () => {
@@ -233,7 +233,7 @@ export class RuntimeTrayController {
     const name = cleanUserIdentityValue(user.name)
       ?? cleanUserIdentityValue(user.username)
       ?? cleanUserIdentityValue(user.email)
-      ?? 'Cairnly user';
+      ?? 'psh user';
     const detail = [cleanUserIdentityValue(user.email), cleanUserIdentityValue(user.username)]
       .find((value) => value !== null && value !== name) ?? null;
     return [

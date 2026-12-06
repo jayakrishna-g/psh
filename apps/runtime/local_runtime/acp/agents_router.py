@@ -16,7 +16,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.acp.catalog import distribution_kind
 from local_runtime.acp.installer import AgentInstallError, runner_missing
@@ -114,7 +114,7 @@ async def list_agents(manager: SessionManagerDep) -> list[HarnessEntry]:
 async def put_agent(identifier: str, body: AgentInput, manager: SessionManagerDep) -> HarnessEntry:
     harnesses = manager.harnesses
     library = _library(harnesses)
-    if identifier == "cairnly" or not re.match(AGENT_ID_PATTERN, identifier):
+    if identifier == "psh" or not re.match(AGENT_ID_PATTERN, identifier):
         raise HTTPException(status_code=422, detail="Use lowercase letters, digits, - and _")
     configured = identifier in {
         entry.id for entry in harnesses.entries() if entry.source == "runtime"
@@ -122,11 +122,11 @@ async def put_agent(identifier: str, body: AgentInput, manager: SessionManagerDe
     if body.source == "runtime" and not configured:
         raise HTTPException(status_code=422, detail="Not an agent from the runtime's settings")
     if body.source == "native":
-        # One of Cairnly's own agents, or a copy of one (another Claude with its
+        # One of psh's own agents, or a copy of one (another Claude with its
         # own binary) under a new identifier.
         copy = body.agent_id in harnesses.native and identifier not in harnesses.native
         if identifier not in harnesses.native and not copy:
-            raise HTTPException(status_code=422, detail="Not an agent Cairnly runs itself")
+            raise HTTPException(status_code=422, detail="Not an agent psh runs itself")
     elif harnesses.is_native(identifier):
         raise HTTPException(status_code=422, detail="Native agents keep their own identifier")
     if body.source == "registry":
@@ -143,7 +143,7 @@ async def put_agent(identifier: str, body: AgentInput, manager: SessionManagerDe
     adapter = harnesses.adapter_for(identifier, setting) if body.source == "native" else None
     if adapter is not None and adapter.account_env:
         # Another account's folder keeps its sign-in apart from the first: the
-        # one the user chose, else one Cairnly keeps. Cairnly's own agents need neither.
+        # one the user chose, else one psh keeps. psh's own agents need neither.
         chosen = setting.env.get(adapter.account_env, "").strip()
         folder = os.path.expanduser(chosen) if chosen else None
         if folder is None and identifier not in harnesses.native:
@@ -165,7 +165,7 @@ async def put_agent(identifier: str, body: AgentInput, manager: SessionManagerDe
 async def delete_agent(identifier: str, manager: SessionManagerDep) -> None:
     library = _library(manager.harnesses)
     await asyncio.to_thread(library.remove, identifier)
-    # The folder Cairnly kept for an added account goes with it; one the user
+    # The folder psh kept for an added account goes with it; one the user
     # chose is theirs and stays.
     await asyncio.to_thread(shutil.rmtree, library.account_dir(identifier), ignore_errors=True)
     manager.harnesses.forget(identifier)

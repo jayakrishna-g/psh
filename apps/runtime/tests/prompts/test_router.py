@@ -10,7 +10,7 @@ from local_runtime.prompts.http_router import router
 
 @pytest.mark.parametrize("cached", [True, False])
 async def test_list_current_workspace_prompts(tmp_path, cached):
-    path = tmp_path / ".cairnly/prompts/review.prompt.md"
+    path = tmp_path / ".psh/prompts/review.prompt.md"
     path.parent.mkdir(parents=True)
     path.write_text("---\ndescription: Review changes\n---\nReview carefully.")
     workspace = SimpleNamespace(workspace_root=tmp_path)
@@ -30,7 +30,7 @@ async def test_list_current_workspace_prompts(tmp_path, cached):
                 "name": "review",
                 "description": "Review changes",
                 "argument_hint": "",
-                "source_path": ".cairnly/prompts/review.prompt.md",
+                "source_path": ".psh/prompts/review.prompt.md",
             }
         ]
         path.unlink()

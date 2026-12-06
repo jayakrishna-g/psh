@@ -1,4 +1,4 @@
-import { listChats } from 'cairnly-runtime-bindings/api';
+import { listChats } from 'psh-runtime-bindings/api';
 import type { MergeRequestSummary } from '../types';
 export { findMrWorkspace, mrChatKey } from './mr-chat-identity';
 

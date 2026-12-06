@@ -16,27 +16,27 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'C6 reasoning budget exhaustion' {
 
-    It 'executes nothing when the model only thinks' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario think_only
+    It 'executes nothing when the model only thinks' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario think_only
 
-        (Get-CairnlyToolCallCount -Result $result) | Should -Be 0
+        (Get-PshToolCallCount -Result $result) | Should -Be 0
         $result.ledger.executions | Should -Be 0
     }
 
-    It 'keeps thinking out of the user-visible content' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario think_only
+    It 'keeps thinking out of the user-visible content' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario think_only
 
         $result.text | Should -BeNullOrEmpty -Because 'reasoning must not be published as content'
     }
 
-    It 'surfaces the exhausted turn as a length finish' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario think_only
+    It 'surfaces the exhausted turn as a length finish' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario think_only
 
         $result.finish_reason | Should -Be 'length' -Because 'an exhausted reasoning budget must be distinguishable from a normal stop'
     }

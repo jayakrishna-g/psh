@@ -6,7 +6,7 @@
   "gitlab_cache_failed": "无法刷新 {{name}} 的仓库。已保存的数据仍然可见，请重试后再导入。",
   "gitlab_cache_refreshing": "正在显示 {{name}} 的已保存数据。导入前需确认其 GitLab 连接和仓库状态。",
   "templates": "模板",
-  "$comment": "Cairnly desktop localization - workspace namespace (zh-CN)",
+  "$comment": "psh desktop localization - workspace namespace (zh-CN)",
   "add_workspace": "添加项目",
   "exploration_type": "起始包",
   "create_or_connect_workspace": "创建或连接项目",
@@ -141,7 +141,7 @@
   "ssh_authenticating": "正在认证",
   "ssh_authenticated": "认证成功",
   "ssh_connect_title": "正在连接到 {{host}}",
-  "ssh_connect_description": "请完成下方的 SSH 提示。Cairnly 不会保存您的凭据。",
+  "ssh_connect_description": "请完成下方的 SSH 提示。psh 不会保存您的凭据。",
   "ssh_terminal_connecting": "正在连接 {{host}}...",
   "ssh_terminal_authenticated": "认证成功，正在加载文件夹...",
   "ssh_terminal_ready": "连接已就绪。",
@@ -155,8 +155,8 @@
   "ssh_password_title": "{{host}} 需要密码",
   "ssh_password_help": "该主机不接受你的 SSH 密钥，因此每一步操作——浏览目录、git、读取文件——都会单独登录。与你在终端中输入的密码相同。",
   "ssh_password_placeholder": "SSH 密码",
-  "ssh_password_memory_only": "仅保存在内存中，退出 cairnly 后即清除，绝不写入磁盘。",
+  "ssh_password_memory_only": "仅保存在内存中，退出 psh 后即清除，绝不写入磁盘。",
   "template_skills_unavailable": "此模板中有 {{count}} 个技能不可用：{{names}}",
   "template_skills_unavailable_plural": "此模板中有 {{count}} 个技能不可用：{{names}}",
-  "template_skills_upgrade_required": "请更新 Cairnly 以安装此模板中的这些技能：{{names}}"
+  "template_skills_upgrade_required": "请更新 psh 以安装此模板中的这些技能：{{names}}"
 }

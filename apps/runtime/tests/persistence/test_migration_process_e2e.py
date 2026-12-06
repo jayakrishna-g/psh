@@ -44,7 +44,7 @@ upgrade.migrate_db(database)
 
 @pytest.mark.parametrize("stage", ["validated", "before_replace", "after_replace"])
 def test_process_death_during_migration_preserves_history_and_restarts(tmp_path: Path, stage):
-    database = tmp_path / "cairnly.db"
+    database = tmp_path / "psh.db"
     migrate_db(database)
     with closing(sqlite3.connect(database)) as conn, conn:
         head = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
@@ -86,7 +86,7 @@ def test_process_death_during_migration_preserves_history_and_restarts(tmp_path:
             "Keep this history",
         )
     assert transcript.read_bytes() == original_transcript
-    backups = list(tmp_path.glob("cairnly.db.pre-migration-*.bak"))
+    backups = list(tmp_path.glob("psh.db.pre-migration-*.bak"))
     assert backups
     with closing(sqlite3.connect(backups[0])) as conn:
         assert conn.execute("SELECT title FROM chat WHERE id='keep'").fetchone() == (
@@ -113,4 +113,4 @@ def test_process_death_during_migration_preserves_history_and_restarts(tmp_path:
         assert conn.execute("SELECT count(*) FROM chat WHERE id='keep'").fetchone() == (1,)
         assert conn.execute("PRAGMA quick_check").fetchone() == ("ok",)
     assert transcript.read_bytes() == original_transcript
-    assert not (tmp_path / ".cairnly.db.migration.tmp").exists()
+    assert not (tmp_path / ".psh.db.migration.tmp").exists()

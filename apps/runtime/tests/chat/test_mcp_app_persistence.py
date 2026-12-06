@@ -3,7 +3,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from local_runtime.chat.agent import ChatAgent
-from cairnly_sdk.chat.persistence import build_message_content_parts
+from psh_sdk.chat.persistence import build_message_content_parts
 
 
 def test_tool_result_with_blank_mcp_app_server_id_is_enriched() -> None:

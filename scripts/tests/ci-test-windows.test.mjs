@@ -3,23 +3,23 @@ import test from 'node:test';
 import { windowsTestConfig, powershellCommand, finishRemoteTest } from '../ci-test-windows.mjs';
 
 test('Windows CI defaults to four workers and all groups without embedded host credentials', () => {
-  const config = windowsTestConfig({ CAIRNLY_CI_WINDOWS_TARGET: 'tester@windows-ci' });
+  const config = windowsTestConfig({ PSH_CI_WINDOWS_TARGET: 'tester@windows-ci' });
   assert.equal(config.workers, 4);
   assert.deepEqual(config.groups, ['all']);
   assert.equal(config.node, 'node');
   assert.equal(config.target, 'tester@windows-ci');
-  assert.throws(() => windowsTestConfig({}), /CAIRNLY_CI_WINDOWS_TARGET/);
+  assert.throws(() => windowsTestConfig({}), /PSH_CI_WINDOWS_TARGET/);
 });
 
 test('invalid SSH targets and test selections fail before contacting a worker', () => {
   for (const target of ['-oProxyCommand=bad', 'user@host;whoami', 'user@host\nwhoami']) {
-    assert.throws(() => windowsTestConfig({ CAIRNLY_CI_WINDOWS_TARGET: target }), /target/i);
+    assert.throws(() => windowsTestConfig({ PSH_CI_WINDOWS_TARGET: target }), /target/i);
   }
   for (const workers of ['0', '33', '4;whoami']) {
-    assert.throws(() => windowsTestConfig({ CAIRNLY_CI_WINDOWS_TARGET: 'ci', RUNTIME_TEST_WORKERS: workers }), /workers/i);
+    assert.throws(() => windowsTestConfig({ PSH_CI_WINDOWS_TARGET: 'ci', RUNTIME_TEST_WORKERS: workers }), /workers/i);
   }
-  assert.throws(() => windowsTestConfig({ CAIRNLY_CI_WINDOWS_TARGET: 'ci', CAIRNLY_CI_WINDOWS_GROUPS: 'api,,process' }), /groups/i);
-  assert.throws(() => windowsTestConfig({ CAIRNLY_CI_WINDOWS_TARGET: 'ci', CAIRNLY_CI_WINDOWS_GROUPS: 'all,process' }), /groups/i);
+  assert.throws(() => windowsTestConfig({ PSH_CI_WINDOWS_TARGET: 'ci', PSH_CI_WINDOWS_GROUPS: 'api,,process' }), /groups/i);
+  assert.throws(() => windowsTestConfig({ PSH_CI_WINDOWS_TARGET: 'ci', PSH_CI_WINDOWS_GROUPS: 'all,process' }), /groups/i);
 });
 
 test('PowerShell source crosses cmd and SSH as encoded data, preserving quotes and Unicode', () => {

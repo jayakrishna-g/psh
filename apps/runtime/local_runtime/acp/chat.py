@@ -2,9 +2,9 @@
 
 The agent runs as an ACP process (:class:`~local_runtime.acp.client.AcpClient`)
 with one session per chat, saved in the chat's metadata so a later process
-loads it. Cairnly's tools reach it as the ``cairnly`` MCP server
+loads it. psh's tools reach it as the ``psh`` MCP server
 (:mod:`~local_runtime.acp.tool_bridge`); its updates, permission requests and
-form elicitations become Cairnly's stream events, approvals and questions.
+form elicitations become psh's stream events, approvals and questions.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from acp.schema import (
     RequestPermissionResponse,
     SessionNotification,
 )
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.acp.attachments import image_blocks
 from local_runtime.acp.client import AcpClient, AcpSession
@@ -39,7 +39,7 @@ from local_runtime.acp.external import (
 from local_runtime.acp.external_tools import (
     ASK_USER_QUESTION,
     ASK_USER_QUESTION_DESCRIPTION,
-    cairnly_skill_directories,
+    psh_skill_directories,
 )
 from local_runtime.acp.options import (
     SESSION_MODE_OPTION_ID,
@@ -52,7 +52,7 @@ from local_runtime.acp.projection import AcpTurnProjection, TurnProjection, brid
 from local_runtime.acp.questions import form_content, form_questions
 from local_runtime.acp.registry import HarnessRegistry
 from local_runtime.acp.tool_bridge import AcpToolBridge
-from local_runtime.acp.toolkit import CairnlyToolkit
+from local_runtime.acp.toolkit import PshToolkit
 from local_runtime.chat.services import ChatServices
 from local_runtime.persistence.chat.chat_turns import _sanitize_error_for_history
 from local_runtime.scratchpad.schema import ScratchResolvedRef
@@ -64,7 +64,7 @@ __all__ = [
     "SESSIONS_KEY",
     "AcpChatAgent",
     "session_bindings",
-    "cairnly_skill_directories",
+    "psh_skill_directories",
 ]
 
 logger = structlog.get_logger(__name__)
@@ -101,7 +101,7 @@ class AcpChatAgent(ExternalChatAgent):
     def _connected(self) -> bool:
         return self._acp_client is not None and self._acp_client.connected
 
-    def _offer_tools(self, toolkit: CairnlyToolkit) -> bool:
+    def _offer_tools(self, toolkit: PshToolkit) -> bool:
         self._tool_server = self._tool_bridge.grant(toolkit) if self._tool_bridge else None
         return self._tool_server is not None
 
@@ -119,10 +119,10 @@ class AcpChatAgent(ExternalChatAgent):
         # which restarts the agent and loads the bound session.
         flag = config.system_prompt_arg
         self._guidance_launched = bool(
-            flag and self._cairnly_guidance and len(self._cairnly_guidance) <= SYSTEM_PROMPT_ARG_MAX_CHARS
+            flag and self._psh_guidance and len(self._psh_guidance) <= SYSTEM_PROMPT_ARG_MAX_CHARS
         )
         if flag and self._guidance_launched:
-            config = config.model_copy(update={"args": (*config.args, flag, self._cairnly_guidance)})
+            config = config.model_copy(update={"args": (*config.args, flag, self._psh_guidance)})
         client = AcpClient(
             config,
             on_update=self._on_update,
@@ -227,7 +227,7 @@ class AcpChatAgent(ExternalChatAgent):
     async def _on_elicitation(
         self, session_id: str, message: str, schema: dict[str, Any], tool_call_id: str | None
     ) -> dict[str, Any]:
-        """The agent's own questions (Claude's AskUserQuestion): asked in Cairnly's sheet."""
+        """The agent's own questions (Claude's AskUserQuestion): asked in psh's sheet."""
         projection = self._projection
         if projection is None or self._non_interactive:
             return {"action": "decline"}

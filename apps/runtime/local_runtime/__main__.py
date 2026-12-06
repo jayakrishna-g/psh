@@ -11,14 +11,14 @@ def _entry() -> None:
 
 
 def _entry_dev() -> None:
-    """Development entry point — sets CAIRNLY_VARIANT_FILE before starting."""
+    """Development entry point — sets PSH_VARIANT_FILE before starting."""
     import os
     from pathlib import Path
 
     # Point at the dev variant manifest in the repo
     variant_file = Path(__file__).resolve().parents[3] / "variant.dev.json"
     if variant_file.exists():
-        os.environ.setdefault("CAIRNLY_VARIANT_FILE", str(variant_file))
+        os.environ.setdefault("PSH_VARIANT_FILE", str(variant_file))
     main()
 
 

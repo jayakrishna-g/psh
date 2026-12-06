@@ -277,7 +277,7 @@ class MessageStoreWrites(MessageStoreBase):
         slug: str,
         name: str,
         content: str,
-        harness_id: str = "cairnly",
+        harness_id: str = "psh",
     ) -> str:
         """Persist a plan-saved marker so the renderer can recover the Plan
         card on chat reload (without depending on socket replay)."""

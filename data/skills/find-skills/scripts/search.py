@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Search Official skills in the Cairnly Marketplace (find-skills).
+"""Search Official skills in the psh Marketplace (find-skills).
 
 Run by the runtime through ``run_skill_script``, with the runtime's own
-Python, so it asks this machine's running Cairnly runtime: the runtime calls the
+Python, so it asks this machine's running psh runtime: the runtime calls the
 Marketplace with the user's sign-in, exactly as the Store does. Read-only.
 
 Prints one JSON object: ``{"skills": [...], "total": N, "more_available": bool}``
@@ -29,7 +29,7 @@ def _runtime() -> tuple[str, str | None]:
 
     lock = _read_lock(get_settings().lock_path) or {}
     if not isinstance(lock.get("port"), int):
-        raise RuntimeError("Cairnly isn't running on this computer.")
+        raise RuntimeError("psh isn't running on this computer.")
     token = lock.get("token")
     return f"http://127.0.0.1:{lock['port']}", token if isinstance(token, str) else None
 
@@ -58,7 +58,7 @@ def _folder_present(item: dict, workspace_root: str | None) -> bool:
         roots = [data_dir() / "skills"]
     except Exception:
         roots = []
-    roots = roots + ([Path(workspace_root) / ".cairnly" / "skills"] if workspace_root else [])
+    roots = roots + ([Path(workspace_root) / ".psh" / "skills"] if workspace_root else [])
     item_id = str(item.get("item_id") or "")
     names = {str(item.get("install_name") or ""), item_id.rsplit("/", 1)[-1].rsplit("@", 1)[-1]}
     return any((root / name / "SKILL.md").is_file() for name in names if name and "/" not in name for root in roots)
@@ -75,7 +75,7 @@ def search(query: str, workspace_root: str | None) -> dict:
         installed = _installed(workspace_root)
     except urllib.error.HTTPError as exc:
         if exc.code == 401:
-            return {"error": "Sign in to Cairnly again, then retry.", "skills": []}
+            return {"error": "Sign in to psh again, then retry.", "skills": []}
         return {"error": "Marketplace is unavailable right now. Try again in a moment.", "skills": []}
     except RuntimeError as exc:
         return {"error": str(exc), "skills": []}
@@ -104,7 +104,7 @@ def search(query: str, workspace_root: str | None) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(allow_abbrev=False, description="Search Official skills in the Cairnly Marketplace.")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Search Official skills in the psh Marketplace.")
     parser.add_argument("--query", required=True, help="A few keywords, e.g. 'pdf forms'")
     parser.add_argument("--workspace-root", help="Absolute path of the current project, to report project installs")
     args = parser.parse_args()

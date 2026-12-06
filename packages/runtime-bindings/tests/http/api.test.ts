@@ -20,7 +20,7 @@ test('normalizeComposerPreferences defaults missing values to auto semantics', (
     extra_tool_server_ids: [],
     disabled_mcp_server_ids: [],
     enabled_runtime_default_mcp_server_ids: [],
-    harness_id: 'cairnly',
+    harness_id: 'psh',
     harness_options: {},
   });
 
@@ -40,7 +40,7 @@ test('normalizeComposerPreferences defaults missing values to auto semantics', (
       extra_tool_server_ids: ['docs', 'browser'],
       disabled_mcp_server_ids: ['knowledge_mcp'],
       enabled_runtime_default_mcp_server_ids: [],
-      harness_id: 'cairnly',
+      harness_id: 'psh',
       harness_options: {},
     },
   );
@@ -70,7 +70,7 @@ test('normalizeChatSummary fills missing composer preferences and local tool fie
 				extra_tool_server_ids: [],
 				disabled_mcp_server_ids: [],
 				enabled_runtime_default_mcp_server_ids: [],
-				harness_id: 'cairnly',
+				harness_id: 'psh',
 				harness_options: {},
 			},
 			client_context: {

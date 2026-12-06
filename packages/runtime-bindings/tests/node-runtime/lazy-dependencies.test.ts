@@ -23,7 +23,7 @@ function readState(path: string): Record<string, unknown> {
 }
 
 test('installLazyDependenciesUntilComplete persists each group in its own file under real concurrency', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-lazy-concurrency-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-lazy-concurrency-'));
   const statePathFor = (group: RuntimeLazyDependencyGroup) => join(dir, `lazy-${group}.json`);
   const logPath = join(dir, 'lazy-install.ndjson');
   try {
@@ -68,7 +68,7 @@ test('installLazyDependenciesUntilComplete persists each group in its own file u
 });
 
 test('installLazyDependenciesUntilComplete skips a group already ready for the same constraints hash', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-lazy-skip-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-lazy-skip-'));
   const group: RuntimeLazyDependencyGroup = 'document-tools';
   const statePathFor = () => join(dir, `lazy-${group}.json`);
   const logPath = join(dir, 'lazy-install.ndjson');
@@ -106,7 +106,7 @@ test('installLazyDependenciesUntilComplete skips a group already ready for the s
 });
 
 test('installLazyDependenciesUntilComplete marks exhausted foreground failures as failed', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cairnly-lazy-failed-'));
+  const dir = mkdtempSync(join(tmpdir(), 'psh-lazy-failed-'));
   const group: RuntimeLazyDependencyGroup = 'document-tools';
   const statePathFor = () => join(dir, `lazy-${group}.json`);
   const logPath = join(dir, 'lazy-install.ndjson');

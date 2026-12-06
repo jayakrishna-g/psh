@@ -7,7 +7,7 @@ import pytest
 from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.persistence.sql.chat_store import SqliteChatStore
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 
 @pytest.mark.asyncio
@@ -223,7 +223,7 @@ async def test_runtime_event_queue_keeps_model_xml_and_serializes_readable_ui(tm
     assert item.runtime_event.audience == "model"
     assert item.model_dump()["prompt"] == "Previous turn stopped."
     assert "internal" not in str(item.model_dump())
-    from cairnly_sdk.client.ws_protocol import parse_client_message
+    from psh_sdk.client.ws_protocol import parse_client_message
     with pytest.raises(ValueError, match="server-owned"):
         parse_client_message(prompt.model_dump())
     server = RuntimeSocketIOServer(prompt_queue_store=queue)

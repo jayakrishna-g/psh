@@ -23,14 +23,14 @@ from local_runtime.skills.reviewed_install import (
     skills_root_paths,
 )
 from pydantic_ai_skills.directory import _find_skill_files
-from cairnly_sdk.skills import SkillFile, content_digest
+from psh_sdk.skills import SkillFile, content_digest
 
 SKILL_MD = b"---\nname: pdf\ndescription: Read PDFs\n---\n# PDF\n"
 COMMIT = "a" * 40
 
 
 def _settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RuntimeSettings:
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     return RuntimeSettings(
         dev_mode=True, db_path=tmp_path / "db.sqlite", lock_path=tmp_path / "runtime.lock", gitlab_pat="test-gitlab-pat"
     )
@@ -361,7 +361,7 @@ def test_recovery_restores_interrupted_update_and_clears_staging(tmp_path) -> No
 
 
 def test_recovery_never_follows_a_symlinked_staging_dir(tmp_path) -> None:
-    root = tmp_path / "ws" / ".cairnly" / "skills"
+    root = tmp_path / "ws" / ".psh" / "skills"
     root.mkdir(parents=True)
     outside = tmp_path / "home"
     (outside / f"docs.new-{'c' * 32}").mkdir(parents=True)
@@ -416,7 +416,7 @@ async def test_installed_revisions_lists_global_and_workspace_without_changing_a
     (global_root / "pdf" / "SKILL.md").write_bytes(SKILL_MD)
     reviewed_install._write_lock(global_root, {"pdf": {"skill_id": "a/pdf", "revision_id": "r1"}})
     workspace = tmp_path / "ws"
-    ws_root = workspace / ".cairnly" / "skills"
+    ws_root = workspace / ".psh" / "skills"
     (ws_root / "xlsx").mkdir(parents=True)
     (ws_root / "xlsx" / "SKILL.md").write_bytes(b"---\nname: xlsx\ndescription: s\n---\n")
     staging, _ = skills_root_paths(ws_root)
@@ -449,9 +449,9 @@ async def test_refuses_a_workspace_whose_skills_folder_is_a_link(tmp_path, monke
     settings = _settings(tmp_path, monkeypatch)
     upstream = _Upstream(PDF_REPO).install(monkeypatch)
     workspace, outside = tmp_path / "ws", tmp_path / "elsewhere"
-    (workspace / ".cairnly").mkdir(parents=True)
+    (workspace / ".psh").mkdir(parents=True)
     outside.mkdir()
-    (workspace / ".cairnly" / "skills").symlink_to(outside, target_is_directory=True)
+    (workspace / ".psh" / "skills").symlink_to(outside, target_is_directory=True)
     body = InstallSkillRequest(
         skill_id="anthropics-skills/pdf", display_name="PDF", target="workspace", workspace_root=str(workspace)
     )
@@ -572,13 +572,13 @@ async def test_rejects_install_names_outside_the_skill_name_rule(tmp_path, monke
     assert exc.value.detail["code"] == "invalid_descriptor"
 
 
-def test_error_code_is_read_from_the_cairnly_service_envelope() -> None:
+def test_error_code_is_read_from_the_psh_service_envelope() -> None:
     request = httpx2.Request("POST", "http://gw/x")
     envelope = {
         "error": {
             "code": "HTTPException",
             "message": "This skill isn't available in the Marketplace.",
-            "details": {"code": "client_upgrade_required", "message": "Update Cairnly to install skills."},
+            "details": {"code": "client_upgrade_required", "message": "Update psh to install skills."},
         }
     }
     # A 400 with the envelope code still maps by code, not only by status.
@@ -640,7 +640,7 @@ async def test_global_and_project_installs_of_one_skill_live_side_by_side(tmp_pa
     )
     await install_skill(body, _Gateway(_descriptor(PDF_FILES)), settings, _NoopRegistry(), _NoopStore())
 
-    global_root, ws_root = _skills_root(tmp_path), workspace / ".cairnly" / "skills"
+    global_root, ws_root = _skills_root(tmp_path), workspace / ".psh" / "skills"
     assert (global_root / "pdf" / "SKILL.md").read_bytes() == SKILL_MD
     assert (ws_root / "pdf" / "SKILL.md").read_bytes() == SKILL_MD
     result = await list_installed_skill_revisions(workspace_root=str(workspace))

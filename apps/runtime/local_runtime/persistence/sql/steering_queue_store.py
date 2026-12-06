@@ -10,7 +10,7 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from local_runtime.persistence.sql.models import ChatModel, PromptQueueModel, SteeringQueueModel
 

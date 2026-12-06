@@ -7,9 +7,9 @@ const remote = (name: string, projectPath: string) => ({ name, url: `git@gitlab.
 
 test('a repository is named for its origin project', () => {
   assert.equal(repositoryDisplayName({
-    remotes: [remote('upstream', 'platform/cairnly'), remote('origin', 'acme/ai_tools')],
-    gitCommonDir: '/Users/ada/DEV/cairnly/.git',
-    root: '/Users/ada/DEV/cairnly',
+    remotes: [remote('upstream', 'platform/psh'), remote('origin', 'acme/ai_tools')],
+    gitCommonDir: '/Users/ada/DEV/psh/.git',
+    root: '/Users/ada/DEV/psh',
   }), 'ai_tools');
 });
 
@@ -24,9 +24,9 @@ test('without an origin, the first remote names it', () => {
 test('a worktree without remotes still answers with its repository, not itself', () => {
   assert.equal(repositoryDisplayName({
     remotes: [],
-    gitCommonDir: '/Users/ada/DEV/cairnly/.git',
-    root: '/Users/ada/DEV/cairnly.worktrees/cairnly/ui-improvements',
-  }), 'cairnly');
+    gitCommonDir: '/Users/ada/DEV/psh/.git',
+    root: '/Users/ada/DEV/psh.worktrees/psh/ui-improvements',
+  }), 'psh');
 });
 
 test('a bare or unusual layout falls back to the checkout folder', () => {

@@ -85,7 +85,7 @@ async def _delegate(tmp_path, child_model, profile="general-purpose", descriptio
 
 @pytest.mark.parametrize("profile", ["general-purpose", "Test_Runner"])
 async def test_child_retries_connection_failure_without_repeating_command(tmp_path, profile):
-    profile_path = tmp_path / ".cairnly/agents/Test_Runner.agent.md"
+    profile_path = tmp_path / ".psh/agents/Test_Runner.agent.md"
     profile_path.parent.mkdir(parents=True)
     profile_path.write_text("---\ndescription: Runs tests\n---\nRun the requested command.")
     command = (

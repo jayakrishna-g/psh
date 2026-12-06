@@ -1,21 +1,21 @@
 """An external agent's chat: everything but how the agent is reached.
 
-A chat on an external agent (an ACP agent, or one Cairnly speaks natively, such
+A chat on an external agent (an ACP agent, or one psh speaks natively, such
 as Codex) shares the native chat's turn locking, lifecycle, submission
-deduplication, queues and transcript, without building a Cairnly model.
+deduplication, queues and transcript, without building a psh model.
 :class:`ExternalChatAgent` adds what every external agent gets the same way:
 
-- Cairnly's own tools (inline pages, artifacts, the desktop browser, Cairnly's
+- psh's own tools (inline pages, artifacts, the desktop browser, psh's
   skills, questions, the sub-agent, the transcript) as a
-  :class:`~local_runtime.acp.toolkit.CairnlyToolkit`, and the guidance for them;
-- the approval sheet, with Cairnly's permission policy and "Allow for this chat";
-- Cairnly's question sheet;
+  :class:`~local_runtime.acp.toolkit.PshToolkit`, and the guidance for them;
+- the approval sheet, with psh's permission policy and "Allow for this chat";
+- psh's question sheet;
 - the handover of turns the agent's session has not seen;
 - Scratchpad attachments, Plan mode, and turn persistence.
 
 A subclass connects one kind of agent and runs one prompt on it; see the
 hooks below. :class:`~local_runtime.acp.chat.AcpChatAgent` speaks ACP;
-:mod:`local_runtime.acp.native` holds the agents Cairnly speaks natively.
+:mod:`local_runtime.acp.native` holds the agents psh speaks natively.
 """
 
 from __future__ import annotations
@@ -36,8 +36,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import anyio
 import structlog
-from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
-from cairnly_sdk.mcp.elicitation import _current_elicitation_emitter
+from psh_sdk.client.ws_protocol import ApprovalResponseMessage
+from psh_sdk.mcp.elicitation import _current_elicitation_emitter
 
 from local_runtime.acp.attachments import prompt_with_attachments
 from local_runtime.acp.context import (
@@ -49,7 +49,7 @@ from local_runtime.acp.context import (
 )
 from local_runtime.acp.external_tools import (
     ASK_USER_QUESTION,
-    CairnlyToolsMixin,
+    PshToolsMixin,
 )
 from local_runtime.acp.options import (
     HarnessCommand,
@@ -63,10 +63,10 @@ from local_runtime.acp.plans import accepted_plan, publish_plan
 from local_runtime.acp.projection import TurnProjection
 from local_runtime.acp.registry import HarnessRegistry
 from local_runtime.acp.steering import TurnSteering, steering_text
-from local_runtime.acp.toolkit import QUIET_TOOLS, CairnlyToolkit
-from local_runtime.acp.cairnly_subagent import (
+from local_runtime.acp.toolkit import QUIET_TOOLS, PshToolkit
+from local_runtime.acp.psh_subagent import (
     TurnChannels,
-    CairnlySubAgent,
+    PshSubAgent,
 )
 from local_runtime.chat.agent import ChatAgent, ChatAgentState
 from local_runtime.chat.history_records import _records_from_lines
@@ -84,7 +84,7 @@ from local_runtime.scratchpad.schema import ScratchResolvedRef
 from local_runtime.scratchpad.validation import require_ordered_scratch_refs
 
 if TYPE_CHECKING:
-    from cairnly_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
+    from psh_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
 
 logger = structlog.get_logger(__name__)
 
@@ -97,7 +97,7 @@ LEGACY_SESSION_KEY = "acp_session"
 STEERING_POLL_SECONDS = 0.5
 STEERING_SETTLE_SECONDS = 5.0
 
-# The agent's id for the Cairnly tool call being served, set by a native adapter
+# The agent's id for the psh tool call being served, set by a native adapter
 # while it serves one in-process; the sub-agent reports into that call's card.
 serving_tool_call: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "serving_tool_call", default=None
@@ -114,16 +114,16 @@ def session_bindings(metadata: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 @dataclass(frozen=True)
 class PromptOutcome:
-    """How one prompt ended, in Cairnly's terms and the agent's own."""
+    """How one prompt ended, in psh's terms and the agent's own."""
 
-    # Cairnly's finish reason: ``stop``, ``length``, ``error``, ``user_stopped``, ``interrupted``.
+    # psh's finish reason: ``stop``, ``length``, ``error``, ``user_stopped``, ``interrupted``.
     reason: str = "stop"
     error: str | None = None
     # What the agent said (ACP's ``end_turn``, Codex's ``completed``).
     native_reason: str | None = None
 
 
-class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
+class ExternalChatAgent(PshToolsMixin, ChatAgent):
     """A chat whose turns run on an external agent; subclasses connect one kind.
 
     Hooks a subclass provides:
@@ -131,14 +131,14 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
     - :meth:`_connect` / :meth:`_disconnect` / :meth:`_connected`: start the
       agent and open (or resume) the chat's session on it, using and updating
       ``self._binding``; set ``self.options`` and ``self.commands``.
-    - :meth:`_offer_tools`: make the chat's :class:`CairnlyToolkit` reachable by the
+    - :meth:`_offer_tools`: make the chat's :class:`PshToolkit` reachable by the
       agent; False when it cannot be (no guidance is sent then).
     - :meth:`_apply_options`: bring the agent's settings to the chat's picks.
     - :meth:`_new_projection`: the turn's projection of the agent's events.
     - :meth:`_run_prompt`: send one prompt and wait until the agent ends the
       turn, publishing each event through :meth:`_publish`.
 
-    :meth:`_guidance_in_session` says the agent took Cairnly's guidance as system
+    :meth:`_guidance_in_session` says the agent took psh's guidance as system
     instructions when it started or its session opened; otherwise the guidance
     travels in the first prompt of a session (and again when it changes).
 
@@ -150,7 +150,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
     """
 
     history_modes: ClassVar[frozenset[str]] = frozenset()
-    # Whether the agent compacts its own context when asked (Cairnly's /compact).
+    # Whether the agent compacts its own context when asked (psh's /compact).
     compacts: ClassVar[bool] = False
 
     def __init__(
@@ -165,10 +165,10 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         self.harness_id = harness_id
         self._services = services
         self._harnesses = harnesses
-        # Cairnly's own runtime for the chat, built when the agent first delegates.
-        self._cairnly_subagent: CairnlySubAgent | None = None
+        # psh's own runtime for the chat, built when the agent first delegates.
+        self._psh_subagent: PshSubAgent | None = None
         self._turn_channels: TurnChannels | None = None
-        # Cairnly sub-agents running for the current turn; they end with it.
+        # psh sub-agents running for the current turn; they end with it.
         self._subagent_runs: set[asyncio.Task[str]] = set()
         # The agent's mode as the chat last set it; another one is the agent's own move.
         self._applied_mode: str | bool | None = None
@@ -185,10 +185,10 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         self._desktop = (
             services.desktop_mcp.for_chat(chat_id) if services.desktop_mcp is not None else None
         )
-        self._toolkit: CairnlyToolkit | None = None
+        self._toolkit: PshToolkit | None = None
         self._tools_offered = False
-        self._cairnly_guidance = ""
-        self._cairnly_skills: list[tuple[str, str]] = []
+        self._psh_guidance = ""
+        self._psh_skills: list[tuple[str, str]] = []
         self._events: asyncio.Queue | None = None
         self._projection: TurnProjection | None = None
         # The lifecycle has one approval state; agents may ask in parallel.
@@ -205,7 +205,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
     async def _disconnect(self) -> None:
         raise NotImplementedError
 
-    def _offer_tools(self, toolkit: CairnlyToolkit) -> bool:
+    def _offer_tools(self, toolkit: PshToolkit) -> bool:
         raise NotImplementedError
 
     async def _apply_options(self) -> None:
@@ -247,7 +247,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
     ) -> tuple[str | None, list[dict[str, Any]]]:
         """The tool card a ``subagent`` call reports into, and any update to send first.
 
-        A native adapter serves Cairnly's tools in-process and names the call it is
+        A native adapter serves psh's tools in-process and names the call it is
         serving (``serving_tool_call``); an ACP agent's card is found otherwise.
         """
         native = serving_tool_call.get()
@@ -288,14 +288,14 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         self._llm_id = f"acp:{self.harness_id}"
         self._harness_mode = "edit"
         started = time.perf_counter()
-        await self._cairnly_tools(workspace_id, Path(row.workspace_root), cwd)
+        await self._psh_tools(workspace_id, Path(row.workspace_root), cwd)
         tools_ready = time.perf_counter()
         await self._connect(cwd=cwd, fingerprint=fingerprint, owner=owner)
         # What a chat's first turn waits for before the agent sees its prompt.
         logger.info(
             "external_agent_built",
             harness=self.harness_id,
-            cairnly_tools_ms=round((tools_ready - started) * 1000),
+            psh_tools_ms=round((tools_ready - started) * 1000),
             connect_ms=round((time.perf_counter() - tools_ready) * 1000),
         )
 
@@ -312,7 +312,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         await self._disconnect()
         if self._desktop is not None:
             await self._desktop.close()
-        subagent, self._cairnly_subagent = self._cairnly_subagent, None
+        subagent, self._psh_subagent = self._psh_subagent, None
         if subagent is not None:
             await subagent.close()
         await super().close()
@@ -380,15 +380,15 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         """Whether one of the agent's tool calls may run once; None when the turn ended.
 
         ``fields`` describe the call as ACP does (``kind``, ``locations``,
-        ``raw_input``), which is what Cairnly's policy reads. Cairnly's display tools
+        ``raw_input``), which is what psh's policy reads. psh's display tools
         and the policy's safe calls are allowed without asking, as is anything
         the user allowed for this chat; the rest goes to the approval sheet.
-        The sheet is shown the Cairnly tool the call is drawn as (``view``, else
-        its card): a command as ``$ command``, an edit as its diff, as Cairnly's
-        own approvals are; ``title`` and ``args`` when it is no Cairnly tool.
+        The sheet is shown the psh tool the call is drawn as (``view``, else
+        its card): a command as ``$ command``, an edit as its diff, as psh's
+        own approvals are; ``title`` and ``args`` when it is no psh tool.
         """
         if bridged in QUIET_TOOLS:
-            # Cairnly's display and read-only tools never ask in a native run either.
+            # psh's display and read-only tools never ask in a native run either.
             return True
         folder = self._cwd or Path.home()
         scope = chat_scope(fields, folder, bridged=bridged)
@@ -425,7 +425,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         return approved
 
     async def ask_user(self, questions: list[dict[str, Any]], call_id: str) -> list[str] | None:
-        """The user's answers to Cairnly-style questions, or None when dismissed or unanswerable."""
+        """The user's answers to psh-style questions, or None when dismissed or unanswerable."""
         if self._projection is None or self._non_interactive:
             return None
         response = await self._ask(
@@ -446,7 +446,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         return None
 
     def _wanted_picks(self) -> dict[str, str | bool]:
-        """The chat's picks, with Cairnly's Plan mode as the agent's own plan mode."""
+        """The chat's picks, with psh's Plan mode as the agent's own plan mode."""
         prefs = self._composer_prefs
         picks = dict(prefs.harness_options) if prefs is not None else {}
         planning = plan_mode(self.options)
@@ -455,12 +455,12 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
             if prefs.mode == "plan":
                 picks[option.id] = value
             elif picks.get(option.id) == value:
-                # Out of Cairnly's Plan mode (an accepted plan): the agent's default.
+                # Out of psh's Plan mode (an accepted plan): the agent's default.
                 picks.pop(option.id)
         return picks
 
     async def _show_plan(self, markdown: str) -> None:
-        """A plan the agent proposed, in Cairnly's plan card for the user to review."""
+        """A plan the agent proposed, in psh's plan card for the user to review."""
         assert self.workspace_id is not None
         await self._publish(
             await publish_plan(
@@ -481,7 +481,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         """Keep a mode the agent switched to itself (out of plan, say) as the chat's pick.
 
         Otherwise the next turn would put it back: Claude leaves plan mode when
-        its plan is accepted, and the chat's Plan mode follows, as Cairnly's own
+        its plan is accepted, and the chat's Plan mode follows, as psh's own
         plan mode ends when a plan is accepted.
         """
         mode = mode_option(self.options)
@@ -517,7 +517,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         return self._compaction()
 
     async def _compaction(self) -> AsyncGenerator[dict[str, Any], None]:
-        """Cairnly's /compact on an external agent: the agent compacts its own context."""
+        """psh's /compact on an external agent: the agent compacts its own context."""
         base = {"compaction_id": f"compaction-manual-{secrets.token_hex(8)}", "reason": "manual"}
         yield {"type": "compaction_started", **base, "message": "Compacting conversation…"}
         tokens = await self._compact_session()
@@ -532,7 +532,7 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
     async def _compaction_marker(self, tokens: int | None) -> dict[str, Any]:
         """The transcript's "compacted" line for a compaction the agent did itself.
 
-        UI-only (``append_runtime_activity``): Cairnly's own history is untouched,
+        UI-only (``append_runtime_activity``): psh's own history is untouched,
         since the agent holds the context. The live event to publish.
         """
         assert self.workspace_id is not None
@@ -694,10 +694,10 @@ class ExternalChatAgent(CairnlyToolsMixin, ChatAgent):
         # the guidance and handoff then wait for the next prompt.
         command = effective_prompt.lstrip().startswith("/")
         in_session = self._guidance_in_session()
-        guidance = "" if command or in_session else self._cairnly_guidance
+        guidance = "" if command or in_session else self._psh_guidance
         # Guidance given at launch counts as seen, so a later fallback to the
         # prompt (it grew too long for the flag) sends it again.
-        digest = instructions_digest(self._cairnly_guidance if in_session else guidance)
+        digest = instructions_digest(self._psh_guidance if in_session else guidance)
         assert self.workspace_id is not None
         # In the prompt, as T3 Code sends it: not left to the session or the handover.
         accepted = (

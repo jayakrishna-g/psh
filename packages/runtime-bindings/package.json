@@ -1,7 +1,7 @@
 {
-  "name": "cairnly-runtime-bindings",
+  "name": "psh-runtime-bindings",
   "version": "26.703.0-beta.626060526",
-  "description": "Shared React and Node.js bindings for clients that interact with the Cairnly local runtime.",
+  "description": "Shared React and Node.js bindings for clients that interact with the psh local runtime.",
   "type": "module",
   "main": "./dist/entrypoints/index.js",
   "types": "./dist/entrypoints/index.d.ts",
@@ -275,7 +275,7 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm run clean && tsc -p tsconfig.json",
-    "generate:runtime-types": "cd ../../apps/runtime && uv run --extra typegen cairnly-local-runtime-types",
+    "generate:runtime-types": "cd ../../apps/runtime && uv run --extra typegen psh-local-runtime-types",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "node --import tsx --test tests/*/*.test.ts",
     "prepack": "pnpm run build",

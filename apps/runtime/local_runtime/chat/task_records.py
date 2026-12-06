@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
 import structlog
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from local_runtime.persistence.sql.background_task_store import (
     SqliteBackgroundTaskStore,

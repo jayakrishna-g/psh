@@ -486,7 +486,7 @@ def test_execute_description_states_cwd_and_avoids_cd_nudges() -> None:
     # Points long-lived work at run_in_background; not the old (removed)
     # detach-to-tmp-file / psutil workaround.
     assert "run_in_background" in desc
-    assert ".cairnly/tmp" not in desc
+    assert ".psh/tmp" not in desc
     assert "psutil" not in desc
 
     # Kept the dedicated-tools steer, under the renamed tools.
@@ -556,7 +556,7 @@ async def test_the_shell_tools_read_the_same_in_every_workspace(tmp_path) -> Non
 
 
 def test_the_runtime_imports_no_upstream_backend_package() -> None:
-    """The console tools are Cairnly's own; ``pydantic_ai_backends`` is not a dependency."""
+    """The console tools are psh's own; ``pydantic_ai_backends`` is not a dependency."""
     import ast
 
     import local_runtime
@@ -576,7 +576,7 @@ def test_the_runtime_imports_no_upstream_backend_package() -> None:
 
 
 @pytest.mark.asyncio
-async def test_every_console_tool_is_cairnly_owned(tmp_path) -> None:
+async def test_every_console_tool_is_psh_owned(tmp_path) -> None:
     capability = HarnessConsoleCapability(mode="dangerous-edit")
     ctx = RunContext(
         deps=HarnessDeps(backend=build_backend(tmp_path)), model=TestModel(), usage=RunUsage(),
@@ -588,7 +588,7 @@ async def test_every_console_tool_is_cairnly_owned(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_shell_tools_are_cairnly_owned_with_runtime_descriptions(tmp_path) -> None:
+async def test_shell_tools_are_psh_owned_with_runtime_descriptions(tmp_path) -> None:
     from local_runtime.harness.capabilities.console import background, execute
 
     capability = HarnessConsoleCapability(

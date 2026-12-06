@@ -27,12 +27,12 @@ test('plan review state prefers the latest hydrated plan', () => {
 
 test('a plan defaults to the agent that wrote it, while that agent can run', () => {
   const harnesses = [
-    { id: 'cairnly', label: 'Cairnly', kind: 'native', available: true, reason: null },
+    { id: 'psh', label: 'psh', kind: 'native', available: true, reason: null },
     { id: 'codex', label: 'Codex', kind: 'acp', available: true, reason: null },
     { id: 'claude', label: 'Claude', kind: 'acp', available: false, reason: 'missing' },
   ];
-  assert.equal(defaultPlanHarness('codex', 'cairnly', harnesses), 'codex');
-  assert.equal(defaultPlanHarness('claude', 'cairnly', harnesses), 'cairnly');
+  assert.equal(defaultPlanHarness('codex', 'psh', harnesses), 'codex');
+  assert.equal(defaultPlanHarness('claude', 'psh', harnesses), 'psh');
   assert.equal(defaultPlanHarness(null, 'codex', harnesses), 'codex');
 });
 

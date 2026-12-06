@@ -1,8 +1,8 @@
-"""Send only the messages added since a recent request to the Cairnly gateway.
+"""Send only the messages added since a recent request to the psh gateway.
 
 Each step of a turn re-sends the whole transcript. When the gateway advertises
 ``request_delta``, a large chat-completion body is sent as an envelope against
-a body the gateway confirmed it stored (``cairnly_sdk.request_delta``). Only digests
+a body the gateway confirmed it stored (``psh_sdk.request_delta``). Only digests
 of recent bodies are kept here, never the bodies themselves. A base the gateway
 no longer has costs one more request: the full body, compressed as before.
 
@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING, Any
 
 import httpx2
 import structlog
-from cairnly_sdk.request_delta import (
+from psh_sdk.request_delta import (
     DELTA_BASE_HEADER,
     DELTA_BASE_MISSING,
     DELTA_CACHE_HEADER,
@@ -60,7 +60,7 @@ DELTA_SUSPEND_SECONDS = 300.0
 
 
 def delta_conversation_id(chat_id: str) -> str:
-    """The ``X-Cairnly-Conversation`` value for a chat: opaque, stable per chat."""
+    """The ``X-psh-Conversation`` value for a chat: opaque, stable per chat."""
     return hashlib.sha256(chat_id.encode()).hexdigest()[:32]
 
 
@@ -69,7 +69,7 @@ def _describe_request(
 ) -> tuple[BodyShape, dict[str, Any], str | None, str | None] | None:
     """Describe the body and name its conversation on the hashing worker.
 
-    The name is the request's ``X-Cairnly-Conversation`` (a chat's own requests),
+    The name is the request's ``X-psh-Conversation`` (a chat's own requests),
     else one derived from the first non-system message (subagents, side
     calls). Under cache v2 it is always sent, so the gateway never parses a
     body to find the conversation; both sides key the slot by that name.
@@ -112,7 +112,7 @@ class GatewayDeltaPolicy:
         self._expires_at = 0.0
         self._declined = False
         self._per_conversation = False
-        capabilities = payload.get("cairnly_capabilities") if isinstance(payload, dict) else None
+        capabilities = payload.get("psh_capabilities") if isinstance(payload, dict) else None
         capability = capabilities.get("request_delta") if isinstance(capabilities, dict) else None
         if not isinstance(capability, dict) or capability.get("version") != 1:
             return
@@ -147,7 +147,7 @@ class GatewayDeltaPolicy:
             return
         if cache is not None:
             limits["cache"] = cache.strip().lower()
-        self.update({"cairnly_capabilities": {"request_delta": {"version": 1, **limits}}})
+        self.update({"psh_capabilities": {"request_delta": {"version": 1, **limits}}})
 
     def suspend(self) -> None:
         self._suspended_until = self._clock() + DELTA_SUSPEND_SECONDS
@@ -409,7 +409,7 @@ class GatewayDeltaTransport(httpx2.AsyncBaseTransport):
                 response = await self._send(full)
             else:
                 response = await self._send_envelope(self._with_body(request, envelope, DELTA_VERSION))
-                error_type = response.headers.get("x-cairnly-error-type") if response else None
+                error_type = response.headers.get("x-psh-error-type") if response else None
                 if response is None:
                     logger.info("gateway_request_delta_retrying_full_body", reason="envelope_retries_exhausted")
                     base = None

@@ -22,7 +22,7 @@ class FakeTray extends EventEmitter {
 
 Module._load = function (request, parent, isMain) {
   if (request === 'electron') return {
-    app: { getAppPath: () => '/test/cairnly' },
+    app: { getAppPath: () => '/test/psh' },
     Menu: { buildFromTemplate: (items) => ({ items }) },
     nativeImage: { createFromPath: () => ({ isEmpty: () => false, resize() { return this; }, setTemplateImage() {} }) },
     nativeTheme: new EventEmitter(),
@@ -42,7 +42,7 @@ function fixture(t, getRuntimeStatus) {
   trays.length = 0;
   const opened = { app: 0, newChat: 0, quit: 0 };
   const controller = new RuntimeTrayController({
-    appName: 'Cairnly',
+    appName: 'psh',
     autostart: { status: async () => ({ supported: true, registered: false, enabled: false, requiresApproval: false, pathMismatch: false, detail: null }) },
     getRuntimeStatus,
     getAuthenticatedUser: () => null,
@@ -64,7 +64,7 @@ function fixture(t, getRuntimeStatus) {
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-test('Windows tray left-click opens Cairnly while a stalled status check cannot block startup', async (t) => {
+test('Windows tray left-click opens psh while a stalled status check cannot block startup', async (t) => {
   const f = fixture(t, () => new Promise(() => {}));
   let started = false;
   void f.controller.start().then(() => { started = true; });
@@ -83,7 +83,7 @@ test('Windows tray right-click has a working menu before runtime status arrives'
   const menu = trays[0].popups.at(-1);
   assert.ok(menu, 'a native menu is available immediately');
   menu.items.find((item) => item.label === 'New Chat').click();
-  menu.items.find((item) => item.label === 'Quit Cairnly Completely').click();
+  menu.items.find((item) => item.label === 'Quit psh Completely').click();
   assert.deepEqual(f.opened, { app: 0, newChat: 1, quit: 1 });
 });
 

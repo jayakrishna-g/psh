@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ToolCallItem } from 'cairnly-runtime-bindings/timeline';
-import { formatToolDiffStat, formatToolLabel } from 'cairnly-runtime-bindings/tool-labels';
+import type { ToolCallItem } from 'psh-runtime-bindings/timeline';
+import { formatToolDiffStat, formatToolLabel } from 'psh-runtime-bindings/tool-labels';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { useToolLabelLocale } from '@/features/chat/hooks/use-tool-label-locale';
 import { ExecuteBackgroundControl, useExecuteLive } from '../execute-live-terminal';

@@ -48,7 +48,7 @@ class Runtime:
 
 
 async def _runtime(tmp_path: Path, name: str, monkeypatch: pytest.MonkeyPatch) -> Runtime:
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     settings = RuntimeSettings(
         dev_mode=True,
         default_user_id=USER,
@@ -443,7 +443,7 @@ async def test_full_handoff_over_http(runtimes, tmp_path):
         )
         assert files.status_code == 200, files.text
         assert files.headers["content-type"] == "application/gzip"
-        assert files.headers["x-cairnly-handoff-files"] == "1"
+        assert files.headers["x-psh-handoff-files"] == "1"
         assert int(files.headers["content-length"]) == len(files.content)
 
         unpacked = await target_http.post(
@@ -479,7 +479,7 @@ async def test_full_handoff_over_http(runtimes, tmp_path):
             },
         )
         assert completed.status_code == 200, completed.text
-        assert bundle.headers["x-cairnly-handoff-revision"]
+        assert bundle.headers["x-psh-handoff-revision"]
         assert completed.json() == {"chat_id": chat_id, "archived": True}
 
         # The target now holds the project, so another fresh copy is refused.

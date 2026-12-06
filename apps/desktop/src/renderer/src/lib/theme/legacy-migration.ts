@@ -23,9 +23,9 @@ import { LEGACY_APP_COLORS_STORAGE_KEY } from './legacy-stash';
  *   generator, so the look survives in the new model.
  */
 
-export const LEGACY_MIGRATION_STORAGE_KEY = 'cairnly:theme-migrated:v1';
-const PREFERENCES_STORAGE_KEY = 'cairnly:renderer:preferences:v1';
-const RETIRED_STORAGE_KEYS = ['cairnly-desktop-theme', 'cairnly-desktop-theme-default-version'];
+export const LEGACY_MIGRATION_STORAGE_KEY = 'psh:theme-migrated:v1';
+const PREFERENCES_STORAGE_KEY = 'psh:renderer:preferences:v1';
+const RETIRED_STORAGE_KEYS = ['psh-desktop-theme', 'psh-desktop-theme-default-version'];
 export const MIGRATED_APP_THEME_ID = 'my-theme';
 
 export type LegacyColors = Readonly<{

@@ -18,7 +18,7 @@ pytestmark = pytest.mark.workspace
 
 async def test_watch_fires_on_tracked_file_change(tmp_path: Path) -> None:
     ws = tmp_path / "ws"
-    (ws / ".cairnly").mkdir(parents=True)
+    (ws / ".psh").mkdir(parents=True)
     user_data = tmp_path / "userdata"
     user_data.mkdir()
 
@@ -40,7 +40,7 @@ async def test_watch_fires_on_tracked_file_change(tmp_path: Path) -> None:
         await event(fired, 30)  # initial reconciliation after watch setup
         received.clear()
         fired.clear()
-        (ws / ".cairnly" / "permissions.json").write_text('{"rules": []}')
+        (ws / ".psh" / "permissions.json").write_text('{"rules": []}')
         await event(fired, 30)
     finally:
         await loop.stop()
@@ -83,10 +83,10 @@ async def test_watch_ignores_untracked_files(tmp_path: Path) -> None:
 
 
 async def test_a_skill_installed_from_staging_reloads_skills_once(tmp_path: Path) -> None:
-    """Installs write a skill's files in .cairnly/.staging and rename the folder
-    into .cairnly/skills: however many files, the open chat reloads skills once."""
+    """Installs write a skill's files in .psh/.staging and rename the folder
+    into .psh/skills: however many files, the open chat reloads skills once."""
     ws = tmp_path / "ws"
-    (ws / ".cairnly" / "skills").mkdir(parents=True)
+    (ws / ".psh" / "skills").mkdir(parents=True)
     user_data = tmp_path / "userdata"
     user_data.mkdir()
 
@@ -103,7 +103,7 @@ async def test_a_skill_installed_from_staging_reloads_skills_once(tmp_path: Path
         await event(fired, 30)
         received.clear()
         fired.clear()
-        staged = ws / ".cairnly" / ".staging" / f"foo.new-{'a' * 32}"
+        staged = ws / ".psh" / ".staging" / f"foo.new-{'a' * 32}"
         (staged / "refs").mkdir(parents=True)
         (staged / "SKILL.md").write_text("---\nname: foo\ndescription: x\n---\n")
         for index in range(5):
@@ -111,7 +111,7 @@ async def test_a_skill_installed_from_staging_reloads_skills_once(tmp_path: Path
             await asyncio.sleep(0.1)  # slower than the debounce, like a download
         with pytest.raises(TimeoutError):
             await asyncio.wait_for(fired.wait(), timeout=1.0)
-        os.replace(staged, ws / ".cairnly" / "skills" / "foo")
+        os.replace(staged, ws / ".psh" / "skills" / "foo")
         await event(fired, 30)
         await asyncio.sleep(1.0)
     finally:
@@ -123,7 +123,7 @@ async def test_a_skill_installed_from_staging_reloads_skills_once(tmp_path: Path
 def test_classify_maps_paths_to_config_kinds(tmp_path: Path) -> None:
     """Unit: path -> category mapping, next to the tracked-path definitions."""
     ws = tmp_path / "ws"
-    (ws / ".cairnly").mkdir(parents=True)
+    (ws / ".psh").mkdir(parents=True)
     user_data = tmp_path / "userdata"
     user_data.mkdir()
 
@@ -134,26 +134,26 @@ def test_classify_maps_paths_to_config_kinds(tmp_path: Path) -> None:
         workspace_root=ws, user_data_dir=user_data, on_change=on_change
     )
 
-    assert loop._classify(ws / ".cairnly" / "mcp.json") is ConfigChangeKind.mcp
+    assert loop._classify(ws / ".psh" / "mcp.json") is ConfigChangeKind.mcp
     assert loop._classify(ws / ".mcp.json") is ConfigChangeKind.mcp
     assert loop._classify(ws / "mcp.json") is ConfigChangeKind.mcp
     # The global mcp.json is the GlobalMcpService's file now — the workspace
     # loop must ignore it, or every workspace would refresh on global edits
     # the global service already handles.
     assert loop._classify(user_data / "mcp.json") is None
-    assert loop._classify(ws / ".cairnly" / "Agents.md") is ConfigChangeKind.context
+    assert loop._classify(ws / ".psh" / "Agents.md") is ConfigChangeKind.context
     assert loop._classify(ws / "AGENTS.md") is ConfigChangeKind.context
     assert loop._classify(ws / "CLAUDE.md") is ConfigChangeKind.context
     assert (
-        loop._classify(ws / ".cairnly" / "permissions.json")
+        loop._classify(ws / ".psh" / "permissions.json")
         is ConfigChangeKind.permissions
     )
     assert (
-        loop._classify(ws / ".cairnly" / "skills" / "foo" / "SKILL.md")
+        loop._classify(ws / ".psh" / "skills" / "foo" / "SKILL.md")
         is ConfigChangeKind.skills
     )
-    assert loop._classify(ws / ".cairnly/agents/Agent_Name.agent.md") is ConfigChangeKind.subagents
-    assert loop._classify(ws / ".cairnly/agents") is ConfigChangeKind.subagents
+    assert loop._classify(ws / ".psh/agents/Agent_Name.agent.md") is ConfigChangeKind.subagents
+    assert loop._classify(ws / ".psh/agents") is ConfigChangeKind.subagents
     assert loop._classify(ws / "random.txt") is None
 
 
@@ -170,7 +170,7 @@ async def test_subagent_profile_create_edit_delete_notifies(tmp_path, monkeypatc
                               on_change=on_change, debounce_ms=50)
     # Isolate this integration test from the developer's global config tree.
     monkeypatch.setattr(loop, "_watch_roots", lambda: [tmp_path])
-    profile = tmp_path / ".cairnly/agents/Test_Runner.agent.md"
+    profile = tmp_path / ".psh/agents/Test_Runner.agent.md"
     if directory_exists:
         profile.parent.mkdir(parents=True)
     loop.start()
@@ -196,7 +196,7 @@ async def test_subagent_profile_create_edit_delete_notifies(tmp_path, monkeypatc
         await loop.stop()
 
 
-@pytest.mark.parametrize('source', ['mcp.json', '.mcp.json', '.cairnly/mcp.json', 'external/custom.json'])
+@pytest.mark.parametrize('source', ['mcp.json', '.mcp.json', '.psh/mcp.json', 'external/custom.json'])
 async def test_mcp_sources_create_edit_delete_notify(tmp_path, monkeypatch, source):
     monkeypatch.setenv('WATCHFILES_FORCE_POLLING', 'true')
     monkeypatch.setenv('WATCHFILES_POLL_DELAY_MS', '50')
@@ -239,8 +239,8 @@ async def test_mcp_sources_create_edit_delete_notify(tmp_path, monkeypatch, sour
 async def test_readiness_reloads_nothing_already_loaded(tmp_path: Path) -> None:
     """A workspace that just loaded its config is not reloaded, nor its chats rebuilt."""
     ws = tmp_path / "ws"
-    (ws / ".cairnly" / "skills" / "demo").mkdir(parents=True)
-    (ws / ".cairnly" / "skills" / "demo" / "SKILL.md").write_text("# Demo\n")
+    (ws / ".psh" / "skills" / "demo").mkdir(parents=True)
+    (ws / ".psh" / "skills" / "demo" / "SKILL.md").write_text("# Demo\n")
     user_data = tmp_path / "userdata"
     user_data.mkdir()
     received: list[frozenset[ConfigChangeKind]] = []
@@ -267,7 +267,7 @@ async def test_readiness_reloads_nothing_already_loaded(tmp_path: Path) -> None:
         await asyncio.sleep(0.3)
         assert received == []
         # Still watching: a later edit is reported as what it is.
-        (ws / ".cairnly" / "permissions.json").write_text('{"rules": []}')
+        (ws / ".psh" / "permissions.json").write_text('{"rules": []}')
         await event(fired, 30)
     finally:
         await loop.stop()
@@ -276,7 +276,7 @@ async def test_readiness_reloads_nothing_already_loaded(tmp_path: Path) -> None:
 
 async def test_readiness_reconciles_what_changed_while_loading(tmp_path: Path) -> None:
     ws = tmp_path / "ws"
-    (ws / ".cairnly").mkdir(parents=True)
+    (ws / ".psh").mkdir(parents=True)
     user_data = tmp_path / "userdata"
     user_data.mkdir()
     received: list[frozenset[ConfigChangeKind]] = []
@@ -289,7 +289,7 @@ async def test_readiness_reconciles_what_changed_while_loading(tmp_path: Path) -
     loop = WorkspaceWatchLoop(workspace_root=ws, user_data_dir=user_data, on_change=on_change, debounce_ms=50)
     await loop.mark_loaded()
     # Written after the workspace read its config, before anything watched.
-    skill = ws / ".cairnly" / "skills" / "new"
+    skill = ws / ".psh" / "skills" / "new"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("# New\n")
     loop.start()

@@ -5,7 +5,7 @@
  * Pure (no React, no aliases) so node:test can import it directly.
  */
 
-import type { ArtifactVote, PublicArtifact } from 'cairnly-runtime-bindings/types';
+import type { ArtifactVote, PublicArtifact } from 'psh-runtime-bindings/types';
 
 /** What people made of a public artifact: the counts and the user's own vote. */
 export const REACTION_FIELDS = ['likes', 'dislikes', 'forks', 'my_vote'] as const;

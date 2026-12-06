@@ -100,8 +100,8 @@ async def test_factory_uses_kv_store_for_file_path(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_a_moved_store_still_opens_and_keeps_its_tokens(tmp_path: Path) -> None:
-    # The data folder moves as a whole (renamed ~/.zod-dev to ~/.cairnly-dev, or a
-    # new CAIRNLY_HOME); the store records its folder's absolute path and must
+    # The data folder moves as a whole (renamed ~/.zod-dev to ~/.psh-dev, or a
+    # new PSH_HOME); the store records its folder's absolute path and must
     # follow it rather than refuse to open.
     before = tmp_path / "old-home" / "auth-store"
     await KeyValueAuthStore(build_filetree_kv(before)).save({"session_token": "tok"})

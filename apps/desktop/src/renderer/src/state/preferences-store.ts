@@ -223,7 +223,7 @@ function normalizeTranscript(value: unknown): TranscriptSettings {
 function applyDevChatModeOverride(defaults: DesktopDefaults): DesktopDefaults {
   // `import.meta.env` is injected by Vite, but this store is also imported by
   // plain-Node renderer contract tests where the object is absent.
-  const forced = import.meta.env?.VITE_CAIRNLY_FORCE_CHAT_MODE;
+  const forced = import.meta.env?.VITE_PSH_FORCE_CHAT_MODE;
   if (forced === 'code' || forced === 'chat') {
     return { ...defaults, chatMode: forced };
   }
@@ -267,7 +267,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
       patchAppearance: (patch) => set((state) => ({ appearance: normalizeAppearancePreference({ ...state.appearance, ...patch }) })),
     }),
     {
-      name: 'cairnly:renderer:preferences:v1',
+      name: 'psh:renderer:preferences:v1',
       // v3 made hosted chat the default entry experience.
       // v4 makes Kimi the default model while preserving any existing
       // non-null user-selected model.
@@ -411,7 +411,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
 /** Keep the pet's separate renderer and the main Appearance settings in sync. */
 export function installRendererPreferenceStorageSync(target: Pick<Window, 'addEventListener' | 'removeEventListener'>): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === 'cairnly:renderer:preferences:v1' && event.newValue !== null) {
+    if (event.key === 'psh:renderer:preferences:v1' && event.newValue !== null) {
       void useRendererPreferencesStore.persist.rehydrate();
     }
   };

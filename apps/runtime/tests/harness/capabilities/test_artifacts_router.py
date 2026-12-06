@@ -18,9 +18,9 @@ from local_runtime.errors import install_error_handlers
 from local_runtime.harness.capabilities.artifact.router import router
 from local_runtime.harness.capabilities.artifact.share import ARTIFACT_SHARE_SCHEMA
 from local_runtime.persistence.artifact.artifact_store import ArtifactShareState, ArtifactStore
-from cairnly_sdk.chat import Chat
+from psh_sdk.chat import Chat
 
-WEB = "https://cairnly.example"
+WEB = "https://psh.example"
 BASE = "/api/artifacts"
 
 

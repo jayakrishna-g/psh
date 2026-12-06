@@ -1,7 +1,7 @@
 # Coordinator index verification — 16 October 2026
 
 The shared `Fts5Index` implementation was measured against a private snapshot
-of stable Cairnly **26.1009.2** history. This refreshes the
+of stable psh **26.1009.2** history. This refreshes the
 [15 October measurement](coordinator-index-2026-10-15.md), which predates the
 shared-index refactor. The corpus and machine load differ between runs; these
 numbers do not establish a speedup or regression.

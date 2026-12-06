@@ -48,7 +48,7 @@ def _embedded_release_config() -> dict[str, str]:
 
 
 def _runtime_variant_manifest() -> dict[str, str]:
-    explicit_path = os.environ.get("CAIRNLY_VARIANT_FILE", "").strip()
+    explicit_path = os.environ.get("PSH_VARIANT_FILE", "").strip()
     candidates = [Path(explicit_path)] if explicit_path else [_RUNTIME_VARIANT_PATH]
     for path in candidates:
         if not path.is_file():
@@ -113,7 +113,7 @@ class CustomBuildHook(BuildHookInterface):
         force_include = build_data["force_include"]
 
         if self.target_name == "sdist":
-            force_include[str(sdk_root)] = "runtime_bundle_source/sdk/cairnly_sdk"
+            force_include[str(sdk_root)] = "runtime_bundle_source/sdk/psh_sdk"
             force_include[str(data_root / "runtime-bundle.json")] = (
                 "runtime_bundle_source/data/runtime-bundle.json"
             )
@@ -138,12 +138,12 @@ class CustomBuildHook(BuildHookInterface):
                     )
             return
 
-        # An editable install (uv sync) gets cairnly_sdk from the editable
-        # packages/cairnly-sdk dependency. Vendoring a copy here would shadow that
+        # An editable install (uv sync) gets psh_sdk from the editable
+        # packages/psh-sdk dependency. Vendoring a copy here would shadow that
         # checkout with a stale snapshot in site-packages.
         if version != "editable":
-            force_include[str(sdk_root)] = "cairnly_sdk"
-        self._generated_root = Path(tempfile.mkdtemp(prefix="cairnly-runtime-bundle-"))
+            force_include[str(sdk_root)] = "psh_sdk"
+        self._generated_root = Path(tempfile.mkdtemp(prefix="psh-runtime-bundle-"))
         embedded_release_module = _write_embedded_release_module(self._generated_root)
         force_include[str(embedded_release_module)] = "local_runtime/_embedded_release.py"
         packaged_manifest = self._generated_root / "manifest.json"

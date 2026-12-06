@@ -22,7 +22,7 @@ for (const scenario of ["subagent-recover", "subagent-stop"]) {
     `Electron delegated task: ${scenario}`,
     { timeout: 90_000 },
     async (t) => {
-      const root = await mkdtemp(join(tmpdir(), "cairnly-subagent-recovery-"));
+      const root = await mkdtemp(join(tmpdir(), "psh-subagent-recovery-"));
       let child: ReturnType<typeof spawn> | undefined;
       const runtime = await startPythonServer(
         t,
@@ -30,7 +30,7 @@ for (const scenario of ["subagent-recover", "subagent-stop"]) {
           "../apps/runtime/tests/integration/socket_runtime_fixture.py",
           import.meta.url,
         ),
-        { CAIRNLY_RECONNECT_TEST_ROOT: root },
+        { PSH_RECONNECT_TEST_ROOT: root },
       );
       const network = await networkProxy(t, runtime.url);
       const provider = await networkProxy(t, runtime.url);

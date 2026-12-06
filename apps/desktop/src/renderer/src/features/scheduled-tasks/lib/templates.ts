@@ -1,4 +1,4 @@
-// Templates: ready-made scheduled tasks built on what Cairnly already connects
+// Templates: ready-made scheduled tasks built on what psh already connects
 // to (MR Hub, GitLab, Harness). A template only prefills the New task form -- nothing is
 // scheduled until the user saves it, so every value here is a suggestion the
 // form lets them change. A template fills in the work (title, instructions,
@@ -71,7 +71,7 @@ export const REQUIREMENT_FIX: Record<TemplateRequirement, string> = {
  * Why the check says what it does, for the row's tooltip.
  *
  * These are read as "you cannot run this", which is too strong. What is
- * checked is Cairnly's own integration, because that is all that can be checked
+ * checked is psh's own integration, because that is all that can be checked
  * from here -- a run that reaches GitLab through the user's `glab` CLI, or a
  * skill, needs none of it. Said out loud, because the alternative is someone
  * connecting an integration they did not need.
@@ -285,7 +285,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     // The one template about the machine rather than the work on it. People
-    // already ask Cairnly this by hand when the laptop starts dragging; it is a
+    // already ask psh this by hand when the laptop starts dragging; it is a
     // better question asked weekly, before it gets that far.
     id: 'system-health',
     group: 'workspace',

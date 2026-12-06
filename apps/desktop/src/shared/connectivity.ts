@@ -1,7 +1,7 @@
 import type {
   RuntimeConnectivityFacts,
   RuntimeConnectivityStatus,
-} from 'cairnly-runtime-bindings';
+} from 'psh-runtime-bindings';
 
 export type DesktopConnectivityFacts = RuntimeConnectivityFacts;
 export type DesktopConnectivityStatus = RuntimeConnectivityStatus;

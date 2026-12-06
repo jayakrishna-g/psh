@@ -1,7 +1,7 @@
 import {
   findScratchTokenSpans,
   type ScratchRefPart,
-} from 'cairnly-runtime-bindings/scratchpad';
+} from 'psh-runtime-bindings/scratchpad';
 
 /**
  * Hide canonical tokens only when structured metadata accounts for every

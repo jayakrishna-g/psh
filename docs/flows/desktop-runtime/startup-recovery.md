@@ -106,7 +106,7 @@ workspace Node dependencies installed:
 
 ```sh
 cd apps/desktop
-CAIRNLY_RUN_STARTUP_E2E=1 node --import tsx --test tests/runtime-startup-native.test.mts
+PSH_RUN_STARTUP_E2E=1 node --import tsx --test tests/runtime-startup-native.test.mts
 ```
 
 The fixture uses temporary data, synthetic faults and loopback services. It runs
@@ -159,7 +159,7 @@ the CLI can inspect only the verified owner's loopback listeners and match live
 health to its PID, generation, version, channel, scope and expected instance
 fingerprint. If those checks fail or health is unavailable, it refuses takeover.
 Historical fingerprints use the requested version even when Desktop pins the
-current instance with `CAIRNLY_RUNTIME_LOG_ID`. That override still controls ordinary
+current instance with `PSH_RUNTIME_LOG_ID`. That override still controls ordinary
 current-instance lookup; it cannot substitute the new ID for the old owner's ID.
 SSH `stage-auth` uses this same verified handover when a legacy owner has lost
 its transport credentials; it stages auth only after storage is available, then
@@ -171,11 +171,11 @@ publication/refusal tests, concurrent local/SSH clients, real daemon upgrades,
 legacy record formats, missing instance directories, and SSH auth/reconnect,
 restart and crash recovery with database/JSONL preservation. Installed legacy
 packages can additionally be tested in temporary data directories by running
-`test_daemon_upgrade_e2e.py -k installed_legacy` with `CAIRNLY_TEST_LEGACY_PACKAGE`
+`test_daemon_upgrade_e2e.py -k installed_legacy` with `PSH_TEST_LEGACY_PACKAGE`
 pointing at the installed `local_runtime` package; use a Python interpreter
 compatible with that package's native dependencies. These optional cases skip
 when no legacy package is supplied. They do not operate on installed user data.
-Set `CAIRNLY_TEST_DESKTOP_ENV=1` to run those installed-package cases through the
+Set `PSH_TEST_DESKTOP_ENV=1` to run those installed-package cases through the
 Desktop `runtimeInstanceEnv` builder too (Node and workspace bindings dependencies
 are required). The default target also tests that builder with the shipped
 descriptor format, including its explicit instance-directory and log-ID overrides.
@@ -195,7 +195,7 @@ Unrelated processes, other data directories, exited processes and zombies do
 not block this fallback. Missing evidence, inaccessible process metadata,
 unknown versions, unsupported reload ownership, or refused shutdown fail closed
 with `recovery: restart_computer`. The CLI tells the user to restart the computer
-and reopen Cairnly; restarting Desktop alone does not guarantee a detached legacy
+and reopen psh; restarting Desktop alone does not guarantee a detached legacy
 daemon exits. The serving worker also rejects discovered legacy writers, so
 calling `serve` directly cannot bypass the handover guard. This cannot retrofit
 leases into an old binary launched independently after the check.
@@ -203,7 +203,7 @@ leases into an old binary launched independently after the check.
 The default test target reproduces a pre-lease daemon losing its complete
 instance directory with Desktop's actual launch environment. To also exercise
 the installed stable 26.903.3 package with production migrations and synthetic
-chats, set `CAIRNLY_TEST_PRELEASE_PYTHON` to its PyApp Python and run
+chats, set `PSH_TEST_PRELEASE_PYTHON` to its PyApp Python and run
 `tests/runtime/test_stable_upgrade_e2e.py`. It covers live handover, a missing
 record, graceful exit and a crash leaving a stale record, and verifies schema
 0003-to-0004 migration, JSONL preservation, chat visibility and daemon reuse.
@@ -226,10 +226,10 @@ changed Desktop onboarding/startup tests. Native Electron and installed-package
 cases remain opt-in when their required runtime/artifacts are unavailable.
 
 Runtime manifest and binary requests identify themselves as
-`Cairnly-Runtime-Downloader/1`. JFrog otherwise redirects Electron's browser identity
+`psh-Runtime-Downloader/1`. JFrog otherwise redirects Electron's browser identity
 to an HTML UI, causing SSH artifact discovery to fail despite a valid upload.
 This changes only artifact request headers; Desktop retains Chromium's system
 proxy and certificate handling, and downloaded binaries still require matching
 hash and size. Root `make test` includes the artifact resolver/download tests.
-With `CAIRNLY_RUN_STARTUP_E2E=1`, `runtime-artifact-native.test.mts` also exercises the
+With `PSH_RUN_STARTUP_E2E=1`, `runtime-artifact-native.test.mts` also exercises the
 real Chromium transport against an isolated server that reproduces that redirect.

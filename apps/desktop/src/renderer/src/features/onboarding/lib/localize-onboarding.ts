@@ -34,10 +34,10 @@ const EXACT_MESSAGES: Record<string, string> = {
   'Login status refreshed.': 'message_login_refreshed',
   'Already signed in.': 'message_already_signed_in',
   'Sign in using the button below.': 'message_sign_in_below',
-  'Already connected to Cairnly Cloud.': 'message_already_connected',
-  'Connect to Cairnly Cloud using the button below.': 'message_connect_below',
-  'Connect to Cairnly Cloud, or skip and connect later in Settings.': 'item_account_desc',
-  'Cairnly Cloud is not available in this build.': 'cloud_not_available',
+  'Already connected to psh Cloud.': 'message_already_connected',
+  'Connect to psh Cloud using the button below.': 'message_connect_below',
+  'Connect to psh Cloud, or skip and connect later in Settings.': 'item_account_desc',
+  'psh Cloud is not available in this build.': 'cloud_not_available',
   'Could not reach the authentication server. Check your network connection and try again.': 'message_auth_server_unreachable',
   'Runtime status refreshed.': 'message_runtime_refreshed',
   'Runtime setup did not complete.': 'message_runtime_setup_incomplete',
@@ -51,10 +51,10 @@ const EXACT_MESSAGES: Record<string, string> = {
   'Found setup files from an earlier run.': 'message_stale_setup_files',
   'Clean \u2014 no stale files.': 'message_clean_no_stale',
   "We'll clean up the stale files automatically.": 'message_cleanup_stale_files',
-  'Reinstall cairnly-desktop or contact your administrator.': 'message_reinstall_desktop',
+  'Reinstall psh-desktop or contact your administrator.': 'message_reinstall_desktop',
   'CLI install is unavailable.': 'message_cli_install_unavailable',
-  'Node.js is required to install the Cairnly CLI.': 'message_node_required_cli',
-  'npm is required to install the Cairnly CLI.': 'message_npm_required_cli',
+  'Node.js is required to install the psh CLI.': 'message_node_required_cli',
+  'npm is required to install the psh CLI.': 'message_npm_required_cli',
   'VS Code was not found.': 'message_vs_code_not_found',
   'VS Code is installed, but the code CLI is not available.': 'message_vs_code_cli_missing',
   'Homebrew or winget is required.': 'message_gitlab_installer_required',
@@ -110,7 +110,7 @@ export function onboardingActionReason(action: OnboardingAction, t: OnboardingTr
 }
 
 export function localizeKnownName(name: string, t: OnboardingTranslate): string {
-  if (name === 'Cairnly CLI') return t('item_cairnly_cli_label');
+  if (name === 'psh CLI') return t('item_psh_cli_label');
   if (name === 'GitLab CLI') return t('item_gitlab_cli_label');
   if (name === 'VS Code extension') return t('item_vscode_extension_label');
   return name;
@@ -128,10 +128,10 @@ export function localizeOnboardingMessage(
   const signedIn = /^You're signed in as (.+)\.$/.exec(trimmed);
   if (signedIn) return t('message_signed_in_as', { name: signedIn[1] });
 
-  const connected = /^You're connected to Cairnly Cloud as (.+)\.$/.exec(trimmed);
+  const connected = /^You're connected to psh Cloud as (.+)\.$/.exec(trimmed);
   if (connected) return t('message_connected_as', { name: connected[1] });
 
-  const cliRefreshed = /^(Cairnly CLI|VS Code extension|GitLab CLI) status refreshed\.$/.exec(trimmed);
+  const cliRefreshed = /^(psh CLI|VS Code extension|GitLab CLI) status refreshed\.$/.exec(trimmed);
   if (cliRefreshed) return t('message_cli_status_refreshed', { name: localizeKnownName(cliRefreshed[1], t) });
 
   const loginRefreshed = /^(GitLab) login status refreshed\.$/.exec(trimmed);

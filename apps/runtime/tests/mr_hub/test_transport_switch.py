@@ -1,6 +1,6 @@
 """Which transport answers, and what a mistyped value does.
 
-``CAIRNLY_MR_HUB_TRANSPORT`` is the whole of the switch: one environment read and
+``PSH_MR_HUB_TRANSPORT`` is the whole of the switch: one environment read and
 one branch decide whether MR Hub speaks HTTP or runs ``glab``. Nothing tested
 either, so the line the feature hinges on could have regressed or been mis-set
 without a single failure -- and because an unrecognised value kept HTTP in
@@ -47,9 +47,9 @@ def test_what_each_setting_resolves_to(monkeypatch, value, expected) -> None:
     """
 
     if value is None:
-        monkeypatch.delenv("CAIRNLY_MR_HUB_TRANSPORT", raising=False)
+        monkeypatch.delenv("PSH_MR_HUB_TRANSPORT", raising=False)
     else:
-        monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", value)
+        monkeypatch.setenv("PSH_MR_HUB_TRANSPORT", value)
 
     assert gitlab_direct.transport() == expected
 
@@ -57,7 +57,7 @@ def test_what_each_setting_resolves_to(monkeypatch, value, expected) -> None:
 def test_an_unrecognised_value_says_so_once(monkeypatch) -> None:
     """Silence was the bug. Repetition on every GitLab call would be its own."""
 
-    monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", "glab-cli")
+    monkeypatch.setenv("PSH_MR_HUB_TRANSPORT", "glab-cli")
     warnings: list[tuple[str, dict[str, Any]]] = []
     monkeypatch.setattr(
         gitlab_direct.logger,
@@ -76,7 +76,7 @@ def test_an_unrecognised_value_says_so_once(monkeypatch) -> None:
 
 
 def test_a_recognised_value_is_not_warned_about(monkeypatch) -> None:
-    monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", "glab")
+    monkeypatch.setenv("PSH_MR_HUB_TRANSPORT", "glab")
     warnings: list[str] = []
     monkeypatch.setattr(
         gitlab_direct.logger, "warning", lambda event, **_kw: warnings.append(event)
@@ -91,7 +91,7 @@ def test_a_recognised_value_is_not_warned_about(monkeypatch) -> None:
 async def test_glab_actually_takes_the_call(monkeypatch) -> None:
     """The branch, not just the string it reads."""
 
-    monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", "glab")
+    monkeypatch.setenv("PSH_MR_HUB_TRANSPORT", "glab")
     calls: list[tuple[str, str, Any, Any]] = []
 
     async def _fake(method: str, path: str, *, params: Any = None, json_body: Any = None) -> Any:
@@ -114,7 +114,7 @@ async def test_glab_actually_takes_the_call(monkeypatch) -> None:
 async def test_the_default_never_reaches_the_cli(monkeypatch) -> None:
     """Unset must not run a subprocess, whatever else is on the machine."""
 
-    monkeypatch.delenv("CAIRNLY_MR_HUB_TRANSPORT", raising=False)
+    monkeypatch.delenv("PSH_MR_HUB_TRANSPORT", raising=False)
 
     async def _never(*_args: Any, **_kwargs: Any) -> Any:
         raise AssertionError("the HTTP transport must not call glab")
@@ -200,7 +200,7 @@ def routed(monkeypatch) -> Any:
         def get_token() -> str:
             return "test-pat-test-token"
 
-    monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", "glab")
+    monkeypatch.setenv("PSH_MR_HUB_TRANSPORT", "glab")
     monkeypatch.setattr(gitlab_direct, "request", _dispatcher)
     monkeypatch.setattr(routes, "make_http_client", _httpx)
     monkeypatch.setattr(routes, "get_gitlab_pat_store", lambda: _Store())

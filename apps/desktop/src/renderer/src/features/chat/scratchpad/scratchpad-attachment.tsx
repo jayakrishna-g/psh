@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
+import type { ScratchRefPart } from 'psh-runtime-bindings/scratchpad';
 
 import { cn } from '@/lib/utils';
 import { useConversationVisible } from '@/chat-dock/conversation-visibility';

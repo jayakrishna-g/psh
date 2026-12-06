@@ -4,8 +4,8 @@ import { dirname } from 'node:path';
 import { RuntimeCommandTimeoutError } from './process-launcher.js';
 
 export const PACKAGED_RUNTIME_SETUP_TIMEOUT_MS = 8 * 60_000;
-export const PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY = 'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME';
-export const RUNTIME_REGISTRY_RECORD_ENV_KEY = 'CAIRNLY_RUNTIME_REGISTRY_RECORD';
+export const PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY = 'PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME';
+export const RUNTIME_REGISTRY_RECORD_ENV_KEY = 'PSH_RUNTIME_REGISTRY_RECORD';
 
 type RuntimeCommandResult = {
   status: number | null;

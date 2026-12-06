@@ -111,7 +111,7 @@ def test_a_credential_file_is_reviewed_even_inside_the_workspace(command, bounda
 
 
 def test_a_project_can_ask_for_every_command_to_be_reviewed(tmp_path):
-    """`trust_workspace_commands: false` in `.cairnly/auto-review.json`.
+    """`trust_workspace_commands: false` in `.psh/auto-review.json`.
 
     The in-workspace default is the behaviour people asked for, but a project
     that wants a model to grade `npm test` as well must be able to say so, and
@@ -120,8 +120,8 @@ def test_a_project_can_ask_for_every_command_to_be_reviewed(tmp_path):
 
     from local_runtime.harness.auto_review.settings import load_auto_review_settings
 
-    (tmp_path / ".cairnly").mkdir()
-    config = tmp_path / ".cairnly" / "auto-review.json"
+    (tmp_path / ".psh").mkdir()
+    config = tmp_path / ".psh" / "auto-review.json"
 
     config.write_text("{}")
     relaxed = load_auto_review_settings(tmp_path).boundary(tmp_path)
@@ -544,7 +544,7 @@ def test_a_command_that_only_acts_elsewhere_is_never_in_project(
 def test_a_forge_command_that_changes_something_is_reviewed(command, boundary_with_script):
     """`glab mr merge` merges a merge request.
 
-    `.cairnly/Agents.md` makes `glab` this project's GitLab interface, so an agent
+    `.psh/Agents.md` makes `glab` this project's GitLab interface, so an agent
     reaching for it is expected -- and that is exactly why the mutating half
     cannot be trusted. Merging, approving, deleting a repo or setting a CI
     variable are all outward-facing and none of them names a path, so the

@@ -1,9 +1,9 @@
-# Writing .cairnly/Agents.md
+# Writing .psh/Agents.md
 
 Use only sections that help with the actual workspace. This is an outline to
 adapt, not content to copy verbatim. All command and source paths in the
 instructions refer to the workspace root unless a different directory is
-stated. Markdown links from `.cairnly/Agents.md` to root files need a `../` prefix.
+stated. Markdown links from `.psh/Agents.md` to root files need a `../` prefix.
 
 ## Purpose
 
@@ -52,7 +52,7 @@ runbook for exceptional workflows instead of embedding a large checklist.
 
 ## Existing guidance
 
-Root `AGENTS.md` and `CLAUDE.md` are already loaded by Cairnly. Keep new guidance
+Root `AGENTS.md` and `CLAUDE.md` are already loaded by psh. Keep new guidance
 complementary. Do not copy path-specific rules from another harness into
 workspace-wide instructions without keeping their scope explicit. If existing
 rules conflict and intent is unclear, identify the conflict rather than

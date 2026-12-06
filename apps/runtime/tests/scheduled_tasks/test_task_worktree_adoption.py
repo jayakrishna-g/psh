@@ -7,7 +7,7 @@ git refuses to check it out a second time — the task would fail on every run
 after. It must adopt the folder it already has instead.
 
 The mirror case is the folder going and the registration staying: deleted in
-Explorer rather than through Cairnly. Git then refuses to make anything at that
+Explorer rather than through psh. Git then refuses to make anything at that
 path at all, so the task needs the dead registration pruned.
 
 Both recoveries have to survive the task being renamed, because the folder is
@@ -41,7 +41,7 @@ def _git(repo: Path, *args: str) -> str:
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
-    """A real repository, with Cairnly's home pointed at the test's tmp_path.
+    """A real repository, with psh's home pointed at the test's tmp_path.
 
     `GitWorktrees` resolves the managed root from `Path.home()`, so the home is
     patched rather than passed: this is what proves the adoption finds a
@@ -114,7 +114,7 @@ async def test_a_run_recovers_from_a_checkout_folder_deleted_by_hand(
     checkout = Path(created["workspaceRoot"])
 
     # Deleted in Explorer, or by a cleanup script: the folder goes, git's
-    # registration of it stays. Nothing in Cairnly deleted anything, so the
+    # registration of it stays. Nothing in psh deleted anything, so the
     # workspace row stays too, owning a path with nothing at it.
     shutil.rmtree(checkout)
     assert not checkout.exists()

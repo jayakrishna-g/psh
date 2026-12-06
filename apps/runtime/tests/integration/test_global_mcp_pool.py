@@ -98,7 +98,7 @@ async def _global_service(tmp_path: Path, server: FakeServer) -> GlobalMcpServic
 def _workspace(
     root: Path, workspace_id: str, service: GlobalMcpService
 ) -> Workspace:
-    (root / ".cairnly").mkdir(parents=True, exist_ok=True)
+    (root / ".psh").mkdir(parents=True, exist_ok=True)
     return Workspace(
         workspace_id=workspace_id,
         workspace_root=root,
@@ -148,8 +148,8 @@ async def test_workspace_alias_shadows_global_for_that_workspace_only(
     _patch_pool(monkeypatch)  # THEN inert the class for the workspace pools
     try:
         shadowing_root = tmp_path / "ws1"
-        (shadowing_root / ".cairnly").mkdir(parents=True)
-        (shadowing_root / ".cairnly" / "mcp.json").write_text(
+        (shadowing_root / ".psh").mkdir(parents=True)
+        (shadowing_root / ".psh" / "mcp.json").write_text(
             json.dumps({"mcpServers": {"gsrv": {"command": "local-gsrv", "args": []}}})
         )
         ws1 = _workspace(shadowing_root, "ws1", service)

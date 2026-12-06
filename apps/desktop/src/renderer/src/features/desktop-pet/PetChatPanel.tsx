@@ -206,8 +206,8 @@ export const PetChatPanel = memo(function PetChatPanel({ active = true }: { acti
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Continue in Cairnly"
-            title="Continue in Cairnly"
+            aria-label="Continue in psh"
+            title="Continue in psh"
             disabled={!selectedChatId}
             onClick={continueInDesktop}
           >
@@ -227,7 +227,7 @@ export const PetChatPanel = memo(function PetChatPanel({ active = true }: { acti
 
         {!user?.id ? (
           <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-center text-sm">
-            Cairnly is still starting. Pet will be ready in a moment.
+            psh is still starting. Pet will be ready in a moment.
           </div>
         ) : snapshot.status === 'loading' || snapshot.status === 'idle' || (snapshot.status === 'ready' && (!invocation || !runtimeUrl)) ? (
           <div className="flex min-h-0 flex-1 items-center justify-center">

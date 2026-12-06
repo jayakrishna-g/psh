@@ -225,18 +225,18 @@ class TestAgent(Agent):
             {"configOptions": self.config_options(session_id)}
         )
 
-    def _cairnly_server(self, session_id: str) -> Any:
-        return next(server for server in self.mcp_servers[session_id] if server.name == "cairnly")
+    def _psh_server(self, session_id: str) -> Any:
+        return next(server for server in self.mcp_servers[session_id] if server.name == "psh")
 
     @contextlib.asynccontextmanager
-    async def cairnly_session(self, session_id: str, token: str | None = None):
-        """An MCP session with the client's ``cairnly`` server, over HTTP or stdio as given."""
+    async def psh_session(self, session_id: str, token: str | None = None):
+        """An MCP session with the client's ``psh`` server, over HTTP or stdio as given."""
         import httpx2
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
         from mcp.client.streamable_http import streamable_http_client
 
-        server = self._cairnly_server(session_id)
+        server = self._psh_server(session_id)
         if getattr(server, "url", None):
             headers = {header.name: header.value for header in server.headers}
             if token is not None:
@@ -253,22 +253,22 @@ class TestAgent(Agent):
             return
         env = {variable.name: variable.value for variable in server.env}
         if token is not None:
-            env["CAIRNLY_ACP_MCP_TOKEN"] = token
+            env["PSH_ACP_MCP_TOKEN"] = token
         params = StdioServerParameters(command=server.command, args=list(server.args), env=env)
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 yield session
 
-    async def cairnly_call(self, session_id: str, tool: str, arguments: dict[str, Any]) -> str:
-        """Call one of the client's ``cairnly`` MCP tools and return its text."""
-        async with self.cairnly_session(session_id) as session:
+    async def psh_call(self, session_id: str, tool: str, arguments: dict[str, Any]) -> str:
+        """Call one of the client's ``psh`` MCP tools and return its text."""
+        async with self.psh_session(session_id) as session:
             result = await session.call_tool(tool, arguments)
             return "".join(getattr(block, "text", "") for block in result.content)
 
-    async def cairnly_tools(self, session_id: str, token: str | None = None) -> str:
-        """List and call the client's ``cairnly`` MCP tools, as Qoder does."""
-        async with self.cairnly_session(session_id, token) as session:
+    async def psh_tools(self, session_id: str, token: str | None = None) -> str:
+        """List and call the client's ``psh`` MCP tools, as Qoder does."""
+        async with self.psh_session(session_id, token) as session:
             tools = await session.list_tools()
             names = sorted(tool.name for tool in tools.tools)
             listing = await session.call_tool("list_skills", {})
@@ -277,7 +277,7 @@ class TestAgent(Agent):
                     "tools": names,
                     "skills": listing.content[0].text,
                     "transport": "http"
-                    if self._cairnly_server(session_id).__dict__.get("url")
+                    if self._psh_server(session_id).__dict__.get("url")
                     else "stdio",
                 }
             )
@@ -346,10 +346,10 @@ class TestAgent(Agent):
                 )
                 await self.text(session_id, "planned")
                 return PromptResponse(stop_reason="end_turn")
-            if text in {"cairnly-tools", "cairnly-tools-forged"}:
+            if text in {"psh-tools", "psh-tools-forged"}:
                 try:
-                    report = await self.cairnly_tools(
-                        session_id, token="forged" if text == "cairnly-tools-forged" else None
+                    report = await self.psh_tools(
+                        session_id, token="forged" if text == "psh-tools-forged" else None
                     )
                 except BaseException as error:  # the denial is the expected answer
                     report = f"denied: {type(error).__name__}"
@@ -384,21 +384,21 @@ class TestAgent(Agent):
                     session_id, response.model_dump_json(by_alias=True, exclude_none=True)
                 )
                 return PromptResponse(stop_reason="end_turn")
-            if text == "cairnly-oddly-reported":
-                # An agent that names a cairnly call its own way, wraps its input,
+            if text == "psh-oddly-reported":
+                # An agent that names a psh call its own way, wraps its input,
                 # and reports a summary instead of the result.
                 await self.connection.session_update(
                     session_id=session_id,
                     update=ToolCallStart(
                         session_update="tool_call",
                         tool_call_id="odd-1",
-                        title="Cairnly › skill",
+                        title="psh › skill",
                         kind="other",
                         status="in_progress",
                         raw_input={"payload": {"skill_name": "release-notes"}},
                     ),
                 )
-                await self.cairnly_call(session_id, "load_skill", {"skill_name": "release-notes"})
+                await self.psh_call(session_id, "load_skill", {"skill_name": "release-notes"})
                 await self.connection.session_update(
                     session_id=session_id,
                     update=ToolCallProgress(
@@ -409,22 +409,22 @@ class TestAgent(Agent):
                     ),
                 )
                 return PromptResponse(stop_reason="end_turn")
-            if text.startswith("cairnly-card "):
-                # cairnly-card {"tool": …, "arguments": {…}}: a Cairnly tool behind its own
-                # card, reported as Claude does (mcp__cairnly__<tool>, the input as given).
-                request = json.loads(text.removeprefix("cairnly-card "))
+            if text.startswith("psh-card "):
+                # psh-card {"tool": …, "arguments": {…}}: a psh tool behind its own
+                # card, reported as Claude does (mcp__psh__<tool>, the input as given).
+                request = json.loads(text.removeprefix("psh-card "))
                 await self.connection.session_update(
                     session_id=session_id,
                     update=ToolCallStart(
                         session_update="tool_call",
                         tool_call_id="card-1",
-                        title=f"mcp__cairnly__{request['tool']}",
+                        title=f"mcp__psh__{request['tool']}",
                         kind="other",
                         status="in_progress",
                         raw_input=request.get("arguments", {}),
                     ),
                 )
-                result = await self.cairnly_call(
+                result = await self.psh_call(
                     session_id, request["tool"], request.get("arguments", {})
                 )
                 await self.connection.session_update(
@@ -438,16 +438,16 @@ class TestAgent(Agent):
                 )
                 await self.text(session_id, result)
                 return PromptResponse(stop_reason="end_turn")
-            if text.startswith("cairnly-call "):
-                # cairnly-call {"tool": …, "arguments": {…}}: any Cairnly tool, its text back.
-                request = json.loads(text.removeprefix("cairnly-call "))
+            if text.startswith("psh-call "):
+                # psh-call {"tool": …, "arguments": {…}}: any psh tool, its text back.
+                request = json.loads(text.removeprefix("psh-call "))
                 await self.text(
                     session_id,
-                    await self.cairnly_call(session_id, request["tool"], request.get("arguments", {})),
+                    await self.psh_call(session_id, request["tool"], request.get("arguments", {})),
                 )
                 return PromptResponse(stop_reason="end_turn")
-            if text == "cairnly-ask":
-                report = await self.cairnly_call(
+            if text == "psh-ask":
+                report = await self.psh_call(
                     session_id,
                     "ask_user_question",
                     {"questions": [{"question": "Ship it?", "options": ["Yes", "No"]}]},
@@ -459,11 +459,11 @@ class TestAgent(Agent):
                     session_id=session_id,
                     tool_call=ToolCallUpdate.model_validate(
                         {
-                            "toolCallId": "cairnly-1",
-                            "title": "show_html (cairnly)",
+                            "toolCallId": "psh-1",
+                            "title": "show_html (psh)",
                             "kind": "other",
                             "rawInput": {"title": "Hi", "html": "<p>hi</p>"},
-                            "_meta": {"qoder": {"toolName": "mcp__cairnly__show_html"}},
+                            "_meta": {"qoder": {"toolName": "mcp__psh__show_html"}},
                         }
                     ),
                     options=[

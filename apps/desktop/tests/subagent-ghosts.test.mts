@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
+import type { SubAgentTask } from 'psh-runtime-bindings/structured';
 import { mergeSubAgentGhosts } from '../src/renderer/src/features/chat/lib/subagent-ghosts.ts';
 
 const task = (taskId: string, parent: string | null, extra: Partial<SubAgentTask> = {}): SubAgentTask => ({

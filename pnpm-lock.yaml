@@ -59,7 +59,7 @@ importers:
 
   apps/cli:
     dependencies:
-      cairnly-runtime-bindings:
+      psh-runtime-bindings:
         specifier: workspace:*
         version: link:../../packages/runtime-bindings
     devDependencies:
@@ -105,9 +105,6 @@ importers:
       async-mutex:
         specifier: ^0.5.0
         version: 0.5.0
-      cairnly-runtime-bindings:
-        specifier: workspace:*
-        version: link:../../packages/runtime-bindings
       electron-context-menu:
         specifier: ^5.1.0
         version: 5.1.0
@@ -144,6 +141,9 @@ importers:
       parse5:
         specifier: ^7.3.0
         version: 7.3.0
+      psh-runtime-bindings:
+        specifier: workspace:*
+        version: link:../../packages/runtime-bindings
       socks:
         specifier: ^2.8.7
         version: 2.8.7
@@ -525,7 +525,7 @@ importers:
       '@tanstack/react-virtual':
         specifier: 3.13.26
         version: 3.13.26(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cairnly-runtime-bindings:
+      psh-runtime-bindings:
         specifier: workspace:*
         version: link:../../packages/runtime-bindings
       tailwindcss-animate:
@@ -614,7 +614,7 @@ importers:
         specifier: ^5.4.8
         version: 5.4.21(@types/node@24.12.2)(lightningcss@1.32.0)
 
-  packages/cairnly-sdk: {}
+  packages/psh-sdk: {}
 
   packages/runtime-bindings:
     dependencies:

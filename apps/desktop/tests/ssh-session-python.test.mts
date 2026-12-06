@@ -9,7 +9,7 @@ import { terminalSessionArgs } from '../src/main/ssh/terminal-session.ts';
 const shellQuote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 async function shellFixture(t: { after(fn: () => Promise<void>): void }) {
-  const home = await mkdtemp(join(tmpdir(), 'cairnly-session-python-'));
+  const home = await mkdtemp(join(tmpdir(), 'psh-session-python-'));
   t.after(() => rm(home, { force: true, recursive: true }));
   const bin = join(home, 'bin');
   await mkdir(bin);
@@ -58,7 +58,7 @@ test('missing Python produces an actionable prerequisite error instead of an SSH
   const fixture = await shellFixture(t);
   const result = fixture.run();
   assert.equal(result.status, 78);
-  assert.match(result.stderr, /CAIRNLY_SSH_PYTHON_UNAVAILABLE/);
+  assert.match(result.stderr, /PSH_SSH_PYTHON_UNAVAILABLE/);
   assert.match(result.stderr, /Python 3/);
   assert.doesNotMatch(result.stderr, /Permission denied|password/i);
 });

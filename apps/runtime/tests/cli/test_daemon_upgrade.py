@@ -32,10 +32,10 @@ from typer.testing import CliRunner
 
 @pytest.fixture
 def legacy_ssh(monkeypatch, upgrade):
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_ID")
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_UID")
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_ID")
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_UID")
     monkeypatch.setattr(upgrades, "get_runtime_version", lambda: "26.911.2")
-    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "26.911.2")
+    monkeypatch.setenv("PSH_RUNTIME_VERSION", "26.911.2")
     monkeypatch.setattr(upgrades, "VARIANT", {"variant": "prod"})
     upgrade.path.unlink()
     upgrade.record.clear()
@@ -88,7 +88,7 @@ def test_legacy_ssh_health_must_verify_the_same_owner_before_stopping(legacy_ssh
 
 
 @pytest.mark.parametrize("change", [
-    {"db_path": "/other/cairnly.db"}, {"scope_user_id": "other-user"},
+    {"db_path": "/other/psh.db"}, {"scope_user_id": "other-user"},
     {"client_id": "desktop"}, {"client_uid": "other-client"},
     {"storage_owner_protocol": 2},
 ])
@@ -122,7 +122,7 @@ def test_legacy_ssh_requires_open_database_and_process_evidence(monkeypatch, leg
     def files():
         if evidence == "access-denied":
             raise psutil.AccessDenied(1111)
-        return [] if evidence == "empty" else [SimpleNamespace(path="/other/cairnly.db")]
+        return [] if evidence == "empty" else [SimpleNamespace(path="/other/psh.db")]
     process.open_files = files
     monkeypatch.setattr(psutil, "Process", lambda _: process)
     if evidence == "pid-reused":
@@ -174,17 +174,17 @@ def upgrade(monkeypatch, tmp_path):
     # Recorded predecessor PIDs must not match the test worker itself.
     monkeypatch.setattr(os, "getpid", lambda: 3333)
     monkeypatch.setattr(psutil, "process_iter", lambda: iter(()))
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_ID", "desktop")
-    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_UID", "same-desktop-profile")
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_RUNTIME_CLIENT_ID", "desktop")
+    monkeypatch.setenv("PSH_RUNTIME_CLIENT_UID", "same-desktop-profile")
     for cli_module in (discovery, upgrades):
         monkeypatch.setattr(cli_module, "get_runtime_version", lambda: "26.909.0-beta.5")
     for cli_module in (discovery, upgrades):
         monkeypatch.setattr(cli_module, "VARIANT", {"variant": "beta"})
     settings = RuntimeSettings(
         _env_file=None, dev_mode=True, scope_user_id="user-1",
-        db_path=tmp_path / "data/user-1/cairnly.db",
+        db_path=tmp_path / "data/user-1/psh.db",
         lock_path=tmp_path / "runtime/instances/new/runtime.lock",
     )
     old_path = tmp_path / "runtime/instances/old/runtime.lock"
@@ -454,9 +454,9 @@ def test_ensure_refuses_ambiguous_peer_or_non_upgrade_before_any_stop(upgrade, c
     {"version": "unknown"}, {"version": "26.909.0-beta.5"},
 ])
 def test_ssh_default_instance_handover_requires_matching_scope_identity_and_older_release(monkeypatch, upgrade, change):
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_ID")
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_UID")
-    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", upgrades.get_runtime_version())
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_ID")
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_UID")
+    monkeypatch.setenv("PSH_RUNTIME_VERSION", upgrades.get_runtime_version())
     upgrade.record.pop("client_id")
     upgrade.record.pop("client_uid")
     upgrade.record["storage_owner_protocol"] = 1
@@ -480,11 +480,11 @@ def test_ssh_default_instance_handover_requires_matching_scope_identity_and_olde
         assert upgrade.events == [("stop", 1111)] and not old.exists()
 
 
-@pytest.mark.parametrize("override", [None, "CAIRNLY_RUNTIME_INSTANCE_DIR", "CAIRNLY_RUNTIME_LOG_ID", "CAIRNLY_RUNTIME_INSTANCE"])
+@pytest.mark.parametrize("override", [None, "PSH_RUNTIME_INSTANCE_DIR", "PSH_RUNTIME_LOG_ID", "PSH_RUNTIME_INSTANCE"])
 def test_default_client_ids_never_authorize_unknown_or_overridden_instance_paths(monkeypatch, upgrade, override):
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_ID")
-    monkeypatch.delenv("CAIRNLY_RUNTIME_CLIENT_UID")
-    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", upgrades.get_runtime_version())
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_ID")
+    monkeypatch.delenv("PSH_RUNTIME_CLIENT_UID")
+    monkeypatch.setenv("PSH_RUNTIME_VERSION", upgrades.get_runtime_version())
     upgrade.record.pop("client_id")
     upgrade.record.pop("client_uid")
     upgrade.record["storage_owner_protocol"] = 1
@@ -528,7 +528,7 @@ def test_start_does_not_launch_after_handover_uses_startup_deadline(monkeypatch,
 
 
 def test_upgrade_does_not_touch_another_database(monkeypatch, upgrade, tmp_path):
-    upgrade.record["db_path"] = str(tmp_path / "other/cairnly.db")
+    upgrade.record["db_path"] = str(tmp_path / "other/psh.db")
     upgrade.path.write_text(json.dumps(upgrade.record))
 
     def launch(*_args, **_kwargs):

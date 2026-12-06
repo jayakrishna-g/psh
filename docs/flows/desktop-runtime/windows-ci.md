@@ -5,8 +5,8 @@ a native Windows machine over SSH. Run this as a separate test job; it does not
 build, sign, publish, or activate a release and is not added to root `make test`.
 
 ```sh
-export CAIRNLY_CI_WINDOWS_TARGET=ci-user@windows-worker
-export CAIRNLY_CI_WINDOWS_IDENTITY=/path/to/ci-ssh-key
+export PSH_CI_WINDOWS_TARGET=ci-user@windows-worker
+export PSH_CI_WINDOWS_IDENTITY=/path/to/ci-ssh-key
 export HARNESS_GIT_CHECKOUT_SHA=<full-commit-sha>
 make ci-test-win
 ```
@@ -31,15 +31,15 @@ included in the archive.
 
 | Variable | Default / purpose |
 | --- | --- |
-| `CAIRNLY_CI_WINDOWS_TARGET` | Required `user@host` or SSH config alias |
-| `CAIRNLY_CI_WINDOWS_IDENTITY` | Optional key path; SSH agent/config also works |
-| `CAIRNLY_CI_WINDOWS_NODE` | `node`; may be an absolute worker executable path |
-| `CAIRNLY_CI_WINDOWS_TOOLCHAIN_PATH` | Optional Windows PATH prefix, separated with semicolons, for portable Node/Git/uv |
-| `CAIRNLY_CI_WINDOWS_WORK_ROOT` | Worker's temporary directory; an existing short ASCII path such as `C:/tmp` is useful |
-| `CAIRNLY_CI_WINDOWS_GROUPS` | `all`; comma-separated existing runner groups, e.g. `runner,python,process,installation,reconnect,reconnect-stall` |
+| `PSH_CI_WINDOWS_TARGET` | Required `user@host` or SSH config alias |
+| `PSH_CI_WINDOWS_IDENTITY` | Optional key path; SSH agent/config also works |
+| `PSH_CI_WINDOWS_NODE` | `node`; may be an absolute worker executable path |
+| `PSH_CI_WINDOWS_TOOLCHAIN_PATH` | Optional Windows PATH prefix, separated with semicolons, for portable Node/Git/uv |
+| `PSH_CI_WINDOWS_WORK_ROOT` | Worker's temporary directory; an existing short ASCII path such as `C:/tmp` is useful |
+| `PSH_CI_WINDOWS_GROUPS` | `all`; comma-separated existing runner groups, e.g. `runner,python,process,installation,reconnect,reconnect-stall` |
 | `RUNTIME_TEST_WORKERS` | `4`, bounded to 1–32 |
-| `CAIRNLY_CI_WINDOWS_TIMEOUT_MINUTES` | `180`, bounded to 1–360; worker deadline covers setup and tests |
-| `CAIRNLY_CI_WINDOWS_REPORT_DIR` | `artifacts/test-results/windows/<run-id>`; relative paths are repository-relative |
+| `PSH_CI_WINDOWS_TIMEOUT_MINUTES` | `180`, bounded to 1–360; worker deadline covers setup and tests |
+| `PSH_CI_WINDOWS_REPORT_DIR` | `artifacts/test-results/windows/<run-id>`; relative paths are repository-relative |
 
 Collect `artifacts/test-results/windows/**` as CI artifacts even
 when the job fails. Import the group's XML files as JUnit reports. Output is

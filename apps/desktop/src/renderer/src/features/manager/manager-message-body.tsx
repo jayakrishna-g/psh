@@ -27,7 +27,7 @@ export function ManagerMessageBody(props: ComponentProps<typeof AssistantMessage
   return <div className="flex w-full flex-col gap-2" data-manager-conversation>
     {projection.messages.map(message => <Bubble key={message.id} variant="muted" align="start"
       data-manager-user-message={message.id}>
-      <BubbleContent className="cairnly-assistant-prose">
+      <BubbleContent className="psh-assistant-prose">
         {renderAnnotatableText
           ? renderAnnotatableText(message.content, <MarkdownResponse isStreaming={isStreaming}>{message.content}</MarkdownResponse>)
           : <MarkdownResponse isStreaming={isStreaming}>{message.content}</MarkdownResponse>}

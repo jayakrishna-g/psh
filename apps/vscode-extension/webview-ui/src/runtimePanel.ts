@@ -1,6 +1,6 @@
-import type { PlanSummaryResponse } from 'cairnly-runtime-bindings/api';
-import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
-import type { Todo, TodoStatus, WorkspaceMemoryFileItem } from 'cairnly-runtime-bindings/types';
+import type { PlanSummaryResponse } from 'psh-runtime-bindings/api';
+import type { SubAgentTask } from 'psh-runtime-bindings/structured';
+import type { Todo, TodoStatus, WorkspaceMemoryFileItem } from 'psh-runtime-bindings/types';
 import type { RuntimePanelViewId } from '../../shared/protocol';
 
 export type RuntimePanelTab = RuntimePanelViewId;

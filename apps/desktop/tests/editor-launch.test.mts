@@ -9,22 +9,22 @@ const aliasTarget = {
   user: 'developer',
   port: 22022,
   configAlias: 'build-node-via-bastion',
-  remotePath: '/workspace/cairnly',
+  remotePath: '/workspace/psh',
 } as const;
 
 test('remote editor launch preserves the configured SSH alias', () => {
   assert.deepEqual(buildEditorArgs('vscode', aliasTarget), [
     '--remote',
     'ssh-remote+build-node-via-bastion',
-    '/workspace/cairnly',
+    '/workspace/psh',
   ]);
   assert.deepEqual(buildEditorArgs('cursor', aliasTarget), [
     '--remote',
     'ssh-remote+build-node-via-bastion',
-    '/workspace/cairnly',
+    '/workspace/psh',
   ]);
   assert.deepEqual(buildEditorArgs('zed', aliasTarget), [
-    'ssh://build-node-via-bastion/workspace/cairnly',
+    'ssh://build-node-via-bastion/workspace/psh',
   ]);
 });
 
@@ -34,15 +34,15 @@ test('remote editor launch falls back to explicit SSH coordinates', () => {
     host: 'example.test',
     user: 'developer',
     port: 22022,
-    remotePath: 'workspace/cairnly',
+    remotePath: 'workspace/psh',
   } as const;
 
   assert.deepEqual(buildEditorArgs('vscode', target), [
     '--remote',
     'ssh-remote+developer@example.test:22022',
-    'workspace/cairnly',
+    'workspace/psh',
   ]);
   assert.deepEqual(buildEditorArgs('zed', target), [
-    'ssh://developer@example.test:22022/workspace/cairnly',
+    'ssh://developer@example.test:22022/workspace/psh',
   ]);
 });

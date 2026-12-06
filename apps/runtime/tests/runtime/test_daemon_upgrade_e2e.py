@@ -41,31 +41,31 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         "set_cli('_runtime_command_args', command)\n"
     )
     runtime = Path(__file__).resolve().parents[2]
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CAIRNLY_", "RUNTIME_", "PYAPP"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PSH_", "RUNTIME_", "PYAPP"))}
     env.update({
-        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "cairnly-sdk"))),
+        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "psh-sdk"))),
         "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
         "DAEMON_TEST_UNSCOPED": "1" if scope is None else "0",
-        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
-        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "CAIRNLY_LOG_DIR": str(tmp_path / "logs"),
-        "CAIRNLY_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "variant.beta.json"),
-        "CAIRNLY_RUNTIME_CLIENT_ID": "desktop",
-        "CAIRNLY_RUNTIME_INSTANCE": "desktop",
-        "CAIRNLY_RUNTIME_CLIENT_UID": "upgrade-profile",
+        "PSH_DATA_DIR": str(tmp_path / "data"),
+        "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "PSH_LOG_DIR": str(tmp_path / "logs"),
+        "PSH_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "variant.beta.json"),
+        "PSH_RUNTIME_CLIENT_ID": "desktop",
+        "PSH_RUNTIME_INSTANCE": "desktop",
+        "PSH_RUNTIME_CLIENT_UID": "upgrade-profile",
         "LOAD_INFRA_ENV": "0", "DEV_MODE": "true", "PYTHONUNBUFFERED": "1",
     })
     previous_env = {
         **env, "DAEMON_TEST_VERSION": "26.908.0-beta.2",
         "PYTHONDONTWRITEBYTECODE": "1",
-        "CAIRNLY_RUNTIME_VERSION": "26.908.0-beta.2",
+        "PSH_RUNTIME_VERSION": "26.908.0-beta.2",
         "DAEMON_TEST_PRE_LEASE": "0" if lease_aware else "1",
         "DAEMON_TEST_LEGACY_DESCRIPTOR": "1" if legacy_descriptor else "0",
         "DAEMON_TEST_SHIPPED_PACKAGE": str(shipped_package) if shipped_package else "",
     }
     current_env = {
         **env, "DAEMON_TEST_VERSION": "26.909.0-beta.5",
-        "CAIRNLY_RUNTIME_VERSION": "26.909.0-beta.5",
+        "PSH_RUNTIME_VERSION": "26.909.0-beta.5",
     }
     if desktop_environment:
         # Use Desktop's production environment builder, including its explicit
@@ -77,14 +77,14 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         variant = json.loads((runtime.parent / "variant.beta.json").read_text())
         for child_env in (previous_env, current_env):
             options = {"variant": variant, "clientName": "desktop", "clientUid": "upgrade-profile",
-                       "requiredRuntimeVersion": child_env["CAIRNLY_RUNTIME_VERSION"], "scopeUserId": scope}
+                       "requiredRuntimeVersion": child_env["PSH_RUNTIME_VERSION"], "scopeUserId": scope}
             result = subprocess.run(
                 ["node", "--import", "tsx", "--input-type=module", "-e", script, json.dumps(options)],
                 cwd=runtime.parent / "runtime-bindings", env=child_env,
                 capture_output=True, text=True, timeout=budget(20), check=True,
             )
             child_env.update(json.loads(result.stdout))
-            assert child_env["CAIRNLY_RUNTIME_LOG_ID"] == child_env["CAIRNLY_RUNTIME_INSTANCE_ID"]
+            assert child_env["PSH_RUNTIME_LOG_ID"] == child_env["PSH_RUNTIME_INSTANCE_ID"]
     processes = []
     controllers = []
     scope_args = ["--user-id", scope] if scope else []
@@ -255,20 +255,20 @@ def test_upgrade_and_reuse_without_instance_record(tmp_path, scope, legacy_descr
     )
 
 
-@pytest.mark.skipif(not os.environ.get("CAIRNLY_TEST_LEGACY_PACKAGE"), reason="requires an installed legacy Runtime package")
+@pytest.mark.skipif(not os.environ.get("PSH_TEST_LEGACY_PACKAGE"), reason="requires an installed legacy Runtime package")
 @pytest.mark.parametrize("scope", [None, "control-user"])
 def test_installed_legacy_package_handover_without_instance_record(tmp_path, scope):
-    package = Path(os.environ["CAIRNLY_TEST_LEGACY_PACKAGE"]).resolve()
+    package = Path(os.environ["PSH_TEST_LEGACY_PACKAGE"]).resolve()
     assert (package / "cli.py").is_file()
     assert package != Path(__file__).resolve().parents[2] / "local_runtime"
-    interpreter = os.environ.get("CAIRNLY_TEST_LEGACY_PYTHON")
+    interpreter = os.environ.get("PSH_TEST_LEGACY_PYTHON")
     if interpreter:
         assert Path(interpreter).is_file()
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
         tmp_path, lease_aware=True, failed_worker=False, unreachable=False, scope=scope,
         legacy_exits=False, reused_pid=False, missing_record=True, shipped_package=package,
         shipped_python=interpreter,
-        desktop_environment=os.environ.get("CAIRNLY_TEST_DESKTOP_ENV") == "1",
+        desktop_environment=os.environ.get("PSH_TEST_DESKTOP_ENV") == "1",
     )
 
 

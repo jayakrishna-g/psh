@@ -8,8 +8,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CodeIcon, TriangleAlertIcon, WrenchIcon, XIcon } from 'lucide-react';
-import type { ArtifactBackdrop, ArtifactStatus } from 'cairnly-runtime-bindings/artifact';
-import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
+import type { ArtifactBackdrop, ArtifactStatus } from 'psh-runtime-bindings/artifact';
+import type { ArtifactKind } from 'psh-runtime-bindings/types';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -54,7 +54,7 @@ export function ArtifactBuildingState({ kind, building }: { kind: ArtifactKind; 
       <span
         aria-hidden
         className={cn(
-          'cairnly-glossy-card relative block aspect-3/2 w-44 overflow-hidden rounded-2xl border',
+          'psh-glossy-card relative block aspect-3/2 w-44 overflow-hidden rounded-2xl border',
           ARTIFACT_CATEGORY_COLORS[category].text,
         )}
       >
@@ -113,7 +113,7 @@ export function ArtifactErrorState({
           {onFix && (
             <Button size="sm" onClick={onFix}>
               <WrenchIcon size="1em" />
-              {t('artifact_fix_with_cairnly')}
+              {t('artifact_fix_with_psh')}
             </Button>
           )}
           {onShowSource && (
@@ -152,7 +152,7 @@ export function ArtifactErrorBanner({
       {onFix && (
         <Button size="xs" variant="outline" className="shrink-0" onClick={onFix}>
           <WrenchIcon size="1em" />
-          {t('artifact_fix_with_cairnly')}
+          {t('artifact_fix_with_psh')}
         </Button>
       )}
       <Button

@@ -1,21 +1,21 @@
 ---
 name: init
-description: Initializes or refreshes Cairnly workspace guidance by inspecting the project's files and writing .cairnly/Agents.md. Use when the user asks to initialize a workspace, run /init, set up Cairnly for a repository or folder, or update its agent instructions.
-compatibility: Cairnly with workspace filesystem and command tools.
+description: Initializes or refreshes psh workspace guidance by inspecting the project's files and writing .psh/Agents.md. Use when the user asks to initialize a workspace, run /init, set up psh for a repository or folder, or update its agent instructions.
+compatibility: psh with workspace filesystem and command tools.
 ---
 
 # Initialize a workspace
 
 Inspect the workspace and leave concise, evidence-backed instructions that help
-future Cairnly chats work there. This works for repositories, monorepos, empty
+future psh chats work there. This works for repositories, monorepos, empty
 folders, and workspaces containing documents or datasets.
 
 ## Choose the target
 
 - Use **Workspace root** from the Environment context. A Git root or the
   directory containing this bundled skill is not a substitute for that path.
-- Write `<workspace>/.cairnly/Agents.md`, preserving that exact capitalization.
-  Create `.cairnly/` when absent. Cairnly loads root `AGENTS.md`, `.cairnly/Agents.md`, and
+- Write `<workspace>/.psh/Agents.md`, preserving that exact capitalization.
+  Create `.psh/` when absent. psh loads root `AGENTS.md`, `.psh/Agents.md`, and
   root `CLAUDE.md` together; avoid duplicating or contradicting them.
 - Use the current permission mode and normal filesystem/command tools. In a
   read-only or Plan session, inspect and present the proposed content without
@@ -25,7 +25,7 @@ folders, and workspaces containing documents or datasets.
 
 ## Inspect before writing
 
-1. Read existing `.cairnly/Agents.md`, root `AGENTS.md`, `CLAUDE.md`, and README or
+1. Read existing `.psh/Agents.md`, root `AGENTS.md`, `CLAUDE.md`, and README or
    context indexes. Inspect relevant Copilot instructions and Cursor rules if
    present. Preserve maintained guidance and user customizations; verify facts
    in the owning files before incorporating guidance from another harness.
@@ -71,7 +71,7 @@ Adapt it to the workspace rather than leaving a generic scaffold.
 Read the final file, check that referenced paths and command definitions exist,
 remove unfilled placeholders, and review the diff when Git is available.
 Preserve unrelated edits. Report the file path, the facts it captures, and
-which checks ran or could not run. Cairnly watches `.cairnly/Agents.md` and refreshes
+which checks ran or could not run. psh watches `.psh/Agents.md` and refreshes
 workspace instructions for subsequent agent builds; this skill does not need
 to rewrite root `AGENTS.md` or restart the application.
 

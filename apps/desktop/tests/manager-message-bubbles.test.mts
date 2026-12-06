@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { ContentPart, StructuredMessage } from 'cairnly-runtime-bindings/structured';
-import { recordToStructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { ContentPart, StructuredMessage } from 'psh-runtime-bindings/structured';
+import { recordToStructuredMessage } from 'psh-runtime-bindings/structured';
 import { managerUserMessage } from '../src/renderer/src/features/manager/manager-message-data.ts';
 
 const require = createRequire(import.meta.url);

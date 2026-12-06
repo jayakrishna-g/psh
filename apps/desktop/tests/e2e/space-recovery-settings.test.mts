@@ -161,7 +161,7 @@ async function checkRecoverySettings(win: BrowserWindow, nativeRequire: NodeRequ
 }
 
 test('Advanced recovery uses the owning Space folders and revokes stale confirmations and results', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-recovery-settings-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-space-recovery-settings-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');

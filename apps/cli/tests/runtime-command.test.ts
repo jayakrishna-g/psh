@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { RuntimeCliAdapter } from 'cairnly-runtime-bindings/node';
+import type { RuntimeCliAdapter } from 'psh-runtime-bindings/node';
 
 import { runRuntimeCommand } from '../src/runtime-command.js';
 
@@ -28,7 +28,7 @@ function createAdapter(overrides: Partial<RuntimeCliAdapter> = {}): RuntimeCliAd
 		}),
 		commandInfo: () => ({
 			mode: 'packaged',
-			command: 'cairnly-local-runtime',
+			command: 'psh-local-runtime',
 			argsPrefix: [],
 			cwd: undefined,
 			scopeUserId: undefined,
@@ -55,7 +55,7 @@ test('runRuntimeCommand renders runtime status in CLI-compatible JSON shape', as
 	assert.equal(chunks.join(''), '{"running":true,"pid":4242,"port":6110,"lock_path":"/tmp/runtime.lock","version":"0.4.0","healthy":true}\n');
 });
 
-// `cairnly runtime start` triggers the same first-launch install as `cairnly chat`, so
+// `psh runtime start` triggers the same first-launch install as `psh chat`, so
 // it must report progress too — otherwise that path stays silent for minutes.
 test('runtime start hands the progress listener to the adapter factory', async () => {
 	let passed: { onProgress?: (event: unknown) => void } | undefined;

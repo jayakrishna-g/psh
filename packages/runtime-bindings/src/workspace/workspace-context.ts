@@ -28,7 +28,7 @@ export type WorkspaceContextOptions = {
   /** Client context snapshot at registration time. */
   clientContext?: ClientContext | null;
 
-  /** Path to .cairnly/mcp.json */
+  /** Path to .psh/mcp.json */
   mcpConfigPath?: string | null;
 
   /** The base runtime URL this workspace is bound to. */

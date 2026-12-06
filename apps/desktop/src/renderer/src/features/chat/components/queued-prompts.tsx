@@ -7,7 +7,7 @@ import {
   PauseIcon,
   XIcon,
 } from 'lucide-react';
-import type { QueuedPrompt, SteeringPrompt, SteerQueuedPromptResult } from 'cairnly-runtime-bindings/types';
+import type { QueuedPrompt, SteeringPrompt, SteerQueuedPromptResult } from 'psh-runtime-bindings/types';
 import { cn } from '@/lib/utils';
 import { Bubble, BubbleContent } from '@/ui/bubble';
 import { Message, MessageContent } from '@/ui/message';

@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { RuntimeQueryProvider } from 'cairnly-runtime-bindings/react';
+import { RuntimeQueryProvider } from 'psh-runtime-bindings/react';
 
 import { App } from './App';
 import { RuntimePanelApp } from './RuntimePanelApp';

@@ -24,5 +24,5 @@ export {
   setupLogPathForRuntimeInstance,
   stagedPackagedRuntimeBinaryPath,
   runtimeVersionDir,
-  cairnlyHomeRoot,
+  pshHomeRoot,
 } from '../runtime-bootstrap.js';

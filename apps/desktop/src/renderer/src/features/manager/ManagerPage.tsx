@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Info, SquareMenuIcon } from 'lucide-react';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import {
   InternalWorkspaceRuntimeContext, useExperimentalFeature, useRuntimeUrl, useUser,
 } from '@/providers/host-state-provider';

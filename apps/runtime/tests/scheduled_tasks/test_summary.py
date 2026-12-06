@@ -12,9 +12,9 @@ def test_a_real_folder_is_named_by_its_leaf():
 
 def test_exploration_workspaces_are_named_by_kind_not_uuid():
     # The reported bug: a card read "Workspace 582ec874-97e3-...".
-    root = r"C:\Users\alex\.cairnly-workspaces\582ec874-97e3-454b-9129-2ce2650cf2ac"
+    root = r"C:\Users\alex\.psh-workspaces\582ec874-97e3-454b-9129-2ce2650cf2ac"
     assert workspace_label(root) == "Exploration workspace"
-    assert workspace_label("/home/me/.cairnly-workspaces/582ec874-97e3-454b-9129-2ce2650cf2ac") == (
+    assert workspace_label("/home/me/.psh-workspaces/582ec874-97e3-454b-9129-2ce2650cf2ac") == (
         "Exploration workspace"
     )
 

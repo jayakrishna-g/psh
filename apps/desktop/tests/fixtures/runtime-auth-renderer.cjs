@@ -10,10 +10,10 @@ async function buildRuntimeAuthRenderer() {
     stdin: {
       contents: `
         import '../../src/renderer/src/providers/host-state-provider';
-        import { runtimeJson } from 'cairnly-runtime-bindings/api';
+        import { runtimeJson } from 'psh-runtime-bindings/api';
         export const fetchWorkspaces = (url) => runtimeJson(url, '/api/workspaces');
-        export { runtimeAuthTokenForUrl } from 'cairnly-runtime-bindings/runtime-auth';
-        export { configureRuntimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
+        export { runtimeAuthTokenForUrl } from 'psh-runtime-bindings/runtime-auth';
+        export { configureRuntimeClientIdentity } from 'psh-runtime-bindings/client-identity';
         export { desktopStreamRegistry } from '../../src/renderer/src/lib/desktop-stream-manager';
         export let receivedState = null;
         window.electronAPI.onHostMessage(message => {

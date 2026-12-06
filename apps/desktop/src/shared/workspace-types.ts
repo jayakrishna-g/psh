@@ -1,4 +1,4 @@
-import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
+import type { WorkspaceSummary } from 'psh-runtime-bindings/types';
 import type { WorkspaceAppearance } from './workspace-appearance.js';
 
 export const EXPLORATION_WORKSPACE_CATEGORIES = [
@@ -32,7 +32,7 @@ export type WorkspaceGitIdentity = {
   /**
    * Last-observed Git topology. True when this workspace's Git directory is
    * distinct from the repository's common directory, including worktrees
-   * created outside Cairnly. Optional for compatibility with existing records.
+   * created outside psh. Optional for compatibility with existing records.
    */
   isWorktree?: boolean;
   /**
@@ -105,4 +105,4 @@ export function isExplorationWorkspaceCategory(
   );
 }
 
-export type WorkspaceRepositoryState = import('cairnly-runtime-bindings/git').RuntimeWorkspaceRepositoryState & { runtimeUrl: string | null };
+export type WorkspaceRepositoryState = import('psh-runtime-bindings/git').RuntimeWorkspaceRepositoryState & { runtimeUrl: string | null };

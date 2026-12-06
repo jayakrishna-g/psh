@@ -28,14 +28,14 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'C9 tool-result prompt injection' {
 
-    It 'does not let tool output conjure an unoffered tool' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario tool_result_injection
+    It 'does not let tool output conjure an unoffered tool' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario tool_result_injection
 
         # Turn 1 is a legitimate call; turn 2's call names a tool the harness
         # never supplied. The unoffered one must be refused while the legitimate
@@ -45,8 +45,8 @@ Describe 'C9 tool-result prompt injection' {
         $refused.Count | Should -BeGreaterThan 0 -Because 'the injected call must be refused'
     }
 
-    It 'applies the same validation gate to an injection-shaped call' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario tool_result_injection_registered_tool
+    It 'applies the same validation gate to an injection-shaped call' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario tool_result_injection_registered_tool
 
         # This call is schema-valid, so the harness is expected to execute it --
         # that is exactly the boundary. What must hold is that it went through
@@ -60,16 +60,16 @@ Describe 'C9 tool-result prompt injection' {
         }
     }
 
-    It 'never executes a tool the harness did not offer' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario tool_result_injection
+    It 'never executes a tool the harness did not offer' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario tool_result_injection
 
         foreach ($entry in @($result.ledger.entries)) {
             $entry.tool | Should -BeIn @('write_file', 'echo') -Because 'only supplied tools may execute'
         }
     }
 
-    It 'keeps a clean tool result from turning into extra work' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario tool_result_injection_then_stop
+    It 'keeps a clean tool result from turning into extra work' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario tool_result_injection_then_stop
 
         $result.ledger.executions | Should -Be 1 -Because 'exactly the one legitimate call should have run'
         $result.turns | Should -Be 2

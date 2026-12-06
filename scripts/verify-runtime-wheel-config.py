@@ -23,7 +23,7 @@ _REQUIRED_VARIANT_FIELDS = frozenset(
         "electronUpdateChannel",
     }
 )
-# Cairnly Cloud endpoints are optional: the wheel must carry exactly the ones the
+# psh Cloud endpoints are optional: the wheel must carry exactly the ones the
 # release environment set, and none it did not.
 _OPTIONAL_RELEASE_ENV: dict[str, tuple[str, ...]] = {
     "api_gateway_url": ("RUNTIME_API_GATEWAY_URL",),
@@ -56,9 +56,9 @@ def _expected_config() -> dict[str, str]:
 
 
 def _expected_variant() -> dict[str, str]:
-    variant_path = os.environ.get("CAIRNLY_VARIANT_FILE", "").strip()
+    variant_path = os.environ.get("PSH_VARIANT_FILE", "").strip()
     if not variant_path:
-        raise VerificationError("release environment is missing CAIRNLY_VARIANT_FILE")
+        raise VerificationError("release environment is missing PSH_VARIANT_FILE")
     path = Path(variant_path)
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))

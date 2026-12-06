@@ -1,6 +1,6 @@
 """The ``[plugins]`` table of ``<data dir>/config.toml``.
 
-Only the user's own file is read. A project's ``.cairnly/config.toml`` is not:
+Only the user's own file is read. A project's ``.psh/config.toml`` is not:
 naming a capability runs code, and a checked-out repository must not be able to
 do that by being opened.
 """

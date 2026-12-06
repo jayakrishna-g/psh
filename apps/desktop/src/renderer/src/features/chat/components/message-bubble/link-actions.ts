@@ -53,7 +53,7 @@ export function routeChatLink(
     } catch { onError(); }
     return true;
   }
-  if (/^cairnly:/i.test(href)) return true;
+  if (/^psh:/i.test(href)) return true;
   // Web URLs → integrated browser. cmd/ctrl-click or no pane → OS browser.
   if (isWebUrl(href)) {
     const viaPane = Boolean(session?.paneId) && !event.metaKey && !event.ctrlKey;

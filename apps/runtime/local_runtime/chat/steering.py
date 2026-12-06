@@ -22,7 +22,7 @@ from local_runtime.prompts.runtime_context import render_runtime_context
 
 if TYPE_CHECKING:
     from pydantic_ai.messages import ModelMessage
-    from cairnly_sdk.client.ws_protocol import QueuedPrompt
+    from psh_sdk.client.ws_protocol import QueuedPrompt
 
     from local_runtime.persistence.chat.message_store import MessageStore
     from local_runtime.persistence.sql.models import SteeringQueueModel

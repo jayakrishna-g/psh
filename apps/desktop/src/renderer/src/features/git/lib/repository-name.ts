@@ -1,4 +1,4 @@
-import type { RuntimeRepositoryIdentity } from 'cairnly-runtime-bindings/git';
+import type { RuntimeRepositoryIdentity } from 'psh-runtime-bindings/git';
 
 type RepositoryNameSource = Pick<RuntimeRepositoryIdentity, 'remotes' | 'gitCommonDir' | 'root'>;
 

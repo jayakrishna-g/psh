@@ -1,4 +1,4 @@
-"""A minimal Cairnly agent SDK app: one prompt, one custom tool, one answer.
+"""A minimal psh agent SDK app: one prompt, one custom tool, one answer.
 
 The app is deliberately small — it is the *sample* a user copies to start
 building with the SDK, and the *gate* CI runs against a freshly built wheel. It
@@ -17,8 +17,8 @@ Offline, no key, no account — the default, and what CI runs::
 
 With the real gateway and a real model::
 
-    export CAIRNLY_API_KEY="cairnly_sk_..."      # or read it from the repo's infra.env
-    export CAIRNLY_LLM_ID="<model-id>"
+    export PSH_API_KEY="psh_sk_..."      # or read it from the repo's infra.env
+    export PSH_LLM_ID="<model-id>"
     python run_smoke.py
 
 The exit status is 0 only if the tool actually ran and the final answer came
@@ -36,16 +36,16 @@ import time
 from pathlib import Path
 
 from smoke_tools import word_count
-from cairnly_runtime import (
+from psh_runtime import (
     AssistantMessage,
     ResultMessage,
     SdkMcpServerConfig,
     create_sdk_mcp_server,
     tool,
-    cairnly,
+    psh,
 )
 
-PROMPT = "Use the word_count tool to count the words in 'hello cairnly sdk', then say what it returned."
+PROMPT = "Use the word_count tool to count the words in 'hello psh sdk', then say what it returned."
 TOOL_ALIAS = "smoke-tools"
 TOOL_NAME = "word_count"
 # What the scripted gateway's final text says; with a real model only the tool
@@ -96,7 +96,7 @@ def run_turn(*, model: str, api_key: str, workspace: Path, data_dir: Path) -> di
     text_parts: list[str] = []
     result: ResultMessage | None = None
 
-    with cairnly(
+    with psh(
         workspace=workspace,
         cwd=workspace,
         mode="read",
@@ -167,12 +167,12 @@ def main(argv: list[str] | None = None) -> int:
         expect_text = SCRIPTED_FINAL_TEXT
         print(f"[smoke] scripted gateway at {base_url}", flush=True)
     else:
-        api_key = os.getenv("CAIRNLY_API_KEY") or ""
-        model = os.getenv("CAIRNLY_LLM_ID") or ""
+        api_key = os.getenv("PSH_API_KEY") or ""
+        model = os.getenv("PSH_LLM_ID") or ""
         expect_text = None
         if not api_key or not model:
             print(
-                "Set CAIRNLY_API_KEY and CAIRNLY_LLM_ID to run against the real gateway "
+                "Set PSH_API_KEY and PSH_LLM_ID to run against the real gateway "
                 "(or pass --scripted to run offline).",
                 file=sys.stderr,
             )

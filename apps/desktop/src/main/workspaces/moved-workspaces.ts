@@ -9,7 +9,7 @@
  * swaps the record over, but only to a workspace of the same folder.
  */
 
-import { isRuntimeError, type WorkspaceSummaryResponse } from 'cairnly-runtime-bindings/api';
+import { isRuntimeError, type WorkspaceSummaryResponse } from 'psh-runtime-bindings/api';
 import {
   defaultWorkspaceLabel,
   normalizeLocalWorkspaceRoot,

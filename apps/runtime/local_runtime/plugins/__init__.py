@@ -3,6 +3,6 @@
 See ``docs/flows/plugins.md``.
 """
 
-from local_runtime.plugins.api import AgentInfo, PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import AgentInfo, PluginContext, PshPlugin
 
-__all__ = ["AgentInfo", "PluginContext", "CairnlyPlugin"]
+__all__ = ["AgentInfo", "PluginContext", "PshPlugin"]

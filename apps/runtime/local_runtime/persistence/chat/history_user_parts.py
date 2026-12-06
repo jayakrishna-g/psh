@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from cairnly_sdk.chat.content_parts import ImagePart, ScratchRefPart
+from psh_sdk.chat.content_parts import ImagePart, ScratchRefPart
 
 from local_runtime.scratchpad.schema import find_scratch_tokens
 

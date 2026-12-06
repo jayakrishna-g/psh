@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   resolveToolLabelLocale,
   type ToolLabelLocale,
-} from 'cairnly-runtime-bindings/tool-labels';
+} from 'psh-runtime-bindings/tool-labels';
 
 /**
  * The label locale for the current app language. Every component that renders

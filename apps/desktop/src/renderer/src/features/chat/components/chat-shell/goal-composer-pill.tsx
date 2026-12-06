@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GoalStatus } from 'cairnly-runtime-bindings/types';
+import type { GoalStatus } from 'psh-runtime-bindings/types';
 import {
   LuCircleCheck,
   LuCircleSlash,

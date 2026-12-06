@@ -1,4 +1,4 @@
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import type { SlashPrompt } from '../composer/triggers';
 import { useSpaceInventoryQuery } from './use-space-inventory-query';
 

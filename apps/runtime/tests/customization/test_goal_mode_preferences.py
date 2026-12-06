@@ -80,14 +80,14 @@ def test_an_unreadable_file_falls_back_to_the_defaults(tmp_path: Path) -> None:
 def test_the_checkin_interval_comes_from_the_environment(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    monkeypatch.setenv("CAIRNLY_GOAL_CHECKIN_MINUTES", "5")
+    monkeypatch.setenv("PSH_GOAL_CHECKIN_MINUTES", "5")
     assert goal_checkin_minutes(tmp_path) == 5
-    monkeypatch.setenv("CAIRNLY_GOAL_CHECKIN_MINUTES", "0")
+    monkeypatch.setenv("PSH_GOAL_CHECKIN_MINUTES", "0")
     assert goal_checkin_minutes(tmp_path) == 0
     # Nonsense falls back rather than crashing a turn.
-    monkeypatch.setenv("CAIRNLY_GOAL_CHECKIN_MINUTES", "soon")
+    monkeypatch.setenv("PSH_GOAL_CHECKIN_MINUTES", "soon")
     assert goal_checkin_minutes(tmp_path) == CHECKIN_MINUTES
-    monkeypatch.delenv("CAIRNLY_GOAL_CHECKIN_MINUTES")
+    monkeypatch.delenv("PSH_GOAL_CHECKIN_MINUTES")
     assert goal_checkin_minutes(tmp_path) == CHECKIN_MINUTES
 
 
@@ -101,13 +101,13 @@ def test_the_checkin_interval_falls_back_to_the_configured_one(
     change it from the app at all before.
     """
 
-    monkeypatch.delenv("CAIRNLY_GOAL_CHECKIN_MINUTES", raising=False)
+    monkeypatch.delenv("PSH_GOAL_CHECKIN_MINUTES", raising=False)
     GoalModePreferencesStore(tmp_path).write(GoalModePreferences(checkin_minutes=7))
 
     assert goal_checkin_minutes(tmp_path) == 7
 
     # And the environment still wins when it says something.
-    monkeypatch.setenv("CAIRNLY_GOAL_CHECKIN_MINUTES", "2")
+    monkeypatch.setenv("PSH_GOAL_CHECKIN_MINUTES", "2")
     assert goal_checkin_minutes(tmp_path) == 2
 
 
@@ -116,7 +116,7 @@ def test_an_unreadable_preferences_file_falls_back_to_the_defaults(
 ) -> None:
     """A goal must still be creatable when the file cannot be used."""
 
-    monkeypatch.delenv("CAIRNLY_GOAL_CHECKIN_MINUTES", raising=False)
+    monkeypatch.delenv("PSH_GOAL_CHECKIN_MINUTES", raising=False)
     (tmp_path / "goal-mode-preferences.json").write_text("not json")
 
     assert goal_checkin_minutes(tmp_path) == CHECKIN_MINUTES

@@ -2,10 +2,10 @@
   "version": 1,
   "providers": [
     {
-      "kind": "cairnly_gateway",
-      "display_name": "Hosted Models through Cairnly Gateway",
-      "description": "Managed hosted models available through Cairnly Gateway.",
-      "icon_key": "cairnly",
+      "kind": "psh_gateway",
+      "display_name": "Hosted Models through psh Gateway",
+      "description": "Managed hosted models available through psh Gateway.",
+      "icon_key": "psh",
       "brand_color": "#4F46E5",
       "base_url": null,
       "base_url_editable": false,
@@ -15,12 +15,12 @@
         "type": "none",
         "field_label": null,
         "placeholder": null,
-        "help": "Cairnly manages authentication for hosted models.",
+        "help": "psh manages authentication for hosted models.",
         "api_key_url": null
       },
       "docs_url": null,
       "model_discovery": {
-        "strategy": "cairnly_gateway",
+        "strategy": "psh_gateway",
         "path": "/llm/v1/models",
         "requires_api_key": false
       }

@@ -1,11 +1,11 @@
 export const DESKTOP_MCP_SERVER_ID = 'desktop_mcp';
-export const DESKTOP_MCP_SERVER_NAME = 'cairnly-desktop-mcp';
+export const DESKTOP_MCP_SERVER_NAME = 'psh-desktop-mcp';
 export const DESKTOP_MCP_PATH = '/mcp';
 export const DESKTOP_MCP_CANCEL_PATH = '/mcp/cancel';
-export const CAIRNLY_DESKTOP_MCP_URL_ENV = 'CAIRNLY_DESKTOP_MCP_URL';
-export const CAIRNLY_DESKTOP_MCP_TOKEN_ENV = 'CAIRNLY_DESKTOP_MCP_TOKEN';
-export const CAIRNLY_DESKTOP_MCP_PORT_ENV = 'CAIRNLY_DESKTOP_MCP_PORT';
-export const CAIRNLY_DESKTOP_MCP_HOST_ENV = 'CAIRNLY_DESKTOP_MCP_HOST';
+export const PSH_DESKTOP_MCP_URL_ENV = 'PSH_DESKTOP_MCP_URL';
+export const PSH_DESKTOP_MCP_TOKEN_ENV = 'PSH_DESKTOP_MCP_TOKEN';
+export const PSH_DESKTOP_MCP_PORT_ENV = 'PSH_DESKTOP_MCP_PORT';
+export const PSH_DESKTOP_MCP_HOST_ENV = 'PSH_DESKTOP_MCP_HOST';
 
 export type DesktopMcpContext = {
   workspaceId?: string;

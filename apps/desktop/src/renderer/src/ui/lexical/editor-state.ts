@@ -22,7 +22,7 @@ import {
   type LexicalNode,
 } from 'lexical';
 
-export const SERIALIZED_EDITOR_STATE_DRAFT_PREFIX = '\u001ecairnly-lexical-draft:v1:';
+export const SERIALIZED_EDITOR_STATE_DRAFT_PREFIX = '\u001epsh-lexical-draft:v1:';
 
 /** Wrap native Lexical JSON in an unambiguous, versioned draft representation. */
 export function encodeSerializedEditorStateDraft(serializedState: string): string {

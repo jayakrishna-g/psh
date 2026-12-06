@@ -6,11 +6,11 @@ from collections.abc import Sequence
 from typing import Any
 
 from local_runtime.harness.capabilities.personalization.capability import PersonalizationCapability
-from local_runtime.plugins.api import PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import PluginContext, PshPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class PersonalizationPlugin(CairnlyPlugin):
+class PersonalizationPlugin(PshPlugin):
     name = "personalization"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

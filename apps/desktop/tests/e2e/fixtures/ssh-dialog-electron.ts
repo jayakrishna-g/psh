@@ -9,7 +9,7 @@ import { registerPtyIpc } from '../../../src/main/ipc/pty';
 import { IPC } from '../../../src/shared/channels';
 
 const root = process.argv[2];
-app.setName('Cairnly SSH Dialog Test');
+app.setName('psh SSH Dialog Test');
 app.setPath('userData', join(root, 'profile'));
 app.disableHardwareAcceleration();
 

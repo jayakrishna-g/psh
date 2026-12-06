@@ -8,11 +8,11 @@ from typing import Any
 from fastapi import APIRouter
 from local_runtime.harness.capabilities.plan.capability import PlanCapability
 from local_runtime.harness.modes import resolve_profile
-from local_runtime.plugins.api import PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import PluginContext, PshPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class PlanPlugin(CairnlyPlugin):
+class PlanPlugin(PshPlugin):
     name = "plan"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

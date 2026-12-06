@@ -1,6 +1,6 @@
-import { fetchPinnedChats, listChats } from 'cairnly-runtime-bindings/api';
-import type { ChatSummary } from 'cairnly-runtime-bindings/types';
-import { isRuntimeError, listAllChats, type ChatListSort } from 'cairnly-runtime-bindings/api';
+import { fetchPinnedChats, listChats } from 'psh-runtime-bindings/api';
+import type { ChatSummary } from 'psh-runtime-bindings/types';
+import { isRuntimeError, listAllChats, type ChatListSort } from 'psh-runtime-bindings/api';
 
 export type WorkspaceChatData = {
   pinnedChats: ChatSummary[];

@@ -17,7 +17,7 @@ import {
 	fetchChatGoal,
 	setChatGoal,
 	updateChatGoal,
-} from 'cairnly-runtime-bindings/api';
+} from 'psh-runtime-bindings/api';
 
 import {
 	DEFAULT_GOAL_STRINGS,

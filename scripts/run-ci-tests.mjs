@@ -26,13 +26,13 @@ import { assertTestFilesExist, runSuites, runnerOptions, workerCount } from './t
 const stack = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runtime = join(stack, 'apps', 'runtime');
 const desktop = join(stack, 'apps', 'desktop');
-const sdk = join(stack, 'packages', 'cairnly-sdk');
+const sdk = join(stack, 'packages', 'psh-sdk');
 const options = runnerOptions();
 const { workers } = options;
 const only = options.flag('only')?.split(',').filter(Boolean);
 const reports = resolve(options.reportDir ?? join(stack, 'artifacts', 'test-results', 'ci'));
-// Python wheels come from public PyPI unless CAIRNLY_CI_PYPI_MIRROR names a mirror.
-const mirror = process.env.CAIRNLY_CI_PYPI_MIRROR ?? 'https://pypi.org/simple/';
+// Python wheels come from public PyPI unless PSH_CI_PYPI_MIRROR names a mirror.
+const mirror = process.env.PSH_CI_PYPI_MIRROR ?? 'https://pypi.org/simple/';
 // Playwright's `install` fetches its browser from its own CDN; an explicit
 // PLAYWRIGHT_DOWNLOAD_HOST points it at a mirror instead.
 const playwrightDownloadHost = process.env.PLAYWRIGHT_DOWNLOAD_HOST || null;
@@ -40,7 +40,7 @@ const bin = process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python';
 
 // Python environments, each installed once. `--inexact` keeps packages a
 // developer added locally, as the `uv run` calls this replaces did.
-// The SDK's tests run in the Runtime's environment, which installs cairnly-sdk
+// The SDK's tests run in the Runtime's environment, which installs psh-sdk
 // editable with every extra they need.
 const environments = {
   runtime: { project: runtime, python: process.env.RUNTIME_TEST_PYTHON },
@@ -75,7 +75,7 @@ const runtimePython = (...args) => ({ command: py('runtime'), cwd: runtime, args
   env: {}, isolate: false, needs: ['runtime'], cost: 1 });
 
 const suites = {
-  // The desktop's own copy of cairnly_sdk (packages/cairnly-sdk). sdk-events in the
+  // The desktop's own copy of psh_sdk (packages/psh-sdk). sdk-events in the
   // Runtime groups also runs the streaming cases; this covers the rest.
   sdk: pytest('runtime', sdk, ['-vv', 'tests'], { isolate: false }),
   'runtime-auth:desktop': nodeTest(desktop, ['tests/orchestrator-runtime-lifecycle.test.cjs', 'tests/desktop-stream-runtime-auth.test.mts']),
@@ -98,13 +98,13 @@ const suites = {
   // The shell gate is also run natively on Windows, so it keeps its own wrapper.
   // Its parallel workers spawn real shells and Python children: waits read the scale.
   'runtime-shell': { command: py('runtime'), cwd: runtime, args: ['../../scripts/test-runtime-shell.py', `--workers=${workers}`],
-    env: options.timeoutScale ? { CAIRNLY_TEST_TIMEOUT_SCALE: options.timeoutScale } : {}, junit: 'flag', needs: ['runtime'],
+    env: options.timeoutScale ? { PSH_TEST_TIMEOUT_SCALE: options.timeoutScale } : {}, junit: 'flag', needs: ['runtime'],
     cost: workers },
   // Kept independent of Electron's native CI prerequisites.
   // test_daemon_network_e2e boots a real daemon: its waits read the scale.
   'http:python': pytest('runtime', runtime, ['-vv', '--durations=10', 'tests/network', 'tests/runtime/test_daemon_network_e2e.py',
     'tests/llm/test_retry_transport.py', 'tests/llm/test_llm_tls.py'], {
-    env: options.timeoutScale ? { CAIRNLY_TEST_TIMEOUT_SCALE: options.timeoutScale } : {} }),
+    env: options.timeoutScale ? { PSH_TEST_TIMEOUT_SCALE: options.timeoutScale } : {} }),
   'http:node': nodeTest(stack, [...await sorted(join(stack, 'packages/runtime-bindings/tests/http'), /\.test\.ts$/, 'packages/runtime-bindings/tests/http/'),
     'packages/runtime-bindings/tests/node-runtime/toolchain.test.ts', 'packages/runtime-bindings/tests/node-runtime/toolchain-e2e.test.ts',
     'apps/desktop/tests/desktop-fetch.test.mts']),
@@ -118,7 +118,7 @@ const suites = {
     'tests/persistence/test_message_store.py', 'tests/chat/test_chat_agent_retry_safety.py', 'tests/chat/test_chat_agent_compaction.py',
     'tests/chat/test_session_pause_controls.py', 'tests/chat/test_chat_agent_registry.py', 'tests/chat/test_chat_agent_state_machine.py',
     'tests/integration/test_pause_sagas.py', 'tests/integration/test_chat_agent_turn_handoff.py',
-    'tests/integration/test_model_recovery_e2e.py', '../../packages/cairnly-sdk/tests/test_stream_session.py']),
+    'tests/integration/test_model_recovery_e2e.py', '../../packages/psh-sdk/tests/test_stream_session.py']),
   'runtime-request-recovery:node': nodeTest(stack, [
     ...await sorted(join(stack, 'packages/runtime-bindings/tests/streaming'), /\.test\.ts$/, 'packages/runtime-bindings/tests/streaming/'),
     'packages/runtime-bindings/tests/composer/llm-selection.test.ts', 'apps/desktop/tests/preferences-store.test.mts',
@@ -129,8 +129,8 @@ const suites = {
   'proxy-runtime-errors:runtime': pytest('runtime', runtime, ['-vv', '--durations=10', 'tests/llm/test_request_gzip.py',
     'tests/llm/test_request_delta.py', 'tests/llm/test_retry_transport.py', 'tests/harness/test_usage.py',
     'tests/chat/test_chat_agent_compaction.py', 'tests/persistence/test_chat_meta_store.py',
-    '../../packages/cairnly-sdk/tests/test_ws_protocol_usage.py', '../../packages/cairnly-sdk/tests/test_compression.py',
-    '../../packages/cairnly-sdk/tests/test_request_delta_codec.py', '../../packages/cairnly-sdk/tests/test_http_reuse.py'], {
+    '../../packages/psh-sdk/tests/test_ws_protocol_usage.py', '../../packages/psh-sdk/tests/test_compression.py',
+    '../../packages/psh-sdk/tests/test_request_delta_codec.py', '../../packages/psh-sdk/tests/test_http_reuse.py'], {
     env: { PYTHONPATH: [runtime, sdk].join(delimiter) } }),
   // MR Hub's renderer logic: pure TypeScript over the shapes the runtime returns.
   'mr-hub:desktop': nodeTest(desktop, ['tests/mr-hub-pipeline-stages.test.mts', 'tests/mr-hub-review-surface.test.mts']),
@@ -153,7 +153,7 @@ const suites = {
   'renderer-bundle': nodeTest(desktop, ['tests/renderer-module-resolution.test.mts']),
   'bots-ui': nodeTest(desktop, ['tests/e2e/bots-completions.test.mts',
     'tests/e2e/composer-bots.test.mts'], {
-    env: { CAIRNLY_BOTS_UI_ARTIFACT_DIR: join(reports, 'bots-ui') },
+    env: { PSH_BOTS_UI_ARTIFACT_DIR: join(reports, 'bots-ui') },
   }),
   'runtime-pyapp-source': nodeTest(stack, ['scripts/tests/runtime-pyapp-source.test.mjs']),
   // The TypeScript packages whose types are clean, and the Runtime's Python
@@ -175,7 +175,7 @@ const suites = {
   // mode (plan vs skip-permissions) with the process CPU sampled on a fixed
   // grid. Minutes by design, so it can never sit inside a CI guard and is
   // collected only here. Serial by definition: one process, one conversation
-  // under measurement. CAIRNLY_CPU_* knobs are forwarded because the isolated
+  // under measurement. PSH_CPU_* knobs are forwarded because the isolated
   // suite environment does not inherit the caller's env, and a report run's
   // 600s budget / interval must reach the test or the run silently reports a
   // smoke instead of the asked-for window.
@@ -183,11 +183,11 @@ const suites = {
     // 2x10min conversations + setup margin.
     timeoutMs: 45 * 60_000, cost: 1, env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => key.startsWith('CAIRNLY_CPU_'))
+        Object.entries(process.env).filter(([key]) => key.startsWith('PSH_CPU_'))
       ),
-      CAIRNLY_CPU_DURATION_SECONDS: process.env.CAIRNLY_CPU_DURATION_SECONDS ?? '600',
-      CAIRNLY_CPU_SAMPLE_INTERVAL: process.env.CAIRNLY_CPU_SAMPLE_INTERVAL ?? '10',
-      CAIRNLY_CPU_REPORT_DIR: join(reports, 'cpu-engagement'),
+      PSH_CPU_DURATION_SECONDS: process.env.PSH_CPU_DURATION_SECONDS ?? '600',
+      PSH_CPU_SAMPLE_INTERVAL: process.env.PSH_CPU_SAMPLE_INTERVAL ?? '10',
+      PSH_CPU_REPORT_DIR: join(reports, 'cpu-engagement'),
     } }),
 };
 // These ran straight from make on master, with no time limit at all. They get
@@ -230,7 +230,7 @@ const runtimeTests = (await readdir(join(runtime, 'tests'), { recursive: true })
 // The CPU-engagement profile (minutes, by design) is marker-excluded here: it is
 // collected only by its own dedicated suite above.
 suites['runtime-rest'] = pytest('runtime', runtime, ['-vv', '--durations=10', '-m', 'not cpu_engagement', ...xdist, ...unclaimed(runtime, runtimeTests)], {
-  timeoutMs: 10 * 60_000, env: options.timeoutScale ? { CAIRNLY_TEST_TIMEOUT_SCALE: options.timeoutScale } : {} });
+  timeoutMs: 10 * 60_000, env: options.timeoutScale ? { PSH_TEST_TIMEOUT_SCALE: options.timeoutScale } : {} });
 for (const suite of Object.values(suites)) suite.cost ??= workerCount(suite);
 
 const selected = Object.entries(suites).filter(([name]) => (only
@@ -277,7 +277,7 @@ const nodeSteps = [
   // desktop workspace, which finds the bin wherever pnpm puts Electron.
   { name: 'node:install', command: 'pnpm', cwd: stack, args: ['install', '--frozen-lockfile', '--ignore-scripts'], attempts: 3 },
   { name: 'node:electron', command: 'pnpm', cwd: desktop, args: ['exec', 'install-electron'], attempts: 3 },
-  { name: 'node:build', command: 'pnpm', cwd: stack, args: ['--filter', 'cairnly-runtime-bindings', 'run', 'build'] },
+  { name: 'node:build', command: 'pnpm', cwd: stack, args: ['--filter', 'psh-runtime-bindings', 'run', 'build'] },
   ...(selected.some(([name]) => name === 'bots-ui') ? [{
     name: 'node:playwright-browser', command: process.execPath, cwd: stack, attempts: 3,
     // The pinned browser download can make steady progress for more than the

@@ -22,10 +22,10 @@ from pydantic_ai.messages import InstructionPart, ModelMessage, ModelRequest
 from pydantic_ai.models import ModelRequestContext
 from pydantic_ai.tools import RunContext
 
-_BLOCK_START = "<!-- cairnly-internal:generated-scratchpad:v2:begin -->"
-_BLOCK_END = "<!-- cairnly-internal:generated-scratchpad:v2:end -->"
-_LEGACY_BLOCK_START = "<!-- cairnly-internal:generated-scratchpad:v1:begin -->"
-_LEGACY_BLOCK_END = "<!-- cairnly-internal:generated-scratchpad:v1:end -->"
+_BLOCK_START = "<!-- psh-internal:generated-scratchpad:v2:begin -->"
+_BLOCK_END = "<!-- psh-internal:generated-scratchpad:v2:end -->"
+_LEGACY_BLOCK_START = "<!-- psh-internal:generated-scratchpad:v1:begin -->"
+_LEGACY_BLOCK_END = "<!-- psh-internal:generated-scratchpad:v1:end -->"
 
 
 def _render_reference(reference: ScratchResolvedRef) -> ET.Element:

@@ -50,7 +50,7 @@ load_env() {
   local caller_runtime_supabase_url="${RUNTIME_SUPABASE_URL:-}"
   local caller_runtime_supabase_anon_key="${RUNTIME_SUPABASE_ANON_KEY:-}"
   local caller_web_client_url="${WEB_CLIENT_URL:-}"
-  local caller_cairnly_runtime_url="${CAIRNLY_RUNTIME_URL:-}"
+  local caller_psh_runtime_url="${PSH_RUNTIME_URL:-}"
 
   if [ "${LOAD_INFRA_ENV:-1}" != "0" ] && [ -f infra.env ]; then
     set -a
@@ -67,14 +67,14 @@ load_env() {
     set +a
   fi
 
-  # Cairnly Cloud is optional. Point the app at hosted services only when the
+  # psh Cloud is optional. Point the app at hosted services only when the
   # caller, .env.local or infra.env names them; otherwise it runs fully local.
   export_if_set RUNTIME_API_GATEWAY_URL "${caller_runtime_api_gateway_url:-${RUNTIME_API_GATEWAY_URL:-}}"
   export_if_set RUNTIME_REGISTRY_URL "${caller_runtime_registry_url:-${RUNTIME_REGISTRY_URL:-}}"
   export_if_set RUNTIME_SUPABASE_URL "${caller_runtime_supabase_url:-${RUNTIME_SUPABASE_URL:-${SUPABASE_URL:-}}}"
   export_if_set RUNTIME_SUPABASE_ANON_KEY "${caller_runtime_supabase_anon_key:-${RUNTIME_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-}}}"
   export_if_set WEB_CLIENT_URL "${caller_web_client_url:-${WEB_CLIENT_URL:-}}"
-  export CAIRNLY_RUNTIME_URL="${caller_cairnly_runtime_url:-http://127.0.0.1:$DESKTOP_RUNTIME_PORT}"
+  export PSH_RUNTIME_URL="${caller_psh_runtime_url:-http://127.0.0.1:$DESKTOP_RUNTIME_PORT}"
 }
 
 export_if_set() {
@@ -183,7 +183,7 @@ start_runtime() {
         RUNTIME_REGISTRY_URL="$RUNTIME_REGISTRY_URL" \
         RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
         RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
-        CAIRNLY_MESH_SECRET="${CAIRNLY_MESH_SECRET:-}" \
+        PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
         pnpm run dev:runtime:attached
     return
   fi
@@ -194,8 +194,8 @@ start_runtime() {
       RUNTIME_REGISTRY_URL="$RUNTIME_REGISTRY_URL" \
       RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
       RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
-      CAIRNLY_MESH_SECRET="${CAIRNLY_MESH_SECRET:-}" \
-      CAIRNLY_VARIANT_FILE="$PWD/variant.dev.json" \
+      PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
+      PSH_VARIANT_FILE="$PWD/variant.dev.json" \
       uv run python -m local_runtime serve --reload --port "$DESKTOP_RUNTIME_PORT"
 }
 
@@ -208,7 +208,7 @@ start_desktop() {
         RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
         RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
         WEB_CLIENT_URL="$WEB_CLIENT_URL" \
-        CAIRNLY_MESH_SECRET="${CAIRNLY_MESH_SECRET:-}" \
+        PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
         pnpm run dev:desktop:attached
     return
   fi
@@ -220,10 +220,10 @@ start_desktop() {
       RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
       RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
       WEB_CLIENT_URL="$WEB_CLIENT_URL" \
-      CAIRNLY_RUNTIME_URL="$CAIRNLY_RUNTIME_URL" \
-      CAIRNLY_MESH_SECRET="${CAIRNLY_MESH_SECRET:-}" \
-      CAIRNLY_VARIANT_FILE="$PWD/variant.dev.json" \
-      pnpm --filter cairnly-desktop-client run dev
+      PSH_RUNTIME_URL="$PSH_RUNTIME_URL" \
+      PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
+      PSH_VARIANT_FILE="$PWD/variant.dev.json" \
+      pnpm --filter psh-desktop-client run dev
 }
 
 start_stack() {
@@ -236,12 +236,12 @@ start_stack() {
   : > "$PID_FILE"
   sync_deps
   start_runtime
-  wait_for_http runtime "$CAIRNLY_RUNTIME_URL/health" || true
+  wait_for_http runtime "$PSH_RUNTIME_URL/health" || true
   start_desktop
 
   echo
   echo "Desktop dev stack started."
-  echo "Runtime: $CAIRNLY_RUNTIME_URL"
+  echo "Runtime: $PSH_RUNTIME_URL"
   echo "Logs:    ./scripts/dev-desktop.sh logs"
   echo "Status:  ./scripts/dev-desktop.sh status"
   echo "Stop:    ./scripts/dev-desktop.sh stop"

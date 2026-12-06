@@ -79,7 +79,7 @@ class _Response(io.BytesIO):
 
 def test_submit_uploads_the_zip_as_the_signed_in_user(tmp_path, capsys, monkeypatch) -> None:
     module = _load_script()
-    monkeypatch.setattr(module, "_runtime_session_token", lambda: "cairnly-session")
+    monkeypatch.setattr(module, "_runtime_session_token", lambda: "psh-session")
     monkeypatch.setattr(module, "_web_client_url", lambda: "https://web.test")
     sent = {}
 
@@ -94,10 +94,10 @@ def test_submit_uploads_the_zip_as_the_signed_in_user(tmp_path, capsys, monkeypa
     assert out["submitted"] and out["submission_id"] == "rev_1" and out["status"] == "pending_review"
     assert out["url"] == "https://web.test/marketplace/submissions/rev_1"
     assert sent["url"] == "https://web.test/api/marketplace/submissions"
-    assert sent["auth"] == "Bearer cairnly-session"
+    assert sent["auth"] == "Bearer psh-session"
     assert b'name="note"\r\n\r\nValidates JSON files.\r\n' in sent["body"]
     assert b'filename="json-tidy.zip"' in sent["body"]
-    assert "cairnly-session" not in json.dumps(out), "the session token is never printed"
+    assert "psh-session" not in json.dumps(out), "the session token is never printed"
 
 
 @pytest.mark.parametrize(
@@ -110,7 +110,7 @@ def test_submit_uploads_the_zip_as_the_signed_in_user(tmp_path, capsys, monkeypa
 )
 def test_marketplace_refusals_come_back_as_codes(tmp_path, capsys, monkeypatch, status, body, code) -> None:
     module = _load_script()
-    monkeypatch.setattr(module, "_runtime_session_token", lambda: "cairnly-session")
+    monkeypatch.setattr(module, "_runtime_session_token", lambda: "psh-session")
     monkeypatch.setattr(module, "_web_client_url", lambda: "https://web.test")
 
     def urlopen(request, timeout):

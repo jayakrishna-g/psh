@@ -33,7 +33,7 @@ export type WorkspaceFilePreviewResult = {
     | 'directory'
     | 'missing'
     | WorkspaceFileMediaKind;
-  /** Inline content — only for text + markdown (media bytes come via cairnly-file://). */
+  /** Inline content — only for text + markdown (media bytes come via psh-file://). */
   content?: string;
   /** Content-derived revision for conflict-safe text writes. */
   revision?: string;

@@ -2,9 +2,9 @@
 
 The runtime owns both halves of a share: the chat's UI history and the user's
 opaque session. :func:`build_share_transcript` renders the history as a
-``cairnly.chat-share/v1`` JSONL document and :class:`WebClientShareClient` uploads
+``psh.chat-share/v1`` JSONL document and :class:`WebClientShareClient` uploads
 it to the web-client BFF, which stores it in OSS and serves it at
-``/share/<id>`` to any signed-in Cairnly user with the link.
+``/share/<id>`` to any signed-in psh user with the link.
 
 Only what the user sees in the transcript is shared: messages, reasoning, tool
 calls and their results. Model-facing context (system prompts, workspace
@@ -22,8 +22,8 @@ from typing import Any
 
 import httpx2
 import structlog
-from cairnly_sdk.chat import Chat
-from cairnly_sdk.chat.content_parts import normalize_content_parts
+from psh_sdk.chat import Chat
+from psh_sdk.chat.content_parts import normalize_content_parts
 
 from local_runtime.auth.facade import AuthFacade
 from local_runtime.composer import normalize_composer_preferences
@@ -32,7 +32,7 @@ from local_runtime.schemas.chat import ChatMessageRecord, ChatShare
 
 logger = structlog.get_logger(__name__)
 
-SHARE_SCHEMA = "cairnly.chat-share/v1"
+SHARE_SCHEMA = "psh.chat-share/v1"
 
 _SHARED_PART_TYPES = frozenset({"text", "reasoning", "tool-call", "tool-result", "image"})
 # Record metadata is mostly request ids; only these keys feed the transcript's
@@ -59,7 +59,7 @@ def ensure_shareable(
 ) -> None:
     """Refuse chats whose privacy promise a hosted copy would break.
 
-    Incognito chats promise that prompts and responses never pass through Cairnly
+    Incognito chats promise that prompts and responses never pass through psh
     servers, so neither they nor anything they produced can be uploaded to the
     web client.
     """
@@ -68,7 +68,7 @@ def ensure_shareable(
         raise ChatShareError(
             status_code=403,
             code=f"{code_prefix}_incognito",
-            message=f"{subject} can't be shared: their prompts and responses never pass through Cairnly servers.",
+            message=f"{subject} can't be shared: their prompts and responses never pass through psh servers.",
         )
 
 
@@ -79,7 +79,7 @@ def build_share_transcript(
     records: list[ChatMessageRecord],
     exported_at: datetime | None = None,
 ) -> bytes:
-    """Render a chat's UI records as a ``cairnly.chat-share/v1`` JSONL document."""
+    """Render a chat's UI records as a ``psh.chat-share/v1`` JSONL document."""
 
     lines = [_share_record(record) for record in records if _is_shareable(record)]
     if not lines:
@@ -215,7 +215,7 @@ class ShareServiceClient:
             raise self._error(
                 status_code=503,
                 reason="unavailable",
-                message="The Cairnly web service can't do this yet. Try again later.",
+                message="The psh web service can't do this yet. Try again later.",
             ) from exc
 
     def _error(self, *, status_code: int, reason: str, message: str) -> ChatShareError:
@@ -253,7 +253,7 @@ class ShareServiceClient:
             raise self._error(
                 status_code=503,
                 reason="unreachable",
-                message="Couldn't reach Cairnly on the web. Check your network connection and try again.",
+                message="Couldn't reach psh on the web. Check your network connection and try again.",
             ) from exc
 
         if response.status_code == 404 and missing_ok:
@@ -282,7 +282,7 @@ class ShareServiceClient:
 
 
 class WebClientShareClient(ShareServiceClient):
-    """Chat shares: ``/api/chat-shares`` with a ``cairnly.chat-share/v1`` JSONL body."""
+    """Chat shares: ``/api/chat-shares`` with a ``psh.chat-share/v1`` JSONL body."""
 
     def __init__(self, *, web_client_url: str | None, auth: AuthFacade) -> None:
         super().__init__(
@@ -314,7 +314,7 @@ class WebClientShareClient(ShareServiceClient):
 
 def _session_expired() -> ChatShareError:
     return ChatShareError(
-        status_code=401, code="session_expired", message="Your Cairnly session expired. Sign in again."
+        status_code=401, code="session_expired", message="Your psh session expired. Sign in again."
     )
 
 

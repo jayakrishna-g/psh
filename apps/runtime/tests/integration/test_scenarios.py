@@ -6,7 +6,7 @@ end-to-end case:
     test_cases/<name>/
       main.yaml    # category + current user message + LLM script + expectations (+ description)
       turns.yaml   # optional — prior conversation ("old messages"), pre-seeded
-      data/        # optional — files copied into the workspace .cairnly/ folder
+      data/        # optional — files copied into the workspace .psh/ folder
       workspace/   # optional — files copied into the workspace root
 
 Each runs through the real ``run_prompt`` pipeline. Add a case by adding a folder
@@ -46,7 +46,7 @@ def _case_params() -> list:
 
 @pytest.mark.parametrize("case_dir", _case_params())
 async def test_scenario(case_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "store"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "store"))
     await run_case(case_dir, tmp_path)
 
 

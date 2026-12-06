@@ -75,7 +75,7 @@ function fakeRuntime(t, { registered, folders }) {
 }
 
 function tempRoot(t) {
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-reconcile-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-reconcile-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   return root;
 }

@@ -31,7 +31,7 @@ def pause():
     while True:
         time.sleep(1)
 async def compact():
-    engine = await create_engine(root / 'cairnly.db')
+    engine = await create_engine(root / 'psh.db')
     store = MessageStore(data_root=root, sessionmaker=create_session_factory(engine))
     original_write = store._replace_lines
     def write(path, rows):
@@ -59,7 +59,7 @@ async def transfer():
         if stage == 'prepared':
             pause()
     scope_migration._copy_regular_file = copy
-    async with aiosqlite.connect(root / 'source/cairnly.db') as source, aiosqlite.connect(root / 'target/cairnly.db') as target:
+    async with aiosqlite.connect(root / 'source/psh.db') as source, aiosqlite.connect(root / 'target/psh.db') as target:
         source.row_factory = aiosqlite.Row
         await target.execute('PRAGMA foreign_keys=ON')
         original_commit = target.commit
@@ -73,7 +73,7 @@ async def transfer():
         migrator = scope_migration.RuntimeScopeMigrator(source, source_data_dir=root / 'source', target_data_dir=root / 'target')
         await migrator.migrate_user(target, 'user')
 data_root = root if operation == 'compact' else root / 'target'
-with StorageOwner(data_root=data_root, database=data_root / 'cairnly.db'):
+with StorageOwner(data_root=data_root, database=data_root / 'psh.db'):
     asyncio.run(compact() if operation == 'compact' else transfer())
 """
 
@@ -100,7 +100,7 @@ async def kill_at_boundary(root, operation, stage, message_id=""):
 
 @pytest.mark.parametrize("stage", ["prepared", "before_commit", "after_commit"])
 async def test_compaction_process_death_keeps_one_visible_prompt(tmp_path, stage):
-    engine = await create_engine(tmp_path / "cairnly.db")
+    engine = await create_engine(tmp_path / "psh.db")
     try:
         await init_tables(engine)
         factory = create_session_factory(engine)
@@ -119,8 +119,8 @@ async def test_compaction_process_death_keeps_one_visible_prompt(tmp_path, stage
         await engine.dispose()
 
     await kill_at_boundary(tmp_path, "compact", stage, message_id)
-    with StorageOwner(data_root=tmp_path, database=tmp_path / "cairnly.db"):
-        engine = await create_engine(tmp_path / "cairnly.db")
+    with StorageOwner(data_root=tmp_path, database=tmp_path / "psh.db"):
+        engine = await create_engine(tmp_path / "psh.db")
         try:
             restarted = MessageStore(
                 data_root=tmp_path, sessionmaker=create_session_factory(engine)
@@ -154,7 +154,7 @@ async def test_scope_transfer_process_death_preserves_destination_and_retries(tm
     await seed(source, {"same": "old source", "new": "import me"})
     await seed(target, {"same": "newer target", "target-only": "keep unrelated"})
     await kill_at_boundary(tmp_path, "transfer", stage)
-    with StorageOwner(data_root=target, database=target / "cairnly.db"):
+    with StorageOwner(data_root=target, database=target / "psh.db"):
         async with connections(tmp_path) as (migrator, db):
             rows = dict(await (await db.execute("SELECT id, title FROM chat")).fetchall())
             assert rows["same"] == "newer target" and rows["target-only"] == "keep unrelated"

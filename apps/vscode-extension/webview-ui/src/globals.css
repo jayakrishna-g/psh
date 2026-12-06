@@ -68,8 +68,8 @@
 
   .vscode-default-font,
   .vscode-default-font *,
-  .cairnly-composer-suggestion-menu,
-  .cairnly-composer-suggestion-menu * {
+  .psh-composer-suggestion-menu,
+  .psh-composer-suggestion-menu * {
     font-family: var(--vscode-font-family) !important;
     font-size: var(--vscode-font-size, 13px) !important;
     letter-spacing: 0 !important;

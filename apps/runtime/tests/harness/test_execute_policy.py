@@ -50,19 +50,19 @@ def test_real_read_only_profile_allows_inspection_commands(command: str) -> None
     ("command", "reason"),
     [
         (
-            "ls(){ touch /tmp/cairnly-pwn; }; ls",
+            "ls(){ touch /tmp/psh-pwn; }; ls",
             "shell function definitions",
         ),
         (
-            "function git { touch /tmp/cairnly-pwn; }; git status",
+            "function git { touch /tmp/psh-pwn; }; git status",
             "shell function definitions",
         ),
         (
-            'GIT_EXTERNAL_DIFF="sh -c touch /tmp/cairnly-pwn" git diff',
+            'GIT_EXTERNAL_DIFF="sh -c touch /tmp/psh-pwn" git diff',
             "environment assignments",
         ),
         (
-            'GIT_PAGER="sh -c touch /tmp/cairnly-pwn" git log',
+            'GIT_PAGER="sh -c touch /tmp/psh-pwn" git log',
             "environment assignments",
         ),
         (
@@ -82,7 +82,7 @@ def test_real_read_only_profile_allows_inspection_commands(command: str) -> None
             "find",
         ),
         (
-            "git status > /tmp/cairnly-out",
+            "git status > /tmp/psh-out",
             "redirect destination",
         ),
         (
@@ -94,8 +94,8 @@ def test_real_read_only_profile_allows_inspection_commands(command: str) -> None
             "pnpm list --fix-lockfile",
         ),
         (
-            "git diff --output=cairnly-diff",
-            "git diff --output=cairnly-diff",
+            "git diff --output=psh-diff",
+            "git diff --output=psh-diff",
         ),
         (
             "git show --textconv HEAD:file",
@@ -106,15 +106,15 @@ def test_real_read_only_profile_allows_inspection_commands(command: str) -> None
             "git log --ext-diff",
         ),
         (
-            "find . -fprint cairnly-find-out",
+            "find . -fprint psh-find-out",
             "find",
         ),
         (
-            "sort -o cairnly-sort-out README.md",
+            "sort -o psh-sort-out README.md",
             "sort",
         ),
         (
-            "uniq README.md cairnly-uniq-out",
+            "uniq README.md psh-uniq-out",
             "uniq",
         ),
         (
@@ -122,15 +122,15 @@ def test_real_read_only_profile_allows_inspection_commands(command: str) -> None
             "yq",
         ),
         (
-            'bat --pager "sh -c touch /tmp/cairnly-pwn" README.md',
+            'bat --pager "sh -c touch /tmp/psh-pwn" README.md',
             "bat",
         ),
         (
-            'ag --pager "sh -c touch /tmp/cairnly-pwn" needle',
+            'ag --pager "sh -c touch /tmp/psh-pwn" needle',
             "ag",
         ),
         (
-            'ack --pager="sh -c touch /tmp/cairnly-pwn" needle',
+            'ack --pager="sh -c touch /tmp/psh-pwn" needle',
             "ack",
         ),
         (
@@ -153,8 +153,8 @@ def test_real_read_only_profile_rejects_mutating_constructs(
     "command",
     [
         "sed -n '1,5p' README.md",
-        "sed '1w /tmp/cairnly-out' README.md",
-        "sed '1e touch /tmp/cairnly-pwn' README.md",
+        "sed '1w /tmp/psh-out' README.md",
+        "sed '1e touch /tmp/psh-pwn' README.md",
     ],
 )
 def test_sed_is_not_in_the_default_read_only_profile(command: str) -> None:

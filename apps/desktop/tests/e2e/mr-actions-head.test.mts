@@ -63,7 +63,7 @@ async function checkHeadChange(win: BrowserWindow, nativeRequire: NodeRequire, k
 }
 
 test('MR head changes settle bot polling and reject obsolete merge confirmations with feedback', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-mr-head-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-mr-head-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({ configFile: false, root: fileURLToPath(desktop), logLevel: 'warn',

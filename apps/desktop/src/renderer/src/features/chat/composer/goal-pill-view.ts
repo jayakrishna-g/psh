@@ -9,7 +9,7 @@
  * condition, how many turns have gone into it, and what the last check said.
  */
 
-import type { GoalStatus } from 'cairnly-runtime-bindings/types';
+import type { GoalStatus } from 'psh-runtime-bindings/types';
 
 /** A goal in one of these phases is finished; the loop will not run again. */
 export type GoalTone = 'running' | 'waiting' | 'idle' | 'paused' | 'met' | 'blocked';

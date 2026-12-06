@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { formatToolLabel } from 'cairnly-runtime-bindings/tool-labels';
+import { formatToolLabel } from 'psh-runtime-bindings/tool-labels';
 import { toolCallsUnderReview } from '../src/renderer/src/features/chat/components/message-bubble/tool-ui/tool-review.ts';
 import { buildToolRowModel } from '../src/renderer/src/features/chat/components/message-bubble/tool-ui/tool-row-model.ts';
 
@@ -34,16 +34,16 @@ test('no review, or one for a tool with no waiting call, marks nothing', () => {
 });
 
 test('a long path keeps its file name: the row uses the full path, not the clipped label', () => {
-  const path = '/Users/me/DEV/cairnly/desktop/src/renderer/src/features/chat/components/message-bubble/tool-ui/tool-row.tsx';
+  const path = '/Users/me/DEV/psh/desktop/src/renderer/src/features/chat/components/message-bubble/tool-ui/tool-row.tsx';
   const args = JSON.stringify({ path });
   const label = formatToolLabel('read_file', args, 'completed');
   assert.ok(label.arg && label.arg.length < path.length, 'the label clips long arguments');
   const model = buildToolRowModel({ name: 'read_file', args, state: 'completed', output: '1\tx', label, streamingDiff: null });
   assert.deepEqual(model.target, { kind: 'path', value: path });
   // Args still streaming (the object is not closed): the label's argument stands in.
-  const partial = '{"path": "/Users/me/DEV/cairnly/src/app.ts", "offset": 1';
+  const partial = '{"path": "/Users/me/DEV/psh/src/app.ts", "offset": 1';
   const streaming = buildToolRowModel({
     name: 'read_file', args: partial, state: 'started', label: formatToolLabel('read_file', partial, 'started'), streamingDiff: null,
   });
-  assert.deepEqual(streaming.target, { kind: 'path', value: '/Users/me/DEV/cairnly/src/app.ts' });
+  assert.deepEqual(streaming.target, { kind: 'path', value: '/Users/me/DEV/psh/src/app.ts' });
 });

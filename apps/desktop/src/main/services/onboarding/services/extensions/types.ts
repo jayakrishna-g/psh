@@ -1,7 +1,7 @@
 /**
  * Modular extension provider interface.
  *
- * Each optional extension (Cairnly CLI, VS Code, GitLab) implements
+ * Each optional extension (psh CLI, VS Code, GitLab) implements
  * this interface so the extensions service can detect, install, and
  * report status uniformly.
  */

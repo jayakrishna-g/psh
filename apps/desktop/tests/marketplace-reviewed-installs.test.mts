@@ -52,7 +52,7 @@ test('the lock file decides installed, update and different version', () => {
 });
 
 test('a same-named copy no skill owns can be replaced with the approved version', () => {
-  const installed = [{ kind: 'installed-skill' as const, display_name: 'pdf', source_path: '/ws/.cairnly/skills/pdf/SKILL.md', scope: 'workspace' }];
+  const installed = [{ kind: 'installed-skill' as const, display_name: 'pdf', source_path: '/ws/.psh/skills/pdf/SKILL.md', scope: 'workspace' }];
   assert.deepEqual(reviewedInstallState(reviewed, revisions(null), installed), { kind: 'unverified', scope: 'workspace' });
   // Not installed anywhere: free to install.
   assert.equal(reviewedInstallState(reviewed, revisions(null), []), null);
@@ -103,7 +103,7 @@ test('an installed row shows Update for the copy in its own location', () => {
   };
   assert.deepEqual(installedSkillUpdate(row, [reviewed], both), { item: reviewed, kind: 'update_available', scope: 'global' });
   // The project copy is current, so its row has no update even though Global does.
-  assert.equal(installedSkillUpdate({ ...row, source_path: '/ws/.cairnly/skills/pdf/SKILL.md', scope: 'workspace' }, [reviewed], both), null);
+  assert.equal(installedSkillUpdate({ ...row, source_path: '/ws/.psh/skills/pdf/SKILL.md', scope: 'workspace' }, [reviewed], both), null);
   both.global.pdf = { skill_id: 'anthropics-skills/pdf', revision_id: 'rev_3', installed_at: '2026-10-06T00:00:00Z' };
   assert.equal(installedSkillUpdate(row, [reviewed], both)?.kind, 'different_version');
 });

@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 import structlog
 from pydantic import BaseModel
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.acp.answer_cache import AnswerCache
 from local_runtime.acp.catalog import distribution_kind
@@ -76,7 +76,7 @@ class HarnessEntry(BaseModel):
     # into a terminal (Settings › Agents offers it).
     install_command: str | None = None
     command: str | None = None
-    # The CLI the user named for a native agent, in place of the one Cairnly finds.
+    # The CLI the user named for a native agent, in place of the one psh finds.
     command_override: str | None = None
     # The variable naming a native agent's config folder (its sign-in and settings).
     account_env: str | None = None
@@ -194,7 +194,7 @@ class HarnessRegistry:
         *,
         data_dir: Path | None = None,
     ) -> None:
-        # Cairnly's tools for these agents' sessions; main.py installs the served one.
+        # psh's tools for these agents' sessions; main.py installs the served one.
         self.tool_bridge: AcpToolBridge | None = None
         self.library = AgentLibrary(data_dir / "acp") if data_dir is not None else None
         self._probes: AnswerCache[builtins.list[HarnessOption]] = AnswerCache(
@@ -202,14 +202,14 @@ class HarnessRegistry:
         )
         # Commands an agent listed in a probe session, by (agent, folder).
         self._probe_commands: dict[tuple, builtins.list[HarnessCommand]] = {}
-        # Agents Cairnly speaks natively, each off until turned on in Settings › Agents.
+        # Agents psh speaks natively, each off until turned on in Settings › Agents.
         self.native: dict[str, NativeAdapter] = {
             adapter.id: adapter(data_dir=data_dir) for adapter in ADAPTERS
         }
-        if "cairnly" in (overrides or {}) or set(overrides or {}) & set(self.native):
-            raise ValueError("The cairnly and native harness identifiers are reserved")
-        # Agents the runtime's trusted settings name (``CAIRNLY_ACP_HARNESSES``).
-        # None ships with Cairnly: the registry has them all.
+        if "psh" in (overrides or {}) or set(overrides or {}) & set(self.native):
+            raise ValueError("The psh and native harness identifiers are reserved")
+        # Agents the runtime's trusted settings name (``PSH_ACP_HARNESSES``).
+        # None ships with psh: the registry has them all.
         self._configs = dict(overrides or {})
         for identifier in self._configs:
             ComposerPreferences(harness_id=identifier)
@@ -224,7 +224,7 @@ class HarnessRegistry:
     def adapter_for(
         self, identifier: str, setting: AgentSetting | None = None
     ) -> NativeAdapter | None:
-        """The native agent an identifier runs: one of Cairnly's, or a copy of one the
+        """The native agent an identifier runs: one of psh's, or a copy of one the
         user added (another Claude, say, with its own binary)."""
         adapter = self.native.get(identifier)
         if adapter is not None:
@@ -272,7 +272,7 @@ class HarnessRegistry:
             id=identifier,
             label=setting.label if setting and setting.label else adapter.label,
             source="native",
-            # A copy names the agent it copies; Cairnly's own agents name none.
+            # A copy names the agent it copies; psh's own agents name none.
             agent_id=adapter.id if identifier != adapter.id else None,
             version=location.version,
             description=adapter.description,
@@ -398,7 +398,7 @@ class HarnessRegistry:
             if key not in self._configs
             and key not in self.native
             and setting.source != "runtime"
-            # A native agent's copy, once it names an agent Cairnly speaks.
+            # A native agent's copy, once it names an agent psh speaks.
             and (setting.source != "native" or setting.agent_id in self.native)
         ]
         return [
@@ -407,8 +407,8 @@ class HarnessRegistry:
         ]
 
     def list(self) -> builtins.list[HarnessDescriptor]:
-        """The harnesses the composer offers: Cairnly and every enabled agent."""
-        choices = [HarnessDescriptor(id="cairnly", label="Cairnly", kind="native", available=True)]
+        """The harnesses the composer offers: psh and every enabled agent."""
+        choices = [HarnessDescriptor(id="psh", label="psh", kind="native", available=True)]
         for entry in self.entries():
             if not entry.enabled:
                 continue

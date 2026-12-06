@@ -104,7 +104,7 @@ type MiniDockProps = {
   renderChatPanel?: (params: PanelParams) => React.ReactNode;
 };
 
-const CAIRNLY_THEME: DockviewTheme = { name: 'cairnly', className: '' };
+const PSH_THEME: DockviewTheme = { name: 'psh', className: '' };
 
 // ── Inner panel renderers ────────────────────────────────────────────────────
 
@@ -822,14 +822,14 @@ function ToolWorkbench({
   }, [paneId]);
 
   return (
-    <div className="cairnly-mini-dock relative grid h-full min-h-0 overflow-hidden bg-background"
+    <div className="psh-mini-dock relative grid h-full min-h-0 overflow-hidden bg-background"
       data-side-panel
       data-secondary-sidebar-view={sidebarView ?? 'none'}
       style={{ gridTemplateColumns: sidebarView ? `minmax(0, 1fr) min(${fileTreeWidth}px, 45%)` : 'minmax(0, 1fr)' }}>
       <div className="pointer-events-none absolute size-0 overflow-hidden" data-file-tree-tab-icon-sprite aria-hidden
         dangerouslySetInnerHTML={{ __html: FILE_TYPE_ICON_SPRITE }} />
       <div ref={dockAreaRef} className="min-h-0 min-w-0 overflow-hidden" data-side-panel-docks>
-        <DockviewReact theme={CAIRNLY_THEME} components={COMPONENTS} defaultTabComponent={WorkbenchTab}
+        <DockviewReact theme={PSH_THEME} components={COMPONENTS} defaultTabComponent={WorkbenchTab}
           prefixHeaderActionsComponent={WorkbenchStripStart}
           leftHeaderActionsComponent={WorkbenchGroupActions}
           rightHeaderActionsComponent={WorkbenchStripEnd} disableFloatingGroups

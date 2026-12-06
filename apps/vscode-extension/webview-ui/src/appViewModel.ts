@@ -1,4 +1,4 @@
-import type { ChatSummary } from 'cairnly-runtime-bindings';
+import type { ChatSummary } from 'psh-runtime-bindings';
 
 export function topbarTitleForView({
   showHistory,

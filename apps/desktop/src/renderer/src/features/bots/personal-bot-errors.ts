@@ -1,4 +1,4 @@
-import { isRuntimeError } from "cairnly-runtime-bindings/api";
+import { isRuntimeError } from "psh-runtime-bindings/api";
 
 export function personalBotErrorKey(error: unknown) {
   if (isRuntimeError(error)) {

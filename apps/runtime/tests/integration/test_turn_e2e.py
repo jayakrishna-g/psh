@@ -90,7 +90,7 @@ def _build_turn_agent(
         ),
     )
 
-    memory_store = MemoryStore(workspace_root / ".cairnly" / "memory")
+    memory_store = MemoryStore(workspace_root / ".psh" / "memory")
     plan_store = PlanStore(seeded.meta_store.data_root)
     capabilities, permissions = build_capabilities(
         mode,

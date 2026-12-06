@@ -18,8 +18,8 @@ export async function startPythonServer(
 	const startedAt = performance.now();
 	let ready = false;
 	const runtime = fileURLToPath(new URL('../../apps/runtime/', import.meta.url));
-	const sdk = fileURLToPath(new URL('../../packages/cairnly-sdk/', import.meta.url));
-	const python = process.env.CAIRNLY_TEST_PYTHON ?? `${runtime}.venv/${process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'}`;
+	const sdk = fileURLToPath(new URL('../../packages/psh-sdk/', import.meta.url));
+	const python = process.env.PSH_TEST_PYTHON ?? `${runtime}.venv/${process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'}`;
 	const child = spawn(python, [fileURLToPath(fixture)], {
 		cwd: runtime,
 		env: { ...process.env, LOAD_INFRA_ENV: '0', DEV_MODE: 'true',
@@ -70,7 +70,7 @@ export async function startPythonServer(
 		const timer = setTimeout(() => reject(new Error(`Python fixture startup timed out: ${diagnostic}`)), START_TIMEOUT_MS);
 		child.once('error', (error) => {
 			clearTimeout(timer);
-			reject(new Error(`Sync runtime/.venv or set CAIRNLY_TEST_PYTHON: ${error.message}`));
+			reject(new Error(`Sync runtime/.venv or set PSH_TEST_PYTHON: ${error.message}`));
 		});
 		child.once('exit', (code) => {
 			clearTimeout(timer);

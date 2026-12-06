@@ -10,7 +10,7 @@ import {
 const BASE = {
 	cliVersion: '26.1022.15',
 	bundled: false,
-	packageName: 'cairnly-cli',
+	packageName: 'psh-cli',
 	registry: 'https://registry.npmjs.org/',
 };
 
@@ -19,12 +19,12 @@ const BASE = {
 const VERSION_MISMATCH =
 	'Packaged runtime manifest is for runtime 26.1019.6, but 26.1022.15 is required';
 
-test('a version-mismatch startup failure points at `cairnly update`, not an npm command', () => {
+test('a version-mismatch startup failure points at `psh update`, not an npm command', () => {
 	const hint = runtimeStartupFailureHint({ ...BASE, runtimeError: VERSION_MISMATCH });
 	const text = hint.join('\n');
 
 	assert.match(text, /26\.1022\.15/, 'must state the installed CLI version');
-	assert.match(text, /cairnly update/, 'must name the command that fixes this');
+	assert.match(text, /psh update/, 'must name the command that fixes this');
 });
 
 test('a version-mismatch failure is called out as a version problem', () => {
@@ -41,7 +41,7 @@ test('an unrelated startup failure still offers the update, without blaming vers
 
 	// The upgrade path is still worth surfacing, but we must not claim this
 	// error was caused by a version mismatch.
-	assert.match(text, /cairnly update/);
+	assert.match(text, /psh update/);
 	assert.doesNotMatch(text, /version mismatch/i);
 	assert.equal(runtimeFailureLooksVersionRelated(listenError), false);
 });
@@ -49,7 +49,7 @@ test('an unrelated startup failure still offers the update, without blaming vers
 test('recognises a canonical manifest download failure as version-related', () => {
 	const error =
 		'Canonical runtime manifest download failed: HTTP 404 Not Found '
-		+ '(https://artifacts.example.com/cairnly/26.1022.15/runtime-bin/manifest.json)';
+		+ '(https://artifacts.example.com/psh/26.1022.15/runtime-bin/manifest.json)';
 
 	assert.equal(runtimeFailureLooksVersionRelated(error), true);
 });
@@ -63,7 +63,7 @@ test('bundled CLI points at the app update, never at npm', () => {
 	const text = hint.join('\n');
 
 	assert.doesNotMatch(text, /npm install/, 'a bundled CLI must not be upgraded by npm');
-	assert.match(text, /Cairnly app/i);
+	assert.match(text, /psh app/i);
 });
 
 test('the hint never claims an update when the error is empty', () => {
@@ -80,9 +80,9 @@ test('writeStartupFailureHint writes the hint to the supplied sink on failure', 
 	const text = chunks.join('');
 	// The writer reads the real CLI identity, so assert the shape rather than a
 	// version literal that the working tree's package.json decides.
-	assert.match(text, /This CLI is (bundled with the Cairnly app|version) /);
-	assert.match(text, /cairnly update/);
-	assert.match(text, /is older than the Cairnly app/);
+	assert.match(text, /This CLI is (bundled with the psh app|version) /);
+	assert.match(text, /psh update/);
+	assert.match(text, /is older than the psh app/);
 });
 
 test('writeStartupFailureHint stays silent on a healthy start', () => {
@@ -99,7 +99,7 @@ test('a dev-source run gets no upgrade advice — its runtime comes from the rep
 	writeStartupFailureHint('--reload requires the dev variant.', { write: (c) => chunks.push(c) }, {
 		cliVersion: '26.1022.15',
 		bundled: false,
-		packageName: 'cairnly-cli',
+		packageName: 'psh-cli',
 		registry: 'https://reg.example/',
 		devSourceRun: true,
 	});
@@ -109,14 +109,14 @@ test('a dev-source run gets no upgrade advice — its runtime comes from the rep
 
 
 test('never tells the user to install an @latest CLI — latest is not the activated version', () => {
-	// `npm install -g cairnly-cli@latest` follows the registry's `latest` tag, which
-	// is a different thing from the activated release. `cairnly update` resolves the
+	// `npm install -g psh-cli@latest` follows the registry's `latest` tag, which
+	// is a different thing from the activated release. `psh update` resolves the
 	// feed, so it is the only command safe to hand a user.
 	for (const runtimeError of [VERSION_MISMATCH, 'listen EADDRINUSE: address already in use']) {
 		const text = runtimeStartupFailureHint({ ...BASE, runtimeError }).join('\n');
 
 		assert.doesNotMatch(text, /npm install/, 'must not hand out a raw npm install');
 		assert.doesNotMatch(text, /@latest/, 'must not pin advice to the latest dist-tag');
-		assert.match(text, /cairnly update/);
+		assert.match(text, /psh update/);
 	}
 });

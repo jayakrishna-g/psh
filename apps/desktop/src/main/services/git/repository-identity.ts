@@ -1,5 +1,5 @@
-import { RuntimeRepositoriesClient } from 'cairnly-runtime-bindings/git';
-import type { RuntimeGitClient, RuntimeRepositoryIdentity } from 'cairnly-runtime-bindings/git';
+import { RuntimeRepositoriesClient } from 'psh-runtime-bindings/git';
+import type { RuntimeGitClient, RuntimeRepositoryIdentity } from 'psh-runtime-bindings/git';
 import type { WorkspaceRepositoryState } from '../../../shared/workspace-types.js';
 import type { RuntimeGitTransport } from './runtime.js';
 

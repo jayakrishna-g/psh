@@ -9,7 +9,7 @@
 - `chat/`: transcript, structured message, timeline, tool-label, todo, approval, and chat operation helpers.
 - `composer/`: mode/model/tool selection, slash suggestions, context indicator, and runtime utility commands.
 - `core/`: shared runtime contracts, types, client identity, and auth header helpers.
-- `entrypoints/`: curated public entrypoints for `cairnly-runtime-bindings`, `cairnly-runtime-bindings/node`, `cairnly-runtime-bindings/react`, and `cairnly-runtime-bindings/streaming`.
+- `entrypoints/`: curated public entrypoints for `psh-runtime-bindings`, `psh-runtime-bindings/node`, `psh-runtime-bindings/react`, and `psh-runtime-bindings/streaming`.
 - `node-runtime/`: Node-only runtime bootstrap, binary discovery, CLI process adapter, variant loading, version helpers, and the optional `toolchain/` prereq installer. Browser and webview code must not import this folder directly.
 - `react-bindings/`: TanStack Query hooks and React state adapters.
 - `runtime-api/`: runtime HTTP transport, lifecycle helpers, runtime metadata manager, compatibility checks, and mutations/queries.

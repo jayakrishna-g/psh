@@ -117,7 +117,7 @@ class MessageStoreBase:
         self, kept: list[dict[str, Any]], dropped: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         """Close the retained assistant prefix using the same projector as resume."""
-        from cairnly_sdk.client.event_translator import StreamEventTranslator
+        from psh_sdk.client.event_translator import StreamEventTranslator
 
         start = next((i + 1 for i in range(len(kept) - 1, -1, -1) if kept[i].get("kind") in {"turn_meta", "compaction"}), 0)
         models = [line for line in kept[start:] if line.get("kind") == "model_message"]

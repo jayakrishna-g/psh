@@ -8,7 +8,7 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import log from 'electron-log/main.js';
 import * as electronUpdater from 'electron-updater';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
 import { IPC } from '../../shared/channels.js';
 import type { UpdaterSimulationState } from '../../shared/updater-types.js';
 import { readPackagedUpdateConfig } from './auth.js';
@@ -102,7 +102,7 @@ function send(deps: SetupDeps, channel: string, payload: unknown): void {
 }
 
 function updaterSimulatorEnabled(): boolean {
-  return !app.isPackaged && process.env.CAIRNLY_DEV_UPDATER_SIMULATOR === '1';
+  return !app.isPackaged && process.env.PSH_DEV_UPDATER_SIMULATOR === '1';
 }
 
 function sendSimulatedUpdaterState(deps: SetupDeps, state: UpdaterSimulationState): void {

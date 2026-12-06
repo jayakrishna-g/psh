@@ -344,16 +344,16 @@ test('submitted annotation ranges remain highlighted across mounted surfaces', (
 
   try {
     assert.equal(registerAnnotationHighlightRanges(firstOwner, [firstRange]), true);
-    assert.deepEqual(highlights.get('cairnly-annotation')?.ranges, [firstRange]);
+    assert.deepEqual(highlights.get('psh-annotation')?.ranges, [firstRange]);
 
     assert.equal(registerAnnotationHighlightRanges(secondOwner, [secondRange]), true);
     assert.deepEqual(
-      highlights.get('cairnly-annotation')?.ranges,
+      highlights.get('psh-annotation')?.ranges,
       [firstRange, secondRange],
     );
 
     unregisterAnnotationHighlightRanges(firstOwner);
-    assert.deepEqual(highlights.get('cairnly-annotation')?.ranges, [secondRange]);
+    assert.deepEqual(highlights.get('psh-annotation')?.ranges, [secondRange]);
   } finally {
     unregisterAnnotationHighlightRanges(firstOwner);
     unregisterAnnotationHighlightRanges(secondOwner);

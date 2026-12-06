@@ -55,7 +55,7 @@ test('opening the panel in a chat is kept for that chat across a restart, and ne
   store.getState().patchChatSidePanelState(ws, NEW_CHAT_DRAFT_CHAT_ID, { toolsCollapsed: false, activeTool: 'git' });
   flushChatUiPersistence();
   // A restart reads back exactly what was written to storage.
-  const record = JSON.parse(stored.get('cairnly:renderer:chat-ui:v1') ?? '{}').state?.chatSidePanels ?? {};
+  const record = JSON.parse(stored.get('psh:renderer:chat-ui:v1') ?? '{}').state?.chatSidePanels ?? {};
   const restored = (chatId: string) => sidePanelStartsOpen(chatId, record[JSON.stringify([ws, chatId])]);
   assert.equal(restored('chat_open'), true);
   assert.equal(restored('chat_closed'), false);

@@ -109,10 +109,10 @@ def test_dev_utils_are_source_helpers_not_runtime_package() -> None:
     assert dev_utils_root.is_dir()
     assert not (runtime_root / "dev_utils").exists()
     assert not (dev_utils_root / "__init__.py").exists()
-    # cairnly_runtime is the Agent SDK's in-process runtime, shipped in the same wheel.
+    # psh_runtime is the Agent SDK's in-process runtime, shipped in the same wheel.
     assert pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == [
         "local_runtime",
-        "cairnly_runtime",
+        "psh_runtime",
     ]
 
     runtime_imports = [
@@ -133,7 +133,7 @@ def test_runtime_does_not_install_optional_oss_support() -> None:
     sdk_dev_dependency = next(
         dependency
         for dependency in pyproject["dependency-groups"]["dev"]
-        if dependency.startswith("cairnly-sdk[")
+        if dependency.startswith("psh-sdk[")
     )
     assert "oss" not in sdk_dev_dependency
     assert "storage" not in sdk_dev_dependency

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Circle, CircleAlert, LaptopIcon, LoaderCircle, ServerIcon, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { DETAILS_CARD_CLASS, DetailRow, SectionHeading, SectionSeparator } from '@/features/chat/components/chat-shell/chat-details-card';
 import { useUser } from '@/providers/host-state-provider';
 import { useActiveSpace } from '@/providers/space-provider';

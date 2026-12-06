@@ -1,37 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cairnlyExtensionIdsForVariant } from '../src/extensionIds.js';
+import { pshExtensionIdsForVariant } from '../src/extensionIds.js';
 
 test('stable extension ids preserve the existing VS Code command and view names', () => {
-  const ids = cairnlyExtensionIdsForVariant('prod');
+  const ids = pshExtensionIdsForVariant('prod');
 
-  assert.equal(ids.viewContainerId, 'cairnly');
-  assert.equal(ids.sidebarViewType, 'cairnly.sidebar');
-  assert.equal(ids.runtimePanelViewType, 'cairnly.runtimeView');
-  assert.equal(ids.mcpAppPanelViewType, 'cairnly.mcpApp');
-  assert.equal(ids.commands.askCairnly, 'cairnly.askCairnly');
-  assert.equal(ids.commands.restartRuntime, 'cairnly.restartRuntime');
+  assert.equal(ids.viewContainerId, 'psh');
+  assert.equal(ids.sidebarViewType, 'psh.sidebar');
+  assert.equal(ids.runtimePanelViewType, 'psh.runtimeView');
+  assert.equal(ids.mcpAppPanelViewType, 'psh.mcpApp');
+  assert.equal(ids.commands.askPsh, 'psh.askPsh');
+  assert.equal(ids.commands.restartRuntime, 'psh.restartRuntime');
 });
 
 test('beta extension ids are side-by-side with stable ids', () => {
-  const stable = cairnlyExtensionIdsForVariant('prod');
-  const beta = cairnlyExtensionIdsForVariant('beta');
+  const stable = pshExtensionIdsForVariant('prod');
+  const beta = pshExtensionIdsForVariant('beta');
 
-  assert.equal(beta.viewContainerId, 'cairnlyBeta');
-  assert.equal(beta.sidebarViewType, 'cairnlyBeta.sidebar');
-  assert.equal(beta.runtimePanelViewType, 'cairnlyBeta.runtimeView');
-  assert.equal(beta.mcpAppPanelViewType, 'cairnlyBeta.mcpApp');
-  assert.equal(beta.commands.askCairnly, 'cairnlyBeta.askCairnly');
-  assert.equal(beta.commands.restartRuntime, 'cairnlyBeta.restartRuntime');
+  assert.equal(beta.viewContainerId, 'pshBeta');
+  assert.equal(beta.sidebarViewType, 'pshBeta.sidebar');
+  assert.equal(beta.runtimePanelViewType, 'pshBeta.runtimeView');
+  assert.equal(beta.mcpAppPanelViewType, 'pshBeta.mcpApp');
+  assert.equal(beta.commands.askPsh, 'pshBeta.askPsh');
+  assert.equal(beta.commands.restartRuntime, 'pshBeta.restartRuntime');
   assert.notEqual(beta.sidebarViewType, stable.sidebarViewType);
-  assert.notEqual(beta.commands.askCairnly, stable.commands.askCairnly);
+  assert.notEqual(beta.commands.askPsh, stable.commands.askPsh);
 });
 
 test('beta extension package name also selects beta ids', () => {
-  const beta = cairnlyExtensionIdsForVariant('prod', 'cairnly-vscode-extension-beta');
+  const beta = pshExtensionIdsForVariant('prod', 'psh-vscode-extension-beta');
 
-  assert.equal(beta.viewContainerId, 'cairnlyBeta');
-  assert.equal(beta.sidebarViewType, 'cairnlyBeta.sidebar');
-  assert.equal(beta.commands.askCairnly, 'cairnlyBeta.askCairnly');
+  assert.equal(beta.viewContainerId, 'pshBeta');
+  assert.equal(beta.sidebarViewType, 'pshBeta.sidebar');
+  assert.equal(beta.commands.askPsh, 'pshBeta.askPsh');
 });

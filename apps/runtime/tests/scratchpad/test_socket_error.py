@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.scratchpad.contracts import ScratchpadError
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 
 def test_prompt_contract_accepts_folder_scratchpad_reference() -> None:

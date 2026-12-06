@@ -64,20 +64,20 @@ function parseLegacyConnectivityStatus(raw: Record<string, unknown>): RuntimeCon
     'checking',
     'network_offline',
     'private_network_unreachable',
-    'cairnly_unreachable',
-    'cairnly_reachable',
+    'psh_unreachable',
+    'psh_reachable',
   ]);
   if (typeof raw.stage !== 'string' || !validStages.has(raw.stage)) return null;
   const network = nullableBoolean(raw.network_online);
-  const cairnly = nullableBoolean(raw.cairnly_reachable);
-  if (network === undefined || cairnly === undefined) return null;
+  const psh = nullableBoolean(raw.psh_reachable);
+  if (network === undefined || psh === undefined) return null;
   const reason = typeof raw.reason === 'string' ? raw.reason : null;
   const reasons: Record<string, string> = reason ? { gateway_reachable: reason } : {};
   const facts: RuntimeConnectivityFacts = {
     networkLinkAvailable: network,
     internetReachable: network,
-    authReachable: cairnly,
-    gatewayReachable: cairnly,
+    authReachable: psh,
+    gatewayReachable: psh,
     reasons,
     latencyMs: {},
     checkedAt: null,

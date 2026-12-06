@@ -8,7 +8,7 @@ Only these qualify, each only while nothing uses it:
 - a runtime's log folder (``logs/runtime/<id>``): its runtime is not live and
   is not this one;
 - a rotated log file (``main.1.log``, ``runtime.log.1``, …);
-- the old layout's runtime folder (``~/.cairnly-runtime``), or what is left of it
+- the old layout's runtime folder (``~/.psh-runtime``), or what is left of it
   after an interrupted removal.
 
 Anything written in the last few minutes is kept: something may be using it
@@ -37,13 +37,13 @@ RECENTLY_WRITTEN_SECONDS = 15 * 60
 
 @dataclass(frozen=True)
 class StoragePaths:
-    cairnly_home: str
+    psh_home: str
     runtime_home: str
     log_root: str
     data_dir: str
     #: A runtime folder from before the unified data folder layout.
     legacy_runtime_home: str | None = None
-    #: Where Cairnly makes git worktrees, shared by every Cairnly app.
+    #: Where psh makes git worktrees, shared by every psh app.
     worktrees_root: str | None = None
 
 
@@ -76,7 +76,7 @@ def removable_reason(path: str, paths: StoragePaths) -> str | None:
     if same_path(parent, os.path.join(paths.log_root, "runtime")):
         return "inactive-logs"
     legacy = paths.legacy_runtime_home
-    if legacy and not is_within(paths.cairnly_home, path) and (
+    if legacy and not is_within(paths.psh_home, path) and (
         same_path(path, legacy) or is_legacy_home_leftover(path, legacy)
     ):
         return "legacy-home"

@@ -59,7 +59,7 @@ const gap = (point, area) => Math.hypot(
   Math.max(area.y - point.y, 0, point.y - (area.y + area.height)));
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
-  if (request === 'cairnly-runtime-bindings/node') return {
+  if (request === 'psh-runtime-bindings/node') return {
     fetchRuntimeActivity: async (url) => {
       activityRequests.push(url);
       return await activityResponses.get(url);
@@ -69,7 +69,7 @@ Module._load = function (request, parent, isMain) {
     info: (line) => logs.push(['info', line]), warn: (line) => logs.push(['warn', line]),
   };
   if (request === 'electron') return {
-    app: { getAppPath: () => '/test/cairnly' },
+    app: { getAppPath: () => '/test/psh' },
     BrowserWindow: FakeWindow,
     ipcMain: { on: (channel, listener) => themeListeners.set(channel, listener) },
     nativeTheme: { themeSource: 'system' },

@@ -3,8 +3,8 @@ type MementoLike = {
   update(key: string, value: unknown): Thenable<void>;
 };
 
-const CHAT_KEY = 'cairnly.workspaceChats';
-const OPEN_TABS_KEY = 'cairnly.openTabs';
+const CHAT_KEY = 'psh.workspaceChats';
+const OPEN_TABS_KEY = 'psh.openTabs';
 
 export class WorkspaceChatStore {
   constructor(private readonly workspaceState: MementoLike) {}

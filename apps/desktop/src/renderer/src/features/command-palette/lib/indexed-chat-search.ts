@@ -1,4 +1,4 @@
-import { RUNTIME_INDEX_PENDING_HEADER, isRuntimeError, runtimeResponse } from 'cairnly-runtime-bindings/api';
+import { RUNTIME_INDEX_PENDING_HEADER, isRuntimeError, runtimeResponse } from 'psh-runtime-bindings/api';
 import type { ChatEntry } from '@/features/chat/lib/chat-entries';
 
 type Project = { id: string; label: string };

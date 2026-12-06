@@ -15,7 +15,7 @@ export function worktreeBranchNameFromWorkspaceName(
 
 /**
  * The words new worktrees are named after — `<project>-<word>`, like
- * `cairnly-grizzly` — so a name is short, memorable and says whose it is.
+ * `psh-grizzly` — so a name is short, memorable and says whose it is.
  */
 export const WORKTREE_NAME_WORDS = [
   'alpaca', 'badger', 'beaver', 'bison', 'cobra', 'condor', 'coyote', 'crane',

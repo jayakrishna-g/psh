@@ -16,7 +16,7 @@
  * or from their own provider.
  */
 
-import type { ChatErrorInfo } from 'cairnly-runtime-bindings/stream-manager';
+import type { ChatErrorInfo } from 'psh-runtime-bindings/stream-manager';
 import type { TFunction } from 'i18next';
 
 /**

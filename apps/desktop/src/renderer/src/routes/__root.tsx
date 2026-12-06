@@ -18,7 +18,7 @@ export const Route = createRootRoute({
           <div
             className={isAuxiliaryWindow
               ? 'h-screen min-h-0 bg-transparent text-foreground'
-              : `cairnly-app-shell h-screen min-h-0 text-foreground${customTitleBar ? ' custom-titlebar-shell' : ''}`}
+              : `psh-app-shell h-screen min-h-0 text-foreground${customTitleBar ? ' custom-titlebar-shell' : ''}`}
           >
             {!isAuxiliaryWindow && <DesktopTitleBar />}
             {!isAuxiliaryWindow && <AppMenuBridge />}

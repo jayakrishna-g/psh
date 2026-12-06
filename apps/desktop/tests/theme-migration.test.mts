@@ -57,24 +57,24 @@ test('picked colours migrate once into a theme of their own, and it is selected'
   reset();
   stashLegacyAppColors({ accent: '#bf4e8a', surface: '#f7eef3', sidebarStrength: 40 });
   migrateLegacyTheme(storage);
-  assert.equal(entries.get('cairnly:theme'), MIGRATED_APP_THEME_ID);
+  assert.equal(entries.get('psh:theme'), MIGRATED_APP_THEME_ID);
   const theme = getCustomThemes().find((entry) => entry.id === MIGRATED_APP_THEME_ID);
   assert.ok(theme, 'the generated theme is installed');
   assert.ok(getThemeColorsForMode(theme!, 'light') && getThemeColorsForMode(theme!, 'dark'), 'both modes');
-  assert.equal(entries.get('cairnly:theme-legacy-app-colors'), undefined, 'the stash is consumed');
+  assert.equal(entries.get('psh:theme-legacy-app-colors'), undefined, 'the stash is consumed');
 
   // Once only: a later choice survives the next launch.
-  entries.set('cairnly:theme', 'grove');
+  entries.set('psh:theme', 'grove');
   stashLegacyAppColors({ accent: '#123456', surface: '#fafafa' });
   migrateLegacyTheme(storage);
-  assert.equal(entries.get('cairnly:theme'), 'grove');
+  assert.equal(entries.get('psh:theme'), 'grove');
 });
 
 test('a profile from before the main-area colour keeps its second colour', () => {
   reset();
   // The shell gradient's second stop, with no surface key: the main area.
   stashLegacyAppColors({ accent: '#bf4e8a', accentSecondary: '#ffedd5' });
-  assert.equal(JSON.parse(entries.get('cairnly:theme-legacy-app-colors')!).surface, '#ffedd5');
+  assert.equal(JSON.parse(entries.get('psh:theme-legacy-app-colors')!).surface, '#ffedd5');
   migrateLegacyTheme(storage);
   const theme = getCustomThemes().find((entry) => entry.id === MIGRATED_APP_THEME_ID);
   assert.ok(theme, 'a theme is made from the pair');
@@ -83,10 +83,10 @@ test('a profile from before the main-area colour keeps its second colour', () =>
   // An equal pair was solid, and an explicit null is Auto: neither is a surface.
   reset();
   stashLegacyAppColors({ accent: '#bf4e8a', accentSecondary: '#BF4E8A' });
-  assert.equal(JSON.parse(entries.get('cairnly:theme-legacy-app-colors')!).surface, null);
+  assert.equal(JSON.parse(entries.get('psh:theme-legacy-app-colors')!).surface, null);
   reset();
   stashLegacyAppColors({ accent: '#bf4e8a', surface: null, accentSecondary: '#ffedd5' });
-  assert.equal(JSON.parse(entries.get('cairnly:theme-legacy-app-colors')!).surface, null);
+  assert.equal(JSON.parse(entries.get('psh:theme-legacy-app-colors')!).surface, null);
 });
 
 test('a failed save keeps the picked colours for the next launch', () => {
@@ -95,7 +95,7 @@ test('a failed save keeps the picked colours for the next launch', () => {
   const setItem = storage.setItem;
   // Storage is full: the library write fails, as the selection would.
   storage.setItem = (key, value) => {
-    if (key !== 'cairnly:theme-legacy-app-colors') throw new DOMException('full', 'QuotaExceededError');
+    if (key !== 'psh:theme-legacy-app-colors') throw new DOMException('full', 'QuotaExceededError');
     setItem(key, value);
   };
   try {
@@ -104,23 +104,23 @@ test('a failed save keeps the picked colours for the next launch', () => {
     storage.setItem = setItem;
   }
   invalidateCustomThemes();
-  assert.equal(entries.get('cairnly:theme'), undefined);
-  assert.ok(entries.get('cairnly:theme-legacy-app-colors'), 'the picked colours are kept');
+  assert.equal(entries.get('psh:theme'), undefined);
+  assert.ok(entries.get('psh:theme-legacy-app-colors'), 'the picked colours are kept');
 
   migrateLegacyTheme(storage);
-  assert.equal(entries.get('cairnly:theme'), MIGRATED_APP_THEME_ID);
+  assert.equal(entries.get('psh:theme'), MIGRATED_APP_THEME_ID);
   assert.ok(getCustomThemes().some((entry) => entry.id === MIGRATED_APP_THEME_ID));
-  assert.equal(entries.get('cairnly:theme-legacy-app-colors'), undefined, 'consumed once saved');
+  assert.equal(entries.get('psh:theme-legacy-app-colors'), undefined, 'consumed once saved');
 });
 
 test('a theme already chosen is never overwritten, and retired keys go', () => {
   reset();
-  entries.set('cairnly:theme', 'ocean');
-  entries.set('cairnly-desktop-theme', 'nord');
+  entries.set('psh:theme', 'ocean');
+  entries.set('psh-desktop-theme', 'nord');
   stashLegacyAppColors({ accent: hexOf(t3Chat.colors.accent), surface: hexOf(t3Chat.colors.canvas) });
   migrateLegacyTheme(storage);
-  assert.equal(entries.get('cairnly:theme'), 'ocean');
-  assert.equal(entries.get('cairnly-desktop-theme'), undefined);
+  assert.equal(entries.get('psh:theme'), 'ocean');
+  assert.equal(entries.get('psh-desktop-theme'), undefined);
 });
 
 test('a Space wears its pairing\'s theme, the app\'s, or one made from its colours', () => {
@@ -176,7 +176,7 @@ test('a Space theme with both modes keeps the window following the OS in System 
   // OS switch still reaches prefers-color-scheme; a one-mode theme pins its mode.
   assert.equal(spaceNativeSource(ocean, { appearance: 'dark' }), 'system');
   assert.equal(spaceNativeSource(lightOnly, { appearance: 'light' }), 'light');
-  entries.set('cairnly-desktop-theme-mode', 'dark');
+  entries.set('psh-desktop-theme-mode', 'dark');
   assert.equal(spaceNativeSource(ocean, { appearance: 'dark' }), 'dark', 'a chosen mode is forced');
   reset();
 });

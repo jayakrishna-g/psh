@@ -42,14 +42,14 @@ import {
   refreshLlmCatalogAssets,
   updateLlmProvider,
   updateLlmProviderModel,
-} from 'cairnly-runtime-bindings/api';
+} from 'psh-runtime-bindings/api';
 import type {
   DiscoveredLlmModel,
   LlmModelPricing,
   LlmProvider,
   LlmProviderKind,
   LlmProviderPreset,
-} from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/types';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { settingElementId } from '../lib/settings-search-target';
@@ -73,7 +73,7 @@ import { parseContextWindowOverride } from '@/features/settings/lib/context-wind
 import { llmProviderErrorMessage } from '@/features/settings/lib/llm-provider-error';
 import { formatTokenCount } from '@/lib/format-tokens';
 import { cn } from '@/lib/utils';
-import cairnlyIcon from '@/assets/cairnly-icon.svg?url';
+import pshIcon from '@/assets/psh-icon.svg?url';
 import { settle } from '@/lib/settle';
 
 const queryPresets = (runtimeUrl: string) => ['settings', 'llm-provider-presets', runtimeUrl] as const;
@@ -197,8 +197,8 @@ function ProviderBrandIcon({
 }) {
   const props = { className, role: 'img' as const, 'aria-label': label };
   switch (iconKey) {
-    case 'cairnly':
-      return <img src={cairnlyIcon} alt={label} className={className} />;
+    case 'psh':
+      return <img src={pshIcon} alt={label} className={className} />;
     case 'openai':
       return <OpenaiBrand {...props} variant="light" fill="currentColor" />;
     case 'anthropic':
@@ -1357,9 +1357,9 @@ function ProviderPanel({
             className={cn('size-4 shrink-0 text-muted-foreground transition-transform', !expanded && '-rotate-90')}
           />
           {/* The managed gateway uses the app icon instead of a brand glyph. */}
-          {provider.kind === 'cairnly_gateway' ? (
+          {provider.kind === 'psh_gateway' ? (
             <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/40">
-              <img src={cairnlyIcon} alt="" aria-hidden className="size-6 object-contain" />
+              <img src={pshIcon} alt="" aria-hidden className="size-6 object-contain" />
             </span>
           ) : (
             <BrandTile iconKey={provider.icon_key} brandColor={provider.brand_color} label={provider.display_name} />

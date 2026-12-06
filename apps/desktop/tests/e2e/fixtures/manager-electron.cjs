@@ -5,9 +5,9 @@ const { Server } = require('socket.io');
 const { writeFile } = require('node:fs/promises');
 const { app, BrowserWindow, session } = require('electron');
 const root = process.argv[2];
-const debug = message => { if (process.env.CAIRNLY_MANAGER_UI_DEBUG) console.log('Manager fixture:', message); };
+const debug = message => { if (process.env.PSH_MANAGER_UI_DEBUG) console.log('Manager fixture:', message); };
 debug('Electron entry');
-app.setName('Cairnly Manager E2E');
+app.setName('psh Manager E2E');
 app.setPath('userData', join(root, 'electron-profile'));
 app.disableHardwareAcceleration();
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -130,7 +130,7 @@ app.whenReady().then(async () => {
   assert.equal(await run("document.querySelector('[data-manager-approval-policy]')"), null);
   assert.ok(await run("document.querySelector('[data-conversation-date]')?.textContent.includes('October 4')"), 'Conversation days have a date marker');
   assert.ok(await run("document.querySelector('[role=navigation] button') !== null"), 'The Coordinator exposes the conversation navigation rail');
-  assert.ok(await run("getComputedStyle(document.querySelector('.cairnly-chat-composer-frame')).backdropFilter.includes('blur')"), 'Coordinator uses the shared glass composer');
+  assert.ok(await run("getComputedStyle(document.querySelector('.psh-chat-composer-frame')).backdropFilter.includes('blur')"), 'Coordinator uses the shared glass composer');
   assert.equal(await run("document.querySelector('[data-chat-details-card], [data-agents-strip]')"), null, 'Worker-only details and controls stay out of Coordinator');
   assert.equal(await run("document.querySelector('[data-composer-lower-controls] [data-model-brand]').getAttribute('data-model-brand')"), 'generic', 'The selected model retains its brand icon without provider metadata');
   await until("document.querySelector('[data-manager-details-card]') !== null");
@@ -172,7 +172,7 @@ app.whenReady().then(async () => {
   await assertLayoutSettles();
   await run('window.managerRestoreHistory()');
   await until("document.querySelectorAll('[data-coordinator-assignment]').length === 3");
-  if (process.env.CAIRNLY_MANAGER_UI_SCREENSHOT) await capture(process.env.CAIRNLY_MANAGER_UI_SCREENSHOT);
+  if (process.env.PSH_MANAGER_UI_SCREENSHOT) await capture(process.env.PSH_MANAGER_UI_SCREENSHOT);
   await run('window.managerLongHistory()');
   await until("document.querySelectorAll('[role=navigation] button').length === 41");
   await assertLayoutSettles();
@@ -201,12 +201,12 @@ app.whenReady().then(async () => {
   await until('window.innerWidth <= 760');
   assert.ok(await run('document.documentElement.scrollWidth <= window.innerWidth'));
   assert.ok(await run("document.querySelector('[contenteditable=true]').getBoundingClientRect().bottom <= window.innerHeight"));
-  if (process.env.CAIRNLY_MANAGER_UI_SCREENSHOT) await capture(process.env.CAIRNLY_MANAGER_UI_SCREENSHOT.replace(/\.png$/, '-compact.png'));
+  if (process.env.PSH_MANAGER_UI_SCREENSHOT) await capture(process.env.PSH_MANAGER_UI_SCREENSHOT.replace(/\.png$/, '-compact.png'));
   // Manager publishes bubbles while the ordinary stream owns network waits,
   // tool details and completion controls.
   win.setSize(1100, 800);
   const flow = '[data-message-id=message_flow]';
-  const prose = `${flow} .cairnly-assistant-prose`;
+  const prose = `${flow} .psh-assistant-prose`;
   await run("window.managerFlow('opening')");
   await until(`document.querySelector('${flow} [role=status]')?.textContent.includes('Thinking')`);
   await run("window.managerFlow('reasoning')");
@@ -237,7 +237,7 @@ app.whenReady().then(async () => {
   assert.equal(await run(`[...document.querySelectorAll('${prose}')].at(-1) === window.finalManagerProse`), true, 'The final message stays mounted through completion');
   assert.equal(await run(`[...document.querySelectorAll('${prose}')].filter(node => node.textContent.trim()).length`), 2, 'Published messages remain visible as conversation bubbles');
   assert.equal(await run(`document.querySelector('${flow}').textContent.includes('Internal completion.')`), false);
-  if (process.env.CAIRNLY_MANAGER_UI_SCREENSHOT) await capture(process.env.CAIRNLY_MANAGER_UI_SCREENSHOT.replace(/\.png$/, '-conversation.png'));
+  if (process.env.PSH_MANAGER_UI_SCREENSHOT) await capture(process.env.PSH_MANAGER_UI_SCREENSHOT.replace(/\.png$/, '-conversation.png'));
   await run("window.managerFlow('tools')");
   await run("window.managerFlow('stopped')");
   await until(`document.querySelector('${flow} [data-turn-outcome=stopped]') !== null`);

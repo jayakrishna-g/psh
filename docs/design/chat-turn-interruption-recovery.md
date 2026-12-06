@@ -163,7 +163,7 @@ it cannot be resumed without re-running the tool. Two options:
 2. For genuine mid-tool MCP elicitation: **correctness-only** recovery via the
    graceful shutdown drain (rollout step 6). One sharp edge to know: the SDK
    elicitation callback
-   ([`ElicitationHandler.callback`](../../packages/cairnly-sdk/cairnly_sdk/mcp/elicitation.py)) **catches
+   ([`ElicitationHandler.callback`](../../packages/psh-sdk/psh_sdk/mcp/elicitation.py)) **catches
    `CancelledError` and returns `action="cancel"`** — it swallows the cancellation
    and lets the tool continue rather than propagating the stop. So a turn blocked
    *inside* `elicit()` may not fully stop within the drain window (the tool returns

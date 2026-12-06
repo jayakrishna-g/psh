@@ -1,19 +1,19 @@
 /**
- * `cairnly-file://` — a privileged custom protocol that streams any workspace
+ * `psh-file://` — a privileged custom protocol that streams any workspace
  * file's bytes to the renderer (images, pdf, video, audio; pptx in Phase 2),
  * for local AND SSH workspaces. The handler delegates to `FilesystemService`,
  * reusing the provider's existing sandbox guards, so no path can escape the
  * workspace root. `webSecurity` stays on; `bypassCSP` is false.
  *
- * `registerCairnlyFileScheme()` must run BEFORE `app` is ready;
- * `installCairnlyFileProtocol()` after.
+ * `registerPshFileScheme()` must run BEFORE `app` is ready;
+ * `installPshFileProtocol()` after.
  */
 
 import { protocol } from 'electron';
 import log from 'electron-log/main.js';
 import { Readable } from 'node:stream';
 
-import { parseHttpRange, parseCairnlyFileUrl } from '../../shared/cairnly-file-url.js';
+import { parseHttpRange, parsePshFileUrl } from '../../shared/psh-file-url.js';
 import {
   FsIsDirectoryError,
   FsNotFoundError,
@@ -22,12 +22,12 @@ import {
 } from '../services/filesystem/errors.js';
 import type { FilesystemService } from '../services/filesystem.js';
 
-export const CAIRNLY_FILE_SCHEME = 'cairnly-file';
+export const PSH_FILE_SCHEME = 'psh-file';
 
-export function registerCairnlyFileScheme(): void {
+export function registerPshFileScheme(): void {
   protocol.registerSchemesAsPrivileged([
     {
-      scheme: CAIRNLY_FILE_SCHEME,
+      scheme: PSH_FILE_SCHEME,
       privileges: {
         standard: true,
         secure: true,
@@ -39,22 +39,22 @@ export function registerCairnlyFileScheme(): void {
   ]);
 }
 
-export function installCairnlyFileProtocol(
+export function installPshFileProtocol(
   filesystemService: FilesystemService,
 ): void {
   protocol.handle(
-    CAIRNLY_FILE_SCHEME,
-    (request) => handleCairnlyFileRequest(request, filesystemService),
+    PSH_FILE_SCHEME,
+    (request) => handlePshFileRequest(request, filesystemService),
   );
 }
 
-async function handleCairnlyFileRequest(
+async function handlePshFileRequest(
   request: Request,
   fs: FilesystemService,
 ): Promise<Response> {
   let parsed;
   try {
-    parsed = parseCairnlyFileUrl(request.url);
+    parsed = parsePshFileUrl(request.url);
   } catch {
     return new Response('Bad request', { status: 400 });
   }
@@ -62,7 +62,7 @@ async function handleCairnlyFileRequest(
   // The file viewer only ever builds workspace-scoped URLs. The picker scopes
   // (local-picker / ssh-picker) map to ROOTLESS providers with no sandbox
   // guard, so streaming them would let any renderer content read arbitrary
-  // absolute paths (e.g. cairnly-file://w/?lp=1&p=/etc/passwd). Refuse them.
+  // absolute paths (e.g. psh-file://w/?lp=1&p=/etc/passwd). Refuse them.
   if (parsed.scope.kind !== 'workspace') {
     return new Response('Forbidden', { status: 403 });
   }
@@ -82,7 +82,7 @@ async function handleCairnlyFileRequest(
         headers: { 'Content-Range': `bytes */${error.size}` },
       });
     }
-    log.warn('[cairnly-file] read failed:', error instanceof Error ? error.message : String(error));
+    log.warn('[psh-file] read failed:', error instanceof Error ? error.message : String(error));
     return new Response('Internal error', { status: 500 });
   }
 

@@ -1,11 +1,11 @@
-import type { ComposerPreferences } from 'cairnly-runtime-bindings';
+import type { ComposerPreferences } from 'psh-runtime-bindings';
 import {
   buildNextComposerPreferences,
   getComposerOverrideBlockReason,
   resetComposerPreferencesForMode,
   toggleMcpServerPreference,
-} from 'cairnly-runtime-bindings/composer-preferences';
-import type { StoreMcpServer } from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/composer-preferences';
+import type { StoreMcpServer } from 'psh-runtime-bindings/types';
 
 export function getOverrideBlockReason(
   current: ComposerPreferences,

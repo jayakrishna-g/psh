@@ -1,10 +1,10 @@
 {
   "variant": "beta",
-  "appName": "CairnlyBeta",
-  "appId": "com.cairnly.beta",
-  "dataDir": "cairnly-beta",
-  "runtimeCommand": "cairnly-local-runtime-beta",
-  "cliCommand": "cairnly-beta",
-  "cliPackageName": "cairnly-cli-beta",
+  "appName": "pshBeta",
+  "appId": "com.psh.beta",
+  "dataDir": "psh-beta",
+  "runtimeCommand": "psh-local-runtime-beta",
+  "cliCommand": "psh-beta",
+  "cliPackageName": "psh-cli-beta",
   "electronUpdateChannel": "beta"
 }

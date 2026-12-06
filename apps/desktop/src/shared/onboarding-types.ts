@@ -9,7 +9,7 @@ export type OnboardingStepId =
 
 export type OnboardingItemId =
   | 'welcome'
-  | 'cairnly-cli'
+  | 'psh-cli'
   | 'vscode-extension'
   | 'gitlab-cli'
   | 'gitlab-login'

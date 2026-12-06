@@ -13,7 +13,7 @@ import structlog
 from pydantic_ai.retries import AsyncHTTPX2TenacityTransport, RetryConfig, wait_retry_after
 from tenacity import RetryCallState, retry_if_exception, stop_after_attempt
 from tenacity.wait import wait_exponential, wait_random_exponential
-from cairnly_sdk.http_reuse import drain_on_close
+from psh_sdk.http_reuse import drain_on_close
 
 from local_runtime.network.http import runtime_transport
 
@@ -54,7 +54,7 @@ NON_RETRYABLE_LLM_ERROR_TYPES = frozenset(
 # llm-proxy stamps the classified error type on error responses so this
 # transport can rule out retry without reading the body (bodies may not be
 # loaded yet when the retry decision is made).
-LLM_ERROR_TYPE_HEADER = "x-cairnly-error-type"
+LLM_ERROR_TYPE_HEADER = "x-psh-error-type"
 # Temporary shared startup/stream-idle budget: llm-proxy starts heartbeats
 # only after upstream response headers arrive, and direct providers may not
 # emit heartbeats at all. Allow slow model startup until these phases have

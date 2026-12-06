@@ -464,7 +464,7 @@ describe("parseThemeJson", () => {
   });
 });
 
-// Cairnly's additions to T3's mapping: hover and selection fills that show, and
+// psh's additions to T3's mapping: hover and selection fills that show, and
 // borders no harsher than an outline. Modelled on "Catppuccin Darker"
 // (codelogix), whose list hover is its sidebar and whose borders are dividers.
 describe("hover, selection and borders", () => {

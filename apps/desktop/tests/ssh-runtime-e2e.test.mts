@@ -15,14 +15,14 @@ const runtime = fileURLToPath(new URL('../../runtime/', import.meta.url));
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 test('Electron Desktop completes the SSH connection lifecycle against a real remote runtime', {
-  skip: process.env.CAIRNLY_RUN_SSH_E2E !== '1', timeout: 300_000,
+  skip: process.env.PSH_RUN_SSH_E2E !== '1', timeout: 300_000,
 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-desktop-ssh-e2e-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-desktop-ssh-e2e-'));
   // Keep this fixture's connection identity separate from normal Desktop sessions.
   const identity = join(root, 'identity');
-  await symlink(process.env.CAIRNLY_SSH_E2E_IDENTITY!, identity);
+  await symlink(process.env.PSH_SSH_E2E_IDENTITY!, identity);
   await symlink(join(desktop, '../node_modules'), join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
-  const env = { ...process.env, CAIRNLY_SSH_E2E_IDENTITY: identity };
+  const env = { ...process.env, PSH_SSH_E2E_IDENTITY: identity };
   const setup = await exec('python3', [join(runtime, 'tests/ssh/environment.py')], { env, timeout: 150_000 });
   const remote = JSON.parse(setup.stdout);
   let child: ReturnType<typeof spawn> | undefined;
@@ -37,7 +37,7 @@ test('Electron Desktop completes the SSH connection lifecycle against a real rem
     await exec('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ControlPath=none',
       '-p', String(remote.port), '-i', identity, remote.target, command], { env, timeout: 40_000 });
     const removeSnapshot = `import pathlib,shutil; root=pathlib.Path(${JSON.stringify(remote.root)}); `
-      + 'assert root.name.startswith(".cairnly-ssh-e2e-"); shutil.rmtree(root/"python",ignore_errors=True)';
+      + 'assert root.name.startswith(".psh-ssh-e2e-"); shutil.rmtree(root/"python",ignore_errors=True)';
     await exec('ssh', ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ControlPath=none',
       '-p', String(remote.port), '-i', identity, remote.target, `python3 -c ${quote(removeSnapshot)}`], { env, timeout: 40_000 });
   });
@@ -54,9 +54,9 @@ test('Electron Desktop completes the SSH connection lifecycle against a real rem
   const launchArgs = [bundle, ...(process.platform === 'darwin' ? ['-ApplePersistenceIgnoreState', 'YES'] : [])];
   child = spawn(electron, launchArgs, { env: {
     ...env, ELECTRON_RUN_AS_NODE: '', SSH_E2E_LOCAL_ROOT: root,
-    CAIRNLY_VARIANT_FILE: join(root, 'variant.json'), CAIRNLY_REQUIRED_RUNTIME_VERSION: remote.version,
-    CAIRNLY_CLIENT_VERSION: remote.version, CAIRNLY_RUNTIME_URL: 'http://127.0.0.1:1',
-    CAIRNLY_DATA_DIR: join(root, 'local-data'), CAIRNLY_RUNTIME_HOME: join(root, 'local-runtime'), LOAD_INFRA_ENV: '0',
+    PSH_VARIANT_FILE: join(root, 'variant.json'), PSH_REQUIRED_RUNTIME_VERSION: remote.version,
+    PSH_CLIENT_VERSION: remote.version, PSH_RUNTIME_URL: 'http://127.0.0.1:1',
+    PSH_DATA_DIR: join(root, 'local-data'), PSH_RUNTIME_HOME: join(root, 'local-runtime'), LOAD_INFRA_ENV: '0',
   }, stdio: ['ignore', 'pipe', 'pipe'] });
   const watchdog = setTimeout(() => child?.kill('SIGKILL'), 180_000);
   t.after(() => clearTimeout(watchdog));

@@ -1,7 +1,7 @@
 {
-  "name": "cairnly-vscode-extension-beta",
-  "displayName": "Cairnly Beta",
-  "publisher": "cairnly",
+  "name": "psh-vscode-extension-beta",
+  "displayName": "psh Beta",
+  "publisher": "psh",
   "version": "26.703.0-beta.626060526",
   "private": true,
   "icon": "resources/icon.png",
@@ -10,72 +10,72 @@
     "vscode": "^1.90.0"
   },
   "activationEvents": [
-    "onView:cairnlyBeta.sidebar",
-    "onCommand:cairnlyBeta.focusSidebar",
-    "onCommand:cairnlyBeta.askCairnly",
-    "onCommand:cairnlyBeta.explainSelection",
-    "onCommand:cairnlyBeta.fixThis",
-    "onCommand:cairnlyBeta.login",
-    "onCommand:cairnlyBeta.newChat",
-    "onCommand:cairnlyBeta.restartRuntime",
-    "onCommand:cairnlyBeta.summarizeFile",
-    "onCommand:cairnlyBeta.writeTests"
+    "onView:pshBeta.sidebar",
+    "onCommand:pshBeta.focusSidebar",
+    "onCommand:pshBeta.askPsh",
+    "onCommand:pshBeta.explainSelection",
+    "onCommand:pshBeta.fixThis",
+    "onCommand:pshBeta.login",
+    "onCommand:pshBeta.newChat",
+    "onCommand:pshBeta.restartRuntime",
+    "onCommand:pshBeta.summarizeFile",
+    "onCommand:pshBeta.writeTests"
   ],
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "cairnlyBeta",
-          "title": "Cairnly Beta",
+          "id": "pshBeta",
+          "title": "psh Beta",
           "icon": "resources/activitybar.svg"
         }
       ]
     },
     "views": {
-      "cairnlyBeta": [
+      "pshBeta": [
         {
           "type": "webview",
-          "id": "cairnlyBeta.sidebar",
+          "id": "pshBeta.sidebar",
           "name": "Local Runtime Beta"
         }
       ]
     },
     "commands": [
       {
-        "command": "cairnlyBeta.focusSidebar",
-        "title": "Cairnly Beta: Focus Sidebar"
+        "command": "pshBeta.focusSidebar",
+        "title": "psh Beta: Focus Sidebar"
       },
       {
-        "command": "cairnlyBeta.askCairnly",
-        "title": "Cairnly Beta: Ask Cairnly"
+        "command": "pshBeta.askPsh",
+        "title": "psh Beta: Ask psh"
       },
       {
-        "command": "cairnlyBeta.explainSelection",
-        "title": "Cairnly Beta: Explain Selection"
+        "command": "pshBeta.explainSelection",
+        "title": "psh Beta: Explain Selection"
       },
       {
-        "command": "cairnlyBeta.fixThis",
-        "title": "Cairnly Beta: Fix This"
+        "command": "pshBeta.fixThis",
+        "title": "psh Beta: Fix This"
       },
       {
-        "command": "cairnlyBeta.login",
-        "title": "Cairnly Beta: Login"
+        "command": "pshBeta.login",
+        "title": "psh Beta: Login"
       },
       {
-        "command": "cairnlyBeta.newChat",
-        "title": "Cairnly Beta: New Chat"
+        "command": "pshBeta.newChat",
+        "title": "psh Beta: New Chat"
       },
       {
-        "command": "cairnlyBeta.restartRuntime",
-        "title": "Cairnly Beta: Restart Runtime"
+        "command": "pshBeta.restartRuntime",
+        "title": "psh Beta: Restart Runtime"
       },
       {
-        "command": "cairnlyBeta.summarizeFile",
-        "title": "Cairnly Beta: Summarize File"
+        "command": "pshBeta.summarizeFile",
+        "title": "psh Beta: Summarize File"
       },
       {
-        "command": "cairnlyBeta.writeTests",
-        "title": "Cairnly Beta: Write Tests"
+        "command": "pshBeta.writeTests",
+        "title": "psh Beta: Write Tests"
       }
     ]
   },
@@ -86,7 +86,7 @@
   ],
   "scripts": {
     "build": "pnpm run clean && pnpm run build:webview && pnpm run build:extension",
-    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.cjs --external:vscode --external:cairnly-runtime-bindings --external:cairnly-runtime-bindings/* --log-override:empty-import-meta=silent",
+    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.cjs --external:vscode --external:psh-runtime-bindings --external:psh-runtime-bindings/* --log-override:empty-import-meta=silent",
     "build:webview": "vite build --config webview-ui/vite.config.ts",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "test": "node --import tsx --test tests/*.test.ts",
@@ -129,7 +129,7 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@tanstack/react-virtual": "3.13.26",
     "tailwindcss-animate": "^1.0.7",
-    "cairnly-runtime-bindings": "workspace:*",
+    "psh-runtime-bindings": "workspace:*",
     "zustand": "^5.0.12"
   }
 }

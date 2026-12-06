@@ -65,7 +65,7 @@ export function DesktopTitleBar() {
 
   if (!shouldUseCustomTitleBar()) return null;
 
-  const appTitle = document.title || 'Cairnly';
+  const appTitle = document.title || 'psh';
   const title = slot?.title ?? appTitle;
   const titleLabel = slot?.titleLabel ?? (typeof title === 'string' ? title : appTitle);
 

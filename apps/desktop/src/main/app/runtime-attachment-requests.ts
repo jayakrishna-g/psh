@@ -1,5 +1,5 @@
 import type { BeforeSendResponse, OnBeforeSendHeadersListenerDetails, Session, WebContents } from 'electron';
-import { runtimeAuthHeaders, runtimeClientIdentity } from 'cairnly-runtime-bindings/node';
+import { runtimeAuthHeaders, runtimeClientIdentity } from 'psh-runtime-bindings/node';
 
 type RuntimeEndpoint = { runtimeUrl: string | null; connected: boolean };
 type ResolveRuntime = (workspaceId: string) => Promise<RuntimeEndpoint>;
@@ -48,7 +48,7 @@ export async function authorizeRuntimeAttachmentRequest(
   const identity = runtimeClientIdentity();
   const headers = { ...request.requestHeaders };
   for (const name of Object.keys(headers)) {
-    if (name.toLowerCase() === 'authorization' || name.toLowerCase().startsWith('x-cairnly-client-')) {
+    if (name.toLowerCase() === 'authorization' || name.toLowerCase().startsWith('x-psh-client-')) {
       delete headers[name];
     }
   }
@@ -56,9 +56,9 @@ export async function authorizeRuntimeAttachmentRequest(
     requestHeaders: {
       ...headers,
       ...runtimeAuthHeaders(runtimeUrl),
-      'X-Cairnly-Client-Name': identity.name,
-      'X-Cairnly-Client-Version': identity.version,
-      'X-Cairnly-Client-Variant': identity.variant,
+      'X-psh-Client-Name': identity.name,
+      'X-psh-Client-Version': identity.version,
+      'X-psh-Client-Variant': identity.variant,
     },
   };
 }

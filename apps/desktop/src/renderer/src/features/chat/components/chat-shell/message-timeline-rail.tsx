@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 import { formatTimestamp, type TimestampCopy } from '@/lib/date';
 import { useTimestampCopy } from '@/hooks/use-timestamp-copy';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 
 type MessageTimelineRailProps = {
   messages: readonly StructuredMessage[];

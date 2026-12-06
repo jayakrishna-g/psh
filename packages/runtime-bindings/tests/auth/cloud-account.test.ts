@@ -33,7 +33,7 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-test('a build without Cairnly Cloud reports the cloud as not configured, not as an error', async () => {
+test('a build without psh Cloud reports the cloud as not configured, not as an error', async () => {
   const status = await withRuntime(
     () => json({ code: 'service_unavailable', message: 'Sign-in is not configured', request_id: 'r' }, 503),
     () => fetchCloudAccount(RUNTIME_URL),

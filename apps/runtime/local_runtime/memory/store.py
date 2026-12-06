@@ -30,8 +30,8 @@ from local_runtime.persistence.files.atomic import atomic_replace
 INDEX_NAME = "MEMORY.md"
 INDEX_HEADER = "# Memory Index\n"
 EMPTY_INDEX_MARKDOWN = "# Memory Index\n\nNo memory entries."
-_MANAGED_INDEX_START = "<!-- cairnly-memory-entries:v1:begin -->"
-_MANAGED_INDEX_END = "<!-- cairnly-memory-entries:v1:end -->"
+_MANAGED_INDEX_START = "<!-- psh-memory-entries:v1:begin -->"
+_MANAGED_INDEX_END = "<!-- psh-memory-entries:v1:end -->"
 _LEGACY_MANAGED_ENTRY_RE = re.compile(r"^- \[[^\]]+\]\(\./[a-z0-9][a-z0-9_]{0,95}\.md\) - .*?$")
 
 MAX_ENTRY_NAME_CHARS = 128

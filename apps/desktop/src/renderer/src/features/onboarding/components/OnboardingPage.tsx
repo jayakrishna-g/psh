@@ -117,7 +117,7 @@ export function OnboardingPage({ preview = false, returnTo }: OnboardingPageProp
     void loadSession();
   }, [loadSession]);
 
-  // Refresh the session when the local user loads or Cairnly Cloud connects
+  // Refresh the session when the local user loads or psh Cloud connects
   // (OAuth callback). Without this, the cached session keeps stale item status.
   const cloudAccount = useCloudAccount();
   const sessionIdentity = `${user?.id ?? ''}:${cloudAccount?.id ?? ''}`;

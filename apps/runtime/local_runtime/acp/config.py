@@ -40,7 +40,7 @@ class AcpHarnessConfig(BaseModel):
     # (a registry or local agent reads its own API keys, as from their shell).
     inherit_all_env: bool = False
     # The flag that appends text to the agent's own system prompt, for agents
-    # that take one (Qoder's ``--append-system-prompt``); Cairnly's guidance then
+    # that take one (Qoder's ``--append-system-prompt``); psh's guidance then
     # travels there instead of in the first prompt of a session.
     system_prompt_arg: str | None = None
     request_timeout: float = Field(default=20, gt=0, allow_inf_nan=False)

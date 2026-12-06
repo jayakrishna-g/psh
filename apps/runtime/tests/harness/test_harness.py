@@ -25,7 +25,7 @@ from local_runtime.harness.factory import (
 from local_runtime.mcp.defaults import (
     MR_HUB_SERVER_ID,
     RuntimeDefaultMCPServer,
-    authenticated_cairnly_user_headers_from_user,
+    authenticated_psh_user_headers_from_user,
     runtime_default_mcp_metadata,
 )
 from local_runtime.mcp.desktop import (
@@ -113,7 +113,7 @@ def test_core_capability_providers_are_registered() -> None:
 
 def test_runtime_default_mcp_registry_serializes_metadata() -> None:
     # MR Hub is the one runtime default MCP server.
-    metadata = runtime_default_mcp_metadata(authenticated_cairnly_user_id="user-1")
+    metadata = runtime_default_mcp_metadata(authenticated_psh_user_id="user-1")
     assert [item["server_id"] for item in metadata] == [MR_HUB_SERVER_ID]
 
 
@@ -124,8 +124,8 @@ def test_runtime_default_mcp_is_omitted_without_authenticated_user() -> None:
     assert "RuntimeDefaultMCPCapability" not in names
 
 
-def test_authenticated_cairnly_user_headers_include_identity_fields() -> None:
-    headers = authenticated_cairnly_user_headers_from_user(
+def test_authenticated_psh_user_headers_include_identity_fields() -> None:
+    headers = authenticated_psh_user_headers_from_user(
         {
             "id": " 6f53d8b9 ",
             "email": " alex@example.com ",
@@ -140,13 +140,13 @@ def test_authenticated_cairnly_user_headers_include_identity_fields() -> None:
     }
     assert "X-User-Email" not in headers
     assert "X-User-Name" not in headers
-    assert authenticated_cairnly_user_headers_from_user(
+    assert authenticated_psh_user_headers_from_user(
         {"email": "alex@example.com", "name": "Alex Example"}
     ) is None
 
 
-def test_authenticated_cairnly_user_headers_base64_encode_unicode_identity_fields() -> None:
-    headers = authenticated_cairnly_user_headers_from_user(
+def test_authenticated_psh_user_headers_base64_encode_unicode_identity_fields() -> None:
+    headers = authenticated_psh_user_headers_from_user(
         {
             "id": "ou_user_1",
             "email": " 用户@例子.公司 ",
@@ -161,8 +161,8 @@ def test_authenticated_cairnly_user_headers_base64_encode_unicode_identity_field
     httpx.Request("GET", "https://example.test", headers=headers)
 
 
-def test_authenticated_cairnly_user_headers_omit_blank_optional_identity_fields() -> None:
-    headers = authenticated_cairnly_user_headers_from_user(
+def test_authenticated_psh_user_headers_omit_blank_optional_identity_fields() -> None:
+    headers = authenticated_psh_user_headers_from_user(
         {
             "id": "ou_user_1",
             "email": " ",
@@ -183,17 +183,17 @@ def _server_headers(toolset: Any) -> dict[str, str]:
     """
     return dict(toolset.client.transport.headers or {})
 
-def test_runtime_default_mcp_forwards_authenticated_cairnly_user_header() -> None:
+def test_runtime_default_mcp_forwards_authenticated_psh_user_header() -> None:
     server = RuntimeDefaultMCPServer(
         server_id="identity_runtime_mcp",
         display_name="Identity Runtime MCP",
-        description="A runtime MCP that forwards Cairnly identity headers.",
+        description="A runtime MCP that forwards psh identity headers.",
         url="https://identity.test/mcp",
         tool_prefix="identity__",
         send_authenticated_user_headers=True,
     )
     toolset = server.build_toolset(
-        authenticated_cairnly_user={
+        authenticated_psh_user={
             "id": "6f53d8b9",
             "email": "alex@example.com",
             "name": "Alex Example",
@@ -219,7 +219,7 @@ def test_runtime_default_identity_headers_are_opt_in() -> None:
         tool_prefix="other__",
     )
     toolset = server.build_toolset(
-        authenticated_cairnly_user={
+        authenticated_psh_user={
             "id": "6f53d8b9",
             "email": "alex@example.com",
             "name": "Alex Example",
@@ -233,7 +233,7 @@ def test_runtime_default_identity_headers_are_opt_in() -> None:
 def test_runtime_default_mcp_can_be_disabled_by_composer_preferences() -> None:
     caps, _ = build_capabilities(
         "edit",
-        authenticated_cairnly_user={"id": "user-1"},
+        authenticated_psh_user={"id": "user-1"},
         disabled_runtime_default_mcp_server_ids={MR_HUB_SERVER_ID},
     )
     names = {type(c).__name__ for c in caps}
@@ -349,8 +349,8 @@ def test_hidden_desktop_mcp_bakes_only_the_chat_context() -> None:
 
     assert toolset.id == DESKTOP_MCP_SERVER_ID
     headers = toolset.client.transport.headers
-    assert headers["X-Cairnly-Workspace-Id"] == "workspace-1"
-    assert headers["X-Cairnly-Chat-Id"] == "chat-1"
+    assert headers["X-psh-Workspace-Id"] == "workspace-1"
+    assert headers["X-psh-Chat-Id"] == "chat-1"
     assert "authorization" not in {key.lower() for key in headers}
 
 
@@ -361,8 +361,8 @@ def test_hidden_desktop_mcp_cancel_url_and_context_headers() -> None:
         workspace_id="workspace-1",
         chat_id="chat-1",
     ) == {
-        "X-Cairnly-Workspace-Id": "workspace-1",
-        "X-Cairnly-Chat-Id": "chat-1",
+        "X-psh-Workspace-Id": "workspace-1",
+        "X-psh-Chat-Id": "chat-1",
     }
 
 
@@ -714,7 +714,7 @@ def test_build_capabilities_returns_caps_and_permissions(tmp_path: Path) -> None
 def test_dangerous_edit_skips_permission_evaluator(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Dangerous-edit must NOT load `.cairnly/permissions.json`."""
+    """Dangerous-edit must NOT load `.psh/permissions.json`."""
     import local_runtime.harness.factory as factory_mod
 
     calls: list[Path | None] = []
@@ -827,7 +827,7 @@ def test_prebuilt_runtime_default_mcp_bypasses_fresh_construction() -> None:
     sentinel = object()
     caps, _ = build_capabilities(
         "edit",
-        authenticated_cairnly_user={"id": "user-1"},
+        authenticated_psh_user={"id": "user-1"},
         runtime_default_mcp=[(MR_HUB_SERVER_ID, sentinel, "Use the tools.")],
     )
     default_caps = [c for c in caps if type(c).__name__ == "RuntimeDefaultMCPCapability"]
@@ -840,7 +840,7 @@ def test_empty_prebuilt_runtime_default_mcp_means_none() -> None:
     must NOT fall back to fresh construction (None vs [] is load-bearing)."""
     caps, _ = build_capabilities(
         "edit",
-        authenticated_cairnly_user={"id": "user-1"},
+        authenticated_psh_user={"id": "user-1"},
         runtime_default_mcp=[],
     )
     names = {type(c).__name__ for c in caps}

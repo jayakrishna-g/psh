@@ -65,7 +65,7 @@ async def test_workspace_mcp_config_round_trips_server_entries(tmp_path: Path) -
     assert updated.workspace_root == str(workspace.resolve())
     assert updated.mcp_servers["docs"].command == "uvx"
 
-    raw = json.loads((workspace / ".cairnly" / "mcp.json").read_text())
+    raw = json.loads((workspace / ".psh" / "mcp.json").read_text())
     assert raw == {
         "mcpServers": {
             "docs": {

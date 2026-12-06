@@ -32,7 +32,7 @@ const item = (
 
 export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   item('account', 'account-profile', 'profile:title', undefined, 'account email profile avatar local'),
-  item('account', 'account-cairnly-cloud', 'profile:cairnly_cloud_title', 'profile:cairnly_cloud_desc', 'cairnly cloud connect disconnect sign in sign out log in log out account'),
+  item('account', 'account-psh-cloud', 'profile:psh_cloud_title', 'profile:psh_cloud_desc', 'psh cloud connect disconnect sign in sign out log in log out account'),
   item('account', 'account-browser-data', 'profile:browser_data', 'profile:import_chrome_cookies_confirm_body', 'chrome cookies import'),
   item('account', 'account-usage', 'profile:usage', 'profile:disclaimer', 'tokens activity heatmap statistics'),
 

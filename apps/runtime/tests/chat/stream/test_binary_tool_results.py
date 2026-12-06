@@ -12,8 +12,8 @@ from pydantic_ai.messages import (
     NativeToolReturnPart,
     ToolReturnPart,
 )
-from cairnly_sdk.client.event_translator import StreamEventTranslator
-from cairnly_sdk.client.session import StreamSessionState, apply_event
+from psh_sdk.client.event_translator import StreamEventTranslator
+from psh_sdk.client.session import StreamSessionState, apply_event
 
 
 @pytest.mark.asyncio

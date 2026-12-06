@@ -1,15 +1,15 @@
-"""Cairnly's own tools for an external agent, however the agent reaches them.
+"""psh's own tools for an external agent, however the agent reaches them.
 
 The tools an external chat offers (inline pages, artifacts, the desktop
-browser, Cairnly's skills, questions, the sub-agent, the transcript) are the same
-pydantic-ai toolsets a native Cairnly run uses. A :class:`CairnlyToolkit` lists and
+browser, psh's skills, questions, the sub-agent, the transcript) are the same
+pydantic-ai toolsets a native psh run uses. A :class:`PshToolkit` lists and
 calls them outside a model run. How they reach the agent is the transport's
-business: an ACP agent gets them as the ``cairnly`` MCP server
+business: an ACP agent gets them as the ``psh`` MCP server
 (:mod:`~local_runtime.acp.tool_bridge`), a native adapter hands them to its
 agent in its own protocol (Codex's dynamic tools, say).
 
 Every call is told to ``on_call`` as it starts and gets its result after, so
-the turn's transcript records what Cairnly served, not the agent's report of it.
+the turn's transcript records what psh served, not the agent's report of it.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from pydantic_ai.messages import BinaryContent, ToolReturn
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.toolsets import AbstractToolset
 from pydantic_ai.usage import RunUsage
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 logger = structlog.get_logger(__name__)
 
@@ -54,7 +54,7 @@ QUIET_TOOLS = frozenset(
 
 @dataclass
 class BridgeCall:
-    """One call Cairnly served, as the chat's transcript records it.
+    """One call psh served, as the chat's transcript records it.
 
     The agent's own report of the call is not trusted for this: agents name,
     wrap and summarise tool calls each their own way (T3 Code keeps its
@@ -122,7 +122,7 @@ def content_blocks(value: Any) -> list[types.ContentBlock]:
 
 
 @dataclass
-class CairnlyToolkit:
+class PshToolkit:
     """The tools one chat's agent may call, and the toolsets that serve them."""
 
     chat_id: str
@@ -151,7 +151,7 @@ class CairnlyToolkit:
             try:
                 found = await toolset.get_tools(context)
             except Exception as error:
-                logger.warning("cairnly_toolkit_list_failed", error=describe_exception(error))
+                logger.warning("psh_toolkit_list_failed", error=describe_exception(error))
                 continue
             for name, tool in found.items():
                 tools.setdefault(name, (toolset, tool))
@@ -195,7 +195,7 @@ class CairnlyToolkit:
                 return ToolOutcome([types.TextContent(type="text", text=retry.message)], True)
             except Exception as error:
                 logger.info(
-                    "cairnly_toolkit_call_failed",
+                    "psh_toolkit_call_failed",
                     chat_id=self.chat_id,
                     tool=name,
                     error=describe_exception(error),

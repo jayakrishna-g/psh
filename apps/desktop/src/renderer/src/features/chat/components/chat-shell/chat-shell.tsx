@@ -86,7 +86,7 @@ import { useHistoryBefore } from '@/features/chat/hooks/use-stream-state';
 import { fetchChatWindow } from '@/lib/chat-hydration';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
 import { useRenderTrace } from '@/lib/render-trace';
-import { compactChat, updateChat } from 'cairnly-runtime-bindings/api';
+import { compactChat, updateChat } from 'psh-runtime-bindings/api';
 import { queryKeys } from '@/lib/query-keys';
 import { useStoreLlms } from '@/features/chat/hooks/use-llm-registry';
 import { useWorkspaces } from '@/features/workspace/hooks/use-workspaces';
@@ -107,8 +107,8 @@ import { PlanComposerPill } from './plan-composer-pill';
 import { GoalComposerPill } from './goal-composer-pill';
 import { buildTimeDividers, TimeDividerLine } from './time-dividers';
 import type { ScratchComposerSubmission } from '../../scratchpad/composer-scratchpad';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
-import type { ComposerPreferences, FollowUp, SteerQueuedPromptResult } from 'cairnly-runtime-bindings/types';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
+import type { ComposerPreferences, FollowUp, SteerQueuedPromptResult } from 'psh-runtime-bindings/types';
 import { useDefaults } from '@/features/settings/lib/defaults-store';
 import { petComposerPreferences } from '@/features/settings/lib/permission-mode';
 import { useActiveChatStore } from '@/state/active-chat-store';
@@ -282,7 +282,7 @@ function ChatShellContent({
     [persistedChat, petPreferences],
   );
   const composerChat = useComposerChat(chat);
-  const managementOnly = chat?.metadata?.cairnly_internal_purpose === 'manager';
+  const managementOnly = chat?.metadata?.psh_internal_purpose === 'manager';
   const streamTarget = useMemo(
     () => runtimeUrl ? { workspaceId, runtimeUrl, chatId } : null,
     [chatId, runtimeUrl, workspaceId],

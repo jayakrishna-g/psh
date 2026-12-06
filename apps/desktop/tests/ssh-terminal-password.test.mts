@@ -22,7 +22,7 @@ async function setup(t: TestContext, options: {
 } = {}) {
   const fixture = JSON.parse(await readFile(process.env.SSH_FIXTURE_INFO!, 'utf8'));
   const port = Number(process.env.SSH_FIXTURE_PORT || fixture.port);
-  const dir = await mkdtemp(join(tmpdir(), 'cairnly-ssh-password-'));
+  const dir = await mkdtemp(join(tmpdir(), 'psh-ssh-password-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const hostsPath = join(dir, 'known_hosts').replaceAll('\\', '/');
   const configPath = join(dir, 'config');

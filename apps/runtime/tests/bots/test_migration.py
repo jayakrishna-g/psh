@@ -12,7 +12,7 @@ from local_runtime.persistence.sql.upgrade import _build_alembic_config, migrate
 def test_existing_runtime_database_gains_bot_history_without_losing_chats(
     tmp_path, previous_revision
 ):
-    path = tmp_path / "cairnly.db"
+    path = tmp_path / "psh.db"
     command.upgrade(_build_alembic_config(path), previous_revision)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute(

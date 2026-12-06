@@ -3,7 +3,7 @@
  * trails it. Shared so controls that live elsewhere (the MR action, Open in
  * GitLab) lay out as the card's own rows when they sit in it.
  */
-export const DETAIL_ROW_CLASS = 'cairnly-detail-row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left';
+export const DETAIL_ROW_CLASS = 'psh-detail-row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left';
 
 /** The row as a button: it lights on hover and dims when it cannot act. */
 export const DETAIL_ROW_ACTION_CLASS = `${DETAIL_ROW_CLASS} outline-hidden transition-colors focus-visible:bg-accent disabled:pointer-events-none disabled:opacity-50`;

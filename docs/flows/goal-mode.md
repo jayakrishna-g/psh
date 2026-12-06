@@ -1,6 +1,6 @@
 # Goal mode, as built
 
-How goal mode works in Cairnly: the files, the data, the control flow, and the
+How goal mode works in psh: the files, the data, the control flow, and the
 places it will fail. For *why* it is shaped this way, see
 `docs/design/goal-mode.md`.
 
@@ -499,7 +499,7 @@ reports the `error` it died on. A chat with no goal holds nothing back --
 nothing follows its turn.
 
 Several turns in one stream also needed the server's stream snapshot
-(`cairnly_sdk.client.session.apply_event`) to expect them. `committed_message`
+(`psh_sdk.client.session.apply_event`) to expect them. `committed_message`
 replaces the snapshot's parts with the persisted ones, whose text parts spell
 the key `text`; the next turn's first `text_delta` appended to them with
 `["content"]` and raised `KeyError`, which `handle_prompt` reports as "Unknown
@@ -719,7 +719,7 @@ harness's published behaviour. In short:
   asked to read what the work produced, keep waiting if it is progressing, and
   fix or stop it if it is not. The interval doubles after each one, capped at
   four times the first (30m, 1h, 2h, 2h...), and
-  `CAIRNLY_GOAL_CHECKIN_MINUTES=0` turns them off -- the same dial Claude Code
+  `PSH_GOAL_CHECKIN_MINUTES=0` turns them off -- the same dial Claude Code
   spells `CLAUDE_CODE_GOAL_CHECKIN_MINUTES`.
 
   Claude Code also delivers check-ins **while the session is idle**, starting a

@@ -51,23 +51,23 @@ def main() -> int:
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
     print(f"Shell tests: {platform.platform()}, Python {platform.python_version()}", flush=True)
-    with tempfile.TemporaryDirectory(prefix="cairnly-shell-tests-") as directory:
+    with tempfile.TemporaryDirectory(prefix="psh-shell-tests-") as directory:
         temporary = Path(directory)
         # Inherited Runtime settings are dropped; the test timeout scale is not one.
         env = {
             key: value
             for key, value in os.environ.items()
-            if key == "CAIRNLY_TEST_TIMEOUT_SCALE" or not key.upper().startswith(("CAIRNLY_", "PYAPP"))
+            if key == "PSH_TEST_TIMEOUT_SCALE" or not key.upper().startswith(("PSH_", "PYAPP"))
         }
         env.update(
             LOAD_INFRA_ENV="0",
             # scripts/ provides the runtime_test_workers isolation plugin.
-            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "cairnly-sdk"), str(repo / "scripts")]),
+            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "psh-sdk"), str(repo / "scripts")]),
             RUNTIME_TEST_ROOT=str(temporary),
-            CAIRNLY_HOME=str(temporary / "home"),
-            CAIRNLY_DATA_DIR=str(temporary / "data"),
-            CAIRNLY_RUNTIME_HOME=str(temporary / "runtime"),
-            CAIRNLY_LOG_DIR=str(temporary / "logs"),
+            PSH_HOME=str(temporary / "home"),
+            PSH_DATA_DIR=str(temporary / "data"),
+            PSH_RUNTIME_HOME=str(temporary / "runtime"),
+            PSH_LOG_DIR=str(temporary / "logs"),
         )
         command = [sys.executable, "-m", "pytest", "-vv", "-ra", "--durations=10",
                    "--basetemp", str(temporary / "tests with spaces"), *TESTS]

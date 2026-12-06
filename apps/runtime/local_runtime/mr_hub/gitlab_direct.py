@@ -87,7 +87,7 @@ def base_url() -> str:
 #: ``mr_hub.glab_cli``), which is what an agent on this machine has; anything
 #: else, including unset, keeps the HTTP client. Default stays HTTP so turning
 #: the CLI on is a decision someone makes, not one a deploy makes for them.
-_TRANSPORT_VAR = "CAIRNLY_MR_HUB_TRANSPORT"
+_TRANSPORT_VAR = "PSH_MR_HUB_TRANSPORT"
 _TRANSPORTS = frozenset({"http", "glab"})
 _reported_unknown: set[str] = set()
 
@@ -129,7 +129,7 @@ async def request(
     """Call ``/api/v4{path}`` on the connected instance. Raises `GitLabError`.
 
     The call itself goes over HTTP or through ``glab``, depending on
-    ``CAIRNLY_MR_HUB_TRANSPORT``. Both raise the same errors with the same status
+    ``PSH_MR_HUB_TRANSPORT``. Both raise the same errors with the same status
     codes, so nothing above here can tell which one answered.
     """
 

@@ -1,4 +1,4 @@
-"""The Cairnly-owned background tools keep the result text the model already knows."""
+"""The psh-owned background tools keep the result text the model already knows."""
 
 from __future__ import annotations
 

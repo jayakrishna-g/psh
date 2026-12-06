@@ -56,9 +56,9 @@ function deferred<T = void>() {
 }
 
 class SimpleRuntimeClientHarness {
-  readonly packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-simple-client-package-'));
-  readonly runtimeHome = mkdtempSync(join(tmpdir(), 'cairnly-simple-client-runtime-'));
-  readonly cairnlyHome = `${this.runtimeHome}-cairnly-home`;
+  readonly packageRoot = mkdtempSync(join(tmpdir(), 'psh-simple-client-package-'));
+  readonly runtimeHome = mkdtempSync(join(tmpdir(), 'psh-simple-client-runtime-'));
+  readonly pshHome = `${this.runtimeHome}-psh-home`;
   readonly events: RuntimeBootstrapEvent[] = [];
   readonly runCalls: Array<{ command: string; args: string[]; env: NodeJS.ProcessEnv }> = [];
   readonly spawnCalls: Array<{ command: string; args: string[]; env: NodeJS.ProcessEnv }> = [];
@@ -79,7 +79,7 @@ class SimpleRuntimeClientHarness {
     this.warmFailuresRemaining = options.warmFailuresBeforeSuccess ?? (this.warmFailure ? Number.POSITIVE_INFINITY : 0);
     this.warmFailureStderr = options.warmFailureStderr ?? '/pyapp/bin/python3: No module named local_runtime\n';
     this.restoreFailure = options.restoreFailure ?? false;
-    setRuntimeEnv(this.runtimeHome, this.cairnlyHome);
+    setRuntimeEnv(this.runtimeHome, this.pshHome);
     if (options.writeBinary !== false) {
       writeExecutable(this.packagedBinaryPath(), 'fake packaged runtime\n');
     }
@@ -89,7 +89,7 @@ class SimpleRuntimeClientHarness {
     restoreRuntimeEnv(this.previousEnv);
     rmSync(this.packageRoot, { recursive: true, force: true });
     rmSync(this.runtimeHome, { recursive: true, force: true });
-    rmSync(this.cairnlyHome, { recursive: true, force: true });
+    rmSync(this.pshHome, { recursive: true, force: true });
   }
 
   baseOptions(): EnsureRuntimeOptions {
@@ -198,7 +198,7 @@ class SimpleRuntimeClientHarness {
           stderr: this.warmFailureStderr,
         };
       }
-      mkdirSync(String(options.env['PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME']), { recursive: true });
+      mkdirSync(String(options.env['PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME']), { recursive: true });
       return { status: 0, stdout: `${RUNTIME_VERSION}\n`, stderr: '' };
     }
     if (subcommand === 'self' && args[1] === 'restore') {
@@ -428,7 +428,7 @@ test('simple client cold start lets PyApp check an existing install directory', 
     assert.ok(harness.events.some((event) =>
       event.phase === 'warming_packaged_runtime'
       && event.message === 'Warming packaged runtime'
-      && event.detail?.installDir === bootstrap.runtimeBinaryEnv?.['PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME']
+      && event.detail?.installDir === bootstrap.runtimeBinaryEnv?.['PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME']
       && event.detail?.installDirExists === true,
     ));
   } finally {
@@ -558,7 +558,7 @@ test('simple client fails closed when packaged runtime binary is missing on cold
 
     await assert.rejects(
       () => adapter.ensureReady(),
-      /Packaged runtime binary is missing.*Reinstall Cairnly Desktop/,
+      /Packaged runtime binary is missing.*Reinstall psh Desktop/,
     );
 
     assert.equal(harness.spawnCalls.length, 0);
@@ -571,29 +571,29 @@ test('simple client fails closed when packaged runtime binary is missing on cold
 function captureRuntimeEnv(): RuntimeEnvSnapshot {
   return {
     PATH: process.env.PATH,
-    CAIRNLY_HOME: process.env.CAIRNLY_HOME,
-    CAIRNLY_DATA_DIR: process.env.CAIRNLY_DATA_DIR,
-    CAIRNLY_RUNTIME_HOME: process.env.CAIRNLY_RUNTIME_HOME,
-    CAIRNLY_LOG_DIR: process.env.CAIRNLY_LOG_DIR,
-    CAIRNLY_RUNTIME_LOG_DIR: process.env.CAIRNLY_RUNTIME_LOG_DIR,
-    CAIRNLY_RUNTIME_INSTANCE_DIR: process.env.CAIRNLY_RUNTIME_INSTANCE_DIR,
-    CAIRNLY_RUNTIME_LOG_ID: process.env.CAIRNLY_RUNTIME_LOG_ID,
-    CAIRNLY_RUNTIME_PLATFORM_KEY: process.env.CAIRNLY_RUNTIME_PLATFORM_KEY,
-    CAIRNLY_RUNTIME_CONFIG: process.env.CAIRNLY_RUNTIME_CONFIG,
+    PSH_HOME: process.env.PSH_HOME,
+    PSH_DATA_DIR: process.env.PSH_DATA_DIR,
+    PSH_RUNTIME_HOME: process.env.PSH_RUNTIME_HOME,
+    PSH_LOG_DIR: process.env.PSH_LOG_DIR,
+    PSH_RUNTIME_LOG_DIR: process.env.PSH_RUNTIME_LOG_DIR,
+    PSH_RUNTIME_INSTANCE_DIR: process.env.PSH_RUNTIME_INSTANCE_DIR,
+    PSH_RUNTIME_LOG_ID: process.env.PSH_RUNTIME_LOG_ID,
+    PSH_RUNTIME_PLATFORM_KEY: process.env.PSH_RUNTIME_PLATFORM_KEY,
+    PSH_RUNTIME_CONFIG: process.env.PSH_RUNTIME_CONFIG,
   };
 }
 
-function setRuntimeEnv(runtimeHome: string, cairnlyHome: string): void {
+function setRuntimeEnv(runtimeHome: string, pshHome: string): void {
   process.env.PATH = '/usr/bin:/bin';
-  process.env.CAIRNLY_HOME = cairnlyHome;
-  process.env.CAIRNLY_RUNTIME_HOME = runtimeHome;
-  delete process.env.CAIRNLY_DATA_DIR;
-  delete process.env.CAIRNLY_LOG_DIR;
-  delete process.env.CAIRNLY_RUNTIME_LOG_DIR;
-  delete process.env.CAIRNLY_RUNTIME_INSTANCE_DIR;
-  delete process.env.CAIRNLY_RUNTIME_LOG_ID;
-  delete process.env.CAIRNLY_RUNTIME_PLATFORM_KEY;
-  delete process.env.CAIRNLY_RUNTIME_CONFIG;
+  process.env.PSH_HOME = pshHome;
+  process.env.PSH_RUNTIME_HOME = runtimeHome;
+  delete process.env.PSH_DATA_DIR;
+  delete process.env.PSH_LOG_DIR;
+  delete process.env.PSH_RUNTIME_LOG_DIR;
+  delete process.env.PSH_RUNTIME_INSTANCE_DIR;
+  delete process.env.PSH_RUNTIME_LOG_ID;
+  delete process.env.PSH_RUNTIME_PLATFORM_KEY;
+  delete process.env.PSH_RUNTIME_CONFIG;
 }
 
 function restoreRuntimeEnv(previous: RuntimeEnvSnapshot): void {

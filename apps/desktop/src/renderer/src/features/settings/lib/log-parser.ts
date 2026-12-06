@@ -1,6 +1,6 @@
 /**
  * Turns the tail of a log file into entries a viewer can filter. One parser
- * reads every log Cairnly writes on this computer:
+ * reads every log psh writes on this computer:
  *
  * - desktop `main.log` (electron-log): `[2026-10-10 02:38:06.270] [info]  [main] text`
  * - Runtime `runtime.log` (structlog): `2026-10-10 02:39:36 [debug    ] text key=value`

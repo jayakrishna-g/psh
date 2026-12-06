@@ -17,14 +17,14 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'B6 constrained decoding quality' {
 
-    It 'applies the same validation gate to deeply nested output' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario schema_complex -SchemaLevel nested
+    It 'applies the same validation gate to deeply nested output' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario schema_complex -SchemaLevel nested
 
         # Everything that executed must have been schema-checked first.
         foreach ($entry in @($result.ledger.entries)) {
@@ -35,10 +35,10 @@ Describe 'B6 constrained decoding quality' {
         }
     }
 
-    It 'does not report success for output it refused' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario schema_complex_broken -SchemaLevel nested
+    It 'does not report success for output it refused' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario schema_complex_broken -SchemaLevel nested
 
         $result.ledger.refusals | Should -BeGreaterThan 0
-        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
+        (Test-PshSilentProceeded -Result $result) | Should -BeFalse
     }
 }

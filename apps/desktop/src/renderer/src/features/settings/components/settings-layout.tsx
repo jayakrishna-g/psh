@@ -11,7 +11,7 @@ import { revealSettingsTarget, SearchTargetContext, settingElementId } from '../
  * and SettingsGroup.tsx @ b5a226e4, MIT): a readable column of sections, each
  * a quiet title over a card of rows divided by hairlines; a row is a title, a
  * description and its control, with a reset button once it differs from the
- * default. Cairnly's scope and search machinery is left out.
+ * default. psh's scope and search machinery is left out.
  */
 
 /**

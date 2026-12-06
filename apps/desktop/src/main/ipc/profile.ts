@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 import log from 'electron-log/main.js';
-import { runtimeAuthHeaders } from 'cairnly-runtime-bindings/node';
+import { runtimeAuthHeaders } from 'psh-runtime-bindings/node';
 import { IPC } from '../../shared/channels.js';
 import type {
   DesktopProfile,
@@ -96,7 +96,7 @@ function normalizeUser(raw: unknown): DesktopProfileUser | null {
   };
 }
 
-/** The local profile: the app's user, independent of any Cairnly Cloud sign-in. */
+/** The local profile: the app's user, independent of any psh Cloud sign-in. */
 async function fetchLocalProfileUser(runtimeUrl: string): Promise<DesktopProfileUser | null> {
   const response = await desktopHttp(`${stripTrailingSlash(runtimeUrl)}/api/profile`, {
     headers: {

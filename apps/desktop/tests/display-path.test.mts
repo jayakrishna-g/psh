@@ -5,39 +5,39 @@ import { readFileSync } from 'node:fs';
 import { abbreviateHomePath, compactPath, workspaceDisplayPath } from '../src/renderer/src/lib/display-path.ts';
 
 test('project locations abbreviate the home directory for display only', () => {
-  assert.equal(abbreviateHomePath('/Users/me/DEV/cairnly'), '~/DEV/cairnly');
+  assert.equal(abbreviateHomePath('/Users/me/DEV/psh'), '~/DEV/psh');
   assert.equal(abbreviateHomePath('/home/me'), '~');
-  assert.equal(abbreviateHomePath('C:\\Users\\me\\src\\cairnly'), '~\\src\\cairnly');
-  assert.equal(abbreviateHomePath('/opt/work/cairnly'), '/opt/work/cairnly');
-  assert.equal(abbreviateHomePath('build-host:/srv/cairnly'), 'build-host:/srv/cairnly', 'remote locations stay as-is');
-  assert.equal(abbreviateHomePath('/Users-shared/cairnly'), '/Users-shared/cairnly');
+  assert.equal(abbreviateHomePath('C:\\Users\\me\\src\\psh'), '~\\src\\psh');
+  assert.equal(abbreviateHomePath('/opt/work/psh'), '/opt/work/psh');
+  assert.equal(abbreviateHomePath('build-host:/srv/psh'), 'build-host:/srv/psh', 'remote locations stay as-is');
+  assert.equal(abbreviateHomePath('/Users-shared/psh'), '/Users-shared/psh');
 });
 
 test('tool paths read relative to their workspace', () => {
-  const root = '/Users/me/DEV/cairnly';
-  assert.equal(workspaceDisplayPath('/Users/me/DEV/cairnly/desktop/src/app.ts', root), 'desktop/src/app.ts');
-  assert.equal(workspaceDisplayPath('/Users/me/DEV/cairnly/package.json', `${root}/`), 'package.json', 'a trailing slash on the root is ignored');
-  assert.equal(workspaceDisplayPath('/Users/me/DEV/cairnly/src/', root), 'src');
-  assert.equal(workspaceDisplayPath(root, root), 'cairnly', 'the root itself reads as its folder name');
+  const root = '/Users/me/DEV/psh';
+  assert.equal(workspaceDisplayPath('/Users/me/DEV/psh/desktop/src/app.ts', root), 'desktop/src/app.ts');
+  assert.equal(workspaceDisplayPath('/Users/me/DEV/psh/package.json', `${root}/`), 'package.json', 'a trailing slash on the root is ignored');
+  assert.equal(workspaceDisplayPath('/Users/me/DEV/psh/src/', root), 'src');
+  assert.equal(workspaceDisplayPath(root, root), 'psh', 'the root itself reads as its folder name');
   assert.equal(workspaceDisplayPath('src/app.ts', root), 'src/app.ts', 'relative paths stay as given');
 });
 
 test('tool paths outside the workspace fall back to the home abbreviation', () => {
-  const root = '/Users/me/DEV/cairnly';
-  assert.equal(workspaceDisplayPath('/Users/me/.cairnly/skills/review.md', root), '~/.cairnly/skills/review.md');
-  assert.equal(workspaceDisplayPath('/Users/me/DEV/cairnly-other/app.ts', root), '~/DEV/cairnly-other/app.ts', 'a sibling sharing the prefix is outside');
+  const root = '/Users/me/DEV/psh';
+  assert.equal(workspaceDisplayPath('/Users/me/.psh/skills/review.md', root), '~/.psh/skills/review.md');
+  assert.equal(workspaceDisplayPath('/Users/me/DEV/psh-other/app.ts', root), '~/DEV/psh-other/app.ts', 'a sibling sharing the prefix is outside');
   assert.equal(workspaceDisplayPath('/tmp/build.log', root), '/tmp/build.log');
-  assert.equal(workspaceDisplayPath('/Users/me/DEV/cairnly/app.ts', null), '~/DEV/cairnly/app.ts', 'no root known');
+  assert.equal(workspaceDisplayPath('/Users/me/DEV/psh/app.ts', null), '~/DEV/psh/app.ts', 'no root known');
 });
 
 test('windows paths relativize regardless of separator', () => {
-  assert.equal(workspaceDisplayPath('C:\\Users\\me\\cairnly\\src\\app.ts', 'C:\\Users\\me\\cairnly'), 'src/app.ts');
-  assert.equal(workspaceDisplayPath('C:\\Users\\me\\notes.md', 'C:\\Users\\me\\cairnly'), '~\\notes.md');
+  assert.equal(workspaceDisplayPath('C:\\Users\\me\\psh\\src\\app.ts', 'C:\\Users\\me\\psh'), 'src/app.ts');
+  assert.equal(workspaceDisplayPath('C:\\Users\\me\\notes.md', 'C:\\Users\\me\\psh'), '~\\notes.md');
 });
 
 test('a long path keeps its head and as much of its tail as fits', () => {
-  assert.equal(compactPath('~/DEV/cairnly'), '~/DEV/cairnly', 'short paths stay whole');
-  assert.equal(compactPath('~/DEV/cairnly.worktrees/cairnly/ui-improvements'), '~/…/cairnly/ui-improvements');
+  assert.equal(compactPath('~/DEV/psh'), '~/DEV/psh', 'short paths stay whole');
+  assert.equal(compactPath('~/DEV/psh.worktrees/psh/ui-improvements'), '~/…/psh/ui-improvements');
   assert.equal(compactPath('/home/me/projects/vision/lane-change', 26), '/…/vision/lane-change');
   // A last folder longer than the room is still the one shown; CSS clips it.
   assert.equal(compactPath('~/DEV/a-very-long-project-folder-name-indeed', 20), '~/…/a-very-long-project-folder-name-indeed');

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addRuntimeInterceptor } from "cairnly-runtime-bindings/api";
-import { configureRuntimeAuthToken } from "cairnly-runtime-bindings/runtime-auth";
+import { addRuntimeInterceptor } from "psh-runtime-bindings/api";
+import { configureRuntimeAuthToken } from "psh-runtime-bindings/runtime-auth";
 import { httpResponse } from "../src/shared/http.ts";
 import {
   fetchGitlabStatus,
@@ -41,7 +41,7 @@ test("MR Hub authenticates runtime requests and preserves bodies and structured 
         ? "Bearer local-fixture"
         : "Bearer remote-fixture",
     );
-    assert.ok(req.headers.get("X-Cairnly-Client-Name"));
+    assert.ok(req.headers.get("X-psh-Client-Name"));
     return new Response(
       status === 204
         ? null
@@ -108,7 +108,7 @@ test("raw Ky scopes credentials, observes rotation, and preserves response statu
   configureRuntimeAuthToken("rotated-fixture", base);
   await httpResponse(base + "/health");
   await httpResponse("https://external.example/download");
-  await httpResponse("cairnly-file://workspace/document.pptx");
+  await httpResponse("psh-file://workspace/document.pptx");
   assert.deepEqual(observed, [
     "Bearer first-fixture",
     "Bearer rotated-fixture",

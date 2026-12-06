@@ -70,13 +70,13 @@ apps/desktop/variant.json
 apps/desktop/release/
 
 # Per-workspace runtime data dropped by the desktop app when this repo is
-# opened as a Cairnly workspace, except repo-authored skills and agent docs.
-.cairnly/*
-!.cairnly/mcp.json
-!.cairnly/Agents.md
-!.cairnly/skills/
-!.cairnly/skills/**
-.cairnly/skills/**/__pycache__/
+# opened as a psh workspace, except repo-authored skills and agent docs.
+.psh/*
+!.psh/mcp.json
+!.psh/Agents.md
+!.psh/skills/
+!.psh/skills/**
+.psh/skills/**/__pycache__/
 
 # Logs and dev-stack state
 *.log

@@ -1,4 +1,4 @@
-"""Retention for the SQLite backups the runtime takes of ``cairnly.db``.
+"""Retention for the SQLite backups the runtime takes of ``psh.db``.
 
 Three code paths copy the database before changing it, and none ever removes
 the copy: a schema migration (:mod:`.upgrade`), a rebuild from chat files
@@ -66,7 +66,7 @@ BACKUP_KINDS: dict[str, tuple[re.Pattern[str], str]] = {
 # them, so a chat in progress has nothing to contend with.
 @scheduler.every(id="runtime.db_backup_pruning", period=timedelta(days=1))
 def prune_database_backups(settings: Annotated[Any, Depends(get_runtime_settings)]) -> None:
-    """Delete ``cairnly.db`` backups beyond the newest few once they are old."""
+    """Delete ``psh.db`` backups beyond the newest few once they are old."""
     db_path = Path(settings.db_path)
     folder = db_path.parent
     # Each early return says why: the run still counts as succeeded, and an

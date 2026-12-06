@@ -14,7 +14,7 @@ const fixtures = new URL('./fixtures/', import.meta.url);
 const electron = createRequire(new URL('package.json', desktop))('electron') as string;
 
 test('Coordinator lifecycle with the internal workspace excluded from project inventory', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-coordinator-lifecycle-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-coordinator-lifecycle-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const assets = new URL('out/renderer/assets/', desktop);
   const assetNames = await readdir(assets);

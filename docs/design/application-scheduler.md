@@ -112,12 +112,12 @@ Two designs were measured and dropped, on Windows:
   abandoned, never stopped, and each run cost a thread.
 
 So the scheduler gets **one thread running its own asyncio loop**
-(`cairnly-scheduler`). Everything is on that loop: APScheduler (its asyncio
+(`psh-scheduler`). Everything is on that loop: APScheduler (its asyncio
 form), the tick, the due checks, reading and writing `scheduler_job_state`,
-the queue, and the jobs, each a task named `cairnly-scheduler-job:<id>`. No
+the queue, and the jobs, each a task named `psh-scheduler-job:<id>`. No
 thread pool, no thread per job. Due jobs queue, most overdue first, and run
 **one at a time**, so ten jobs due together run in sequence and never compete
-with each other for the disk, `cairnly.db`'s write lock or an LLM's rate limit.
+with each other for the disk, `psh.db`'s write lock or an LLM's rate limit.
 A firing for a job already queued or running folds into it. A slow or
 blocking job holds up only this loop; a job holding the GIL with pure-Python
 CPU work on another thread moved the runtime loop's worst delay from 13 ms to
@@ -389,8 +389,8 @@ places Codex writes a failure to:
   the processors of before `configure_runtime_logging()`. Before the app sets
   the log folder (CLI commands, tests) the lines stay in `runtime.log`, with
   `log_file=scheduler` showing.
-- **Metrics:** a `cairnly.scheduler.job` counter tagged `status` (started /
-  succeeded / failed / unchanged) and a `cairnly.scheduler.job.e2e_ms`
+- **Metrics:** a `psh.scheduler.job` counter tagged `status` (started /
+  succeeded / failed / unchanged) and a `psh.scheduler.job.e2e_ms`
   histogram, both tagged `job_id` — the shape of Codex's
   `codex.memory.phase1`. They go to the `SchedulerMetrics` sink passed to
   `configure(metrics=...)`; a broken sink never fails a job. The runtime passes
@@ -497,14 +497,14 @@ thread-safe (`scheduler_configured` logs `metrics_delivery`).
 
 1. **Jobs are async tasks on the scheduler's own loop, one at a time.** The
    proposal runs synchronous functions on APScheduler's executor. Here
-   APScheduler only computes times and queues ids; a `cairnly-scheduler` thread
+   APScheduler only computes times and queues ids; a `psh-scheduler` thread
    runs its own asyncio loop, and jobs (`async def` or plain) run on it as
    tasks, in sequence, each with a time limit (see *Decisions*). Services
    bound to the runtime's loop are reached through `JobContext.on_runtime`.
 2. **The job store is in memory, not SQLite.** The proposal persists
    APScheduler's schedules; here they are rebuilt from code at every start and
    only `scheduler_job_state` is persisted (see *Decisions*). That table has
-   its own file (`scheduler-jobs.db` in the data dir), not `cairnly.db`: it is
+   its own file (`scheduler-jobs.db` in the data dir), not `psh.db`: it is
    written synchronously on the scheduler's loop, which would contend for the
    write lock with the async engine serving chats, and it stays out of the
    Alembic chain.
@@ -523,7 +523,7 @@ reach: pruning touches only log-named files (`*.log`, `*.ndjson`, numbered
 rotations) one level under the fixed `<log root>/runtime`, never the live
 instance, never through a symlink or a Windows directory junction (which
 `lstat` reports as a plain directory and anyone can create) — never
-`runtime_logs_dir().parent`, which a `CAIRNLY_RUNTIME_LOG_DIR` override can turn
+`runtime_logs_dir().parent`, which a `PSH_RUNTIME_LOG_DIR` override can turn
 into the user's home directory (`tests/runtime/test_housekeeping.py`). An
 instance with any file written in the last 14 days is in use and is left
 alone entirely, old files included: that protects another running runtime,
@@ -534,7 +534,7 @@ own logs bounded by rotation. New maintenance work should usually prefer
 sweeps actually need — and keep `cron` for work that means a clock time.
 
 The second adopter is such an `every` job: `runtime.db_maintenance` runs
-`PRAGMA optimize` and `wal_checkpoint(TRUNCATE)` on `cairnly.db` about once a
+`PRAGMA optimize` and `wal_checkpoint(TRUNCATE)` on `psh.db` about once a
 week, when no chat is starting, running or saving a turn (`when=no_turn_running`,
 re-checked as each turn finishes). Nothing else maintains that database, and SQLite never
 shrinks a write-ahead log on its own; on a real install the log was 3.4 MB
@@ -548,7 +548,7 @@ overridden in `main.py` like every other event-handler provider. Its busy
 timeout is 1 s, not the runtime's 5 s: while the checkpoint waits for a
 reader, SQLite holds back every new write, a chat's save included.
 Another `every` job, `runtime.db_backup_pruning` (`persistence/sql/backup_retention.py`,
-daily), deletes `cairnly.db` backups. Migration, rebuild and chat recovery each
+daily), deletes `psh.db` backups. Migration, rebuild and chat recovery each
 copy the database before changing it and never remove the copy, so the data
 folder grew by a database-sized file per migrating release (31 on one beta
 install). It keeps the newest three of each kind whatever their age and

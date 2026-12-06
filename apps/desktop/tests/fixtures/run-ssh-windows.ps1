@@ -1,12 +1,12 @@
 param([Parameter(Mandatory=$true)][int]$FixturePort, [string]$TestName = '', [switch]$Diagnostics)
 $ErrorActionPreference = 'Stop'
-$Root = Join-Path $env:TEMP 'cairnly-ssh-session-tests-20260919'
+$Root = Join-Path $env:TEMP 'psh-ssh-session-tests-20260919'
 $NodeDir = Join-Path $Root 'node-v22.18.0-win-x64'
 $env:PATH = "$NodeDir;$env:PATH"
 Set-Location $Root
 & "$NodeDir\npm.cmd" pkg set type=module
 if ($LASTEXITCODE -ne 0) { throw 'Test ESM configuration failed' }
-tar -xf cairnly-ssh-session-tests.tar
+tar -xf psh-ssh-session-tests.tar
 if ($LASTEXITCODE -ne 0) { throw 'Test archive extraction failed' }
 $env:SSH_FIXTURE_INFO = Join-Path $Root 'connection.json'
 $env:SSH_FIXTURE_PORT = "$FixturePort"

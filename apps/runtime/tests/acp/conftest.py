@@ -21,10 +21,10 @@ async def world(tmp_path: Path, tmp_session_factory, monkeypatch):
     from local_runtime.chat.runtime_builder import ChatRuntimeBuilder
 
     async def native_build(*args, **kwargs):
-        raise AssertionError("An ACP chat must not build the native Cairnly model/tools")
+        raise AssertionError("An ACP chat must not build the native psh model/tools")
 
     monkeypatch.setattr(ChatRuntimeBuilder, "build", native_build)
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     database = await open_db(tmp_path / "test.db")
     settings = RuntimeSettings(
         dev_mode=True,
@@ -63,7 +63,7 @@ async def world(tmp_path: Path, tmp_session_factory, monkeypatch):
 
 @pytest.fixture
 async def served_bridge(world):
-    """The runtime's Cairnly-tools endpoint, served on a real loopback port."""
+    """The runtime's psh-tools endpoint, served on a real loopback port."""
     import socket
 
     import uvicorn

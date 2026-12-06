@@ -7,7 +7,7 @@ export const TITLE_BAR_MENUS = ['View', 'Settings', 'Help'] as const;
 export type TitleBarMenu = (typeof TITLE_BAR_MENUS)[number];
 
 /** The project's public source repository. */
-export const REPOSITORY_URL = 'https://github.com/cairnly-app/cairnly';
+export const REPOSITORY_URL = 'https://github.com/psh-app/psh';
 
 /** Where Feedback & Issues and Help → Report an Issue… send people. */
 export const FEEDBACK_URL = `${REPOSITORY_URL}/issues`;

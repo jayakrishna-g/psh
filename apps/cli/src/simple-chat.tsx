@@ -44,19 +44,19 @@ import {
 	type StoreMcpServer,
 	type RuntimeStreamEvent,
 	type StructuredMessage,
-} from 'cairnly-runtime-bindings';
-import { ChatSocket, ResumableSession } from 'cairnly-runtime-bindings/streaming';
+} from 'psh-runtime-bindings';
+import { ChatSocket, ResumableSession } from 'psh-runtime-bindings/streaming';
 import {
 	builtInRuntimeModeOptions,
 	isBuiltInRuntimeModeId,
 	labelForRuntimeMode,
-} from 'cairnly-runtime-bindings/composer-modes';
-import { isInstalledSkillSlash } from 'cairnly-runtime-bindings/composer-suggestions';
+} from 'psh-runtime-bindings/composer-modes';
+import { isInstalledSkillSlash } from 'psh-runtime-bindings/composer-suggestions';
 import {
 	applySubAgentEventToTasks,
 	formatSubAgentEventLine,
 	type SubAgentTaskMap,
-} from 'cairnly-runtime-bindings/sub-agent';
+} from 'psh-runtime-bindings/sub-agent';
 
 import { openExternalUrl } from './api.js';
 import { NOT_LOGGED_IN_MESSAGE, requireAuthenticated } from './auth-guard.js';
@@ -105,7 +105,7 @@ import {
 	type HistoryState,
 } from './tui/history-browse.js';
 
-// New sessions start from these. `auto_mode` follows CAIRNLY_AUTO_MODE (on by
+// New sessions start from these. `auto_mode` follows PSH_AUTO_MODE (on by
 // default) so a terminal run gets approve-for-me out of the box; `/auto off`
 // turns it off for the rest of the session.
 const AUTO_PREFERENCES: ComposerPreferences = buildDefaultComposerPreferences();
@@ -376,7 +376,7 @@ export function SimpleChatApp({
 			resolveWorkspaceBinding({
 				cwd,
 				hostClient: 'cli',
-				clientName: 'cairnly-cli',
+				clientName: 'psh-cli',
 				platform: process.platform,
 				shell: process.env.SHELL ?? null,
 				preferGitRoot: true,

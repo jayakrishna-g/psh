@@ -59,7 +59,7 @@ def build_auto_reviewer(
         if hasattr(review_model, "complete")
         else DirectReviewModel(model=review_model)
     )
-    # Defaults to <workspace>/.cairnly/auto-review-log.jsonl. Without this the
+    # Defaults to <workspace>/.psh/auto-review-log.jsonl. Without this the
     # log was write-only: nothing held a reference, so everything auto mode
     # decided on the user's behalf was unreadable afterwards.
     #

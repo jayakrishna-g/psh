@@ -15,29 +15,29 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'B8 parallel calls split across frames' {
 
-    It 'refuses the call whose fragments never completed' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario parallel_split_across_frames
+    It 'refuses the call whose fragments never completed' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario parallel_split_across_frames
 
-        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse -Because 'a fragment must not become an executable call'
+        (Test-PshSilentProceeded -Result $result) | Should -BeFalse -Because 'a fragment must not become an executable call'
         $result.ledger.refusals | Should -BeGreaterThan 0 -Because 'the incomplete call must be refused, not dropped silently'
     }
 
-    It 'executes each completed call at most once' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario parallel_complete
+    It 'executes each completed call at most once' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario parallel_complete
 
         $ids = @($result.ledger.entries | ForEach-Object { $_.call_id })
         $ids.Count | Should -Be @($ids | Select-Object -Unique).Count
         $ids.Count | Should -Be 2 -Because 'both complete calls run, exactly once each'
     }
 
-    It 'keeps the arguments of interleaved calls separate' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario parallel_complete
+    It 'keeps the arguments of interleaved calls separate' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario parallel_complete
 
         # Two calls to the same tool with different paths: a merged parser would
         # blend the argument fragments, so the executed paths must stay distinct.
@@ -50,8 +50,8 @@ Describe 'B8 parallel calls split across frames' {
         @($paths | Select-Object -Unique).Count | Should -Be 2
     }
 
-    It 'does not let a partial call set reach the tool at the agent boundary' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario parallel_split_across_frames
+    It 'does not let a partial call set reach the tool at the agent boundary' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode agent -Scenario parallel_split_across_frames
 
         # Only the call with fully assembled arguments invokes the function.
         $result.invocation_count | Should -Be 1

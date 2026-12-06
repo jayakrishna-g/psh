@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { fetchChatHistory, isRuntimeError } from 'cairnly-runtime-bindings/api';
-import { isActiveStreamState } from 'cairnly-runtime-bindings/stream-manager';
+import { fetchChatHistory, isRuntimeError } from 'psh-runtime-bindings/api';
+import { isActiveStreamState } from 'psh-runtime-bindings/stream-manager';
 import { desktopStreamManager, desktopStreamRegistry, type DesktopChatTarget } from '@/lib/desktop-stream-manager';
 import { fetchChatWindow } from '@/lib/chat-hydration';
 

@@ -46,7 +46,7 @@ type ChatBottomSheetProps = {
 };
 
 /** Selector for the composer textarea. Used to refocus on Esc. */
-const COMPOSER_TEXTAREA_SELECTOR = '.cairnly-chat-composer-input';
+const COMPOSER_TEXTAREA_SELECTOR = '.psh-chat-composer-input';
 
 function focusComposer(owner: ParentNode = document) {
   const el = owner.querySelector<HTMLElement>(COMPOSER_TEXTAREA_SELECTOR);

@@ -59,7 +59,7 @@ test('buildComposerUiModel mirrors the web composer selection model', () => {
       {
         name: 'writer',
         description: 'Draft docs',
-        source_path: '/repo/.cairnly/skills/writer',
+        source_path: '/repo/.psh/skills/writer',
         scope: 'workspace' as const,
       },
     ],
@@ -278,7 +278,7 @@ test('buildSlashCommandUiSuggestions exposes installed runtime skills in the web
     {
       name: 'writer',
       description: 'Draft project docs',
-      source_path: '/repo/.cairnly/skills/writer',
+      source_path: '/repo/.psh/skills/writer',
       scope: 'workspace' as const,
     },
   ];

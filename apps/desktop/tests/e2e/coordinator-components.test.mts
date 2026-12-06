@@ -16,7 +16,7 @@ const fixtures = new URL('./fixtures/', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('Space Assistant assignments and onboarding use the shared Base UI controls', { timeout: 60_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-coordinator-components-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-coordinator-components-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   // Keep the controls, query state, reply timeline and CSS real. The host and
   // unrelated transcript leaves are outside this component integration test.

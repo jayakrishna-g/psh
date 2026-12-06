@@ -17,20 +17,20 @@ from typing import Annotated, Any
 
 import structlog
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from cairnly_sdk.chat import (
+from psh_sdk.chat import (
     Chat,
     MessageFeedback,
     normalize_feedback_rating,
     normalize_feedback_reason,
     normalize_feedback_reasons,
 )
-from cairnly_sdk.chat.feedback_processing import (
+from psh_sdk.chat.feedback_processing import (
     detect_feedback_language,
     normalize_feedback_comment,
     sanitize_feedback_comment,
     translation_status_for_language,
 )
-from cairnly_sdk.mesh import MeshIdentity, build_mesh_headers
+from psh_sdk.mesh import MeshIdentity, build_mesh_headers
 
 from local_runtime.acp.factory import warm_chat_soon
 from local_runtime.chat.context_breakdown import describe_chat_context
@@ -851,12 +851,12 @@ async def submit_message_feedback(
         rating=feedback.rating,
         model_name=feedback.model_name,
         has_bff_url=bool(settings.web_client_bff_url),
-        has_mesh_secret=bool(settings.cairnly_mesh_secret),
+        has_mesh_secret=bool(settings.psh_mesh_secret),
     )
-    if settings.web_client_bff_url and settings.cairnly_mesh_secret:
+    if settings.web_client_bff_url and settings.psh_mesh_secret:
         task = asyncio.create_task(
             _forward_feedback_to_bff(
-                feedback, settings.web_client_bff_url, settings.cairnly_mesh_secret
+                feedback, settings.web_client_bff_url, settings.psh_mesh_secret
             )
         )
         _feedback_forward_tasks.add(task)
@@ -867,7 +867,7 @@ async def submit_message_feedback(
             feedback_id=feedback.feedback_id,
             message_id=message_id,
             has_bff_url=bool(settings.web_client_bff_url),
-            has_mesh_secret=bool(settings.cairnly_mesh_secret),
+            has_mesh_secret=bool(settings.psh_mesh_secret),
         )
     return MessageFeedbackResponse.model_validate(feedback.model_dump(mode="python"))
 

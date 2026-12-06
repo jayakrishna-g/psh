@@ -67,7 +67,7 @@ function readJson(path) {
 // PYPI_INDEX_URL, …) is sourced consistently.
 function loadInfraEnv() {
   const candidates = [
-    process.env.CAIRNLY_INFRA_ENV ? resolve(process.env.CAIRNLY_INFRA_ENV) : null,
+    process.env.PSH_INFRA_ENV ? resolve(process.env.PSH_INFRA_ENV) : null,
     resolve(ROOT, 'infra.env'),
   ].filter(Boolean);
   for (const file of candidates) {
@@ -117,30 +117,30 @@ function resolveRuntimeProjectPath(options = {}) {
   const runtimeVersion = pythonPackageVersion(options.runtimeVersion || pyprojectVersion());
   const artifactsDir = resolve(
     options.artifactsDir
-      || process.env.CAIRNLY_RUNTIME_WHEEL_ARTIFACTS_DIR
+      || process.env.PSH_RUNTIME_WHEEL_ARTIFACTS_DIR
       || join(ROOT, 'artifacts'),
   );
   if (!existsSync(artifactsDir)) return '';
-  const pattern = new RegExp(`^cairnly_local_runtime-${escapeRegex(runtimeVersion)}-.+\\.whl$`);
+  const pattern = new RegExp(`^psh_local_runtime-${escapeRegex(runtimeVersion)}-.+\\.whl$`);
   const matches = readdirSync(artifactsDir).filter((name) => pattern.test(name)).sort();
   if (matches.length === 1) return join(artifactsDir, matches[0]);
   if (matches.length > 1) {
-    throw new Error(`Multiple runtime project wheels match cairnly_local_runtime-${runtimeVersion}: ${matches.join(', ')}`);
+    throw new Error(`Multiple runtime project wheels match psh_local_runtime-${runtimeVersion}: ${matches.join(', ')}`);
   }
   return '';
 }
 
 function readVariant(env = process.env) {
-  if (env.CAIRNLY_VARIANT_FILE && existsSync(env.CAIRNLY_VARIANT_FILE)) {
-    return readJson(env.CAIRNLY_VARIANT_FILE);
+  if (env.PSH_VARIANT_FILE && existsSync(env.PSH_VARIANT_FILE)) {
+    return readJson(env.PSH_VARIANT_FILE);
   }
   const generated = join(ROOT, 'packages', 'runtime-bindings', 'variant.json');
   if (existsSync(generated)) return readJson(generated);
-  const name = String(env.CAIRNLY_VARIANT || '').trim();
-  if (name === 'beta') return { runtimeCommand: 'cairnly-local-runtime-beta' };
-  if (name === 'nightly') return { runtimeCommand: 'cairnly-local-runtime-nightly' };
-  if (name === 'dev') return { runtimeCommand: 'cairnly-local-runtime-dev' };
-  return { runtimeCommand: 'cairnly-local-runtime' };
+  const name = String(env.PSH_VARIANT || '').trim();
+  if (name === 'beta') return { runtimeCommand: 'psh-local-runtime-beta' };
+  if (name === 'nightly') return { runtimeCommand: 'psh-local-runtime-nightly' };
+  if (name === 'dev') return { runtimeCommand: 'psh-local-runtime-dev' };
+  return { runtimeCommand: 'psh-local-runtime' };
 }
 
 function runtimePlatformKey(platform = process.platform, arch = process.arch) {
@@ -281,7 +281,7 @@ function managedPrereqUrl({ artifactBaseUrl, name, version, platformKey, tag = '
 
 function parseArgs(argv) {
   const args = {
-    inputBinary: process.env.CAIRNLY_RUNTIME_PYAPP_INPUT || null,
+    inputBinary: process.env.PSH_RUNTIME_PYAPP_INPUT || null,
     outputDir: null,
     platform: process.platform,
     arch: process.arch,
@@ -296,16 +296,16 @@ function parseArgs(argv) {
     artifactBaseUrl: envValue(process.env.ARTIFACT_BASE_URL),
     pythonVersion: process.env.PYAPP_PYTHON_VERSION || process.env.PYTHON_VERSION || '3.12',
     indexUrl: envValue(
-      process.env.CAIRNLY_PYPI_INDEX_URL,
+      process.env.PSH_PYPI_INDEX_URL,
       process.env.PYPI_INDEX_URL,
       DEFAULT_PYPI_INDEX_URL,
     ),
     extraIndexUrl: envValue(
-      process.env.CAIRNLY_PYPI_EXTRA_INDEX_URL,
+      process.env.PSH_PYPI_EXTRA_INDEX_URL,
       process.env.PYPI_EXTRA_INDEX_URL,
       process.env.UV_EXTRA_INDEX_URL,
     ),
-    projectPath: envValue(process.env.PYAPP_PROJECT_PATH, process.env.CAIRNLY_RUNTIME_PROJECT_WHEEL),
+    projectPath: envValue(process.env.PYAPP_PROJECT_PATH, process.env.PSH_RUNTIME_PROJECT_WHEEL),
     distributionSource: envValue(process.env.PYAPP_DISTRIBUTION_SOURCE),
     distributionPath: envValue(process.env.PYAPP_DISTRIBUTION_PATH),
     distributionPathPrefix: envValue(process.env.PYAPP_DISTRIBUTION_PATH_PREFIX),
@@ -315,9 +315,9 @@ function parseArgs(argv) {
     uvEnabled: process.env.PYAPP_UV_ENABLED === undefined ? true : parseBool(process.env.PYAPP_UV_ENABLED),
     uvSource: envValue(process.env.PYAPP_UV_SOURCE),
     uvArtifactName: envValue(process.env.PYAPP__UV_ARTIFACT_NAME, process.env.PYAPP_UV_ARTIFACT_NAME),
-    offlineBundle: process.env.CAIRNLY_RUNTIME_OFFLINE_BUNDLE === undefined
+    offlineBundle: process.env.PSH_RUNTIME_OFFLINE_BUNDLE === undefined
       ? null
-      : parseBool(process.env.CAIRNLY_RUNTIME_OFFLINE_BUNDLE),
+      : parseBool(process.env.PSH_RUNTIME_OFFLINE_BUNDLE),
     // null = auto (zig only for cross linux/windows). --zig/--no-zig force it.
     zig: process.env.PYAPP_USE_ZIG === undefined ? null : parseBool(process.env.PYAPP_USE_ZIG),
     allowPublicDownloads: parseBool(process.env.PYAPP_ALLOW_PUBLIC_DOWNLOADS),
@@ -407,7 +407,7 @@ function usage() {
 Usage:
   node scripts/build-runtime-pyapp.mjs [options]
 
-Builds a PyApp launcher for cairnly-local-runtime and stages it into package
+Builds a PyApp launcher for psh-local-runtime and stages it into package
 runtime-bin/ directories.
 
 Options:
@@ -434,7 +434,7 @@ Options:
   --index-url URL            Package index for runtime deps (default: public PyPI).
   --extra-index-url URL      Optional fallback index (default: none).
   --project-path PATH        Runtime wheel to embed with PyApp. Defaults to the
-                             current cairnly_local_runtime wheel in artifacts/.
+                             current psh_local_runtime wheel in artifacts/.
   --distribution-source URL  Mirrored Python distribution archive.
   --distribution-path PATH   Local Python distribution archive. Implies embedding in PyApp.
   --distribution-path-prefix PATH
@@ -479,7 +479,7 @@ function assertRuntimeInputs(options) {
     assertFastMcpPackageAlignment(readFileSync(path, 'utf8'), label);
   }
   if (!options.indexUrl) {
-    throw new Error('A PyPI index URL is required. Set CAIRNLY_PYPI_INDEX_URL/PYPI_INDEX_URL or pass --index-url.');
+    throw new Error('A PyPI index URL is required. Set PSH_PYPI_INDEX_URL/PYPI_INDEX_URL or pass --index-url.');
   }
   if (options.distributionPath && !existsSync(options.distributionPath)) {
     throw new Error(`Python distribution archive does not exist: ${options.distributionPath}`);
@@ -488,7 +488,7 @@ function assertRuntimeInputs(options) {
     throw new Error(`PyApp launcher input does not exist: ${options.inputBinary}`);
   }
   if (!options.inputBinary && !options.dryRun && !options.projectPath) {
-    throw new Error('A cairnly-local-runtime project wheel is required. Run build:runtime first or pass --project-path.');
+    throw new Error('A psh-local-runtime project wheel is required. Run build:runtime first or pass --project-path.');
   }
   if (options.projectPath && !existsSync(options.projectPath)) {
     throw new Error(`Runtime project wheel does not exist: ${options.projectPath}`);
@@ -548,7 +548,7 @@ async function downloadFile(url, destination) {
   console.log(`[runtime-pyapp] fetch ${url}`);
   const response = await fetch(url, {
     headers: {
-      'user-agent': 'cairnly-runtime-pyapp-builder',
+      'user-agent': 'psh-runtime-pyapp-builder',
     },
   });
   if (!response.ok) {
@@ -575,8 +575,8 @@ function findExtractedPyappSource(extractDir) {
   throw new Error(`PyApp source archive did not contain a source directory with Cargo.toml and build.rs: ${extractDir}`);
 }
 
-const PYAPP_EMBEDDED_WHEEL_CONSTRAINT_PATCH_MARKER = 'CAIRNLY_EMBEDDED_WHEEL_CONSTRAINT_PATCH';
-const PYAPP_PROJECT_PATH_DEPENDENCY_FILE_PATCH_MARKER = 'CAIRNLY_PROJECT_PATH_DEPENDENCY_FILE_PATCH';
+const PYAPP_EMBEDDED_WHEEL_CONSTRAINT_PATCH_MARKER = 'PSH_EMBEDDED_WHEEL_CONSTRAINT_PATCH';
+const PYAPP_PROJECT_PATH_DEPENDENCY_FILE_PATCH_MARKER = 'PSH_PROJECT_PATH_DEPENDENCY_FILE_PATCH';
 
 function applyProjectPathDependencyFilePatch(sourceDir) {
   const buildPath = join(sourceDir, 'build.rs');
@@ -789,8 +789,8 @@ function copyConstraintsToRequirements(options) {
     .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/))
     .filter((line) => {
       const trimmed = line.trim();
-      return !/^cairnly-local-runtime==/i.test(trimmed)
-        && !/^cairnly-sdk==/i.test(trimmed)
+      return !/^psh-local-runtime==/i.test(trimmed)
+        && !/^psh-sdk==/i.test(trimmed)
         && !/^-e\s+\.$/i.test(trimmed);
     });
   writeFileSync(
@@ -902,7 +902,7 @@ function offlineRuntimeImagePaths(options, imageRoot) {
     prefixRoot,
     pythonPath: join(prefixRoot, pythonRelative),
     sitePackagesPath: join(prefixRoot, sitePackagesRelative),
-    metadataPath: join(prefixRoot, 'cairnly-runtime-image.json'),
+    metadataPath: join(prefixRoot, 'psh-runtime-image.json'),
   };
 }
 
@@ -1124,9 +1124,9 @@ async function compileOfflineRuntimeBytecode(python, paths, { workDir, env }, de
 // and the install has ~10,000 fewer files to unpack. Only packages that behave
 // the same from a zip move; the script below keeps the rest on disk and logs
 // why for each.
-const OFFLINE_RUNTIME_PACKAGE_ARCHIVE = 'cairnly-packages.zip';
+const OFFLINE_RUNTIME_PACKAGE_ARCHIVE = 'psh-packages.zip';
 // The runtime's own packages find their data files through __file__.
-// cairnly_runtime is spawned with `python -m cairnly_runtime._worker`; it would work from
+// psh_runtime is spawned with `python -m psh_runtime._worker`; it would work from
 // the archive, but it is the runtime's own code and ships with local_runtime.
 //
 // safecmd is held because local_runtime loads its bashxtract.py by file path
@@ -1134,7 +1134,7 @@ const OFFLINE_RUNTIME_PACKAGE_ARCHIVE = 'cairnly-packages.zip';
 // which does not exist inside an archive; archiving it denied every read-only
 // execute on Windows. Any other package the runtime locates that way belongs
 // here too: a release test scans local_runtime for such lookups.
-const OFFLINE_RUNTIME_UNARCHIVED_PACKAGES = Object.freeze(['local_runtime', 'safecmd', 'cairnly_runtime', 'cairnly_sdk']);
+const OFFLINE_RUNTIME_UNARCHIVED_PACKAGES = Object.freeze(['local_runtime', 'safecmd', 'psh_runtime', 'psh_sdk']);
 const OFFLINE_RUNTIME_PACKAGE_ARCHIVE_SCRIPT = String.raw`import ast
 import csv
 import json
@@ -1707,7 +1707,7 @@ async function archiveOfflineRuntimePackages(python, paths, { workDir, env }, de
   ], { env });
 }
 
-// What cairnly-runtime-image.json records about an image. Bytecode is shipped on
+// What psh-runtime-image.json records about an image. Bytecode is shipped on
 // every platform; the package archive only where shouldArchiveOfflineRuntimePackages.
 function offlineRuntimeImageMetadata(options, paths, { constraintsSha256, projectWheelSha256, sourceDistributionSha256, packageArchive }) {
   return {
@@ -1862,7 +1862,7 @@ function buildPyAppEnv(options, requirementsPath) {
   }
   const env = {
     ...(options.env || process.env),
-    PYAPP_PROJECT_NAME: 'cairnly-local-runtime',
+    PYAPP_PROJECT_NAME: 'psh-local-runtime',
     PYAPP_PROJECT_VERSION: options.runtimeVersion,
     PYAPP_PROJECT_DEPENDENCY_FILE: options.offlineBundle ? '' : requirementsPath,
     PYAPP_EXEC_MODULE: 'local_runtime',
@@ -2008,7 +2008,7 @@ async function buildPyApp(options, env) {
 function sharedInstallModel(options) {
   if (options.offlineBundle) {
     return {
-      project: 'cairnly-local-runtime',
+      project: 'psh-local-runtime',
       source: 'embedded-runtime-image',
       dependencyFile: null,
       indexUrl: null,
@@ -2020,7 +2020,7 @@ function sharedInstallModel(options) {
     };
   }
   return {
-    project: 'cairnly-local-runtime',
+    project: 'psh-local-runtime',
     source: options.projectPath ? 'embedded-wheel' : 'index',
     dependencyFile: 'runtime-requirements.txt',
     indexUrl: options.indexUrl,
@@ -2041,7 +2041,7 @@ function rootInstallModelForPlatforms(platforms, fallback) {
   const [first] = platformModels;
   if (platformModels.every((model) => installModelsEqual(model, first))) return first;
   return {
-    project: 'cairnly-local-runtime',
+    project: 'psh-local-runtime',
     source: fallback.source || 'index',
     dependencyFile: 'runtime-requirements.txt',
     pythonVersion: fallback.pythonVersion,
@@ -2212,7 +2212,7 @@ export async function stageRuntimePyapp(rawOptions = {}) {
   // Fail fast on a misnamed uv artifact before downloading/preparing source.
   assertUvSourceMatchesUpstreamName(withManagedDefaults);
   const withSourceDefaults = await preparePyappSourceDefault(withManagedDefaults);
-  const command = withSourceDefaults.command || variant.runtimeCommand || env.CAIRNLY_RUNTIME_COMMAND || 'cairnly-local-runtime';
+  const command = withSourceDefaults.command || variant.runtimeCommand || env.PSH_RUNTIME_COMMAND || 'psh-local-runtime';
   const executableName = runtimeExecutableName(command, platform);
   const outputRoot = resolve(withSourceDefaults.outputDir || join(PATHS.generated, platformKey));
   const workDir = withSourceDefaults.workDir ? resolve(withSourceDefaults.workDir) : join(outputRoot, 'work');
@@ -2313,7 +2313,7 @@ async function main(argv = process.argv.slice(2)) {
 
 // Compare against pathToFileURL, not `file://${process.argv[1]}`: the latter is a
 // raw concatenation, while `import.meta.url` percent-encodes special characters.
-// In a worktree path containing a space (e.g. ".../cairnly · Create a branch ...")
+// In a worktree path containing a space (e.g. ".../psh · Create a branch ...")
 // the two never match, so main() silently never ran and the build exited 0
 // having produced nothing — no error, no manifest, no output.
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

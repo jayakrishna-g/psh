@@ -27,7 +27,7 @@ SKILLS_SH_MIN_QUERY = 2
 CACHE_TTL_SECONDS = 5 * 60.0
 _CACHE_MAX_ENTRIES = 256
 _TIMEOUT_SECONDS = 15.0
-_HEADERS = {"Accept": "application/json", "User-Agent": "cairnly-runtime/store"}
+_HEADERS = {"Accept": "application/json", "User-Agent": "psh-runtime/store"}
 
 MCP_REGISTRY_SOURCE = "Official MCP Registry"
 _SUPPORTED_PACKAGE_RUNTIMES = {"npm": "npx", "pypi": "uvx"}

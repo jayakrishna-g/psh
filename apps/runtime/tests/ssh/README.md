@@ -7,16 +7,16 @@ service. They never use the installed daemon's database or an actual user sessio
 Set these variables for an approved Linux host with key authentication:
 
 ```sh
-export CAIRNLY_RUN_SSH_E2E=1
-export CAIRNLY_SSH_E2E_TARGET='user@approved-host'
-export CAIRNLY_SSH_E2E_IDENTITY='/absolute/path/to/identity'
-export CAIRNLY_SSH_E2E_REMOTE_PYTHON='/absolute/path/to/packaged/pyapp/bin/python'
+export PSH_RUN_SSH_E2E=1
+export PSH_SSH_E2E_TARGET='user@approved-host'
+export PSH_SSH_E2E_IDENTITY='/absolute/path/to/identity'
+export PSH_SSH_E2E_REMOTE_PYTHON='/absolute/path/to/packaged/pyapp/bin/python'
 # Optional explicit port, for example a disposable local SSH server.
-export CAIRNLY_SSH_E2E_PORT=2222
+export PSH_SSH_E2E_PORT=2222
 ```
 
 The remote interpreter must have Runtime and SDK dependencies. The fixture
-copies its environment into a unique `.cairnly-ssh-e2e-*` directory, then deploys
+copies its environment into a unique `.psh-ssh-e2e-*` directory, then deploys
 this checkout's complete Runtime and SDK packages, including resources and
 migrations. This prevents another Desktop's PyApp restore from changing
 interpreter files underneath a test and avoids mixing today's CLI with old

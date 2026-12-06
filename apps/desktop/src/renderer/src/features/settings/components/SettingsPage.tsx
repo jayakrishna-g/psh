@@ -105,7 +105,7 @@ import { useSpaceActionOwner } from '@/features/spaces/use-space-action-owner';
 import type { SpaceSummary } from '@shared/space-types';
 import { synchronizeManagerFeature } from '@/features/manager/api';
 import { useConfirmDialog } from '@/ui/confirm-dialog';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { EXPERIMENTAL_FEATURE_SETTINGS } from '@/features/settings/lib/experimental-features';
 import { AgentsSettingsSection } from './AgentsSettingsSection';
 import { DEFAULT_GHOST_MODE_SHORTCUT } from '@shared/ghost-mode-types';
@@ -114,7 +114,7 @@ import { settle } from '@/lib/settle';
 // The section ids live in shared/, where the app menu's Settings menu reads them.
 export { isSettingsSection, type SettingsSection } from '@shared/settings-sections';
 const CLIENT_INSTALLATIONS_QUERY_KEY = ['settings', 'client-installations'] as const;
-const CLIENT_INSTALLATION_IDS: ClientInstallationId[] = ['cairnly-cli', 'vscode-extension'];
+const CLIENT_INSTALLATION_IDS: ClientInstallationId[] = ['psh-cli', 'vscode-extension'];
 type ChatRecoveryStatus = {
   in_sync: boolean;
   filesystem_chat_count: number;
@@ -1369,7 +1369,7 @@ function InstallationRow({
   onInstall: () => void;
 }) {
   const { t } = useTranslation('settings');
-  const isCli = id === 'cairnly-cli';
+  const isCli = id === 'psh-cli';
   const isInstalled = installation?.status === 'installed';
   const isOutdated = isCli && installation?.status === 'outdated';
   const canInstall = Boolean(installation?.canInstall);
@@ -1379,7 +1379,7 @@ function InstallationRow({
   const installDisabled = loading || busy || isInstalled || !canInstall;
   const Icon = id === 'vscode-extension' ? MonitorIcon : SquareTerminalIcon;
   const title = localizeClientInstallationName(
-    installation?.label ?? (id === 'vscode-extension' ? 'VS Code Extension' : 'Cairnly CLI'),
+    installation?.label ?? (id === 'vscode-extension' ? 'VS Code Extension' : 'psh CLI'),
     t,
   );
   const commandPath = metadataText(installation, 'commandPath');
@@ -1505,8 +1505,8 @@ function localizeClientInstallationMessage(
   if (trimmed === 'Installed successfully.') return t('installed_successfully');
   if (trimmed === 'Extension installed successfully.') return t('extension_installed_successfully');
   if (trimmed === 'CLI install is unavailable.') return t('cli_install_unavailable');
-  if (trimmed === 'Node.js is required to install the Cairnly CLI.') return t('node_required_for_cli');
-  if (trimmed === 'npm is required to install the Cairnly CLI.') return t('npm_required_for_cli');
+  if (trimmed === 'Node.js is required to install the psh CLI.') return t('node_required_for_cli');
+  if (trimmed === 'npm is required to install the psh CLI.') return t('npm_required_for_cli');
   if (trimmed === 'VS Code is installed, but the code CLI is not available.') {
     return t('vscode_code_cli_missing_detail');
   }
@@ -1583,7 +1583,7 @@ function localizeClientInstallationMessage(
 }
 
 function localizeClientInstallationName(name: string, t: SettingsTranslate): string {
-  if (name === 'Cairnly CLI') return t('cairnly_cli_name');
+  if (name === 'psh CLI') return t('psh_cli_name');
   if (name === 'VS Code Extension' || name === 'VS Code extension') return t('vscode_extension_name');
   return name;
 }

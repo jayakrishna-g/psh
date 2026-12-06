@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { RuntimeStreamEvent, ChatMessageRecord } from 'cairnly-runtime-bindings';
+import type { RuntimeStreamEvent, ChatMessageRecord } from 'psh-runtime-bindings';
 
 import { MessageBuilder, resetIdCounter, restoreFromRecords } from '../src/messageBuilder.js';
 

@@ -8,7 +8,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
-import { inlineArtifactAssets } from 'cairnly-runtime-bindings/artifact';
+import { inlineArtifactAssets } from 'psh-runtime-bindings/artifact';
 import {
   CopyIcon,
   ExternalLinkIcon,

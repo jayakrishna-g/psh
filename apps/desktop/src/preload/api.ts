@@ -1,4 +1,4 @@
-import type { RuntimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
+import type { RuntimeClientIdentity } from 'psh-runtime-bindings/client-identity';
 import type { AppMenuState, ViewMenuCommand } from '../shared/app-menu.js';
 import type { OpenVsxFetchRequest, OpenVsxFetchResult } from '../shared/open-vsx.js';
 import type { BrowserLibrarySnapshot, BrowserLibraryUpdate } from '../shared/browser-library-types.js';
@@ -328,7 +328,7 @@ export type ElectronAPI = {
   windowKind: 'main' | 'ghost' | 'pet';
   /**
    * How browser tabs host their page: a main-process WebContentsView (default),
-   * or a renderer `<webview>` (`CAIRNLY_BROWSER_WEBVIEW=1`, under evaluation).
+   * or a renderer `<webview>` (`PSH_BROWSER_WEBVIEW=1`, under evaluation).
    */
   browserSurfaceMode: 'native' | 'webview';
   setDesktopPetVisible: (enabled: boolean, displayMode?: PetDisplayMode) => Promise<boolean>;
@@ -368,7 +368,7 @@ export type ElectronAPI = {
   ensureAppRuntime: () => Promise<AppRuntimeBootstrapResult>;
   prepareWebClientSession: (webClientUrl: string) => Promise<{ ok: boolean; error?: string }>;
   getProfile: () => Promise<DesktopProfile>;
-  /** Whether Cairnly is served where this machine is. Enforced by the auth
+  /** Whether psh is served where this machine is. Enforced by the auth
    *  service at token issuance; this is so the app can say so on launch. */
   importChromeCookies: () => Promise<ChromeCookieImportResult>;
   getBrowserCookieImportState: () => Promise<BrowserCookieImportState>;
@@ -619,13 +619,13 @@ export type ElectronAPI = {
 
   // MR Hub checkout — see apps/desktop/src/main/services/git/checkout-mr.ts
   // `hostId` selects an SSH host; omit it to check out on this machine.
-  mrCheckoutStart: (request: Omit<import('cairnly-runtime-bindings/git').GitMrCheckoutRequest, 'legacyRoot'> & { hostId?: string; owner: import('../shared/space-types').SpaceRuntimeOwner }) => Promise<import('cairnly-runtime-bindings/git').GitMrCheckoutResult & {
+  mrCheckoutStart: (request: Omit<import('psh-runtime-bindings/git').GitMrCheckoutRequest, 'legacyRoot'> & { hostId?: string; owner: import('../shared/space-types').SpaceRuntimeOwner }) => Promise<import('psh-runtime-bindings/git').GitMrCheckoutResult & {
     hostId: string | null;
     remote: boolean;
   }>;
   mrCheckoutCleanup: (args: { checkoutId: string; hostId?: string; owner: import('../shared/space-types').SpaceRuntimeOwner }) => Promise<{ ok: true }>;
   mrCheckoutAttach: (request: { owner: import('../shared/space-types').SpaceRuntimeOwner; hostId?: string; workspaceRoot: string; label: string }) => Promise<{ workspaceId: string; runtimeUrl: string }>;
-  mrCheckoutList: (args?: { hostId?: string; cloneUrl?: string }) => Promise<import('cairnly-runtime-bindings/git').GitMrCheckoutLocation[]>;
+  mrCheckoutList: (args?: { hostId?: string; cloneUrl?: string }) => Promise<import('psh-runtime-bindings/git').GitMrCheckoutLocation[]>;
   mrCheckoutTargets: () => Promise<Array<{
     hostId?: string;
     label: string;
@@ -765,7 +765,7 @@ export type RemoteWorkspaceConfig = {
 
 export type RemoteWorkspaceWithStatus = RemoteWorkspaceConfig & {
   /** Query-time Runtime data, never persisted in the navigation record. */
-  worktree?: import('cairnly-runtime-bindings/git').RuntimeWorktreeDescriptor | null;
+  worktree?: import('psh-runtime-bindings/git').RuntimeWorktreeDescriptor | null;
   gitIdentity?: WorkspaceGitIdentity | null;
   gitError?: string | null;
   connected: boolean;

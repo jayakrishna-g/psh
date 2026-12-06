@@ -31,10 +31,10 @@ FIXTURE_READY_TIMEOUT = 30
 @pytest.fixture(autouse=True)
 def private_runtime_paths(monkeypatch, tmp_path):
     for key in tuple(os.environ):
-        if key.startswith("CAIRNLY_"):
+        if key.startswith("PSH_"):
             monkeypatch.delenv(key)
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
 
 
 def _chat_agent(seeded, client, base, model_name):

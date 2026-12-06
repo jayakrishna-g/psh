@@ -16,10 +16,10 @@ from local_runtime.llm.retry_transport import (
 
 ENDPOINT = "https://gateway.test/llm/v1/chat/completions"
 BODY = json.dumps(
-    {"model": "cairnly-coding", "messages": [{"role": "user", "content": "你好 code\n" * 20000}]}
+    {"model": "psh-coding", "messages": [{"role": "user", "content": "你好 code\n" * 20000}]}
 ).encode()
 CAPABILITY = {
-    "cairnly_capabilities": {
+    "psh_capabilities": {
         "request_gzip": {
             "max_encoded_bytes": 16 * 1024 * 1024,
             "max_decoded_bytes": 64 * 1024 * 1024,
@@ -120,10 +120,10 @@ async def test_ineligible_requests_are_unchanged(url, method, body, headers):
     "capability",
     [
         {},
-        {"cairnly_capabilities": None},
-        {"cairnly_capabilities": {"request_gzip": True}},
+        {"psh_capabilities": None},
+        {"psh_capabilities": {"request_gzip": True}},
         {
-            "cairnly_capabilities": {
+            "psh_capabilities": {
                 "request_gzip": {"max_encoded_bytes": True, "max_decoded_bytes": 2000000}
             }
         },
@@ -168,7 +168,7 @@ async def test_user_switch_sends_plain_json_and_resumes_without_relearning():
         encodings.append(request.headers.get("content-encoding"))
         # The gateway keeps advertising support while the user's switch is off.
         return httpx2.Response(200, headers={
-            "X-Cairnly-Request-Gzip": "max_encoded_bytes=16777216; max_decoded_bytes=67108864",
+            "X-psh-Request-Gzip": "max_encoded_bytes=16777216; max_decoded_bytes=67108864",
         })
 
     async with gateway_client(support, handler) as client:
@@ -183,7 +183,7 @@ async def test_user_switch_sends_plain_json_and_resumes_without_relearning():
 async def test_exceeding_advertised_limits_uses_plain_json(limit):
     support = policy()
     limits = {"max_encoded_bytes": 16000000, "max_decoded_bytes": 64000000, limit: 100}
-    support.update({"cairnly_capabilities": {"request_gzip": limits}}, ttl_seconds=300)
+    support.update({"psh_capabilities": {"request_gzip": limits}}, ttl_seconds=300)
 
     def handler(request):
         assert request.content == BODY
@@ -292,7 +292,7 @@ async def test_chat_responses_renew_capability_without_catalog_polling(monkeypat
         encodings.append(request.headers.get("content-encoding"))
         return httpx2.Response(
             200,
-            headers={"X-Cairnly-Request-Gzip": "max_encoded_bytes=8388608; max_decoded_bytes=16777216"},
+            headers={"X-psh-Request-Gzip": "max_encoded_bytes=8388608; max_decoded_bytes=16777216"},
         )
 
     async with gateway_client(support, handler) as client:
@@ -312,7 +312,7 @@ async def test_cold_client_learns_support_from_completion_response():
         encodings.append(request.headers.get("content-encoding"))
         return httpx2.Response(
             200,
-            headers={"X-Cairnly-Request-Gzip": "max_encoded_bytes=8388608; max_decoded_bytes=16777216"},
+            headers={"X-psh-Request-Gzip": "max_encoded_bytes=8388608; max_decoded_bytes=16777216"},
         )
 
     async with gateway_client(GatewayGzipPolicy(), handler) as client:
@@ -336,7 +336,7 @@ async def test_missing_disabled_or_invalid_response_capability_returns_to_json(v
 
     def handler(request):
         encodings.append(request.headers.get("content-encoding"))
-        return httpx2.Response(200, headers={"X-Cairnly-Request-Gzip": value} if value else {})
+        return httpx2.Response(200, headers={"X-psh-Request-Gzip": value} if value else {})
 
     async with gateway_client(policy(), handler) as client:
         for _ in range(2):
@@ -374,7 +374,7 @@ async def test_gateway_write_budget_uses_compressed_bytes_and_is_bounded():
 
     def handler(request):
         observed.append((len(request.content), request.extensions["timeout"].copy()))
-        return httpx2.Response(200, headers={"X-Cairnly-Request-Gzip": "disabled"})
+        return httpx2.Response(200, headers={"X-psh-Request-Gzip": "disabled"})
 
     async with gateway_client(policy(), handler) as client:
         await client.post(ENDPOINT, content=BODY, headers={"Content-Type": "application/json"})

@@ -31,8 +31,8 @@ def summarise(r: dict[str, Any], ws: Path, label: str) -> tuple[list[str], list[
 
 
 async def mr_review() -> bool:
-    ws = Path(tempfile.mkdtemp(prefix="cairnly-mrwork-"))
-    (ws/".cairnly").mkdir()
+    ws = Path(tempfile.mkdtemp(prefix="psh-mrwork-"))
+    (ws/".psh").mkdir()
     Path("/tmp/mr_hub_calls.jsonl").write_text("")
     try:
         r = await run_turn(ws, "review MR 448 for me — list the open MRs and read its diff",
@@ -52,8 +52,8 @@ async def mr_review() -> bool:
 
 
 async def coding() -> bool:
-    ws = Path(tempfile.mkdtemp(prefix="cairnly-code-"))
-    (ws/".cairnly").mkdir()
+    ws = Path(tempfile.mkdtemp(prefix="psh-code-"))
+    (ws/".psh").mkdir()
     (ws/"calc.py").write_text("def add(a, b):\n    return a - b\n")
     (ws/"test_calc.py").write_text(
         "from calc import add\n\ndef test_add():\n    assert add(2, 3) == 5\n")

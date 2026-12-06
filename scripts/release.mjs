@@ -37,7 +37,7 @@ const PATHS = {
   desktop: join(ROOT, 'apps', 'desktop'),
   vscode: join(ROOT, 'apps', 'vscode-extension'),
   runtime: join(ROOT, 'apps', 'runtime'),
-  sdk: join(ROOT, 'packages', 'cairnly-sdk'),
+  sdk: join(ROOT, 'packages', 'psh-sdk'),
 };
 const RUNTIME_BOOTSTRAP_ASSETS = [
   'runtime-constraints-minimal.txt',
@@ -54,7 +54,7 @@ const {
   defaultWebClientUrl,
   isNonProdReleaseVariant,
 } = require('../infra-urls.cjs');
-// Public PyPI unless a release sets its own index (CAIRNLY_PYPI_INDEX_URL).
+// Public PyPI unless a release sets its own index (PSH_PYPI_INDEX_URL).
 const DEFAULT_PYPI_INDEX_URL = 'https://pypi.org/simple';
 const checkedReleaseEnvs = new WeakSet();
 let redactionEnv = process.env;
@@ -69,7 +69,7 @@ function parseEnvValue(raw) {
 
 function loadInfraEnv(env = process.env) {
   const candidates = [
-    env.CAIRNLY_INFRA_ENV ? resolve(env.CAIRNLY_INFRA_ENV) : null,
+    env.PSH_INFRA_ENV ? resolve(env.PSH_INFRA_ENV) : null,
     join(ROOT, 'infra.env'),
   ].filter(Boolean);
 
@@ -138,11 +138,11 @@ function releaseEnv(channel = null) {
   redactionEnv = env;
   env.VERSION = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
   const releaseChannel = applyReleaseChannel(env, explicitChannel);
-  env.CAIRNLY_VARIANT = releaseChannel.releaseChannel === 'beta' ? 'beta'
+  env.PSH_VARIANT = releaseChannel.releaseChannel === 'beta' ? 'beta'
     : releaseChannel.releaseChannel === 'nightly' ? 'nightly'
     : releaseChannel.releaseChannel === 'dev' ? 'dev'
     : 'prod';
-  env.CAIRNLY_VARIANT_FILE = releaseChannel.releaseChannel === 'nightly'
+  env.PSH_VARIANT_FILE = releaseChannel.releaseChannel === 'nightly'
     ? PATHS.variantNightly
     : releaseChannel.releaseChannel === 'beta' ? PATHS.variantBeta : PATHS.variantProd;
   applyVariantRuntimeDefaults(env, shellEnv);
@@ -155,16 +155,16 @@ function releaseEnv(channel = null) {
   env.ELECTRON_GENERATE_ALL_CHANNELS = '0';
   env.NPM_CONFIG_CACHE = env.NPM_CONFIG_CACHE || join(ROOT, '.npm-cache');
   env.UV_CACHE_DIR = env.UV_CACHE_DIR || join(ROOT, '.uv-cache');
-  env.PYPI_INDEX_URL = env.CAIRNLY_PYPI_INDEX_URL || env.PYPI_INDEX_URL || DEFAULT_PYPI_INDEX_URL;
+  env.PYPI_INDEX_URL = env.PSH_PYPI_INDEX_URL || env.PYPI_INDEX_URL || DEFAULT_PYPI_INDEX_URL;
   env.UV_INDEX_STRATEGY = env.UV_INDEX_STRATEGY || 'first-index';
   env.UV_INDEX_URL = env.UV_INDEX_URL || env.PYPI_INDEX_URL;
-  const extraIndex = env.UV_EXTRA_INDEX_URL || env.CAIRNLY_PYPI_EXTRA_INDEX_URL || env.PYPI_EXTRA_INDEX_URL;
+  const extraIndex = env.UV_EXTRA_INDEX_URL || env.PSH_PYPI_EXTRA_INDEX_URL || env.PYPI_EXTRA_INDEX_URL;
   if (extraIndex) env.UV_EXTRA_INDEX_URL = extraIndex;
   // Optional binary mirrors for Electron and electron-builder; unset means
   // their GitHub release defaults.
-  if (env.CAIRNLY_ELECTRON_MIRROR) env.ELECTRON_MIRROR = env.CAIRNLY_ELECTRON_MIRROR;
-  if (env.CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR) {
-    env.ELECTRON_BUILDER_BINARIES_MIRROR = env.CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR;
+  if (env.PSH_ELECTRON_MIRROR) env.ELECTRON_MIRROR = env.PSH_ELECTRON_MIRROR;
+  if (env.PSH_ELECTRON_BUILDER_BINARIES_MIRROR) {
+    env.ELECTRON_BUILDER_BINARIES_MIRROR = env.PSH_ELECTRON_BUILDER_BINARIES_MIRROR;
   }
   if (env.APPLE_API_KEY_ISSUER && !env.APPLE_API_ISSUER) {
     env.APPLE_API_ISSUER = env.APPLE_API_KEY_ISSUER;
@@ -360,24 +360,24 @@ function optionalEntry(entry) {
 }
 
 function releaseEnvEntries(env) {
-  // Cairnly Cloud is optional: a release built without any of these still runs
-  // fully locally, and users connect to Cairnly Cloud only if they want it.
+  // psh Cloud is optional: a release built without any of these still runs
+  // fully locally, and users connect to psh Cloud only if they want it.
   return [
     optionalEntry(releaseEnvEntry(env, 'RUNTIME_API_GATEWAY_URL', ['RUNTIME_API_GATEWAY_URL'], defaultRuntimeApiGatewayUrl(env))),
     optionalEntry(releaseEnvEntry(env, 'RUNTIME_REGISTRY_URL', ['RUNTIME_REGISTRY_URL'], defaultRuntimeRegistryUrl(env))),
-    // Cairnly Cloud sign-in: the deployment's Supabase project. The anon key is a
+    // psh Cloud sign-in: the deployment's Supabase project. The anon key is a
     // public client key; never put the service-role key here.
     optionalEntry(releaseEnvEntry(env, 'RUNTIME_SUPABASE_URL', ['RUNTIME_SUPABASE_URL', 'SUPABASE_URL'], '')),
     optionalEntry(releaseEnvEntry(env, 'RUNTIME_SUPABASE_ANON_KEY', ['RUNTIME_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY'], '')),
-    optionalEntry(releaseEnvEntry(env, 'WEB_CLIENT_URL', ['WEB_CLIENT_URL', 'CAIRNLY_WEB_CLIENT_URL'], defaultWebClientUrl(env))),
+    optionalEntry(releaseEnvEntry(env, 'WEB_CLIENT_URL', ['WEB_CLIENT_URL', 'PSH_WEB_CLIENT_URL'], defaultWebClientUrl(env))),
     optionalEntry(releaseEnvEntry(env, 'WEB_CLIENT_BFF_URL', ['WEB_CLIENT_BFF_URL'], '')),
-    releaseEnvEntry(env, 'PYPI_INDEX_URL', ['PYPI_INDEX_URL', 'CAIRNLY_PYPI_INDEX_URL'], DEFAULT_PYPI_INDEX_URL),
+    releaseEnvEntry(env, 'PYPI_INDEX_URL', ['PYPI_INDEX_URL', 'PSH_PYPI_INDEX_URL'], DEFAULT_PYPI_INDEX_URL),
     // Desktop app updates come from GitHub Releases; the owner defaults to the
     // `OWNER` placeholder until the project has a public repository. The
     // gateway feed is used only when DESKTOP_UPDATE_GATEWAY_URL is set. See
     // apps/desktop/electron-builder.config.cjs.
-    optionalEntry(releaseEnvEntry(env, 'CAIRNLY_UPDATE_GITHUB_OWNER', ['CAIRNLY_UPDATE_GITHUB_OWNER', 'CAIRNLY_GITHUB_RELEASE_OWNER'], 'OWNER')),
-    optionalEntry(releaseEnvEntry(env, 'CAIRNLY_UPDATE_GITHUB_REPO', ['CAIRNLY_UPDATE_GITHUB_REPO', 'CAIRNLY_GITHUB_RELEASE_REPO'], 'cairnly')),
+    optionalEntry(releaseEnvEntry(env, 'PSH_UPDATE_GITHUB_OWNER', ['PSH_UPDATE_GITHUB_OWNER', 'PSH_GITHUB_RELEASE_OWNER'], 'OWNER')),
+    optionalEntry(releaseEnvEntry(env, 'PSH_UPDATE_GITHUB_REPO', ['PSH_UPDATE_GITHUB_REPO', 'PSH_GITHUB_RELEASE_REPO'], 'psh')),
     optionalEntry(releaseEnvEntry(env, 'DESKTOP_UPDATE_GATEWAY_URL', ['DESKTOP_UPDATE_GATEWAY_URL'], '')),
   ];
 }
@@ -397,7 +397,7 @@ function releaseEnvSummary(env) {
 }
 
 function allowDefaultReleaseEnv(env) {
-  return env.CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV === '1';
+  return env.PSH_ALLOW_DEFAULT_RELEASE_ENV === '1';
 }
 
 function checkReleaseEnv(env, options = {}) {
@@ -412,7 +412,7 @@ function checkReleaseEnv(env, options = {}) {
       parts.push(`Missing required baked release env: ${missing.join(', ')}`);
     }
     if (defaults.length > 0) {
-      parts.push(`Default release env values are not allowed without CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV=1: ${defaults.join(', ')}`);
+      parts.push(`Default release env values are not allowed without PSH_ALLOW_DEFAULT_RELEASE_ENV=1: ${defaults.join(', ')}`);
     }
     throw new Error(parts.join('\n'));
   }
@@ -433,18 +433,18 @@ function checkRuntimeReleaseConfig(env) {
 /**
  * Build-time values baked into Desktop bootstrap/UI files. A placeholder whose
  * value is not configured stays in place; the runtime treats an unreplaced
- * `__CAIRNLY_*__` as unset and falls back to its own default.
+ * `__PSH_*__` as unset and falls back to its own default.
  */
 function replacementMap(env) {
   const entries = [
     // Runtime package index for the bootstrap installer.
-    ['__CAIRNLY_RUNTIME_PYPI_INDEX_URL__', env.CAIRNLY_RUNTIME_PYPI_INDEX_URL || ''],
-    ['__CAIRNLY_PYPI_EXTRA_INDEX_URL__', env.CAIRNLY_PYPI_EXTRA_INDEX_URL || env.PYPI_EXTRA_INDEX_URL || ''],
+    ['__PSH_RUNTIME_PYPI_INDEX_URL__', env.PSH_RUNTIME_PYPI_INDEX_URL || ''],
+    ['__PSH_PYPI_EXTRA_INDEX_URL__', env.PSH_PYPI_EXTRA_INDEX_URL || env.PYPI_EXTRA_INDEX_URL || ''],
     // Web client (Chat-mode embedded webview). Read from WEB_CLIENT_URL or
-    // CAIRNLY_WEB_CLIENT_URL; fall back to the deployment for this release variant.
-    ['__CAIRNLY_WEB_CLIENT_URL__', env.WEB_CLIENT_URL || env.CAIRNLY_WEB_CLIENT_URL || defaultWebClientUrl(env)],
+    // PSH_WEB_CLIENT_URL; fall back to the deployment for this release variant.
+    ['__PSH_WEB_CLIENT_URL__', env.WEB_CLIENT_URL || env.PSH_WEB_CLIENT_URL || defaultWebClientUrl(env)],
     // Base URL for managed prereq binaries (uv/node/git/python).
-    ['__CAIRNLY_ARTIFACT_BASE_URL__', env.ARTIFACT_BASE_URL || ''],
+    ['__PSH_ARTIFACT_BASE_URL__', env.ARTIFACT_BASE_URL || ''],
   ];
   return new Map(entries.filter(([, value]) => value));
 }
@@ -528,7 +528,7 @@ function removeBuildOutputs() {
 
 // Full supported target matrix. A single macOS host can produce these via
 // cargo-zigbuild (Apple targets native, Linux/Windows cross-linked through zig).
-// Override with CAIRNLY_RUNTIME_BINARY_PLATFORMS for per-runner subsets.
+// Override with PSH_RUNTIME_BINARY_PLATFORMS for per-runner subsets.
 const RUNTIME_BINARY_TARGETS = [
   'darwin-arm64',
   'darwin-x64',
@@ -538,7 +538,7 @@ const RUNTIME_BINARY_TARGETS = [
 ];
 
 function runtimeBinaryTargets(env) {
-  const override = String(env.CAIRNLY_RUNTIME_BINARY_PLATFORMS || '')
+  const override = String(env.PSH_RUNTIME_BINARY_PLATFORMS || '')
     .split(',')
     .map((value) => value.trim())
     .filter(Boolean);
@@ -568,11 +568,11 @@ function desktopRuntimePlatformKeys(platforms, env) {
   const keys = [];
   for (const platform of platforms) {
     if (platform === 'mac') {
-      keys.push(...archListFromEnv(env, 'CAIRNLY_MAC_ARCH', ['arm64', 'x64']).map((arch) => `darwin-${arch}`));
+      keys.push(...archListFromEnv(env, 'PSH_MAC_ARCH', ['arm64', 'x64']).map((arch) => `darwin-${arch}`));
     } else if (platform === 'win') {
-      keys.push(...archListFromEnv(env, 'CAIRNLY_WIN_ARCH', ['x64']).map((arch) => `win32-${arch}`));
+      keys.push(...archListFromEnv(env, 'PSH_WIN_ARCH', ['x64']).map((arch) => `win32-${arch}`));
     } else if (platform === 'linux') {
-      keys.push(...archListFromEnv(env, 'CAIRNLY_LINUX_ARCH', ['x64', 'arm64']).map((arch) => `linux-${arch}`));
+      keys.push(...archListFromEnv(env, 'PSH_LINUX_ARCH', ['x64', 'arm64']).map((arch) => `linux-${arch}`));
     } else {
       throw new Error(`Unknown desktop platform "${platform}"`);
     }
@@ -594,10 +594,10 @@ function desktopBuildJobs(platforms, env) {
         ? 'win'
         : runtimePlatform;
     const archEnvName = desktopPlatform === 'mac'
-      ? 'CAIRNLY_MAC_ARCH'
+      ? 'PSH_MAC_ARCH'
       : desktopPlatform === 'win'
-        ? 'CAIRNLY_WIN_ARCH'
-        : 'CAIRNLY_LINUX_ARCH';
+        ? 'PSH_WIN_ARCH'
+        : 'PSH_LINUX_ARCH';
     return { desktopPlatform, platformKey, arch, archEnvName };
   });
 }
@@ -642,18 +642,18 @@ function verifyStagedRuntimeBinaries(packageDirs, targets, options = {}) {
 }
 
 /**
- * When the launchers are hosted (CAIRNLY_RUNTIME_BINARY_BASE_URL), record each
+ * When the launchers are hosted (PSH_RUNTIME_BINARY_BASE_URL), record each
  * platform's download URL and the canonical manifest URL so remote Spaces can
  * fetch them. Without a base URL the manifest describes the bundled launchers
  * only.
  */
 function annotateRuntimeBinaryManifestFile(manifestPath, env) {
-  const baseUrl = String(env.CAIRNLY_RUNTIME_BINARY_BASE_URL || '').trim().replace(/\/+$/, '');
+  const baseUrl = String(env.PSH_RUNTIME_BINARY_BASE_URL || '').trim().replace(/\/+$/, '');
   if (!baseUrl) return null;
   const manifest = readJson(manifestPath);
   const version = String(manifest.runtimeVersion || '').trim();
   if (!version) throw new Error(`${manifestPath} needs runtimeVersion`);
-  const root = `${baseUrl}/cairnly-local-runtime/${version}`;
+  const root = `${baseUrl}/psh-local-runtime/${version}`;
   manifest.artifactManifest = `${root}/manifest.json`;
   for (const [platformKey, entry] of Object.entries(manifest.platforms || {})) {
     const normalized = typeof entry === 'string' ? { path: entry } : { ...entry };
@@ -697,14 +697,14 @@ async function buildRuntimeBinary(env, signal, only = null, except = null) {
 }
 
 async function buildRuntimeBindings(env, signal) {
-  await run('pnpm', ['--filter', 'cairnly-runtime-bindings', 'run', 'build'], { env, signal, label: 'build runtime-bindings' });
+  await run('pnpm', ['--filter', 'psh-runtime-bindings', 'run', 'build'], { env, signal, label: 'build runtime-bindings' });
   injectPlaceholders(join(PATHS.runtimeBindings, 'dist'), env);
 }
 
 async function buildCli(env, signal) {
   await run('node', ['build.mjs'], { cwd: PATHS.cli, env, signal, label: 'build cli' });
   injectPlaceholders(join(PATHS.cli, 'dist'), env);
-  // pnpm pack writes the exact cairnly-runtime-bindings version over `workspace:*`.
+  // pnpm pack writes the exact psh-runtime-bindings version over `workspace:*`.
   await run('pnpm', ['pack', '--pack-destination', PATHS.artifacts], { cwd: PATHS.cli, env, signal, label: 'pack cli' });
 }
 
@@ -716,19 +716,19 @@ async function buildCli(env, signal) {
 
 const DESKTOP_PLATFORM_FLAG = { mac: '--mac', win: '--win', linux: '--linux' };
 const HOST_DESKTOP_PLATFORM = { darwin: 'mac', win32: 'win', linux: 'linux' }[process.platform] || null;
-const BUILDER_IMAGE = process.env.CAIRNLY_BUILDER_IMAGE || 'electronuserland/builder:wine';
+const BUILDER_IMAGE = process.env.PSH_BUILDER_IMAGE || 'electronuserland/builder:wine';
 // Workspace node_modules dirs shadowed by named volumes during the container
 // build so its Linux install never clobbers the host's (mac) node_modules.
 const WORKSPACE_NODE_MODULES = ['', 'apps/cli', 'packages/runtime-bindings', 'apps/desktop', 'apps/vscode-extension'];
 
 function resolveDesktopPlatforms(env) {
-  const raw = String(env.CAIRNLY_DESKTOP_PLATFORMS || '').trim();
+  const raw = String(env.PSH_DESKTOP_PLATFORMS || '').trim();
   const requested = raw
     ? raw.split(',').map((p) => p.trim()).filter(Boolean)
     : (HOST_DESKTOP_PLATFORM ? [HOST_DESKTOP_PLATFORM] : []);
   for (const p of requested) {
     if (!DESKTOP_PLATFORM_FLAG[p]) {
-      throw new Error(`Unknown desktop platform "${p}" in CAIRNLY_DESKTOP_PLATFORMS (expected mac, win, linux)`);
+      throw new Error(`Unknown desktop platform "${p}" in PSH_DESKTOP_PLATFORMS (expected mac, win, linux)`);
     }
   }
   return requested;
@@ -787,7 +787,7 @@ function withMacMinimumSystemVersion(metadata) {
 
 /**
  * Which feed the packaged desktop reads, mirroring electron-builder.config.cjs:
- * the Cairnly Cloud gateway only when DESKTOP_UPDATE_GATEWAY_URL opts in, GitHub
+ * the psh Cloud gateway only when DESKTOP_UPDATE_GATEWAY_URL opts in, GitHub
  * Releases otherwise.
  */
 function desktopUpdateFeedProvider(env) {
@@ -869,8 +869,8 @@ function packageDesktopJob(job, env, signal, options = {}) {
     env: {
       ...env,
       [job.archEnvName]: job.arch,
-      CAIRNLY_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: join(PATHS.runtimeBindings, 'runtime-bin'),
-      CAIRNLY_RUNTIME_BOOTSTRAP_RESOURCE_DIR: PATHS.generatedBootstrap,
+      PSH_DESKTOP_RUNTIME_BIN_RESOURCE_DIR: join(PATHS.runtimeBindings, 'runtime-bin'),
+      PSH_RUNTIME_BOOTSTRAP_RESOURCE_DIR: PATHS.generatedBootstrap,
       ELECTRON_UPDATE_CHANNEL: env.ELECTRON_UPDATE_CHANNEL,
       ...options.env,
     },
@@ -918,7 +918,7 @@ async function packageMacJobsConcurrently(jobs, env, signal, options = {}) {
   }
   await runGroup(runs.map(({ job, outputDir, stagingDir }) => ({
     run: ({ signal: groupSignal }) => pack(job, env, eitherSignal(signal, groupSignal), {
-      env: { CAIRNLY_DESKTOP_RELEASE_DIR: outputDir, CAIRNLY_DESKTOP_STAGING_DIR: stagingDir },
+      env: { PSH_DESKTOP_RELEASE_DIR: outputDir, PSH_DESKTOP_STAGING_DIR: stagingDir },
       prefix: runs.length > 1 ? `[${job.arch}] ` : undefined,
     }),
   })), env);
@@ -1005,19 +1005,19 @@ async function buildDesktopInDocker(env, platforms, signal) {
   const dockerArgs = [
     'run', '--rm',
     '-v', `${REPO_ROOT}:/project`,
-    '-v', 'cairnly-build-cache:/root/.cache',
+    '-v', 'psh-build-cache:/root/.cache',
     '-w', '/project',
   ];
   for (const dir of WORKSPACE_NODE_MODULES) {
     const containerPath = ['/project', dir, 'node_modules'].filter(Boolean).join('/');
-    dockerArgs.push('-v', `cairnly-build-nm-${dir.replaceAll('/', '-') || 'root'}:${containerPath}`);
+    dockerArgs.push('-v', `psh-build-nm-${dir.replaceAll('/', '-') || 'root'}:${containerPath}`);
   }
   const passthrough = {
-    CAIRNLY_IN_BUILD_CONTAINER: '1',
-    CAIRNLY_DESKTOP_PLATFORMS: platforms.join(','),
+    PSH_IN_BUILD_CONTAINER: '1',
+    PSH_DESKTOP_PLATFORMS: platforms.join(','),
     RELEASE_SIGNING_REQUIRED: '0',
-    CAIRNLY_WIN_ARCH: env.CAIRNLY_WIN_ARCH,
-    CAIRNLY_LINUX_ARCH: env.CAIRNLY_LINUX_ARCH,
+    PSH_WIN_ARCH: env.PSH_WIN_ARCH,
+    PSH_LINUX_ARCH: env.PSH_LINUX_ARCH,
   };
   for (const [key, value] of Object.entries(passthrough)) {
     if (value === undefined || value === null || value === '') continue;
@@ -1034,7 +1034,7 @@ async function buildDesktopInDocker(env, platforms, signal) {
 async function buildDesktop(env, signal) {
   // Inside the container every requested platform is host-native (the container
   // IS the Linux host) — package directly, no further Docker recursion.
-  if (env.CAIRNLY_IN_BUILD_CONTAINER === '1') {
+  if (env.PSH_IN_BUILD_CONTAINER === '1') {
     await buildDesktopNative(env, resolveDesktopPlatforms(env), signal);
     return;
   }
@@ -1080,7 +1080,7 @@ async function buildWheel(name, cwd, env, signal) {
 }
 
 async function verifyRuntimeWheelConfig(env, signal) {
-  const version = env.CAIRNLY_RUNTIME_PACKAGE_VERSION || env.VERSION;
+  const version = env.PSH_RUNTIME_PACKAGE_VERSION || env.VERSION;
   const wheel = selectWheel('runtime', version);
   const python = env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   await run(python, [join(ROOT, 'scripts', 'verify-runtime-wheel-config.py'), wheel], {
@@ -1122,14 +1122,14 @@ function buildTasks(only = null, except = null) {
  * `${dist}-${pyVersion}-py3-none-any.whl` (with `_` replacing `-` in
  * `dist`). The trailing `-` after the version is the boundary that stops
  * a stable run (`pyVersion=26.515.0`) from accidentally matching a
- * leftover beta wheel (`cairnly_local_runtime-26.515.0b1-py3-none-any.whl`)
+ * leftover beta wheel (`psh_local_runtime-26.515.0b1-py3-none-any.whl`)
  * — that name has `26.515.0b1-py3...` not `26.515.0-py3...`.
  *
  * Exported so the regression tests can pin the boundary semantics.
  */
 function wheelDistName(name) {
-  if (name === 'runtime') return 'cairnly_local_runtime';
-  if (name === 'sdk') return 'cairnly_sdk';
+  if (name === 'runtime') return 'psh_local_runtime';
+  if (name === 'sdk') return 'psh_sdk';
   throw new Error(`Unknown wheel target: ${name}`);
 }
 
@@ -1223,7 +1223,7 @@ function escapeForRegex(value) {
  *   - `_amd64`/`_arm64` deb arch suffix, e.g. `_<ver>_amd64.deb`
  *
  * The trailing boundary is what stops a stable run (`version=26.515.0`) from
- * accepting a leftover beta build (`CairnlyBeta-26.515.0-beta.1-arm64.dmg`): after
+ * accepting a leftover beta build (`pshBeta-26.515.0-beta.1-arm64.dmg`): after
  * `26.515.0` the beta filename has `-beta`, which is none of `.` / `-arm64` /
  * `-x64` / `-mac` / `_amd64` / `_arm64`, so it is rejected. For beta runs the version
  * itself carries `-beta.N`, so neighboring beta numbers don't collide either.
@@ -1486,19 +1486,19 @@ async function verify(env, only = null, except = null) {
   const required = [];
   if (selected.has('cli')) {
     // `applyReleaseVersions` rewrites cli/package.json `name` per channel
-    // (cairnly-cli for stable, cairnly-cli-beta for beta), and `npm pack` emits
+    // (psh-cli for stable, psh-cli-beta for beta), and `npm pack` emits
     // `<name>-<version>.tgz`. Read the name from disk so beta verify
-    // looks for `cairnly-cli-beta-<version>.tgz` instead of the stable form.
+    // looks for `psh-cli-beta-<version>.tgz` instead of the stable form.
     const cliPkg = readJson(join(PATHS.cli, 'package.json'));
     required.push(`${cliPkg.name}-${env.VERSION}.tgz`);
   }
-  if (selected.has('runtime-bindings')) required.push(`cairnly-runtime-bindings-${env.VERSION}.tgz`);
+  if (selected.has('runtime-bindings')) required.push(`psh-runtime-bindings-${env.VERSION}.tgz`);
   if (selected.has('vscode')) required.push(vscodeArtifactFilename(env));
   for (const file of required) {
     if (!existsSync(join(PATHS.artifacts, file))) throw new Error(`Missing artifact: ${file}`);
   }
   // Wheels are version-scoped via selectWheel: the same fail-closed posture
-  // as desktop publish. A stale `cairnly_local_runtime-26.514.0-...whl` left
+  // as desktop publish. A stale `psh_local_runtime-26.514.0-...whl` left
   // over from a prior build would be rejected by selectWheel even though
   // the old `findArtifact` lookup would have happily picked it up.
   if (selected.has('runtime')) selectWheel('runtime', env.VERSION);

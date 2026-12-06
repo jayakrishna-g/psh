@@ -3,13 +3,13 @@
  *
  * Markdown kinds (`document`, `plan`) render with the chat's Markdown
  * renderer; code kinds (`html`, `react`) run in the artifact sandbox, React
- * wrapped in the page `reactArtifactDocument` builds (shared with Cairnly web).
+ * wrapped in the page `reactArtifactDocument` builds (shared with psh web).
  *
  * Pure (no React, no aliases) so node:test can import it directly.
  */
 
-import { artifactPage, type ArtifactPageOptions } from 'cairnly-runtime-bindings/artifact';
-import type { ArtifactKind, ArtifactSummary } from 'cairnly-runtime-bindings/types';
+import { artifactPage, type ArtifactPageOptions } from 'psh-runtime-bindings/artifact';
+import type { ArtifactKind, ArtifactSummary } from 'psh-runtime-bindings/types';
 
 export const ARTIFACT_KINDS: ReadonlySet<string> = new Set<ArtifactKind>(['document', 'html', 'react', 'slides', 'poster', 'plan']);
 
@@ -57,12 +57,12 @@ export function artifactSandboxPage(
  * the white they render on. Added after the page's own styles so they win.
  */
 const THUMBNAIL_STYLE =
-  '<style data-cairnly-thumbnail>' +
-  '.cairnly-bar,.cairnly-notes{display:none!important}' +
+  '<style data-psh-thumbnail>' +
+  '.psh-bar,.psh-notes{display:none!important}' +
   'html,body{overflow:hidden!important;scrollbar-width:none}' +
   'html{background:#fff}' +
-  'html:has(.cairnly-deck),html:has(.cairnly-poster),body:has(.cairnly-deck),body:has(.cairnly-poster){background:transparent!important}' +
-  '.cairnly-stage-box{box-shadow:0 6px 18px rgb(0 0 0/0.16)!important}' +
+  'html:has(.psh-deck),html:has(.psh-poster),body:has(.psh-deck),body:has(.psh-poster){background:transparent!important}' +
+  '.psh-stage-box{box-shadow:0 6px 18px rgb(0 0 0/0.16)!important}' +
   '</style>';
 
 /** The sandbox page for a card thumbnail of a code artifact; null for the Markdown kinds. */

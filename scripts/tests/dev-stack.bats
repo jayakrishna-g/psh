@@ -33,7 +33,7 @@ setup() {
 API_GATEWAY_URL=http://127.0.0.1:8000
 RUNTIME_API_GATEWAY_URL=http://127.0.0.1:8000
 RUNTIME_REGISTRY_URL=http://127.0.0.1:8001
-CAIRNLY_MESH_SECRET=test-secret
+PSH_MESH_SECRET=test-secret
 EOT
 }
 
@@ -96,5 +96,5 @@ wait_for_calls() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"Runtime: http://127.0.0.1:55432"* ]]
   wait_for_calls "$REPO_ROOT/uv.calls" "local_runtime serve --reload --port 55432"
-  wait_for_calls "$REPO_ROOT/pnpm.calls" "--filter cairnly-desktop-client run dev"
+  wait_for_calls "$REPO_ROOT/pnpm.calls" "--filter psh-desktop-client run dev"
 }

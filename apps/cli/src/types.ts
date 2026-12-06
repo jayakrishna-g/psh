@@ -1,1 +1,1 @@
-export * from 'cairnly-runtime-bindings/types';
+export * from 'psh-runtime-bindings/types';

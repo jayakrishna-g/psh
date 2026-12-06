@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 import { regenerableUserMessageId, wakeupUpdateSummaries } from '../src/renderer/src/features/chat/lib/task-wakeup.ts';
 
 function message(id: string, role: StructuredMessage['role'], content: string, kind?: string): StructuredMessage {

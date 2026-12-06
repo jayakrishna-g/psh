@@ -6,7 +6,7 @@
  * hook, and that provider reads `window` as it loads.
  */
 
-import type { SkillInfo } from 'cairnly-runtime-bindings/types';
+import type { SkillInfo } from 'psh-runtime-bindings/types';
 
 export const MAX_SUGGESTIONS = 8;
 

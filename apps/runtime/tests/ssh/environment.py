@@ -1,4 +1,4 @@
-"""Opt-in test deployment through real OpenSSH, without changing installed Cairnly."""
+"""Opt-in test deployment through real OpenSSH, without changing installed psh."""
 from __future__ import annotations
 
 import importlib.util
@@ -14,17 +14,17 @@ from pathlib import Path
 
 class SSHEnvironment:
     def __init__(self):
-        assert os.environ.get('CAIRNLY_RUN_SSH_E2E') == '1', 'SSH E2E requires explicit opt-in'
-        self.target = os.environ['CAIRNLY_SSH_E2E_TARGET']
-        self.identity = os.environ['CAIRNLY_SSH_E2E_IDENTITY']
-        self.python = os.environ['CAIRNLY_SSH_E2E_REMOTE_PYTHON']
-        self.port = int(os.environ.get('CAIRNLY_SSH_E2E_PORT', '22'))
+        assert os.environ.get('PSH_RUN_SSH_E2E') == '1', 'SSH E2E requires explicit opt-in'
+        self.target = os.environ['PSH_SSH_E2E_TARGET']
+        self.identity = os.environ['PSH_SSH_E2E_IDENTITY']
+        self.python = os.environ['PSH_SSH_E2E_REMOTE_PYTHON']
+        self.port = int(os.environ.get('PSH_SSH_E2E_PORT', '22'))
         assert 1 <= self.port <= 65535, 'SSH E2E port must be between 1 and 65535'
         self.base = ['ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
                      '-o', 'ConnectTimeout=10', '-o', 'ControlMaster=no', '-o', 'ControlPath=none',
                      '-i', self.identity]
         # Preserve SSH config aliases unless the fixture explicitly sets a port.
-        if 'CAIRNLY_SSH_E2E_PORT' in os.environ:
+        if 'PSH_SSH_E2E_PORT' in os.environ:
             self.base.extend(['-p', str(self.port)])
         runtime = Path(__file__).resolve().parents[2]
         # Use the release packager's bundle validation and hashes, without
@@ -37,8 +37,8 @@ class SSHEnvironment:
         bundled = bundle_build.prepare_runtime_bundle(bundle_build.find_runtime_bundle_data_root(runtime))
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
-            for package in (runtime / 'local_runtime', runtime / 'cairnly_runtime',
-                            runtime.parents[1] / 'packages/cairnly-sdk/cairnly_sdk'):
+            for package in (runtime / 'local_runtime', runtime / 'psh_runtime',
+                            runtime.parents[1] / 'packages/psh-sdk/psh_sdk'):
                 for source in sorted(package.rglob('*')):
                     relative = source.relative_to(package)
                     if (not source.is_file() or source.is_symlink()
@@ -53,7 +53,7 @@ class SSHEnvironment:
             z.write(runtime / 'tests/runtime/_daemon_control_process.py', 'daemon_fixture.py')
             z.write(Path(__file__).with_name('remote_fixture.py'), 'remote_fixture.py')
         deploy = '''import io,pathlib,sys,tempfile,zipfile
-root=pathlib.Path(tempfile.mkdtemp(prefix='.cairnly-ssh-e2e-',dir=pathlib.Path.home()))
+root=pathlib.Path(tempfile.mkdtemp(prefix='.psh-ssh-e2e-',dir=pathlib.Path.home()))
 with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as z:
     for name in z.namelist(): assert (root/name).resolve().is_relative_to(root.resolve())
     z.extractall(root)
@@ -61,7 +61,7 @@ print(root)
 '''
         result = self.exec('python3 -c ' + shlex.quote(deploy), input=archive.getvalue())
         self.root = result.stdout.decode().strip()
-        assert Path(self.root).name.startswith('.cairnly-ssh-e2e-') and '\n' not in self.root
+        assert Path(self.root).name.startswith('.psh-ssh-e2e-') and '\n' not in self.root
         # The installed PyApp environment can be restored by the real Desktop
         # while a test is running. Copy it before use; never share mutable
         # interpreter files or write into the user's installed environment.
@@ -117,7 +117,7 @@ else: raise RuntimeError('Could not snapshot the remote test interpreter')
         result = self.support('cleanup')
         self.exec('python3 -c ' + shlex.quote(
             f'import pathlib,shutil; root=pathlib.Path({self.root!r}); '
-            'assert root.name.startswith(".cairnly-ssh-e2e-"); shutil.rmtree(root/"python",ignore_errors=True)'))
+            'assert root.name.startswith(".psh-ssh-e2e-"); shutil.rmtree(root/"python",ignore_errors=True)'))
         return result
 
 

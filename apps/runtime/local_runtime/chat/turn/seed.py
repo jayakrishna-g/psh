@@ -10,8 +10,8 @@ import anyio
 import structlog
 from pydantic_ai.messages import ModelRequest, ModelResponse, ToolCallPart, UserPromptPart
 from pydantic_ai.tools import ToolDenied
-from cairnly_sdk.chat import ScratchRefPart
-from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from psh_sdk.chat import ScratchRefPart
+from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
 from local_runtime.chat.durable_model_request import RecoveryAborted
 from local_runtime.chat.turn.state import TurnRequest, TurnSeed

@@ -74,7 +74,7 @@ class MrCheckouts:
         self.lifecycle = WorktreeLifecycle(store, manager, registry, self.home, data_root)
 
     def _roots(self, legacy_root: str | None) -> builtins.list[Path]:
-        roots = [self.root, self.home / ".cairnly" / "mr-checkouts"]
+        roots = [self.root, self.home / ".psh" / "mr-checkouts"]
         if legacy_root:
             path = Path(legacy_root)
             if not path.is_absolute() or path.name != "mr-checkouts" or "\0" in legacy_root:
@@ -167,7 +167,7 @@ class MrCheckouts:
         return await run_in_threadpool(self._list, legacy_root, url)
 
     async def _register_cache(self, path: str, key: str) -> WorkspaceRow:
-        return await self.store.upsert(path, workspace_key=f"cairnly-internal:mr-cache:{key}")
+        return await self.store.upsert(path, workspace_key=f"psh-internal:mr-cache:{key}")
 
     async def start(self, request: dict[str, Any]) -> dict[str, Any]:
         return await run_in_threadpool(self._start, request)
@@ -176,7 +176,7 @@ class MrCheckouts:
         self, repo: GitRepository, url: str, token: str | None, mr_iid: int, branch: str | None
     ) -> tuple[str, str]:
         source = f"refs/merge-requests/{mr_iid}/head"
-        remote_ref = f"refs/remotes/cairnly/mr-{mr_iid}"
+        remote_ref = f"refs/remotes/psh/mr-{mr_iid}"
         _, code = network_git(
             repo.root,
             ["ls-remote", "--exit-code", "--refs", "--", url, source],
@@ -375,7 +375,7 @@ class MrCheckouts:
             if current["checkoutId"] != checkout_id:
                 raise GitError("MR checkout was replaced; refresh before removing it")
             target = self._guard(repo, destination)
-            ref = f"refs/remotes/cairnly/mr-{location['mrIid']}"
+            ref = f"refs/remotes/psh/mr-{location['mrIid']}"
             _, contained = target.run(["merge-base", "--is-ancestor", "HEAD", ref], allowed=(0, 1))
             if contained != 0:
                 raise GitError(

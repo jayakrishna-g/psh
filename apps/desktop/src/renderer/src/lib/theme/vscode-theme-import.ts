@@ -1,5 +1,5 @@
 /**
- * VS Code colour themes as Cairnly themes: T3 Code's vscodeThemeImport.ts (from
+ * VS Code colour themes as psh themes: T3 Code's vscodeThemeImport.ts (from
  * pingdotgg/t3code), with our palette module. A VS Code theme's workbench
  * colours are mapped onto the 60 theme roles; whatever it leaves out is
  * derived from its editor background and accent, and every text colour is
@@ -281,7 +281,7 @@ export function parseVsCodeThemeFile(value: unknown): ThemeDefinition {
     return readableThemeColorOn(base, canvasHex, 4.5);
   };
 
-  // Cairnly's additions to T3's mapping. A VS Code theme can give its list hover
+  // psh's additions to T3's mapping. A VS Code theme can give its list hover
   // and selection the very colour of the list behind them (VS Code then
   // shows the row by its outline), and its pane borders are dividers meant to
   // stand out; here hover and selection are fills that must show, and the

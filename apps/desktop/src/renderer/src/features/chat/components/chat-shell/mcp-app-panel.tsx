@@ -18,7 +18,7 @@ import type {
   ReadResourceRequest,
   ReadResourceResult,
 } from '@modelcontextprotocol/sdk/types.js';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -141,7 +141,7 @@ function createMcpAppHostContext(displayMode: McpAppDisplayMode): McpUiHostConte
     displayMode,
     availableDisplayModes: ['inline', 'fullscreen'],
     platform: 'desktop',
-    userAgent: 'Cairnly Desktop',
+    userAgent: 'psh Desktop',
     locale: navigator.language || 'en-US',
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     containerDimensions: {
@@ -166,7 +166,7 @@ function createMcpAppBridge(
 ): AppBridge {
   const bridge = new AppBridge(
     null,
-    { name: 'Cairnly Desktop', version: '1.0.0' },
+    { name: 'psh Desktop', version: '1.0.0' },
     {
       openLinks: {},
       serverTools: {},

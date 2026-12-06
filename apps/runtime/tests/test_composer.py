@@ -81,6 +81,6 @@ def test_empty_input_returns_defaults() -> None:
 
 def test_model_selection_is_kept_verbatim():
     from local_runtime.composer import normalize_composer_preferences
-    for model in ('cairnly-coding', 'custom:cairnly-coding', 'my-provider:model'):
+    for model in ('psh-coding', 'custom:psh-coding', 'my-provider:model'):
         assert normalize_composer_preferences({'llm_id': model}).llm_id == model
         assert normalize_composer_preferences({'llm_id': model, 'incognito': True}).llm_id == model

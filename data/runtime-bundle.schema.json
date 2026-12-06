@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:cairnly:schemas:runtime-bundle",
-  "title": "Cairnly Runtime Bundle",
+  "$id": "urn:psh:schemas:runtime-bundle",
+  "title": "psh Runtime Bundle",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "items"],

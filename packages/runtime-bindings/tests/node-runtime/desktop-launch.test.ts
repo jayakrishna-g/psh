@@ -7,11 +7,11 @@ import {
 } from '../../src/node-runtime/desktop-launch.js';
 
 test('desktop launch contract derives a protocol from the app id and preserves paths', () => {
-  const scheme = workspaceProtocolScheme('com.cairnly.beta');
+  const scheme = workspaceProtocolScheme('com.psh.beta');
   const url = buildWorkspaceDeepLink(scheme, '/tmp/My 工作区');
 
-  assert.equal(scheme, 'com.cairnly.beta.desktop');
-  assert.equal(new URL(url).protocol, 'com.cairnly.beta.desktop:');
+  assert.equal(scheme, 'com.psh.beta.desktop');
+  assert.equal(new URL(url).protocol, 'com.psh.beta.desktop:');
   assert.equal(new URL(url).hostname, 'open-workspace');
   assert.equal(new URL(url).searchParams.get('path'), '/tmp/My 工作区');
 });

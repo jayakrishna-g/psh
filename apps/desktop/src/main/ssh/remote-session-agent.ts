@@ -3,7 +3,7 @@ export const remoteSessionAgent = String.raw`
 import hmac, json, os, secrets, select, signal, socket, socketserver, struct, subprocess, sys, threading
 
 TOKEN = secrets.token_urlsafe(32)
-os.environ['CAIRNLY_SSH_SESSION_PYTHON'] = sys.executable
+os.environ['PSH_SSH_SESSION_PYTHON'] = sys.executable
 MAX_FRAME = 65536
 active = set()
 commands = set()

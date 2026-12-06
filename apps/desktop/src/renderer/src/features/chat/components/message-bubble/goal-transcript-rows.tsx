@@ -1,6 +1,6 @@
 import React from 'react';
 import { LuGoal } from 'react-icons/lu';
-import type { RuntimeEventMetadata } from 'cairnly-runtime-bindings/types';
+import type { RuntimeEventMetadata } from 'psh-runtime-bindings/types';
 import { cn } from '@/lib/utils';
 import { Bubble, BubbleContent } from '@/ui/bubble';
 import { Marker, MarkerContent, MarkerIcon } from '@/ui/marker';

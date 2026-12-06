@@ -73,7 +73,7 @@ export type ChatHandoffCompleteRequest = {
 };
 
 /** Response header carrying the exported Chat's revision. */
-export const HANDOFF_REVISION_HEADER = 'x-cairnly-handoff-revision';
+export const HANDOFF_REVISION_HEADER = 'x-psh-handoff-revision';
 
 /** An archive body: a stream (Node or web) or bytes already in memory. */
 export type HandoffArchiveBody = ReadableStream<Uint8Array> | Blob | Uint8Array;

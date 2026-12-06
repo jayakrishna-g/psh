@@ -1,19 +1,19 @@
 # CLI distribution: npm only
 
-The Cairnly CLI (`cairnly`, `cairnly-beta`) is distributed **only** as an npm package. There is no copy of the CLI inside the desktop installer, and the
+The psh CLI (`psh`, `psh-beta`) is distributed **only** as an npm package. There is no copy of the CLI inside the desktop installer, and the
 desktop app no longer creates a launcher or modifies the user's `PATH`.
 
 ## Install
 
 ```sh
-npm install -g cairnly-cli-beta@<version> --registry <your npm registry>
+npm install -g psh-cli-beta@<version> --registry <your npm registry>
 ```
 
 The release tooling builds the package but does not publish it; push the
 tarball to whichever registry your deployment uses.
 
-Stable builds as `cairnly-cli` (bin `cairnly`), beta as `cairnly-cli-beta` (bin
-`cairnly-beta`); the channel is derived from the version, so a `-beta.N` version
+Stable builds as `psh-cli` (bin `psh`), beta as `psh-cli-beta` (bin
+`psh-beta`); the channel is derived from the version, so a `-beta.N` version
 can only produce the beta package.
 
 ## What was removed, and why
@@ -21,7 +21,7 @@ can only produce the beta package.
 The installer previously carried a second copy of the CLI: `cli/build.mjs`
 emitted a fully-inlined `dist/standalone` bundle, electron-builder copied it to
 `<Resources>/cli/` via `extraResources`, the desktop main process wrote a
-launcher into `<cairnlyHome>/bin`, and a Settings → Experimental toggle
+launcher into `<pshHome>/bin`, and a Settings → Experimental toggle
 (`cli_path`) appended that directory to the user's `PATH`.
 
 That duplicated the npm package, drifted from it (the desktop app's bundled
@@ -46,7 +46,7 @@ and its `--stage=package` guard in `scripts/release-cli.mjs`,
 
 The desktop package ships the app bundle, the runtime bootstrap constraints,
 and `prereqs.lock.json`. Nothing CLI-related. The runtime launchers a CLI
-uses come from the runtime-binary manifest that `cairnly-runtime-bindings` ships;
+uses come from the runtime-binary manifest that `psh-runtime-bindings` ships;
 that mechanism is independent of this decision.
 
 ## Related

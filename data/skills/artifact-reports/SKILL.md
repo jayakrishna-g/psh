@@ -8,7 +8,7 @@ metadata:
 
 # Reports as artifacts
 
-A report lives in one artifact in the user's Cairnly artifacts folder, outside
+A report lives in one artifact in the user's psh artifacts folder, outside
 the project. The user watches it grow in the Artifacts panel, keeps it after
 the project is gone, and can share it as a link. Build it in stages instead of
 writing it in one call: each step stays small and the user can steer early.

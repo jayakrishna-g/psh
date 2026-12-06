@@ -1,5 +1,5 @@
 /**
- * Socket.IO client adapter for Cairnly chat communication.
+ * Socket.IO client adapter for psh chat communication.
  *
  * Provides a `ChatSocket` class that wraps socket.io-client with:
  * - Typed events matching the server-side ws_protocol.py

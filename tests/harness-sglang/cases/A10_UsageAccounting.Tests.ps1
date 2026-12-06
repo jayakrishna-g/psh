@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Taxonomy A9. Many OpenAI-compatible servers omit `usage` on streamed
-    responses. Cairnly normalises whatever the provider sends into its own wire shape
+    responses. psh normalises whatever the provider sends into its own wire shape
     through `local_runtime/harness/usage.py` (`usage_payload_from_obj`).
 
     The harness invariant is that missing usage degrades to absent or zeroed
@@ -16,21 +16,21 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'A9 usage accounting when the server omits it' {
 
-    It 'does not crash the turn when usage is absent' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
+    It 'does not crash the turn when usage is absent' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario usage_absent
 
         $result.raised | Should -BeFalse
-        (Get-CairnlyToolCallCount -Result $result) | Should -Be 1
+        (Get-PshToolCallCount -Result $result) | Should -Be 1
     }
 
-    It 'records absent usage without inventing counts' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
+    It 'records absent usage without inventing counts' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario usage_absent
 
         # Normalisation must not turn "no usage" into a positive token count.
         if ($result.usage) {
@@ -41,8 +41,8 @@ Describe 'A9 usage accounting when the server omits it' {
         }
     }
 
-    It 'carries usage through when the server does send it' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_present
+    It 'carries usage through when the server does send it' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario usage_present
 
         $result.usage.input_tokens | Should -Be 120
         $result.usage.output_tokens | Should -Be 8

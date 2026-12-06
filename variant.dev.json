@@ -1,10 +1,10 @@
 {
   "variant": "dev",
-  "appName": "Cairnly Dev",
-  "appId": "com.cairnly.dev",
-  "dataDir": "cairnly-dev",
-  "runtimeCommand": "cairnly-local-runtime-dev",
-  "cliCommand": "cairnly-dev",
-  "cliPackageName": "cairnly-cli-dev",
+  "appName": "psh Dev",
+  "appId": "com.psh.dev",
+  "dataDir": "psh-dev",
+  "runtimeCommand": "psh-local-runtime-dev",
+  "cliCommand": "psh-dev",
+  "cliPackageName": "psh-cli-dev",
   "electronUpdateChannel": "latest"
 }

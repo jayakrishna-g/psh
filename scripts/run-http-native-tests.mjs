@@ -10,7 +10,7 @@ const command = needsDisplay ? 'xvfb-run' : process.execPath;
 const args = needsDisplay ? ['-a', process.execPath, ...nodeArgs] : nodeArgs;
 const child = spawn(command, args, {
   cwd: desktop, stdio: 'inherit',
-  env: { ...process.env, CAIRNLY_RUN_HTTP_NATIVE_E2E: '1', CAIRNLY_RUN_STARTUP_E2E: '1' },
+  env: { ...process.env, PSH_RUN_HTTP_NATIVE_E2E: '1', PSH_RUN_STARTUP_E2E: '1' },
 });
 child.on('error', error => {
   console.error(needsDisplay && error.code === 'ENOENT'

@@ -66,7 +66,7 @@ function fakeGitHubRepository(releases: FakeRelease[]) {
     '<feed xmlns="http://www.w3.org/2005/Atom">',
     ...releases.map((release) => [
       '<entry>',
-      `<link rel="alternate" type="text/html" href="https://github.com/example-org/cairnly/releases/tag/${release.tag}"/>`,
+      `<link rel="alternate" type="text/html" href="https://github.com/example-org/psh/releases/tag/${release.tag}"/>`,
       `<title>${release.tag}</title>`,
       '<content>notes</content>',
       '</entry>',
@@ -97,14 +97,14 @@ async function latestFor(channel: 'latest' | 'beta' | 'nightly', currentVersion:
   applyUpdaterChannelPolicy(updater, channel);
   const repo = fakeGitHubRepository(releases);
   const provider = new GitHubProvider(
-    { provider: 'github', owner: 'example-org', repo: 'cairnly' },
+    { provider: 'github', owner: 'example-org', repo: 'psh' },
     updater as never,
     { executor: repo.executor as never, platform: 'win32', isUseMultipleRangeRequest: false },
   );
   return { info: await provider.getLatestVersion(), requested: repo.requested };
 }
 
-const channelYml = (version: string) => `version: ${version}\npath: Cairnly-${version}.exe\nsha512: abc\nfiles:\n  - url: Cairnly-${version}.exe\n    sha512: abc\n    size: 1\n`;
+const channelYml = (version: string) => `version: ${version}\npath: psh-${version}.exe\nsha512: abc\nfiles:\n  - url: psh-${version}.exe\n    sha512: abc\n    size: 1\n`;
 
 test('stable installs read the newest ordinary GitHub release and latest.yml', async () => {
   const { info, requested } = await latestFor('latest', '26.700.0', [

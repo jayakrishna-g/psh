@@ -46,7 +46,7 @@ def _self_signed_ca_pem() -> str:
     from cryptography.x509.oid import NameOID
 
     key = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Cairnly Test Root")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "psh Test Root")])
     now = datetime.now(UTC)
     certificate = (
         x509.CertificateBuilder()

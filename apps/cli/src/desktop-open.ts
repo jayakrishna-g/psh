@@ -4,7 +4,7 @@ import process from 'node:process';
 import {
 	buildWorkspaceDeepLink,
 	workspaceProtocolScheme,
-} from 'cairnly-runtime-bindings/node';
+} from 'psh-runtime-bindings/node';
 
 import { openExternalUrl } from './api.js';
 
@@ -38,7 +38,7 @@ export async function openWorkspaceInDesktop(
 	const deepLink = buildWorkspaceDeepLink(options.scheme, workspacePath);
 	const opened = await (options.openUrl ?? openExternalUrl)(deepLink);
 	if (!opened) {
-		throw new Error(`Could not launch the Cairnly desktop app for ${workspacePath}.`);
+		throw new Error(`Could not launch the psh desktop app for ${workspacePath}.`);
 	}
 	return workspacePath;
 }

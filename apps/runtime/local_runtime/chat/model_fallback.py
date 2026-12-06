@@ -8,8 +8,8 @@ from local_runtime.composer import normalize_composer_preferences
 from local_runtime.persistence.chat.request_recovery import RecoveryCheckpoint
 
 if TYPE_CHECKING:
-    from cairnly_sdk.chat import ChatService
-    from cairnly_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
+    from psh_sdk.chat import ChatService
+    from psh_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
 
     from local_runtime.llm.registry import LlmRegistry
     from local_runtime.persistence.chat.request_recovery import RecoveryStore

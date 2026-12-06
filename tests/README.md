@@ -9,16 +9,16 @@ npm run test:reconnect
 ```
 
 The tests use `runtime/.venv/bin/python` (`Scripts/python.exe` on Windows).
-Set `CAIRNLY_TEST_PYTHON` to use another interpreter with Runtime's locked
+Set `PSH_TEST_PYTHON` to use another interpreter with Runtime's locked
 `python-socketio`, `python-engineio`, `uvicorn`, and `fastapi` dependencies.
 Real Runtime tests also require its development test dependencies. Electron
 tests use the Desktop workspace's Electron and frontend dependencies. Missing
 dependencies fail the tests; they do not silently skip coverage. Set
-`CAIRNLY_E2E_NODE_MODULES` only when supplying an isolated dependency overlay for
+`PSH_E2E_NODE_MODULES` only when supplying an isolated dependency overlay for
 a partially synced worktree; it is unnecessary after a full locked install.
 
 All processes, profiles, databases, and fault proxies are test-owned. No
-installed Cairnly profile, VPN setting, real credentials, MCP service, or hosted
+installed psh profile, VPN setting, real credentials, MCP service, or hosted
 model is used. External renderer network requests are blocked.
 
 | Command | Boundary and coverage |

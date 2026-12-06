@@ -38,7 +38,7 @@ test('settings and commands are remembered apart, and unreadable storage is no c
   cache.rememberHarnessCommands('codex', [{ name: 'review', description: 'Review the diff' }]);
   assert.equal(cache.rememberedHarnessOptions('codex', {})?.length, 2);
   assert.deepEqual(cache.rememberedHarnessCommands('codex')?.map((command) => command.name), ['review']);
-  storage.set('cairnly:composer:harness-controls:v1', '{not json');
+  storage.set('psh:composer:harness-controls:v1', '{not json');
   assert.equal(cache.rememberedHarnessOptions('codex', {}), undefined);
   assert.equal(cache.rememberedHarnessCommands('codex'), undefined);
 });

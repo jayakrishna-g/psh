@@ -9,7 +9,7 @@ inside ``HarnessConsoleCapability``.
 Three built-in profiles:
 
 - ``EDIT_PROFILE``           — default. Writes / edits / exec require approval.
-                                The permission evaluator runs (``.cairnly/permissions.json``
+                                The permission evaluator runs (``.psh/permissions.json``
                                 + global rules).
 - ``PLAN_PROFILE``           — read-only. Mutating filesystem tools
                                 (``write`` / ``edit``) are filtered

@@ -16,9 +16,9 @@ export function desktopClientVersion(): string {
     ? (electron as ElectronWithApp).app
     : null;
   const appVersion = electronApp?.getVersion?.();
-  return envValue('CAIRNLY_CLIENT_VERSION') ?? appVersion ?? '0.0.0';
+  return envValue('PSH_CLIENT_VERSION') ?? appVersion ?? '0.0.0';
 }
 
 export function requiredRuntimeVersion(): string {
-  return envValue('CAIRNLY_REQUIRED_RUNTIME_VERSION') ?? desktopClientVersion();
+  return envValue('PSH_REQUIRED_RUNTIME_VERSION') ?? desktopClientVersion();
 }

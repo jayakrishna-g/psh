@@ -17,8 +17,8 @@ import {
   RefreshCwIcon,
   ServerIcon,
 } from 'lucide-react';
-import type { StoreLlm } from 'cairnly-runtime-bindings/types';
-import cairnlyIcon from '@/assets/cairnly-icon.svg?url';
+import type { StoreLlm } from 'psh-runtime-bindings/types';
+import pshIcon from '@/assets/psh-icon.svg?url';
 import { Button } from '@/ui/button';
 import {
   DropdownMenu,
@@ -43,8 +43,8 @@ function modelLabel(model: StoreLlm) {
 function BrandMark({ iconKey, className }: { iconKey: string | null; className?: string }) {
   const props = { className, 'aria-hidden': true as const };
   switch (iconKey) {
-    case 'cairnly':
-      return <img src={cairnlyIcon} alt="" className={className} aria-hidden />;
+    case 'psh':
+      return <img src={pshIcon} alt="" className={className} aria-hidden />;
     case 'openai':
       return <OpenaiBrand {...props} variant="light" fill="currentColor" />;
     case 'anthropic':
@@ -172,7 +172,7 @@ export function ModelPicker({
       <DropdownMenuTrigger
         className={cn(
           // Labelled composer controls read at 70% text in light (T3's new design).
-          'cairnly-chat-composer-control flex h-7 max-w-[20rem] items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden transition-colors',
+          'psh-chat-composer-control flex h-7 max-w-[20rem] items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden transition-colors',
           // dark: outranks a bare hover:, so dark mode names its hover and open states too.
           'dark:hover:text-foreground dark:data-popup-open:text-foreground',
           'hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',

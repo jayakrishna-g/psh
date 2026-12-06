@@ -126,7 +126,7 @@ def test_only_terminal_output_logs_are_deleted(tmp_path) -> None:
     kept = [
         _log(work, "book.pdf", age_days=40),
         _log(work, "verify_crop.png", age_days=40),
-        _log(work, "cairnly-doctor.ps1", age_days=40),
+        _log(work, "psh-doctor.ps1", age_days=40),
         _log(work, "agent-notes.log", age_days=40),
         _log(work, "terminal-output-exec_abc123.log.bak", age_days=40),
     ]

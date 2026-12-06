@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-const storageKey = 'cairnly:renderer:shortcuts:v1';
+const storageKey = 'psh:renderer:shortcuts:v1';
 const compiled = await build({
   entryPoints: [fileURLToPath(new URL('../src/renderer/src/features/settings/lib/shortcuts-store.ts', import.meta.url))],
   bundle: true, platform: 'node', format: 'cjs', write: false,

@@ -1,7 +1,7 @@
 import { app, BrowserWindow, shell } from 'electron';
 import { join } from 'node:path';
 import windowStateKeeper from 'electron-window-state';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
 import { ptyManager } from '../pty/pty-manager.js';
 import { wireWindowMaximizeState } from '../ipc/window-controls.js';
 import type { Orchestrator } from '../workspaces/orchestrator.js';
@@ -15,7 +15,7 @@ import {
 
 export function createMainWindow(orchestrator: Orchestrator, backgroundColor = '#0a0a0a'): BrowserWindow {
   const isMac = process.platform === 'darwin';
-  const forceCustomTitleBar = process.env.CAIRNLY_FORCE_CUSTOM_TITLEBAR === '1';
+  const forceCustomTitleBar = process.env.PSH_FORCE_CUSTOM_TITLEBAR === '1';
   const useNativeFrame = isMac && !forceCustomTitleBar;
   // electron-window-state: auto-persists window position, size, maximize state
   const windowState = windowStateKeeper({
@@ -42,11 +42,11 @@ export function createMainWindow(orchestrator: Orchestrator, backgroundColor = '
       nodeIntegration: false,
       sandbox: true,
       // Required by the chat-mode webview (`ChatWebview`), and by the browser
-      // panel when it runs on <webview> (`CAIRNLY_BROWSER_WEBVIEW=1`) rather than
+      // panel when it runs on <webview> (`PSH_BROWSER_WEBVIEW=1`) rather than
       // its default native WebContentsView.
       webviewTag: true,
       // Enable Chromium's built-in PDF viewer so the file viewer can render
-      // `<iframe src="cairnly-file://…pdf">` inline instead of triggering a download.
+      // `<iframe src="psh-file://…pdf">` inline instead of triggering a download.
       plugins: true,
     },
   });

@@ -49,14 +49,14 @@ def _unrecorded_upgrade_candidates(
             pid = record["pid"]
             previous = record.get("version")
             default_ssh = bool(settings.scope_user_id) and not any(os.environ.get(key) for key in (
-                "CAIRNLY_RUNTIME_CLIENT_ID", "CAIRNLY_RUNTIME_CLIENT_UID", "CAIRNLY_RUNTIME_INSTANCE",
-                "CAIRNLY_RUNTIME_INSTANCE_DIR", "CAIRNLY_RUNTIME_LOG_ID", "CAIRNLY_RUNTIME_INSTANCE_ID",
+                "PSH_RUNTIME_CLIENT_ID", "PSH_RUNTIME_CLIENT_UID", "PSH_RUNTIME_INSTANCE",
+                "PSH_RUNTIME_INSTANCE_DIR", "PSH_RUNTIME_LOG_ID", "PSH_RUNTIME_INSTANCE_ID",
             )) and not any(record.get(key) for key in (
                 "client_id", "client_uid", "instance_name", "runtime_lock", "log_id", "runtime_instance_id",
             ))
-            same_desktop = (bool(os.environ.get("CAIRNLY_RUNTIME_CLIENT_UID"))
-                            and record.get("client_uid") == os.environ.get("CAIRNLY_RUNTIME_CLIENT_UID")
-                            and record.get("client_id") == (os.environ.get("CAIRNLY_RUNTIME_CLIENT_ID") or os.environ.get("CAIRNLY_RUNTIME_INSTANCE")))
+            same_desktop = (bool(os.environ.get("PSH_RUNTIME_CLIENT_UID"))
+                            and record.get("client_uid") == os.environ.get("PSH_RUNTIME_CLIENT_UID")
+                            and record.get("client_id") == (os.environ.get("PSH_RUNTIME_CLIENT_ID") or os.environ.get("PSH_RUNTIME_INSTANCE")))
             if (not (default_ssh or same_desktop)
                     or record.get("scope_user_id") != settings.scope_user_id
                     or not _older_same_channel_release(previous, get_runtime_version())
@@ -96,8 +96,8 @@ def _unrecorded_upgrade_candidates(
     except (LegacyDiscoveryError, psutil.Error) as exc:
         raise daemon_ops.DaemonCommandError(
             "runtime_storage_owned",
-            "Cairnly could not safely identify or stop the previous Runtime. "
-            "Restart your computer, then reopen Cairnly. Your chats are preserved.",
+            "psh could not safely identify or stop the previous Runtime. "
+            "Restart your computer, then reopen psh. Your chats are preserved.",
             details={"reason": getattr(exc, "reason", "process_access_denied"),
                      "owner_pid": getattr(exc, "pid", None), "recovery": "restart_computer"},
         ) from exc
@@ -121,8 +121,8 @@ def _prepare_runtime_upgrade(settings: RuntimeSettings, *, deadline: float) -> b
     if owner_candidate:
         owner_record_before = lock_records._read_lock(owner_candidate[0])
         candidates.append(owner_candidate)
-    client_uid = os.environ.get("CAIRNLY_RUNTIME_CLIENT_UID")
-    client_id = os.environ.get("CAIRNLY_RUNTIME_CLIENT_ID") or os.environ.get("CAIRNLY_RUNTIME_INSTANCE")
+    client_uid = os.environ.get("PSH_RUNTIME_CLIENT_UID")
+    client_id = os.environ.get("PSH_RUNTIME_CLIENT_ID") or os.environ.get("PSH_RUNTIME_INSTANCE")
     version = get_runtime_version()
     for path in stopping._database_runtime_lock_paths(settings):
         if owner and path.resolve() == Path(str(owner.get("runtime_lock", ""))).resolve() and (
@@ -268,8 +268,8 @@ def _prepare_runtime_upgrade(settings: RuntimeSettings, *, deadline: float) -> b
                     )
                 raise daemon_ops.DaemonCommandError(
                     "runtime_stop_failed",
-                    "Cairnly could not safely stop the previous Runtime. Restart your computer, "
-                    "then reopen Cairnly. Your chats are preserved.",
+                    "psh could not safely stop the previous Runtime. Restart your computer, "
+                    "then reopen psh. Your chats are preserved.",
                     owner_pid=record["pid"], owner_lock=str(path),
                     details={"reason": "legacy_stop_failed", "recovery": "restart_computer",
                              **stopping._verified_force_stop_target(record)},
@@ -333,7 +333,7 @@ def _storage_owner_upgrade_candidate(
                 details={"reason": "legacy_owner_unverified", "owner_pid": owner.get("pid")},
             )
     if not _older_same_channel_release(previous, get_runtime_version()):
-        raise daemon_ops.DaemonCommandError("runtime_upgrade_refused", "The storage owner is not a verified older Runtime in the same channel; update Cairnly before replacing it.")
+        raise daemon_ops.DaemonCommandError("runtime_upgrade_refused", "The storage owner is not a verified older Runtime in the same channel; update psh before replacing it.")
     port = candidate.get("port")
     health = probes._fetch_health(port) if type(port) is int else None
     if health and (health.get("pid") != owner.get("pid") or health.get("storage_owner_id") != owner.get("owner_id")
@@ -403,8 +403,8 @@ def _default_instance_upgrade_matches(
     never fall back to health. Missing IDs alone do not authorize takeover.
     """
     if any(os.environ.get(key) for key in (
-        "CAIRNLY_RUNTIME_CLIENT_ID", "CAIRNLY_RUNTIME_CLIENT_UID", "CAIRNLY_RUNTIME_INSTANCE",
-        "CAIRNLY_RUNTIME_INSTANCE_DIR", "CAIRNLY_RUNTIME_LOG_ID", "CAIRNLY_RUNTIME_INSTANCE_ID",
+        "PSH_RUNTIME_CLIENT_ID", "PSH_RUNTIME_CLIENT_UID", "PSH_RUNTIME_INSTANCE",
+        "PSH_RUNTIME_INSTANCE_DIR", "PSH_RUNTIME_LOG_ID", "PSH_RUNTIME_INSTANCE_ID",
     )):
         return False
     if record.get("client_id") or record.get("client_uid"):

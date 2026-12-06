@@ -42,7 +42,7 @@ STOP_WAIT_SECONDS = 5.0
 
 
 #: The thread an attempt (or the final shutdown) runs on.
-STARTUP_THREAD_NAME = "cairnly-scheduler-startup"
+STARTUP_THREAD_NAME = "psh-scheduler-startup"
 
 
 class _Stoppable(Protocol):

@@ -1,6 +1,6 @@
-# Cairnly desktop
+# psh desktop
 
-The desktop half of Cairnly: an Electron app, the Python local runtime it drives,
+The desktop half of psh: an Electron app, the Python local runtime it drives,
 a terminal CLI and a VS Code extension, plus the TypeScript bindings they
 share. Hosted services (API gateway, registry, marketplace, LLM proxy, web
 client, Supabase) live in a separate repository; this one only calls them.
@@ -15,7 +15,7 @@ client, Supabase) live in a separate repository; this one only calls them.
 | `apps/vscode-extension` | VS Code extension |
 | `packages/runtime-bindings` | Shared runtime contracts, hooks and Node lifecycle helpers |
 | `packages/localization` | Renderer strings (en, zh-CN) |
-| `packages/cairnly-sdk` | Desktop copy of the Python `cairnly_sdk`, pruned to what the runtime uses |
+| `packages/psh-sdk` | Desktop copy of the Python `psh_sdk`, pruned to what the runtime uses |
 | `data/` | Runtime bundle: bundled skills and the General workspace template |
 | `scripts/` | Dev, CI, release and diagnostics scripts |
 | `tests/` | Cross-package integration tests |
@@ -30,7 +30,7 @@ client, Supabase) live in a separate repository; this one only calls them.
 
 ```bash
 pnpm install
-python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep
+python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
 (cd apps/runtime && uv sync)
 pnpm build
 ```
@@ -51,7 +51,7 @@ pnpm dev:runtime       # runtime only
 ```bash
 pnpm turbo run build typecheck lint test
 (cd apps/runtime && uv run pytest -q)
-(cd packages/cairnly-sdk && uv sync --extra dev && uv run pytest -q)
+(cd packages/psh-sdk && uv sync --extra dev && uv run pytest -q)
 ```
 
 Releases: see `RELEASING.md`.

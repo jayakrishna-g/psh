@@ -11,14 +11,14 @@ test('Runtime browser login, private APIs, and session survive daemon restart', 
 }, async () => {
   // The test stage prepares the source environment. A native artifact can also
   // be tested explicitly, after a build, without making packaging run tests.
-  const binary = process.env.CAIRNLY_TEST_RUNTIME_BINARY;
+  const binary = process.env.PSH_TEST_RUNTIME_BINARY;
   const result = await runRuntimeSmoke({
     command: binary ? resolve(binary) : resolve(runtimeRoot, '.venv',
       process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
     args: binary ? [] : ['-m', 'local_runtime'],
     env: {
       ...process.env,
-      PYTHONPATH: binary ? '' : [runtimeRoot, resolve(runtimeRoot, '../../packages/cairnly-sdk')].join(delimiter),
+      PYTHONPATH: binary ? '' : [runtimeRoot, resolve(runtimeRoot, '../../packages/psh-sdk')].join(delimiter),
     },
   });
   assert.ok(result.checks.includes('session-and-chat-restart'));

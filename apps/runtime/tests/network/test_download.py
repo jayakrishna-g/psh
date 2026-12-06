@@ -85,7 +85,7 @@ async def test_web_download_names_the_agent_unless_the_caller_does(monkeypatch, 
     monkeypatch.setattr(_ssrf, "validate_and_resolve_url", resolve)
     from local_runtime.network import download
 
-    monkeypatch.setattr("local_runtime.settings.PROD_WEB_CLIENT_BFF_URL", "https://cairnly.example")
+    monkeypatch.setattr("local_runtime.settings.PROD_WEB_CLIENT_BFF_URL", "https://psh.example")
     # Uncached for this test, so the contact URL above is the one it reads.
     monkeypatch.setattr(download, "agent_user_agent", download.agent_user_agent.__wrapped__)
     responses.extend([httpx2.Response(200, text="one"), httpx2.Response(200, text="two")])
@@ -94,7 +94,7 @@ async def test_web_download_names_the_agent_unless_the_caller_does(monkeypatch, 
     await safe_download("https://api.example/data", headers={"user-agent": "custom/1"})
 
     # Sites such as Wikimedia refuse generic clients: a name, version and contact URL.
-    assert re.fullmatch(r"Cairnly/\S+ \(\+https?://\S+\) httpx2/\S+", requests[0].headers["User-Agent"])
+    assert re.fullmatch(r"psh/\S+ \(\+https?://\S+\) httpx2/\S+", requests[0].headers["User-Agent"])
     assert requests[1].headers["User-Agent"] == "custom/1"
 
 

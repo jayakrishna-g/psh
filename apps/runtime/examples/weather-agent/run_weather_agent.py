@@ -1,12 +1,12 @@
-"""Ask the Cairnly agent about the weather, using two SDK-defined tools.
+"""Ask the psh agent about the weather, using two SDK-defined tools.
 
 The agent has no built-in weather knowledge — it must call ``get_weather`` and
 ``get_forecast`` from :mod:`weather_tools` to answer.
 
 Setup and run:
 
-    export CAIRNLY_API_KEY="cairnly_sk_..."      # or read it from the repo's infra.env
-    export CAIRNLY_LLM_ID="<model-id>"   # any model your key can use
+    export PSH_API_KEY="psh_sk_..."      # or read it from the repo's infra.env
+    export PSH_LLM_ID="<model-id>"   # any model your key can use
     python run_weather_agent.py 上海
 
 See README.md in this folder for the wheel / venv steps.
@@ -20,16 +20,16 @@ import sys
 from pathlib import Path
 
 from weather_tools import get_forecast, get_weather
-from cairnly_runtime import (
+from psh_runtime import (
     AssistantMessage,
     HookInput,
     ResultMessage,
     SdkMcpServerConfig,
     create_sdk_mcp_server,
     tool,
-    cairnly,
+    psh,
 )
-from cairnly_runtime.types import CairnlyRuntimeError
+from psh_runtime.types import PshRuntimeError
 
 PROMPT_TEMPLATE = (
     "{city}的天气怎么样？请先用工具查询当前实时天气，再查未来 3 天预报，"
@@ -77,10 +77,10 @@ def build_weather_server() -> SdkMcpServerConfig:
 
 def main() -> int:
     city = sys.argv[1] if len(sys.argv) > 1 else "上海"
-    api_key = os.getenv("CAIRNLY_API_KEY")
-    model = os.getenv("CAIRNLY_LLM_ID")
+    api_key = os.getenv("PSH_API_KEY")
+    model = os.getenv("PSH_LLM_ID")
     if not api_key or not model:
-        print("Set CAIRNLY_API_KEY and CAIRNLY_LLM_ID first.", file=sys.stderr)
+        print("Set PSH_API_KEY and PSH_LLM_ID first.", file=sys.stderr)
         return 2
 
     tool_calls: list[str] = []
@@ -93,11 +93,11 @@ def main() -> int:
     workspace = Path(__file__).resolve().parent
     # Keep runtime state (DB, auth, MCP config) beside the demo instead of a
     # throwaway temp dir, so a second run reuses the same instance.
-    data_dir = workspace / ".cairnly-data"
+    data_dir = workspace / ".psh-data"
 
     result = None
     try:
-        with cairnly(
+        with psh(
             workspace=workspace,
             cwd=workspace,
             mode="read",
@@ -115,7 +115,7 @@ def main() -> int:
                     print("".join(block.text for block in message.content), end="", flush=True)
                 elif isinstance(message, ResultMessage):
                     result = message
-    except CairnlyRuntimeError as exc:
+    except PshRuntimeError as exc:
         print(f"\nSDK 调用失败：{exc}", file=sys.stderr)
         return 1
 

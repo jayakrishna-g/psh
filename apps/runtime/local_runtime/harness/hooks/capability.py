@@ -1,6 +1,6 @@
 """PreToolUse and PostToolUse, for every tool the agent has.
 
-Cairnly wraps toolsets in several places -- the console capability wraps its own,
+psh wraps toolsets in several places -- the console capability wraps its own,
 while workspace builtins, the MCP pools and skills are wrapped in
 ``runtime_builder``. A hook layer built as another toolset wrapper would cover
 whichever of those it was applied to and silently miss the rest, which for a

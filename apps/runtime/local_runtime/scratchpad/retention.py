@@ -74,7 +74,7 @@ def nothing_streaming(manager: Annotated[Any, Depends(get_session_manager)]) -> 
     """True while no chat is streaming: deleting waits for a quiet moment.
 
     Deliberately this job's own, not runtime.db_maintenance's
-    ``no_turn_running``: that one guards writes to ``cairnly.db`` and also waits
+    ``no_turn_running``: that one guards writes to ``psh.db`` and also waits
     while a chat saves its turn. This job never touches the database, and it
     already skips every Chat with a loaded agent, so it only waits out the
     disk activity of a turn in progress.

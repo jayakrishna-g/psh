@@ -2,7 +2,7 @@
 
 The scheduler's SQLite tables are the single source of truth for tasks;
 APScheduler runs with an in-memory job store and is re-registered from these
-rows on boot. See the Cairnly Scheduler TDD.
+rows on boot. See the psh Scheduler TDD.
 """
 
 from __future__ import annotations

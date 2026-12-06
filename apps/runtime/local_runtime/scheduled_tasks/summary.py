@@ -71,8 +71,8 @@ def describe_schedule(task: Any) -> str:
     return "—"
 
 
-#: Exploration workspaces live at ``<home>/.cairnly-workspaces/<uuid>``.
-_EXPLORATION_PARENT = ".cairnly-workspaces"
+#: Exploration workspaces live at ``<home>/.psh-workspaces/<uuid>``.
+_EXPLORATION_PARENT = ".psh-workspaces"
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
 

@@ -36,11 +36,11 @@ def _write_lock(
 ) -> dict[str, Any]:
     """Publish one generation, serialized with conditional cleanup."""
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    client_id = os.environ.get("CAIRNLY_RUNTIME_CLIENT_ID") or os.environ.get("CAIRNLY_RUNTIME_INSTANCE")
-    client_uid = os.environ.get("CAIRNLY_RUNTIME_CLIENT_UID")
-    client_uid_hash = os.environ.get("CAIRNLY_RUNTIME_CLIENT_UID_HASH")
-    runtime_instance_id = os.environ.get("CAIRNLY_RUNTIME_INSTANCE_ID")
-    platform_key = os.environ.get("CAIRNLY_RUNTIME_PLATFORM_KEY")
+    client_id = os.environ.get("PSH_RUNTIME_CLIENT_ID") or os.environ.get("PSH_RUNTIME_INSTANCE")
+    client_uid = os.environ.get("PSH_RUNTIME_CLIENT_UID")
+    client_uid_hash = os.environ.get("PSH_RUNTIME_CLIENT_UID_HASH")
+    runtime_instance_id = os.environ.get("PSH_RUNTIME_INSTANCE_ID")
+    platform_key = os.environ.get("PSH_RUNTIME_PLATFORM_KEY")
     pyapp_launcher = os.environ.get("PYAPP")
     payload: dict[str, Any] = {
         "pid": pid,

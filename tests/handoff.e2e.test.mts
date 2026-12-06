@@ -18,13 +18,13 @@ import { delimiter, join, sep } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { configureRuntimeClientIdentity, runtimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
+import { configureRuntimeClientIdentity, runtimeClientIdentity } from 'psh-runtime-bindings/client-identity';
 import { HandoffService } from '../apps/desktop/src/main/services/handoff/handoff-service.ts';
 import type { HandoffStartRequest } from '../apps/desktop/src/shared/handoff-types.ts';
 
 const RUNTIME = fileURLToPath(new URL('../apps/runtime/', import.meta.url));
-const SDK = fileURLToPath(new URL('../packages/cairnly-sdk/', import.meta.url));
-const PYTHON = process.env.CAIRNLY_TEST_PYTHON
+const SDK = fileURLToPath(new URL('../packages/psh-sdk/', import.meta.url));
+const PYTHON = process.env.PSH_TEST_PYTHON
   ?? join(RUNTIME, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -50,10 +50,10 @@ async function startRuntime(t: TestContext, home: string) {
       ...process.env,
       LOAD_INFRA_ENV: '0',
       PYTHONPATH: [RUNTIME, SDK].join(delimiter),
-      CAIRNLY_HOME: home,
-      CAIRNLY_DATA_DIR: home,
-      CAIRNLY_RUNTIME_HOME: join(home, 'runtime'),
-      CAIRNLY_LOG_DIR: join(home, 'logs'),
+      PSH_HOME: home,
+      PSH_DATA_DIR: home,
+      PSH_RUNTIME_HOME: join(home, 'runtime'),
+      PSH_LOG_DIR: join(home, 'logs'),
       RUNTIME_USER_TIMEZONE: 'UTC',
     },
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -97,7 +97,7 @@ const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd,
 type Stored = { id: string; kind: 'local' | 'ssh'; label: string; workspaceRoot: string; spaceId: string };
 
 test('hand-off moves Chats and projects between two real Runtimes and back', { timeout: 240_000 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-handoff-e2e-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-handoff-e2e-'));
   const identity = { ...runtimeClientIdentity() };
   t.after(() => {
     configureRuntimeClientIdentity(identity);

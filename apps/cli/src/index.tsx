@@ -16,20 +16,20 @@ import { runRuntimeCommand } from './runtime-command.js';
 import { openWorkspaceInDesktop, workspaceProtocolScheme } from './desktop-open.js';
 import { SimpleChatApp } from './simple-chat.js';
 import { runUpdate, notifyIfUpdateAvailable, writeStartupFailureHint, isSourceTreeRun } from './update.js';
-import { configureRuntimeClientIdentity, variant } from 'cairnly-runtime-bindings/node';
+import { configureRuntimeClientIdentity, variant } from 'psh-runtime-bindings/node';
 
 const require = createRequire(import.meta.url);
 const cliVersion = (() => {
 	// Bundled mode (app-packaged Resources/cli): no package.json sits next to
-	// the entry, so require('../package.json') fails and CAIRNLY_APP_VERSION —
+	// the entry, so require('../package.json') fails and PSH_APP_VERSION —
 	// baked by build.mjs --standalone — carries the app-pinned version.
-	if (process.env.CAIRNLY_BUNDLED_CLI === '1' && process.env.CAIRNLY_APP_VERSION) {
-		return String(process.env.CAIRNLY_APP_VERSION);
+	if (process.env.PSH_BUNDLED_CLI === '1' && process.env.PSH_APP_VERSION) {
+		return String(process.env.PSH_APP_VERSION);
 	}
 	try {
 		return String(require('../package.json').version || '0.1.0');
 	} catch {
-		return process.env.CAIRNLY_CLIENT_VERSION || '0.1.0';
+		return process.env.PSH_CLIENT_VERSION || '0.1.0';
 	}
 })();
 
@@ -72,14 +72,14 @@ async function main(): Promise<void> {
 
 	const runtimeBootstrap = await bootstrapRuntime();
 
-	// Failure path only: a CLI left behind by a Cairnly app upgrade cannot start
+	// Failure path only: a CLI left behind by a psh app upgrade cannot start
 	// the newer runtime, and its own error text does not say how to fix that.
 	writeStartupFailureHint(runtimeBootstrap.runtimeError, process.stderr, {
 		cliVersion,
-		bundled: process.env.CAIRNLY_BUNDLED_CLI === '1',
+		bundled: process.env.PSH_BUNDLED_CLI === '1',
 		packageName: variant.cliPackageName,
 		registry:
-			process.env.CAIRNLY_NPM_REGISTRY_URL
+			process.env.PSH_NPM_REGISTRY_URL
 			?? process.env.NPM_REGISTRY_URL
 			?? 'https://registry.npmjs.org/',
 		devSourceRun: isSourceTreeRun(fileURLToPath(new URL('.', import.meta.url))),

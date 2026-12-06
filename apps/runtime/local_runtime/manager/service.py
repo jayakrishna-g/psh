@@ -52,7 +52,7 @@ from local_runtime.schemas.common import ComposerPreferences
 from local_runtime.schemas.scheduler import ScheduledTaskCreate, ScheduledTaskUpdate
 
 if TYPE_CHECKING:
-    from cairnly_sdk.chat import Chat
+    from psh_sdk.chat import Chat
 
     from local_runtime.chat.sessions import SessionManager
     from local_runtime.manager.scheduling import ManagerSchedules
@@ -172,7 +172,7 @@ class ManagerService:
                     user_id=user_id, chat_id=chat_id, title="Space Assistant",
                     workspace_id=workspace.id,
                     metadata={
-                        "cairnly_internal_purpose": "manager", "platform": "desktop",
+                        "psh_internal_purpose": "manager", "platform": "desktop",
                         "composer_preferences": ComposerPreferences(
                             mode="edit", auto_mode=True, llm_id=llm_id
                         ).model_dump(),
@@ -199,8 +199,8 @@ class ManagerService:
         root = self.runtime.settings.resolved_data_dir / "virtual-workspaces" / "manager"
         await asyncio.to_thread(root.mkdir, parents=True, exist_ok=True)
         workspace = await self.runtime.workspace_store.upsert(
-            str(root), workspace_key="cairnly-internal:manager",
-            client_context={"host_client": "desktop", "client_name": "Cairnly Space Assistant"},
+            str(root), workspace_key="psh-internal:manager",
+            client_context={"host_client": "desktop", "client_name": "psh Space Assistant"},
         )
         await self._require_identity(user_id)
         return workspace
@@ -224,8 +224,8 @@ class ManagerService:
         workspace = await self.runtime.workspace_store.get(workspace_id)
         if (
             chat.chat_id != self.chat_id(chat.user_id)
-            or workspace.workspace_key != "cairnly-internal:manager"
-            or chat.metadata.get("cairnly_internal_purpose") != "manager"
+            or workspace.workspace_key != "psh-internal:manager"
+            or chat.metadata.get("psh_internal_purpose") != "manager"
         ):
             raise PermissionError("Invalid Space Assistant identity")
 
@@ -235,7 +235,7 @@ class ManagerService:
         else:
             await self._require_identity(user_id)
         row = await self.runtime.workspace_store.get(workspace_id)
-        if (row.workspace_key or "").startswith("cairnly-internal:"):
+        if (row.workspace_key or "").startswith("psh-internal:"):
             raise PermissionError("Internal workspaces cannot be managed")
         if not allow_archived and workspace_id in await self.archived_workspace_ids(user_id):
             raise PermissionError("Workspace is archived; restore it before managing its workers")
@@ -631,12 +631,12 @@ class ManagerService:
         if not selected.llm_id:
             raise ValueError("Open Space Assistant with a model before creating workers")
         default = "auto" if config.worker_mode == "edit" and config.worker_auto_mode else config.worker_mode
-        harness_id = agent or "cairnly"
-        if harness_id != "cairnly":
+        harness_id = agent or "psh"
+        if harness_id != "psh":
             await checked_agent(self.runtime.harnesses, harness_id)
-            # The default worker mode is Cairnly's; another agent starts in its own default.
+            # The default worker mode is psh's; another agent starts in its own default.
             default = "plan" if default == "plan" else "auto"
-        # The worker keeps the Cairnly model for Cairnly's sub-agent and a switch back.
+        # The worker keeps the psh model for psh's sub-agent and a switch back.
         preferences = on_agent(ComposerPreferences(
             llm_id=selected.llm_id, incognito=selected.incognito, thinking_level=selected.thinking_level,
         ), harness_id, mode or default)
@@ -662,7 +662,7 @@ class ManagerService:
         current = normalize_composer_preferences(chat.metadata.get("composer_preferences"))
         harness_id = agent or current.harness_id
         if harness_id != current.harness_id:
-            if harness_id != "cairnly":
+            if harness_id != "psh":
                 await checked_agent(self.runtime.harnesses, harness_id)
             # Another agent keeps Plan; otherwise the worker starts in Auto.
             mode = mode or ("plan" if current.mode == "plan" else "auto")
@@ -754,8 +754,8 @@ class ManagerService:
     ) -> dict:
         self.controls._require_bound()
         chat, _ = await self._worker(user_id, chat_id)
-        if normalize_composer_preferences(chat.metadata.get("composer_preferences")).harness_id != "cairnly":
-            raise ValueError("Goals run on Cairnly workers; switch this worker to Cairnly or send it the task")
+        if normalize_composer_preferences(chat.metadata.get("composer_preferences")).harness_id != "psh":
+            raise ValueError("Goals run on psh workers; switch this worker to psh or send it the task")
         submission_id = "sub_manager_goal_" + uuid.uuid4().hex
         await self.worker_events.watch(user_id, chat_id, submission_id)
         try:

@@ -34,7 +34,7 @@ def _turns(*texts: str) -> list[dict[str, str]]:
 
 
 def _file(workspace: Path) -> Path:
-    return workspace / ".cairnly" / FILENAME
+    return workspace / ".psh" / FILENAME
 
 
 # ── labelled ─────────────────────────────────────────────────────────────────

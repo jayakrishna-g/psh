@@ -8,7 +8,7 @@ import pytest
 from local_runtime.chat.sessions import SessionManager
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from local_runtime.runtime.socket_server import RuntimeSocketIOServer
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 
 @pytest.mark.parametrize("target", ["chat", "workspace"])

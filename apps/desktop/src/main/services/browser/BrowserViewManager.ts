@@ -88,9 +88,9 @@ import type { BrowserLibraryService } from './BrowserLibraryService.js';
 /** Electron's `capturePage` error for a view that is not on screen. */
 const OFF_SCREEN_CAPTURE_ERROR = /display surface not available/i;
 /** CDP binding the page shim reports dialogs through. */
-const DIALOG_BINDING = '__cairnlyDialogReport';
+const DIALOG_BINDING = '__pshDialogReport';
 /** Where the shim keeps this tab's answer policy, inside the page. */
-const DIALOG_STATE_KEY = '__cairnlyDialogState';
+const DIALOG_STATE_KEY = '__pshDialogState';
 
 /**
  * Replaces the blocking dialog functions in the page's own world.

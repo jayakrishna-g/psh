@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlencode
 import structlog
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from cairnly_sdk.auth import (
+from psh_sdk.auth import (
     OAUTH_PROVIDERS,
     SupabaseAuthError,
     new_pkce_pair,
@@ -49,7 +49,7 @@ browser_router = APIRouter(prefix="/api/auth", tags=["auth"])
 PENDING_LOGIN_MAX_AGE_SECONDS = 60 * 60
 MAX_PENDING_LOGINS = 1024
 TOKEN_EXCHANGE_NETWORK_MESSAGE = (
-    "Cairnly couldn't reach its sign-in service. Check your network connection and firewall, "
+    "psh couldn't reach its sign-in service. Check your network connection and firewall, "
     "then sign in again."
 )
 TOKEN_EXCHANGE_FAILED_MESSAGE = "The sign-in request could not be completed. Please sign in again."
@@ -258,7 +258,7 @@ async def auth_login_email(request: Request, auth: AuthFacadeDep) -> HTMLRespons
             return HTMLResponse(
                 render_message_page(
                     title="Confirm your email",
-                    message=f"We sent a confirmation link to {email}. Open it to finish creating your Cairnly account.",
+                    message=f"We sent a confirmation link to {email}. Open it to finish creating your psh account.",
                 )
             )
         await auth.supabase.send_magic_link(
@@ -282,7 +282,7 @@ async def auth_login_email(request: Request, auth: AuthFacadeDep) -> HTMLRespons
     return HTMLResponse(
         render_message_page(
             title="Check your email",
-            message=f"We sent a sign-in link to {email}. Open it to finish signing in to Cairnly.",
+            message=f"We sent a sign-in link to {email}. Open it to finish signing in to psh.",
         )
     )
 
@@ -353,7 +353,7 @@ async def _complete_sign_in(auth: Any, session: dict[str, Any]) -> HTMLResponse:
     return HTMLResponse(
         content=render_message_page(
             title="Signed in",
-            message=f"Signed in as {display_name}. You can close this tab and return to Cairnly.",
+            message=f"Signed in as {display_name}. You can close this tab and return to psh.",
         )
     )
 

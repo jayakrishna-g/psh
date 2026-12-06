@@ -17,7 +17,7 @@ from local_runtime.persistence.chat.history_codec import load_for_ui
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from pydantic_ai.messages import ModelRequest, UserPromptPart
 from pydantic_ai.models.function import DeltaToolCall
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,
@@ -421,7 +421,7 @@ async def test_steered_workspace_prompt_expands_for_model_and_keeps_user_text(
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ["slash-steer"], ["slash-workspace"])
-    prompt_dir = tmp_path / "slash-workspace" / ".cairnly" / "prompts"
+    prompt_dir = tmp_path / "slash-workspace" / ".psh" / "prompts"
     prompt_dir.mkdir(parents=True)
     (prompt_dir / "review-mr.prompt.md").write_text(
         "---\nname: review-mr\ndescription: Review changes\n---\nCheck changes and report defects.\n"
@@ -442,7 +442,7 @@ async def test_steered_workspace_prompt_expands_for_model_and_keeps_user_text(
     try:
         await server._submit_prompt("client", PromptMessage(chat_id="slash-steer", prompt="Continue work"))
         await eventually(lambda: requests and "slash-steer" not in server._active_chats)
-        assert "Prompt file: .cairnly/prompts/review-mr.prompt.md" in repr(requests[0])
+        assert "Prompt file: .psh/prompts/review-mr.prompt.md" in repr(requests[0])
         assert "Check changes and report defects." in repr(requests[0])
         assert "Additional user input:\\nfocus X" in repr(requests[0])
         history = await manager.message_store.read_agent_history(
@@ -470,7 +470,7 @@ async def test_retry_and_edit_steering_can_read_attachment_after_optional_approv
     from local_runtime.harness.tools.approval import resolve_approval
     from local_runtime.scratchpad.schema import ScratchType
     from pydantic_ai.messages import ToolReturnPart
-    from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ["retry-steer"], ["retry-workspace"])
@@ -480,7 +480,7 @@ async def test_retry_and_edit_steering_can_read_attachment_after_optional_approv
         await manager.store.update_chat("retry-steer", "user1", metadata_updates={
             "composer_preferences": {"mode": "edit", "llm_id": "test-model"},
         })
-    directory = workspace / ".cairnly" / "prompts"
+    directory = workspace / ".psh" / "prompts"
     directory.mkdir(parents=True)
     (directory / "review-mr.prompt.md").write_text("---\nname: review-mr\n---\nReview the attached file.\n")
 

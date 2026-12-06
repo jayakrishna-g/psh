@@ -56,20 +56,20 @@ def test_ssh_upgrade_after_auth_staging_replaces_old_owner_and_preserves_data(tm
         "        else real_file_lock(path, *a, **k))\n"
     )
     runtime = Path(__file__).resolve().parents[2]
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CAIRNLY_", "RUNTIME_", "PYAPP"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PSH_", "RUNTIME_", "PYAPP"))}
     env.update({
-        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "cairnly-sdk"))),
+        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "psh-sdk"))),
         "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
-        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "CAIRNLY_LOG_DIR": str(tmp_path / "logs"),
-        "CAIRNLY_VARIANT_FILE": str(runtime.parent / ("variant.prod.json" if legacy_stable else "variant.beta.json")),
+        "PSH_DATA_DIR": str(tmp_path / "data"),
+        "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "PSH_LOG_DIR": str(tmp_path / "logs"),
+        "PSH_VARIANT_FILE": str(runtime.parent / ("variant.prod.json" if legacy_stable else "variant.beta.json")),
         "LOAD_INFRA_ENV": "0", "DEV_MODE": "true", "PYTHONUNBUFFERED": "1",
         "DAEMON_TEST_MULTIPLE_LEGACY": "1" if legacy_stable else "0",
     })
     # Shipped SSH launchers have no Desktop client ID/UID. Their default
     # instance is scoped by release, platform and user on the remote machine.
-    assert "CAIRNLY_RUNTIME_CLIENT_UID" not in env
+    assert "PSH_RUNTIME_CLIENT_UID" not in env
     processes = []
     controllers = []
 
@@ -78,7 +78,7 @@ def test_ssh_upgrade_after_auth_staging_replaces_old_owner_and_preserves_data(tm
         child = subprocess.Popen(
             [sys.executable, "-m", "local_runtime", *args, "--user-id", scope,
              *([] if args[0] == "serve" else ["--json"])],
-            env={**env, "DAEMON_TEST_VERSION": version, "CAIRNLY_RUNTIME_VERSION": version,
+            env={**env, "DAEMON_TEST_VERSION": version, "PSH_RUNTIME_VERSION": version,
                  "DAEMON_TEST_LEGACY_DESCRIPTOR": "1" if legacy_descriptor and is_old else "0",
                  "DAEMON_TEST_PRE_LEASE": "1" if prelease and is_old else "0",
                  "DAEMON_TEST_STABLE_RECORD": "1" if prelease and not legacy_stable else "0"},
@@ -165,7 +165,7 @@ def test_ssh_upgrade_after_auth_staging_replaces_old_owner_and_preserves_data(tm
         assert not old_process.is_running() or old_process.status() == psutil.STATUS_ZOMBIE
         assert not old_lock.exists()
         assert transcript.read_bytes() == original
-        with sqlite3.connect(tmp_path / "data/control-user/cairnly.db") as db:
+        with sqlite3.connect(tmp_path / "data/control-user/psh.db") as db:
             assert db.execute("SELECT id, title FROM chat").fetchall() == [(chat["chat_id"], chat["title"])]
         with httpx.Client(trust_env=False, timeout=5) as client:
             response = client.get(f"http://127.0.0.1:{upgraded['port']}/ready")
@@ -200,7 +200,7 @@ def test_ssh_upgrade_after_auth_staging_replaces_old_owner_and_preserves_data(tm
         local = run(new_version, "ensure", "--timeout", cli_timeout(5))
         assert local["pid"] == recovered["pid"] and local["token"] == recovered["token"]
         assert transcript.read_bytes() == original
-        with sqlite3.connect(tmp_path / "data/control-user/cairnly.db") as db:
+        with sqlite3.connect(tmp_path / "data/control-user/psh.db") as db:
             assert db.execute("SELECT id, title FROM chat").fetchall() == [(chat["chat_id"], chat["title"])]
         assert run(new_version, "stop") == {"ok": True}
         assert run(new_version, "status")["running"] is False

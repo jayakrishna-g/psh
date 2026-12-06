@@ -16,9 +16,9 @@
  *
  * Module pages (React, slides, posters) are compiled in JSX dev mode, and a
  * shim for `react/jsx-dev-runtime` stamps each DOM element the artifact writes
- * with `data-cairnly-src="<line>"`, the line of its JSX in the artifact file. Only
+ * with `data-psh-src="<line>"`, the line of its JSX in the artifact file. Only
  * elements inside one of those are pickable there, so page chrome (the deck's
- * controls, marked `data-cairnly-chrome`, the stage backdrop) never is. Plain
+ * controls, marked `data-psh-chrome`, the stage backdrop) never is. Plain
  * HTML pages report the element's tag and its index among elements with that
  * tag, which the host maps back to the source.
  *
@@ -28,14 +28,14 @@
 import { appendToBody } from './html.js';
 
 export const ANNOTATE_MESSAGES = {
-	ready: 'cairnly-artifact-annotate:ready',
-	mode: 'cairnly-artifact-annotate:mode',
-	pick: 'cairnly-artifact-annotate:pick',
-	exit: 'cairnly-artifact-annotate:exit',
-	clear: 'cairnly-artifact-annotate:clear',
+	ready: 'psh-artifact-annotate:ready',
+	mode: 'psh-artifact-annotate:mode',
+	pick: 'psh-artifact-annotate:pick',
+	exit: 'psh-artifact-annotate:exit',
+	clear: 'psh-artifact-annotate:clear',
 } as const;
 
-/** Where an element sits in the artifact file, from `data-cairnly-src`. */
+/** Where an element sits in the artifact file, from `data-psh-src`. */
 export type ArtifactElementSource = {
 	/** 1-based line of the element's JSX. */
 	line: number;
@@ -72,8 +72,8 @@ const PICK_ATTRIBUTES = ['aria-label', 'alt', 'title', 'placeholder', 'id', 'cla
 export const JSX_SOURCE_SHIM = `import { jsx, Fragment } from 'react/jsx-runtime';
 export { Fragment };
 export function jsxDEV(type, props, key, isStatic, source) {
-  if (typeof type === 'string' && source && props && props['data-cairnly-src'] === undefined) {
-    props = Object.assign({}, props, { 'data-cairnly-src': String(source.lineNumber) });
+  if (typeof type === 'string' && source && props && props['data-psh-src'] === undefined) {
+    props = Object.assign({}, props, { 'data-psh-src': String(source.lineNumber) });
   }
   return jsx(type, props, key);
 }
@@ -81,7 +81,7 @@ export function jsxDEV(type, props, key, isStatic, source) {
 
 /** The agent, as an inline classic script: it must be listening before the host's first MODE message. */
 export function annotateAgentScript({ requireSource }: { requireSource: boolean }): string {
-	return `<script data-cairnly-annotate>
+	return `<script data-psh-annotate>
 (function () {
   "use strict";
   var M = ${JSON.stringify(ANNOTATE_MESSAGES)};
@@ -92,7 +92,7 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
   function post(message) { window.parent.postMessage(message, "*"); }
   function element(tag, css) {
     var node = document.createElement(tag);
-    node.setAttribute("data-cairnly-annotate", "");
+    node.setAttribute("data-psh-annotate", "");
     node.style.cssText = css;
     document.documentElement.appendChild(node);
     return node;
@@ -107,15 +107,15 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
       label: element("div", "position:fixed;z-index:2147483647;pointer-events:none;display:none;padding:1px 6px;border-radius:3px;" +
         "background:#4f46e5;color:#fff;font:11px/1.5 ui-sans-serif,system-ui,sans-serif;white-space:nowrap;")
     };
-    boxes.style.textContent = "html.cairnly-annotating, html.cairnly-annotating * { cursor: crosshair !important; }" +
-      " html.cairnly-annotating [data-cairnly-chrome], html.cairnly-annotating [data-cairnly-chrome] * { cursor: default !important; }";
+    boxes.style.textContent = "html.psh-annotating, html.psh-annotating * { cursor: crosshair !important; }" +
+      " html.psh-annotating [data-psh-chrome], html.psh-annotating [data-psh-chrome] * { cursor: default !important; }";
     return boxes;
   }
-  function ours(node) { return node.closest && node.closest("[data-cairnly-annotate]"); }
-  function sourceHolder(node) { return node.closest ? node.closest("[data-cairnly-src]") : null; }
+  function ours(node) { return node.closest && node.closest("[data-psh-annotate]"); }
+  function sourceHolder(node) { return node.closest ? node.closest("[data-psh-src]") : null; }
   function pickable(node) {
     if (!node || node.nodeType !== 1 || ours(node)) return null;
-    if (node.closest("[data-cairnly-chrome]")) return null;
+    if (node.closest("[data-psh-chrome]")) return null;
     if (node === document.documentElement || node === document.body) return null;
     if (REQUIRE_SOURCE && !sourceHolder(node)) return null;
     return node;
@@ -142,7 +142,7 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
   function describe(node) {
     var holder = sourceHolder(node), source = null;
     if (holder) {
-      source = { line: Number(holder.getAttribute("data-cairnly-src")), tag: holder.tagName.toLowerCase(), exact: holder === node };
+      source = { line: Number(holder.getAttribute("data-psh-src")), tag: holder.tagName.toLowerCase(), exact: holder === node };
     }
     var same = Array.prototype.filter.call(document.getElementsByTagName(node.tagName), function (n) { return !ours(n); });
     var attributes = {};
@@ -150,7 +150,7 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
       var value = node.getAttribute(name);
       if (value) attributes[name] = String(value).slice(0, 200);
     });
-    var slide = node.closest("[data-cairnly-slide]");
+    var slide = node.closest("[data-psh-slide]");
     var r = node.getBoundingClientRect();
     return {
       type: M.pick,
@@ -160,12 +160,12 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
       index: same.indexOf(node),
       count: same.length,
       source: source,
-      slide: slide ? Number(slide.getAttribute("data-cairnly-slide")) || null : null,
+      slide: slide ? Number(slide.getAttribute("data-psh-slide")) || null : null,
       rect: { x: r.left, y: r.top, width: r.width, height: r.height }
     };
   }
   function active(event) {
-    return enabled && !(event.target && event.target.closest && event.target.closest("[data-cairnly-chrome]"));
+    return enabled && !(event.target && event.target.closest && event.target.closest("[data-psh-chrome]"));
   }
   function swallow(event) {
     if (!active(event)) return;
@@ -204,7 +204,7 @@ export function annotateAgentScript({ requireSource }: { requireSource: boolean 
     if (!data) return;
     if (data.type === M.mode) {
       enabled = data.enabled === true;
-      document.documentElement.classList.toggle("cairnly-annotating", enabled);
+      document.documentElement.classList.toggle("psh-annotating", enabled);
       if (!enabled) { hovered = null; picked = null; }
       redraw();
     } else if (data.type === M.clear) {

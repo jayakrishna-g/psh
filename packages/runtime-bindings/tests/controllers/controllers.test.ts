@@ -70,7 +70,7 @@ function makeFakeAdapter(initial?: Partial<RuntimeCliStatus>): RuntimeCliAdapter
     commandInfo() {
       return {
         mode: 'packaged' as const,
-        command: 'cairnly-local-runtime',
+        command: 'psh-local-runtime',
         argsPrefix: [],
       };
     },

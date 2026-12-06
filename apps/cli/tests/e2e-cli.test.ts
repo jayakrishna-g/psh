@@ -22,7 +22,7 @@ const STREAM_ID = 'stream_cli_e2e';
 const NOW = '2026-05-30T00:00:00.000Z';
 const LOOPBACK_E2E_DISABLED =
 	process.env.CODEX_SANDBOX_NETWORK_DISABLED === '1' &&
-	process.env.CAIRNLY_CLI_E2E_ALLOW_NETWORK !== '1';
+	process.env.PSH_CLI_E2E_ALLOW_NETWORK !== '1';
 
 type RecordedRequest = {
 	method: string;
@@ -199,7 +199,7 @@ async function startFakeRuntime(
 	};
 	let clientContext: any = {
 		host_client: 'cli',
-		client_name: 'cairnly-cli',
+		client_name: 'psh-cli',
 		platform: process.platform,
 		shell: null,
 	};
@@ -501,8 +501,8 @@ async function runCli(args: string[], options: { cwd: string; runtimeUrl: string
 					...process.env,
 					FORCE_COLOR: '0',
 					NO_COLOR: '1',
-					CAIRNLY_RUNTIME_NO_RELOAD: '1',
-					CAIRNLY_RUNTIME_URL: options.runtimeUrl,
+					PSH_RUNTIME_NO_RELOAD: '1',
+					PSH_RUNTIME_URL: options.runtimeUrl,
 				},
 				stdio: ['ignore', 'pipe', 'pipe'],
 			},
@@ -517,7 +517,7 @@ async function runCli(args: string[], options: { cwd: string; runtimeUrl: string
 			}
 			settled = true;
 			child.kill('SIGKILL');
-			reject(new Error(`CLI command timed out: cairnly ${args.join(' ')}`));
+			reject(new Error(`CLI command timed out: psh ${args.join(' ')}`));
 		}, 15_000);
 
 		child.stdout.setEncoding('utf8');
@@ -548,7 +548,7 @@ async function runCli(args: string[], options: { cwd: string; runtimeUrl: string
 }
 
 async function makeWorkspace(t: TestContext): Promise<string> {
-	const workspaceDir = await realpath(await mkdtemp(join(tmpdir(), 'cairnly-cli-e2e-')));
+	const workspaceDir = await realpath(await mkdtemp(join(tmpdir(), 'psh-cli-e2e-')));
 	t.after(async () => {
 		await rm(workspaceDir, { recursive: true, force: true });
 	});
@@ -634,7 +634,7 @@ test('CLI run performs workspace registration, socket prompt, and JSON output en
 	assert.equal(workspaceRequest?.body?.workspace_root, workspaceDir);
 	assert.equal(workspaceRequest?.body?.cwd, workspaceDir);
 	assert.equal(workspaceRequest?.body?.client_context?.host_client, 'cli');
-	assert.equal(workspaceRequest?.body?.client_context?.client_name, 'cairnly-cli');
+	assert.equal(workspaceRequest?.body?.client_context?.client_name, 'psh-cli');
 	assert.equal(workspaceRequest?.body?.restore_archived, true, 'An explicit CLI invocation must reopen a removed folder');
 
 	assert.deepEqual(runtime.joinedChats, [{ chat_id: CHAT_ID }]);

@@ -1,4 +1,4 @@
-import type { ComposerPreferences } from 'cairnly-runtime-bindings';
+import type { ComposerPreferences } from 'psh-runtime-bindings';
 
 /** Translate the saved UI choice into Runtime composer preferences.
  *

@@ -1,4 +1,4 @@
-import { deleteChat } from 'cairnly-runtime-bindings/api';
+import { deleteChat } from 'psh-runtime-bindings/api';
 
 import { useChatUiStore } from '@/chat-dock/chat-ui-store';
 import { closeChatPanel, closeHostedChatTabs, closeMiniDockPanel, forgetWorkspaceWorkbench } from '@/chat-dock/dock-actions';

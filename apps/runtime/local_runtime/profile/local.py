@@ -1,8 +1,8 @@
-"""The local profile: who is using Cairnly on this machine.
+"""The local profile: who is using psh on this machine.
 
-Cairnly works without any account. The local profile is the identity shown in the
+psh works without any account. The local profile is the identity shown in the
 app (name, avatar), and its ``id`` owns local chats, workspaces and tasks. A
-Cairnly Cloud sign-in is separate and optional; it never changes the profile's id.
+psh Cloud sign-in is separate and optional; it never changes the profile's id.
 
 The profile lives in ``<data dir>/profile.json``. The runtime settles its ``id``
 once at startup (see ``profile/owner.py``); editing the profile never changes it.

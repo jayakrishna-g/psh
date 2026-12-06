@@ -18,7 +18,7 @@ import { defaultPlanHarness } from '@/features/chat/plan-review-state';
 import { HarnessPicker } from '@/features/chat/components/harness-picker';
 import { useExperimentalFeature, useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { showPaneTool } from '@/chat-dock/dock-actions';
-import type { PlanAcceptMode } from 'cairnly-runtime-bindings/api';
+import type { PlanAcceptMode } from 'psh-runtime-bindings/api';
 
 type PlanComposerPillProps = {
   workspaceId: string;
@@ -136,7 +136,7 @@ export function PlanComposerPill({
               {t('open_plan')}
             </Button>
           )}
-          {(acpAgentsEnabled || harnessId !== 'cairnly') && (
+          {(acpAgentsEnabled || harnessId !== 'psh') && (
             // The composer's own agent picker, at the banner's size.
             <span className="flex items-center" title={t('plan_continue_with')} data-plan-harness>
               <HarnessPicker

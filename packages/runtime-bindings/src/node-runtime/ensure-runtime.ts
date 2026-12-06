@@ -100,9 +100,9 @@ export type RuntimeEnsurePrereqOptions = {
   tools?: ManagedToolName[];
   staleCleanup?: boolean;
   artifactBaseUrl?: string;
-  /** Advanced override for tests or custom distributions. Defaults to the lock bundled with cairnly-runtime-bindings. */
+  /** Advanced override for tests or custom distributions. Defaults to the lock bundled with psh-runtime-bindings. */
   lock?: ManagedToolLockFile;
-  /** Advanced override for tests or custom distributions. Defaults to the lock bundled with cairnly-runtime-bindings. */
+  /** Advanced override for tests or custom distributions. Defaults to the lock bundled with psh-runtime-bindings. */
   lockPath?: string;
   maxConcurrentDownloads?: number;
   signal?: AbortSignal;
@@ -148,10 +148,10 @@ export type RuntimeEnsureOptions = {
   lazyDependencies?: boolean;
 };
 
-const EMBEDDED_ARTIFACT_BASE_URL = '__CAIRNLY_ARTIFACT_BASE_URL__';
+const EMBEDDED_ARTIFACT_BASE_URL = '__PSH_ARTIFACT_BASE_URL__';
 // Where managed prerequisites (uv, Python, Node.js, git) are mirrored. A
 // packaged build embeds its own; source runs set ARTIFACT_BASE_URL.
-const DEFAULT_ARTIFACT_BASE_URL = 'http://localhost:8081/cairnly';
+const DEFAULT_ARTIFACT_BASE_URL = 'http://localhost:8081/psh';
 const DEFAULT_SETUP_DOWNLOAD_CONCURRENCY = 2;
 const DEFAULT_PREREQ_TOOLS: ManagedToolName[] = ['uv', 'python', 'node', 'git'];
 const MAX_SETUP_LOG_BYTES = 5 * 1024 * 1024;
@@ -179,7 +179,7 @@ const setupLogState = new WeakMap<RuntimeEnsureOptions, Map<string, string>>();
 
 function defaultArtifactBaseUrl(): string {
   return process.env.ARTIFACT_BASE_URL
-    ?? process.env.CAIRNLY_ARTIFACT_BASE_URL
+    ?? process.env.PSH_ARTIFACT_BASE_URL
     ?? (EMBEDDED_ARTIFACT_BASE_URL.startsWith('__')
       ? DEFAULT_ARTIFACT_BASE_URL
       : EMBEDDED_ARTIFACT_BASE_URL);
@@ -187,7 +187,7 @@ function defaultArtifactBaseUrl(): string {
 
 function effectivePrereqs(options: RuntimeEnsureOptions): RuntimeEnsurePrereqOptions {
   if (options.prereqs) return options.prereqs;
-  return process.env.CAIRNLY_RUNTIME_URL?.trim()
+  return process.env.PSH_RUNTIME_URL?.trim()
     ? { mode: 'disabled' }
     : { mode: 'required', staleCleanup: true };
 }

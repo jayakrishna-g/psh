@@ -17,8 +17,8 @@ from xml.etree import ElementTree as ET
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from cairnly_sdk.client.session import StreamSessionState, StreamStatus
-from cairnly_sdk.client.ws_protocol import RuntimeEventMetadata
+from psh_sdk.client.session import StreamSessionState, StreamStatus
+from psh_sdk.client.ws_protocol import RuntimeEventMetadata
 
 from local_runtime.chat.links import chat_url
 from local_runtime.event_bus.providers import get_session_manager

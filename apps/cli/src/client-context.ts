@@ -1,1 +1,1 @@
-export { buildClientContext, resolveWorkspaceBinding } from 'cairnly-runtime-bindings';
+export { buildClientContext, resolveWorkspaceBinding } from 'psh-runtime-bindings';

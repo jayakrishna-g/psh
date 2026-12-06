@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 test('native Electron SSH dialog closes without replacing its authenticated host process', {
   skip: !process.env.SSH_FIXTURE_INFO && !process.env.SSH_FIXTURE_LIBRARY, timeout: 90_000,
 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-ssh-dialog-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-ssh-dialog-'));
   let child: ReturnType<typeof spawn> | undefined;
   let server: ReturnType<typeof spawn> | undefined;
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;

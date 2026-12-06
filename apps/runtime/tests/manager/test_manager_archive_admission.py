@@ -18,9 +18,9 @@ from local_runtime.schemas.storage import PendingApproval
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from pydantic_ai.profiles import ModelProfile
-from cairnly_sdk.chat.service import ChatDomainError
-from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage, PromptMessage
-from cairnly_sdk.elicitation import ElicitationRequest, ElicitationResponse
+from psh_sdk.chat.service import ChatDomainError
+from psh_sdk.client.ws_protocol import ApprovalResponseMessage, PromptMessage
+from psh_sdk.elicitation import ElicitationRequest, ElicitationResponse
 
 
 @pytest.fixture

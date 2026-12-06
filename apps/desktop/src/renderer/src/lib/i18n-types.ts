@@ -644,7 +644,7 @@ export interface SettingsTranslations {
   installations: string;
   installations_desc: string;
   clients: string;
-  cairnly_cli_name: string;
+  psh_cli_name: string;
   vscode_extension_name: string;
   refresh: string;
   checking: string;

@@ -62,7 +62,7 @@ def test_the_scripts_ship_in_the_bundled_find_skills_folder_and_install_gets_mor
     scripts = {script.name: script for script in toolset.get_skill("find-skills").scripts}
 
     assert set(scripts) == {"scripts/search.py", "scripts/install.py"}
-    # They're file scripts, discovered from the folder like cairnly-report-issue's.
+    # They're file scripts, discovered from the folder like psh-report-issue's.
     assert all(script.uri and Path(script.uri).is_file() for script in scripts.values())
     # The longer limit follows the find-skills bundle entry, not a filename.
     assert all(script.executor.timeout == FIND_SKILLS_SCRIPT_TIMEOUT_SECONDS for script in scripts.values())
@@ -98,7 +98,7 @@ def test_search_asks_the_runtime_and_lists_official_skills(monkeypatch, tmp_path
 def test_search_reports_sign_in_and_outages_as_errors(monkeypatch) -> None:
     search = _load("search")
     _wire(monkeypatch, search, _Runtime({"/api/store/skills/catalog": _http_error(401, "x")}))
-    assert search.search("pdf", None) == {"error": "Sign in to Cairnly again, then retry.", "skills": []}
+    assert search.search("pdf", None) == {"error": "Sign in to psh again, then retry.", "skills": []}
 
     _wire(monkeypatch, search, _Runtime({"/api/store/skills/catalog": urllib.error.URLError("down")}))
     assert "unavailable" in search.search("pdf", None)["error"]
@@ -107,12 +107,12 @@ def test_search_reports_sign_in_and_outages_as_errors(monkeypatch) -> None:
 
 def test_install_asks_the_runtime_to_install_like_the_store(monkeypatch, tmp_path) -> None:
     install = _load("install")
-    runtime = _Runtime({"/api/skills/install": {"ok": True, "installed_path": "/p/.cairnly/skills/pdf", "files": ["SKILL.md"]}})
+    runtime = _Runtime({"/api/skills/install": {"ok": True, "installed_path": "/p/.psh/skills/pdf", "files": ["SKILL.md"]}})
     _wire(monkeypatch, install, runtime)
 
     message = install.install("a/pdf", "workspace", str(tmp_path))
 
-    assert message == "Installed a/pdf to /p/.cairnly/skills/pdf (1 files). It is available from the next message."
+    assert message == "Installed a/pdf to /p/.psh/skills/pdf (1 files). It is available from the next message."
     method, url, _, data = runtime.requests[0]
     assert (method, url) == ("POST", "http://127.0.0.1:1234/api/skills/install")
     assert json.loads(data) == {"skill_id": "a/pdf", "display_name": "pdf", "target": "workspace", "workspace_root": str(tmp_path)}
@@ -134,7 +134,7 @@ def test_only_find_skills_install_needs_approval() -> None:
 
     assert is_find_skills_install("run_skill_script", call)
     assert not is_find_skills_install("run_skill_script", {**call, "script_name": "scripts/search.py"})
-    assert not is_find_skills_install("run_skill_script", {**call, "skill_name": "cairnly-report-issue"})
+    assert not is_find_skills_install("run_skill_script", {**call, "skill_name": "psh-report-issue"})
     assert not is_find_skills_install("load_skill", call)
 
 
@@ -147,15 +147,15 @@ def test_other_skills_keep_the_default_time_limit(tmp_path) -> None:
     toolset = build_skills_toolset([own, *bundled_skill_directories()])
 
     assert toolset.get_skill("mine").scripts[0].executor.timeout == 30
-    assert all(script.executor.timeout == 30 for script in toolset.get_skill("cairnly-report-issue").scripts)
+    assert all(script.executor.timeout == 30 for script in toolset.get_skill("psh-report-issue").scripts)
 
 
 @pytest.fixture
 def _no_live_runtime(tmp_path, monkeypatch):
     """Scripts started by these tests must never find a real runtime."""
-    for name in ("CAIRNLY_RUNTIME_HOME", "CAIRNLY_RUNTIME_INSTANCE_DIR", "CAIRNLY_RUNTIME_LOG_ID", "CAIRNLY_RUNTIME_INSTANCE"):
+    for name in ("PSH_RUNTIME_HOME", "PSH_RUNTIME_INSTANCE_DIR", "PSH_RUNTIME_LOG_ID", "PSH_RUNTIME_INSTANCE"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("CAIRNLY_HOME", str(tmp_path))
+    monkeypatch.setenv("PSH_HOME", str(tmp_path))
 
 
 def _agent(toolset, call):
@@ -192,7 +192,7 @@ async def test_an_agent_running_install_stops_for_the_users_approval_then_runs_i
         deps=deps,
     )
     # The approved call really ran the bundled script (no runtime here, so it says so).
-    assert resumed.output == "Not installed: Cairnly isn't running on this computer."
+    assert resumed.output == "Not installed: psh isn't running on this computer."
 
 
 def test_auto_mode_reviews_installs_through_the_standard_approval_layer() -> None:
@@ -225,7 +225,7 @@ async def test_where_nobody_can_approve_install_answers_instead_of_failing_the_t
     result = await _agent(toolset, _install_call({"skill-id": "a/pdf"})).run("install", deps=HarnessDeps(backend=None))
 
     # No approval request (which would abort an SDK turn) and nothing installed.
-    assert result.output == "Not installed: installing needs the user's approval. Install it from the Marketplace in the Cairnly app."
+    assert result.output == "Not installed: installing needs the user's approval. Install it from the Marketplace in the psh app."
 
 
 def test_the_scripts_refuse_abbreviated_flags(monkeypatch) -> None:

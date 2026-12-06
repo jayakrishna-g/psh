@@ -1,4 +1,4 @@
-"""Cairnly-owned file tools: ls, read, write, edit, glob and grep."""
+"""psh-owned file tools: ls, read, write, edit, glob and grep."""
 
 from __future__ import annotations
 

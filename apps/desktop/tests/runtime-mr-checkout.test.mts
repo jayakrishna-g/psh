@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'psh-runtime-bindings/node';
 import { MrCheckoutService } from '../src/main/services/git/checkout-mr.ts';
 import { RuntimeHostGitTransport } from '../src/main/services/git/runtime.ts';
 
 const request = { projectId: 42, mrIid: 7, cloneUrl: 'https://gitlab.test/group/repo.git', sourceBranch: 'feature', token: 'fake-private-token' };
 const checkoutId = 'a'.repeat(64);
-const created = { projectId: 42, mrIid: 7, cloneUrl: request.cloneUrl, checkoutId, workspaceId: 'runtime-ws', worktreePath: '/runtime/mr-checkouts/wt/repo-42-7', cacheRepoPath: '/runtime/cache', exists: true, ref: 'refs/remotes/cairnly/mr-7', fetchedFrom: 'mr-ref', warnings: [] };
+const created = { projectId: 42, mrIid: 7, cloneUrl: request.cloneUrl, checkoutId, workspaceId: 'runtime-ws', worktreePath: '/runtime/mr-checkouts/wt/repo-42-7', cacheRepoPath: '/runtime/cache', exists: true, ref: 'refs/remotes/psh/mr-7', fetchedFrom: 'mr-ref', warnings: [] };
 
 function ownedFixture(t: any) {
   const local = { connected: true, runtimeUrl: 'http://owned-local.test', generation: 1 };

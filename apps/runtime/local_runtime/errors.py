@@ -194,7 +194,7 @@ def install_error_handlers(app: FastAPI) -> None:
         )
 
     # An upstream status error escaping a route may be httpx2's (our clients)
-    # or httpx's (cairnly_sdk); both get the same envelope.
+    # or httpx's (psh_sdk); both get the same envelope.
     for status_error in http_errors.HTTPStatusError:
         app.add_exception_handler(status_error, httpx_status_exception_handler)
 

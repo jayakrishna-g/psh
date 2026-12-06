@@ -3,7 +3,7 @@
     E6 -- token and cost accounting wrong under retries.
 
 .DESCRIPTION
-    Taxonomy E6. Retried turns bill twice, or are dropped from the total. Cairnly
+    Taxonomy E6. Retried turns bill twice, or are dropped from the total. psh
     normalises provider usage through `local_runtime/harness/usage.py`; this case
     pins that normalisation, including the provider vocabulary differences the
     plan's A9 calls out.
@@ -16,26 +16,26 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'E6 token accounting' {
 
-    It 'reports the usage values the provider sent' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_present
+    It 'reports the usage values the provider sent' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario usage_present
 
         $result.usage.input_tokens | Should -Be 120
         $result.usage.output_tokens | Should -Be 8
         $result.usage.total_tokens | Should -Be 128
     }
 
-    It 'derives a total only when the provider omits it' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+    It 'derives a total only when the provider omits it' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
         # The normaliser computes total = input + output when the provider does
         # not send one, and leaves a sent total alone. Both paths are exercised
         # by the two usage scenarios.
-        $present = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_present
-        $absent = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
+        $present = Invoke-PshHarnessProbe -Mode model -Scenario usage_present
+        $absent = Invoke-PshHarnessProbe -Mode model -Scenario usage_absent
 
         $present.usage.total_tokens | Should -Be 128
         if ($absent.usage) {
@@ -43,8 +43,8 @@ Describe 'E6 token accounting' {
         }
     }
 
-    It 'does not fabricate usage when the provider sends none' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
+    It 'does not fabricate usage when the provider sends none' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario usage_absent
 
         if ($result.usage) {
             $result.usage.total_tokens | Should -Be 0

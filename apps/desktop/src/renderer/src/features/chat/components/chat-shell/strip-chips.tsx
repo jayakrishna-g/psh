@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ChatTask } from 'cairnly-runtime-bindings/structured';
+import type { ChatTask } from 'psh-runtime-bindings/structured';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/ui/hover-card';
 import { cn } from '@/lib/utils';
 import { openTaskInPane } from '@/chat-dock/dock-actions';

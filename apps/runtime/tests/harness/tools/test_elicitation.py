@@ -9,8 +9,8 @@ from local_runtime.schemas.elicitation import (
     ElicitationRequest,
     ElicitationResponse,
 )
-from cairnly_sdk.mcp import elicitation as sdk_elicitation
-from cairnly_sdk.mcp.elicitation import (
+from psh_sdk.mcp import elicitation as sdk_elicitation
+from psh_sdk.mcp.elicitation import (
     reset_current_elicitation_emitter,
     reset_preapproved_elicitation,
     set_current_elicitation_emitter,

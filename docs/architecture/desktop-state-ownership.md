@@ -164,11 +164,11 @@ optional navigation context must not create a fallback session or switch Spaces.
 
 Current renderer-owned storage keys:
 
-- `cairnly:renderer:chat-ui:v1`
-- `cairnly:renderer:sidebar-ui:v1`
-- `cairnly:renderer:shortcuts:v1`
-- `cairnly:renderer:preferences:v1`
-- `cairnly:renderer:unread-chats:v1:<encoded-user-id>` (v4 completed/read-cursor schema)
+- `psh:renderer:chat-ui:v1`
+- `psh:renderer:sidebar-ui:v1`
+- `psh:renderer:shortcuts:v1`
+- `psh:renderer:preferences:v1`
+- `psh:renderer:unread-chats:v1:<encoded-user-id>` (v4 completed/read-cursor schema)
 
 Old renderer `localStorage` keys do not need migration unless a future product
 decision explicitly asks for it.

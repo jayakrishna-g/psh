@@ -122,7 +122,7 @@ export async function readBrowserDatabase(
   path: string,
   selection: BrowserImportSelection,
 ): Promise<BrowserImportData> {
-  const temporary = await mkdtemp(join(tmpdir(), 'cairnly-browser-import-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'psh-browser-import-'));
   try {
     const copy = join(temporary, 'data.sqlite');
     await snapshot(path, copy);

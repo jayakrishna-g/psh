@@ -215,7 +215,7 @@ class WorktreeLifecycle:
             # ordinary Git worktree removal; removing them is a separate action.
             trees.remove(str(destination), force)
 
-    # Worktrees Cairnly made under ~/.cairnly-workspaces/worktrees, by their path
+    # Worktrees psh made under ~/.psh-workspaces/worktrees, by their path
     # alone: Settings → Storage finds them on disk, where the project they
     # came from may be gone, so it knows no source workspace.
 
@@ -267,7 +267,7 @@ class WorktreeLifecycle:
             raise ValueError("Worktree path must be an absolute path to a folder")
         destination = candidate.resolve()
         if destination.parent.parent != root.resolve():
-            raise ValueError("Only worktrees Cairnly made under ~/.cairnly-workspaces/worktrees can be managed here")
+            raise ValueError("Only worktrees psh made under ~/.psh-workspaces/worktrees can be managed here")
         tree = GitRepository(destination)
         trees = GitWorktrees(tree, self.home)
         for item in trees.list():

@@ -4,8 +4,8 @@ import { basename, join, resolve } from 'node:path';
 import type { SkillInfo, StoreLlm, StoreMcpServer } from './types.js';
 import {
 	buildRuntimeSkillSlashSuggestions,
-} from 'cairnly-runtime-bindings/composer-suggestions';
-import { builtInRuntimeModeOptions } from 'cairnly-runtime-bindings/composer-modes';
+} from 'psh-runtime-bindings/composer-suggestions';
+import { builtInRuntimeModeOptions } from 'psh-runtime-bindings/composer-modes';
 import { AUTO_MODE_SELECTION } from './commands.js';
 
 export type PromptSuggestion = {

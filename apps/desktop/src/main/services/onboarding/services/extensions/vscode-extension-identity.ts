@@ -1,7 +1,7 @@
 import { isBetaReleaseSignal } from '../../utils/release-channel.js';
 
-export const STABLE_VSCODE_EXTENSION_PACKAGE = 'cairnly-vscode-extension';
-export const BETA_VSCODE_EXTENSION_PACKAGE = 'cairnly-vscode-extension-beta';
+export const STABLE_VSCODE_EXTENSION_PACKAGE = 'psh-vscode-extension';
+export const BETA_VSCODE_EXTENSION_PACKAGE = 'psh-vscode-extension-beta';
 
 export function vscodeExtensionPackageNameForVariant(
   variantName: string | null | undefined,
@@ -18,7 +18,7 @@ export function vscodeExtensionPackageNameForVariant(
 }
 
 export function vscodeExtensionIdForPackageName(packageName: string): string {
-  return `cairnly.${packageName}`;
+  return `psh.${packageName}`;
 }
 
 export function vscodeExtensionLabelForPackageName(packageName: string): string {

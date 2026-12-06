@@ -48,7 +48,7 @@ test('quoteWindowsShellToken quotes spaces/metachars for cmd.exe (shell:true spa
   // Safe tokens pass through unquoted.
   assert.equal(quoteWindowsShellToken('install'), 'install');
   assert.equal(quoteWindowsShellToken('--force'), '--force');
-  assert.equal(quoteWindowsShellToken('cairnly-cli@1.2.3'), 'cairnly-cli@1.2.3');
+  assert.equal(quoteWindowsShellToken('psh-cli@1.2.3'), 'psh-cli@1.2.3');
   // A VSIX path under a username with a space must be quoted as one token —
   // the bug this guards against (cmd.exe would split it into two args).
   assert.equal(
@@ -89,7 +89,7 @@ test('normalizeOnboardingState keeps safe defaults for malformed data', () => {
   assert.equal(state.completedAt, null);
   assert.equal(state.items['runtime-ready']?.status, 'complete');
   assert.equal(state.items['account-login']?.status, 'complete');
-  assert.equal(state.items['cairnly-cli'], undefined);
+  assert.equal(state.items['psh-cli'], undefined);
   assert.deepEqual(state.tours.seen, { a: '2026-01-01' });
 });
 
@@ -114,12 +114,12 @@ test('completed legacy state backfills required items', () => {
   });
 
   assert.equal(state.items['runtime-ready']?.status, 'complete');
-  // Cairnly Cloud is optional, so a legacy completion leaves it skipped.
+  // psh Cloud is optional, so a legacy completion leaves it skipped.
   assert.equal(state.items['account-login']?.status, 'skipped');
   assert.equal(state.items['theme-choice'], undefined);
 });
 
-test('createCompletedOnboardingState completes the runtime and skips optional Cairnly Cloud', () => {
+test('createCompletedOnboardingState completes the runtime and skips optional psh Cloud', () => {
   const state = createCompletedOnboardingState({ optionalStatus: 'skipped' });
 
   assert.ok(state.completedAt);
@@ -151,7 +151,7 @@ test('deriveOnboardingSession only blocks completion on required incomplete item
 
   assert.equal(blocked.canComplete, false);
   assert.equal(blocked.completedAt, null);
-  // Cairnly Cloud sign-in never blocks onboarding; only the runtime does.
+  // psh Cloud sign-in never blocks onboarding; only the runtime does.
   assert.deepEqual(blocked.blockingItemIds, ['runtime-ready']);
 
   const ready = deriveOnboardingSession(state, testItems({
@@ -280,29 +280,29 @@ test('buildGitLabLoginCommand scopes login to configured host when present', () 
 test('buildCliInstallCommand uses explicit package, version, and registry', () => {
   assert.equal(
     buildCliInstallCommand({
-      packageName: 'cairnly-cli',
+      packageName: 'psh-cli',
       version: '1.2.3',
       registry: 'https://registry.example/',
     }),
-    'npm install -g cairnly-cli@1.2.3 --registry https://registry.example/',
+    'npm install -g psh-cli@1.2.3 --registry https://registry.example/',
   );
 });
 
 test('commandInstallStatus treats broken or mismatched CLI versions as updateable', () => {
   assert.equal(commandInstallStatus(null, null, '1.2.3'), 'not_installed');
-  assert.equal(commandInstallStatus('/usr/local/bin/cairnly', null, '1.2.3'), 'outdated');
-  assert.equal(commandInstallStatus('/usr/local/bin/cairnly', '1.2.2', '1.2.3'), 'outdated');
-  assert.equal(commandInstallStatus('/usr/local/bin/cairnly', '1.2.3', '1.2.3'), 'installed');
+  assert.equal(commandInstallStatus('/usr/local/bin/psh', null, '1.2.3'), 'outdated');
+  assert.equal(commandInstallStatus('/usr/local/bin/psh', '1.2.2', '1.2.3'), 'outdated');
+  assert.equal(commandInstallStatus('/usr/local/bin/psh', '1.2.3', '1.2.3'), 'installed');
 });
 
 test('cliInstallAvailability requires Node.js and npm', () => {
   assert.deepEqual(cliInstallAvailability(null, '/usr/local/bin/npm'), {
     canInstall: false,
-    installBlockedReason: 'Node.js is required to install the Cairnly CLI.',
+    installBlockedReason: 'Node.js is required to install the psh CLI.',
   });
   assert.deepEqual(cliInstallAvailability('/usr/local/bin/node', null), {
     canInstall: false,
-    installBlockedReason: 'npm is required to install the Cairnly CLI.',
+    installBlockedReason: 'npm is required to install the psh CLI.',
   });
   assert.deepEqual(cliInstallAvailability('/usr/local/bin/node', '/usr/local/bin/npm'), {
     canInstall: true,
@@ -314,59 +314,59 @@ test('cliIdentityForDesktopVersion does not pair beta desktop with stable CLI pa
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0-beta.1', {
       variant: 'dev',
-      cliCommand: 'cairnly-dev',
-      cliPackageName: 'cairnly-cli',
+      cliCommand: 'psh-dev',
+      cliPackageName: 'psh-cli',
     }),
-    { commandName: 'cairnly-beta', packageName: 'cairnly-cli-beta' },
+    { commandName: 'psh-beta', packageName: 'psh-cli-beta' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0-beta.1', {
       variant: 'beta',
-      cliCommand: 'cairnly-beta',
-      cliPackageName: 'cairnly-cli-beta',
+      cliCommand: 'psh-beta',
+      cliPackageName: 'psh-cli-beta',
     }),
-    { commandName: 'cairnly-beta', packageName: 'cairnly-cli-beta' },
+    { commandName: 'psh-beta', packageName: 'psh-cli-beta' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0', {
       variant: 'prod',
-      cliCommand: 'cairnly',
-      cliPackageName: 'cairnly-cli',
+      cliCommand: 'psh',
+      cliPackageName: 'psh-cli',
       electronUpdateChannel: 'beta',
     }),
-    { commandName: 'cairnly-beta', packageName: 'cairnly-cli-beta' },
+    { commandName: 'psh-beta', packageName: 'psh-cli-beta' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0', {
       variant: 'prod',
-      cliCommand: 'cairnly',
-      cliPackageName: 'cairnly-cli',
+      cliCommand: 'psh',
+      cliPackageName: 'psh-cli',
     }),
-    { commandName: 'cairnly', packageName: 'cairnly-cli' },
+    { commandName: 'psh', packageName: 'psh-cli' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0', {
       variant: 'dev',
-      cliCommand: 'cairnly-dev',
-      cliPackageName: 'cairnly-cli',
+      cliCommand: 'psh-dev',
+      cliPackageName: 'psh-cli',
     }),
-    { commandName: 'cairnly-dev', packageName: 'cairnly-cli-dev' },
+    { commandName: 'psh-dev', packageName: 'psh-cli-dev' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0', {
       variant: 'dev',
-      cliCommand: 'cairnly-beta',
-      cliPackageName: 'cairnly-cli-beta',
+      cliCommand: 'psh-beta',
+      cliPackageName: 'psh-cli-beta',
     }),
-    { commandName: 'cairnly-dev', packageName: 'cairnly-cli-dev' },
+    { commandName: 'psh-dev', packageName: 'psh-cli-dev' },
   );
   assert.deepEqual(
     cliIdentityForDesktopVersion('26.605.0', {
       variant: 'prod',
-      cliCommand: 'cairnly-beta',
-      cliPackageName: 'cairnly-cli-beta',
+      cliCommand: 'psh-beta',
+      cliPackageName: 'psh-cli-beta',
     }),
-    { commandName: 'cairnly', packageName: 'cairnly-cli' },
+    { commandName: 'psh', packageName: 'psh-cli' },
   );
 });
 
@@ -507,7 +507,7 @@ function accountLoginContext(options: { runtimeReady: boolean; available: boolea
   } as unknown as OnboardingServiceContext;
 }
 
-test('the Cairnly Cloud onboarding item is optional and never blocks onboarding', async () => {
+test('the psh Cloud onboarding item is optional and never blocks onboarding', async () => {
   const definition = ONBOARDING_ITEMS.find((item) => item.id === 'account-login')!;
   assert.equal(definition.required, false);
 

@@ -7,7 +7,7 @@
     clients: every caller comes back at the same instant and the recovering
     endpoint is knocked over again.
 
-    Cairnly's retry transport uses `wait_random_exponential` with a bounded ceiling,
+    psh's retry transport uses `wait_random_exponential` with a bounded ceiling,
     so successive waits are jittered and capped. This case pins both properties
     against the real policy.
 
@@ -16,22 +16,22 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'E7 jittered, bounded backoff' {
 
-    It 'jitters successive waits rather than repeating one interval' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode transport -Scenario retry_503_then_ok
+    It 'jitters successive waits rather than repeating one interval' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode transport -Scenario retry_503_then_ok
 
         $sleeps = @($result.sleeps)
         $sleeps.Count | Should -Be 4 -Because 'four retries precede the fifth attempt'
         @($sleeps | Select-Object -Unique).Count | Should -BeGreaterThan 1 -Because 'identical waits are a synchronised retry storm'
     }
 
-    It 'caps every backoff at the configured ceiling' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode transport -Scenario retry_exhausted
+    It 'caps every backoff at the configured ceiling' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode transport -Scenario retry_exhausted
 
         $result.max_wait_seconds | Should -BeGreaterThan 0
         foreach ($sleep in @($result.sleeps)) {
@@ -39,8 +39,8 @@ Describe 'E7 jittered, bounded backoff' {
         }
     }
 
-    It 'does not retry more often than the budget allows' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode transport -Scenario retry_exhausted
+    It 'does not retry more often than the budget allows' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode transport -Scenario retry_exhausted
 
         # Two distinct notification kinds: one per retry that will wait, plus one
         # exhaustion event when the final retryable attempt fails.

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Files, GitBranch, Layers } from 'lucide-react';
-import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences } from 'psh-runtime-bindings/types';
 import { mrFollowupActions } from '../lib/mr-agent-prompts';
 import { runMrChatAction } from '../lib/mr-chat-dispatcher';
 import {

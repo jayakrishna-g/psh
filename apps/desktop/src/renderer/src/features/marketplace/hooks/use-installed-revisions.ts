@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { queryKeys } from '@/lib/query-keys';
 import type { InstalledRevisions } from '@/features/marketplace/lib/store';
 

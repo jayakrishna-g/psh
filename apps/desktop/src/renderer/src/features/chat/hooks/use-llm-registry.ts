@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import { fetchStoreLlms, refreshLlmCatalogAssets } from 'cairnly-runtime-bindings/api';
-import type { StoreLlm } from 'cairnly-runtime-bindings/types';
+import { fetchStoreLlms, refreshLlmCatalogAssets } from 'psh-runtime-bindings/api';
+import type { StoreLlm } from 'psh-runtime-bindings/types';
 import { queryKeys } from '@/lib/query-keys';
 import { spaceCachedQueryOptions } from '@/lib/space-query-cache';
 import { useSpaceCachedQuery } from '@/lib/use-space-cached-query';
@@ -11,7 +11,7 @@ export {
   isLlmIdInRegistry,
   resolveDefaultLlmId,
   resolveValidLlmId,
-} from 'cairnly-runtime-bindings/llm-selection';
+} from 'psh-runtime-bindings/llm-selection';
 
 const LLM_REGISTRY_REFETCH_MS = 30_000;
 const EMPTY_STORE_LLMS: StoreLlm[] = [];

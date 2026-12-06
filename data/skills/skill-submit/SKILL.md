@@ -1,12 +1,12 @@
 ---
 name: skill-submit
-description: Check, pack and submit a skill to the Cairnly Marketplace. Explains what it will do and what a skill needs to be accepted, checks the skill folder against the Marketplace's rules, packs it into a zip, and submits it for review as the signed-in user (or opens the Submit page if it can't). Use when the user wants to submit, publish, share or upload a skill they made.
+description: Check, pack and submit a skill to the psh Marketplace. Explains what it will do and what a skill needs to be accepted, checks the skill folder against the Marketplace's rules, packs it into a zip, and submits it for review as the signed-in user (or opens the Submit page if it can't). Use when the user wants to submit, publish, share or upload a skill they made.
 ---
 
-# Submit a skill to the Cairnly Marketplace
+# Submit a skill to the psh Marketplace
 
 The skill folder is the one that holds its `SKILL.md` (for example
-`.cairnly/skills/<name>` in the current project). Ask the user if it's unclear.
+`.psh/skills/<name>` in the current project). Ask the user if it's unclear.
 
 If the user gives loose files instead (a `SKILL.md` and scripts in different
 places, or their contents pasted into the chat), build the folder first:
@@ -24,9 +24,9 @@ folder's absolute path), `link` (optional), `submit` (true to submit),
 1. **Tell the user what will happen first**, before running anything, in
    these words (you may leave out lines that clearly don't apply):
 
-   > **Submitting a skill to the Cairnly Marketplace.** Here's what I'll do:
+   > **Submitting a skill to the psh Marketplace.** Here's what I'll do:
    > 1. Check your skill folder against the Marketplace rules and pack it into a zip.
-   > 2. Submit it for review as you (signed in to Cairnly). You'll get a link to follow it.
+   > 2. Submit it for review as you (signed in to psh). You'll get a link to follow it.
    > 3. It's security-scanned, then an admin approves or rejects it. Once approved, everyone can install it from the Store.
    >
    > **It's accepted only if:**

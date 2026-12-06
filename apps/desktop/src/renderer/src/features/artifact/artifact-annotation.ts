@@ -2,7 +2,7 @@
  * Comments on parts of an artifact, as file annotations on the artifact's file.
  *
  * In a running artifact the user picks an element (see the annotate agent in
- * `cairnly-runtime-bindings/artifact`); in a Markdown artifact they select text.
+ * `psh-runtime-bindings/artifact`); in a Markdown artifact they select text.
  * Either way the comment lands in the composer as an annotation on the
  * artifact (by id: its file lives in the runtime data dir, outside the
  * workspace, and the runtime names the path for the agent), pinned to the
@@ -13,9 +13,9 @@
  * Pure (no React, no aliases) so node:test can import it directly.
  */
 
-import type { ArtifactElementPick } from 'cairnly-runtime-bindings/artifact';
-import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
-import type { ArtifactAnnotationTarget } from 'cairnly-runtime-bindings/scratchpad';
+import type { ArtifactElementPick } from 'psh-runtime-bindings/artifact';
+import type { ArtifactKind } from 'psh-runtime-bindings/types';
+import type { ArtifactAnnotationTarget } from 'psh-runtime-bindings/scratchpad';
 
 export type LineRange = { start: number; end: number };
 

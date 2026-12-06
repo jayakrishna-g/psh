@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/tabs';
 import { cn } from '@/lib/utils';
 import type {
   SkillInfo,
-} from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/types';
 import { reportIssue } from '@/features/issues/issue-store';
 import { useActiveSpace } from '@/providers/space-provider';
 import type { ComposerChat } from '../hooks/use-composer-chat';

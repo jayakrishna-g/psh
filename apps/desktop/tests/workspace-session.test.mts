@@ -66,13 +66,13 @@ test('Scratchpad folder selection preserves a canceled picker as no selection', 
 });
 
 test('folder pickers open beside the most recent project that still exists', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'cairnly-folder-picker-'));
+  const home = mkdtempSync(join(tmpdir(), 'psh-folder-picker-'));
   try {
     const projects = join(home, 'projects');
-    mkdirSync(join(projects, 'cairnly'), { recursive: true });
+    mkdirSync(join(projects, 'psh'), { recursive: true });
     const store = (recentFolders: string[]) => ({ get: () => recentFolders }) as never;
 
-    assert.equal(await folderPickerDefaultPath(store([join(home, 'gone', 'app'), join(projects, 'cairnly')])), projects);
+    assert.equal(await folderPickerDefaultPath(store([join(home, 'gone', 'app'), join(projects, 'psh')])), projects);
     assert.equal(await folderPickerDefaultPath(store([parse(home).root])), undefined, 'a root has nothing above it');
     assert.equal(await folderPickerDefaultPath(store([])), undefined, 'no history keeps the platform default');
   } finally {

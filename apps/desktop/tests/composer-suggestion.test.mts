@@ -9,7 +9,7 @@ import {
 } from 'lexical';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 
 import { latestReplyMessageId } from '../src/renderer/src/features/chat/components/message-bubble/assistant-message-layout.ts';
 import {

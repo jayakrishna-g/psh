@@ -8,7 +8,7 @@
 
 import { keepPreviousData, useQueries, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import type { ChatListSort } from 'cairnly-runtime-bindings/api';
+import type { ChatListSort } from 'psh-runtime-bindings/api';
 import { queryKeys } from '@/lib/query-keys';
 import { PAGINATION } from '@/lib/constants';
 import { desktopStreamRegistry } from '@/lib/desktop-stream-manager';

@@ -1,4 +1,4 @@
-import { RuntimeError } from "cairnly-runtime-bindings/api";
+import { RuntimeError } from "psh-runtime-bindings/api";
 import type { BotMessage } from "./api";
 
 export interface BotCompletionSnapshot {

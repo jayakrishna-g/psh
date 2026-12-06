@@ -8,7 +8,7 @@ asleep at 03:15 — which is the pair of properties APScheduler provides and
 
 Nothing here touches user data, only runtime log files — but not only this
 runtime's own. ``<log root>/runtime`` holds one directory per instance: every
-version, profile and Cairnly account that has run under this log root. Their old
+version, profile and psh account that has run under this log root. Their old
 logs are pruned too; that is the point, since nothing else ever removes them
 and they accumulate without bound. This instance's own directory is never
 touched, and neither is any instance that wrote a file in the retention
@@ -51,7 +51,7 @@ LOG_FILE_PATTERN = re.compile(r"^[A-Za-z0-9._-]+\.(?:log|ndjson)(?:\.\d+)?$")
 
 def _log_root() -> Path:
     # Built from the log root, never as runtime_logs_dir().parent: a
-    # CAIRNLY_RUNTIME_LOG_DIR override can put the current instance's directory
+    # PSH_RUNTIME_LOG_DIR override can put the current instance's directory
     # anywhere, and that directory's parent is then someone else's folder.
     return runtime_instance_logs_root()
 
@@ -186,7 +186,7 @@ def _remove_if_empty(directory: Path) -> None:
         pass
 
 
-#: How often ``cairnly.db`` gets its upkeep. Nothing about it is urgent; weekly
+#: How often ``psh.db`` gets its upkeep. Nothing about it is urgent; weekly
 #: keeps the write-ahead log from sitting at its high-water size for long.
 DB_MAINTENANCE_PERIOD = timedelta(days=7)
 
@@ -203,7 +203,7 @@ DB_ANALYSIS_LIMIT = 400
 
 
 #: Chat states in which a turn is starting, running or being saved, the
-#: times a chat writes to ``cairnly.db``. A chat waiting for an approval writes
+#: times a chat writes to ``psh.db``. A chat waiting for an approval writes
 #: nothing while it waits, and may wait for hours, so it does not hold the
 #: job back.
 BUSY_CHAT_STATES = frozenset(
@@ -233,7 +233,7 @@ def no_turn_running(manager: Annotated[Any, Depends(get_session_manager)]) -> bo
     when=no_turn_running,
 )
 def maintain_main_database(settings: Annotated[Any, Depends(get_runtime_settings)]) -> None:
-    """Refresh query statistics and shrink the write-ahead log of ``cairnly.db``.
+    """Refresh query statistics and shrink the write-ahead log of ``psh.db``.
 
     Nothing else maintains this database. SQLite checkpoints its WAL as it
     goes but never shrinks the file, so it stays at the largest size a burst

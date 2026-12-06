@@ -22,13 +22,13 @@
  *     an http(s) or mailto link; the page never navigates itself, which would
  *     leave the sandbox's CSP behind;
  *   - page → host `{type: INLINE_HTML_MESSAGES.prompt, text}`: the page called
- *     `cairnly.sendPrompt(text)` from a click, asking to put a follow-up in the
+ *     `psh.sendPrompt(text)` from a click, asking to put a follow-up in the
  *     composer. It is never sent on the reader's behalf, and a call without a
  *     user gesture (on load, from a timer) goes nowhere.
  *
  * Canvas cannot read CSS custom properties, so a chart library drawing on one
- * gets the theme from `cairnly.color(name, alpha?)` (`cairnly.color('--chart-1')` is
- * `#rrggbb`, `cairnly.color('--chart-1', 0.2)` an `rgba()` at that opacity), and
+ * gets the theme from `psh.color(name, alpha?)` (`psh.color('--chart-1')` is
+ * `#rrggbb`, `psh.color('--chart-1', 0.2)` an `rgba()` at that opacity), and
  * redraws on the window's `INLINE_HTML_THEME_EVENT`, which fires after each
  * restyle.
  *
@@ -143,15 +143,15 @@ export const INLINE_HTML_PREVIEW_THEMES: Readonly<Record<'light' | 'dark', Inlin
 };
 
 export const INLINE_HTML_MESSAGES = {
-	theme: 'cairnly-inline-html:theme',
-	size: 'cairnly-inline-html:size',
-	link: 'cairnly-inline-html:link',
-	prompt: 'cairnly-inline-html:prompt',
-	escape: 'cairnly-inline-html:escape',
+	theme: 'psh-inline-html:theme',
+	size: 'psh-inline-html:size',
+	link: 'psh-inline-html:link',
+	prompt: 'psh-inline-html:prompt',
+	escape: 'psh-inline-html:escape',
 } as const;
 
 /** The event a page's window gets after the host restyles it (light/dark, a theme change). */
-export const INLINE_HTML_THEME_EVENT = 'cairnly:theme';
+export const INLINE_HTML_THEME_EVENT = 'psh:theme';
 
 /** The longest follow-up a page may put in the composer. */
 export const INLINE_HTML_PROMPT_MAX = 4000;
@@ -278,24 +278,24 @@ function themeCss(theme: InlineHtmlTheme | undefined): string {
 
 // Runs in <head> before the page's own styles and scripts. Outside a frame
 // (`preview_html` draws the page on its own, offscreen) it still sets up
-// `cairnly` and the theme, with nobody to post to. It restyles its own
+// `psh` and the theme, with nobody to post to. It restyles its own
 // <style> element rather than setting inline properties, so a page's later
 // :root rules still win. Links: a trusted click on one is turned into a
 // request to the host, except a jump to an anchor on this page; only absolute
 // http(s) and mailto links go out, since a relative one would resolve against
 // the sandbox page, the app's own origin. Size: what the
 // page needs, measured on the root, posted whenever it changes. Prompts:
-// `cairnly.sendPrompt(text)` posts only while the page has a user gesture. An
+// `psh.sendPrompt(text)` posts only while the page has a user gesture. An
 // Escape the reader pressed and the page left unhandled is reported, so the
 // host can close a large view while focus is inside the page. Colours:
-// `cairnly.color` paints a theme token onto a 1px canvas and reads the pixel
+// `psh.color` paints a theme token onto a 1px canvas and reads the pixel
 // back, so what it returns is plain hex or rgba whatever syntax the theme
 // uses (Chromium keeps oklch() as oklch() through fillStyle, which chart
 // libraries cannot parse), and a restyle tells the page to redraw. A value
 // the canvas rejects keeps both of two different sentinels and comes back as
 // written; currentColor is resolved against the page root first, since a
 // detached canvas has no colour of its own.
-const BOOTSTRAP_SCRIPT = `(function(){var P=window.parent;if(P===window)P={postMessage:function(){}};var s=document.getElementById("cairnly-inline-theme"),B=${JSON.stringify(BASE_CSS)};function a(t){if(!s||!t||typeof t!=="object"||!t.variables||typeof t.variables!=="object")return;var c=":root{color-scheme:"+(t.appearance==="light"?"light":"dark")+";";for(var k in t.variables){if(/^--[a-z0-9-]+$/.test(k))c+=k+":"+String(t.variables[k]).replace(/[;{}<>]/g,"")+";";}s.textContent=c+"}"+B;if(typeof Event==="function"&&window.dispatchEvent)window.dispatchEvent(new Event(${JSON.stringify(INLINE_HTML_THEME_EVENT)}));}window.addEventListener("message",function(e){var d=e.data;if(e.source===P&&d&&d.type===${JSON.stringify(INLINE_HTML_MESSAGES.theme)})a(d.theme);});document.addEventListener("click",function(e){if(!e.isTrusted)return;var p=e.composedPath(),l=null,u;for(var i=0;i<p.length;i++){if(p[i]&&p[i].matches&&p[i].matches("a[href]")){l=p[i];break;}}if(!l)return;try{u=new URL(l.getAttribute("href"),document.baseURI);}catch(x){e.preventDefault();return;}if(u.hash&&u.href.split("#")[0]===location.href.split("#")[0])return;e.preventDefault();if(/^(?:https?:[/][/]|mailto:)/i.test(l.getAttribute("href").trim()))P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.link)},url:u.href},"*");},true);var h=-1;function z(){var r=document.documentElement,v=Math.ceil(r.scrollHeight>r.clientHeight?r.scrollHeight:r.getBoundingClientRect().height);if(v===h)return;h=v;P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.size)},height:v},"*");}if(window.ResizeObserver){var o=new ResizeObserver(z);o.observe(document.documentElement);document.addEventListener("DOMContentLoaded",function(){if(document.body)o.observe(document.body);z();});}window.addEventListener("load",z);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&e.isTrusted&&!e.defaultPrevented)P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.escape)}},"*");});setTimeout(z,0);window.cairnly=Object.freeze({sendPrompt:function(t){var g=navigator.userActivation;if(typeof t!=="string"||!(t=t.trim())||t.length>${INLINE_HTML_PROMPT_MAX}||(g&&!g.isActive))return false;P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.prompt)},text:t},"*");return true;},color:function(n,o){if(typeof n!=="string")return"";n=n.trim();if(n.indexOf("--")!==0)n="--"+n;if(!/^--[a-z0-9-]+$/.test(n))return"";var r=getComputedStyle(document.documentElement),v=r.getPropertyValue(n).trim();if(!v)return"";v=v.replace(/currentcolor/gi,r.color);var c=document.createElement("canvas");c.width=c.height=1;var x=c.getContext("2d",{willReadFrequently:true});if(!x)return v;x.fillStyle="#000";x.fillStyle=v;var k=x.fillStyle;x.fillStyle="#fff";x.fillStyle=v;if(k==="#000000"&&x.fillStyle==="#ffffff")return v;x.clearRect(0,0,1,1);x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data,a=d[3]/255;if(typeof o==="number"&&o>=0&&o<=1)a*=o;else if(a===1)return"#"+((1<<24)|(d[0]<<16)|(d[1]<<8)|d[2]).toString(16).slice(1);return"rgba("+d[0]+","+d[1]+","+d[2]+","+Math.round(a*1000)/1000+")";}});})();`;
+const BOOTSTRAP_SCRIPT = `(function(){var P=window.parent;if(P===window)P={postMessage:function(){}};var s=document.getElementById("psh-inline-theme"),B=${JSON.stringify(BASE_CSS)};function a(t){if(!s||!t||typeof t!=="object"||!t.variables||typeof t.variables!=="object")return;var c=":root{color-scheme:"+(t.appearance==="light"?"light":"dark")+";";for(var k in t.variables){if(/^--[a-z0-9-]+$/.test(k))c+=k+":"+String(t.variables[k]).replace(/[;{}<>]/g,"")+";";}s.textContent=c+"}"+B;if(typeof Event==="function"&&window.dispatchEvent)window.dispatchEvent(new Event(${JSON.stringify(INLINE_HTML_THEME_EVENT)}));}window.addEventListener("message",function(e){var d=e.data;if(e.source===P&&d&&d.type===${JSON.stringify(INLINE_HTML_MESSAGES.theme)})a(d.theme);});document.addEventListener("click",function(e){if(!e.isTrusted)return;var p=e.composedPath(),l=null,u;for(var i=0;i<p.length;i++){if(p[i]&&p[i].matches&&p[i].matches("a[href]")){l=p[i];break;}}if(!l)return;try{u=new URL(l.getAttribute("href"),document.baseURI);}catch(x){e.preventDefault();return;}if(u.hash&&u.href.split("#")[0]===location.href.split("#")[0])return;e.preventDefault();if(/^(?:https?:[/][/]|mailto:)/i.test(l.getAttribute("href").trim()))P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.link)},url:u.href},"*");},true);var h=-1;function z(){var r=document.documentElement,v=Math.ceil(r.scrollHeight>r.clientHeight?r.scrollHeight:r.getBoundingClientRect().height);if(v===h)return;h=v;P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.size)},height:v},"*");}if(window.ResizeObserver){var o=new ResizeObserver(z);o.observe(document.documentElement);document.addEventListener("DOMContentLoaded",function(){if(document.body)o.observe(document.body);z();});}window.addEventListener("load",z);document.addEventListener("keydown",function(e){if(e.key==="Escape"&&e.isTrusted&&!e.defaultPrevented)P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.escape)}},"*");});setTimeout(z,0);window.psh=Object.freeze({sendPrompt:function(t){var g=navigator.userActivation;if(typeof t!=="string"||!(t=t.trim())||t.length>${INLINE_HTML_PROMPT_MAX}||(g&&!g.isActive))return false;P.postMessage({type:${JSON.stringify(INLINE_HTML_MESSAGES.prompt)},text:t},"*");return true;},color:function(n,o){if(typeof n!=="string")return"";n=n.trim();if(n.indexOf("--")!==0)n="--"+n;if(!/^--[a-z0-9-]+$/.test(n))return"";var r=getComputedStyle(document.documentElement),v=r.getPropertyValue(n).trim();if(!v)return"";v=v.replace(/currentcolor/gi,r.color);var c=document.createElement("canvas");c.width=c.height=1;var x=c.getContext("2d",{willReadFrequently:true});if(!x)return v;x.fillStyle="#000";x.fillStyle=v;var k=x.fillStyle;x.fillStyle="#fff";x.fillStyle=v;if(k==="#000000"&&x.fillStyle==="#ffffff")return v;x.clearRect(0,0,1,1);x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data,a=d[3]/255;if(typeof o==="number"&&o>=0&&o<=1)a*=o;else if(a===1)return"#"+((1<<24)|(d[0]<<16)|(d[1]<<8)|d[2]).toString(16).slice(1);return"rgba("+d[0]+","+d[1]+","+d[2]+","+Math.round(a*1000)/1000+")";}});})();`;
 
 /**
  * Comments, raw text and template contents blanked to the same length, so
@@ -314,8 +314,8 @@ export function injectInlineHtmlBootstrap(html: string, theme?: InlineHtmlTheme)
 	const scan = blankNonMarkup(html);
 	const markup = [
 		/<meta\s[^>]*charset/i.test(scan.slice(0, 4096)) ? '' : '<meta charset="utf-8">',
-		`<style id="cairnly-inline-theme">${themeCss(theme).replace(/<\//g, '<\\/')}</style>`,
-		`<style id="cairnly-inline-kit">${designKitSvgCss(':root')}${DESIGN_KIT_FORM_CSS}</style>`,
+		`<style id="psh-inline-theme">${themeCss(theme).replace(/<\//g, '<\\/')}</style>`,
+		`<style id="psh-inline-kit">${designKitSvgCss(':root')}${DESIGN_KIT_FORM_CSS}</style>`,
 		// Browsers take one import map, and only before any module script: a
 		// page with its own keeps it.
 		/<script\b[^>]*\btype\s*=\s*["']?importmap/i.test(html) ? '' : designKitImportMapTag(),

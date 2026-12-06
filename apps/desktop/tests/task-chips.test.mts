@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { getChatTasks } from 'cairnly-runtime-bindings/structured';
-import type { BackgroundTaskRecord, TaskMonitor } from 'cairnly-runtime-bindings/types';
+import { getChatTasks } from 'psh-runtime-bindings/structured';
+import type { BackgroundTaskRecord, TaskMonitor } from 'psh-runtime-bindings/types';
 import {
   outputTail,
   stripOrphanWatches,

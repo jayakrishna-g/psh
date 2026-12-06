@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 // A local supervisor transition must not unmount retained pages or cover a
 // healthy remote Space. Keep the real shell, notices, stores and toast bridges.
 test('machine health stays in its Space while genuine app blockers remain global', { timeout: 180_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-health-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-space-health-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -111,11 +111,11 @@ test('machine health stays in its Space while genuine app blockers remain global
       assert.equal(await read('document.body.textContent.includes("Old local repair failed")'), false, 'A disposed machine notice must not announce its late action error in another Space');
       await read('window.chatRecovery.selectSpace("space_local")');
       await wait('!!document.querySelector("[data-space-connection=failed]")');
-      if (process.env.CAIRNLY_SPACE_HEALTH_SCREENSHOT) {
+      if (process.env.PSH_SPACE_HEALTH_SCREENSHOT) {
         win.setContentSize(700, 650);
         await settle();
         assert.equal(await read('document.documentElement.scrollWidth <= innerWidth'), true, 'Machine recovery fits a narrow shell');
-        await require('node:fs/promises').writeFile(process.env.CAIRNLY_SPACE_HEALTH_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await require('node:fs/promises').writeFile(process.env.PSH_SPACE_HEALTH_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         win.setContentSize(1000, 700);
         await settle();
       }

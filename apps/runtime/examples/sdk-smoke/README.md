@@ -1,8 +1,8 @@
 # SDK smoke app
 
-The smallest complete Cairnly agent SDK app: one prompt, one custom tool, one
+The smallest complete psh agent SDK app: one prompt, one custom tool, one
 answer. It doubles as the **CI check** — `CI VERIFY AGENT SDK` builds a
-throwaway `cairnly-local-runtime` wheel and runs this app against it, so an SDK
+throwaway `psh-local-runtime` wheel and runs this app against it, so an SDK
 change that does not build or does not run is caught during review.
 
 Two ways to run it.
@@ -18,7 +18,7 @@ python run_smoke.py --scripted
 
 ```bash
 set -a; . <repo>/infra.env; set +a
-CAIRNLY_LLM_ID=<model-id> python run_smoke.py
+PSH_LLM_ID=<model-id> python run_smoke.py
 ```
 
 Exit status is 0 only if the tool actually ran and an answer came back. The
@@ -34,7 +34,7 @@ Exit status is 0 only if the tool actually ran and an answer came back. The
 
 The app is small on purpose, but a passing run exercises the whole stack:
 
-* `import cairnly_runtime` and `import local_runtime` resolve from the **installed
+* `import psh_runtime` and `import local_runtime` resolve from the **installed
   wheel** (CI also asserts they come from `site-packages`, not a source
   checkout that happens to be on `PYTHONPATH`),
 * the SDK starts its worker subprocess and a stdio **MCP child process** for the
@@ -53,7 +53,7 @@ uptime: a flaky gate gets disabled, and then it protects nothing. So
 
 The script is the assertion. It asks for `word_count` first, and then **only
 answers if the request carries a tool result containing the count only the real
-tool can produce** (`"words": 3` for `"hello cairnly sdk"`). A run that skipped the
+tool can produce** (`"words": 3` for `"hello psh sdk"`). A run that skipped the
 tool, or lost its result, gets a 400 naming what was missing instead of a
 passing grade — so the gate cannot pass on a stub.
 
@@ -82,7 +82,7 @@ The two CI jobs split cleanly:
 | `CI VERIFY AGENT SDK` | feat (fallible) | build a throwaway version, then this app |
 | `CI BUILD AGENT SDK` | beta (required) | build and publish only |
 
-`--skip-smoke` (or `CAIRNLY_AGENT_SDK_RELEASE_SKIP_SMOKE=1`) skips the app on the
+`--skip-smoke` (or `PSH_AGENT_SDK_RELEASE_SKIP_SMOKE=1`) skips the app on the
 verify path and logs a warning that the wheel was not run. Local experiments
 only — the verify job is where this check exists, so it must leave it on.
 
@@ -91,6 +91,6 @@ only — the verify job is where this check exists, so it must leave it on.
 - `smoke_tools.py` sits next to the app because the tool's MCP child process
   gets `PYTHONPATH` = the agent's cwd + workspace. Tool functions must be
   top-level and importable — no lambdas, closures or bound methods.
-- Installing the standalone `cairnly-sdk` wheel into the same environment as
-  `cairnly-local-runtime` breaks both: they ship the same `cairnly_sdk/` files. Use one
+- Installing the standalone `psh-sdk` wheel into the same environment as
+  `psh-local-runtime` breaks both: they ship the same `psh_sdk/` files. Use one
   wheel per environment.

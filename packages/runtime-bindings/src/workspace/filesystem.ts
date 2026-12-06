@@ -95,7 +95,7 @@ export class RuntimeFilesystemClient {
         body,
         headers: {
           'Content-Type': 'application/octet-stream',
-          'X-Cairnly-File-Revision': expectedRevision,
+          'X-psh-File-Revision': expectedRevision,
         },
       },
     );

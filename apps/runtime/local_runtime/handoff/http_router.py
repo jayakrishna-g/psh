@@ -140,7 +140,7 @@ async def export_handoff_files(
     return archive_response(
         output,
         filename="handoff-files.tar.gz",
-        headers={"X-Cairnly-Handoff-Files": str(manifest["files"])},
+        headers={"X-psh-Handoff-Files": str(manifest["files"])},
     )
 
 
@@ -191,7 +191,7 @@ async def export_chat_handoff(
     return archive_response(
         output,
         filename="chat-handoff.tar.gz",
-        headers={"X-Cairnly-Handoff-Revision": manifest["revision"]},
+        headers={"X-psh-Handoff-Revision": manifest["revision"]},
     )
 
 

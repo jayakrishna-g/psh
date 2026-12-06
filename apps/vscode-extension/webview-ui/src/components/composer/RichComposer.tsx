@@ -2,15 +2,15 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { ArrowUp, AtSign, Bot, ChevronRight, Cpu, FileText, Info, SlidersHorizontal, Square, Zap } from 'lucide-react';
 
-import type { ComposerPreferences } from 'cairnly-runtime-bindings';
-import type { WorkspaceFileSuggestion } from 'cairnly-runtime-bindings/protocol';
+import type { ComposerPreferences } from 'psh-runtime-bindings';
+import type { WorkspaceFileSuggestion } from 'psh-runtime-bindings/protocol';
 import {
   isLlmIdInRegistry,
   resolveDefaultLlmId,
   resolveValidLlmId,
-} from 'cairnly-runtime-bindings/llm-selection';
-import { sanitizeRuntimeDisplayText } from 'cairnly-runtime-bindings/transcript';
-import { isMcpServerEnabledByPreferences } from 'cairnly-runtime-bindings/tools';
+} from 'psh-runtime-bindings/llm-selection';
+import { sanitizeRuntimeDisplayText } from 'psh-runtime-bindings/transcript';
+import { isMcpServerEnabledByPreferences } from 'psh-runtime-bindings/tools';
 import type { SidebarViewState } from '../../../../shared/protocol';
 import {
   buildComposerUiModel,
@@ -297,7 +297,7 @@ function ComposerSuggestionMenu({
 
   return createPortal(
     <div
-      className="cairnly-composer-suggestion-menu fixed z-[9999] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl"
+      className="psh-composer-suggestion-menu fixed z-[9999] overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl"
       style={{ left, bottom, width, maxHeight }}
       role="listbox"
       aria-label={menuLabel}
@@ -619,7 +619,7 @@ export function RichComposer({
     <form
       ref={formRef}
       className={cn(
-        'cairnly-chat-composer-panel',
+        'psh-chat-composer-panel',
         'relative flex flex-col overflow-visible rounded-lg border border-border bg-background',
         'shadow-sm transition-all duration-200 focus-within:border-ring/50 focus-within:shadow-md',
       )}
@@ -685,7 +685,7 @@ export function RichComposer({
         }}
         placeholder={view.isBusy ? 'Assistant is responding...' : 'Message...'}
         disabled={!runtimeReady}
-        className="cairnly-chat-composer-input w-full min-h-[48px] max-h-[160px] resize-none border-0 bg-transparent px-3 py-2 text-foreground text-inherit leading-[1.4] outline-none placeholder:text-muted-foreground focus:outline-none disabled:opacity-70"
+        className="psh-chat-composer-input w-full min-h-[48px] max-h-[160px] resize-none border-0 bg-transparent px-3 py-2 text-foreground text-inherit leading-[1.4] outline-none placeholder:text-muted-foreground focus:outline-none disabled:opacity-70"
       />
 
       <ComposerSuggestionMenu
@@ -696,7 +696,7 @@ export function RichComposer({
         onSelect={selectFloatingSuggestion}
       />
 
-      <div className="cairnly-chat-composer-toolbar flex items-center justify-between gap-2 px-2 py-1.5">
+      <div className="psh-chat-composer-toolbar flex items-center justify-between gap-2 px-2 py-1.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 overflow-visible">
           {/* Mode selector */}
           <Select

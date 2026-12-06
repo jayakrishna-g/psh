@@ -16,7 +16,7 @@ from local_runtime.skills.http_router import install_skill
 
 
 def _settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RuntimeSettings:
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     return RuntimeSettings(
         dev_mode=True,
         db_path=tmp_path / "db.sqlite",
@@ -109,7 +109,7 @@ async def test_yaml_install_dispatch_keeps_existing_download_logic(
     )
 
     assert result.ok is True
-    assert (workspace / ".cairnly" / "skills" / "code-review" / "SKILL.md").exists()
+    assert (workspace / ".psh" / "skills" / "code-review" / "SKILL.md").exists()
 
 
 @pytest.mark.asyncio
@@ -235,7 +235,7 @@ async def test_list_skills_reads_registered_workspace_when_not_live(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace_root = tmp_path / "workspace"
-    skill_dir = workspace_root / ".cairnly" / "skills" / "foo"
+    skill_dir = workspace_root / ".psh" / "skills" / "foo"
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text("# Foo\n", encoding="utf-8")
 
@@ -273,7 +273,7 @@ async def test_list_skills_reads_registered_workspace_when_not_live(
 
     skills = await skills_route.list_skills(Registry(), Store(), workspace_id="ws1")
 
-    assert str((workspace_root / ".cairnly" / "skills").resolve()) in captured_directories
+    assert str((workspace_root / ".psh" / "skills").resolve()) in captured_directories
     assert skills[0].name == "foo"
     assert skills[0].scope == "workspace"
 
@@ -949,7 +949,7 @@ async def test_a_slow_legacy_download_does_not_block_a_reviewed_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from local_runtime.skills import reviewed_install
-    from cairnly_sdk.skills import SkillFile, content_digest
+    from psh_sdk.skills import SkillFile, content_digest
 
     settings = _settings(tmp_path, monkeypatch)
     release = asyncio.Event()

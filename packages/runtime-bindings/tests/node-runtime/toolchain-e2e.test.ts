@@ -56,7 +56,7 @@ test('installManagedToolchain installs prereqs end to end and reruns unchanged',
   skip: currentToolchainTarget() ? false : `Unsupported toolchain target: ${process.platform}-${process.arch}`,
 }, async () => {
   const target = currentToolchainTarget()!;
-  const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-toolchain-e2e-'));
+  const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-toolchain-e2e-'));
   const artifacts = new FakeArtifactRepo();
   const lock = lockFor(ALL_TOOLS);
   const progress: ToolchainInstallProgress[] = [];
@@ -106,7 +106,7 @@ test('installManagedToolchain installs prereqs end to end and reruns unchanged',
         );
       }
     }
-    assert.equal('cairnly-local-runtime' in inventory.binaries, false);
+    assert.equal('psh-local-runtime' in inventory.binaries, false);
 
     const statuses = statusesByTool(progress);
     for (const name of ALL_TOOLS) {
@@ -161,7 +161,7 @@ test('installManagedToolchain supports optional prereq subsets', {
   skip: currentToolchainTarget() ? false : `Unsupported toolchain target: ${process.platform}-${process.arch}`,
 }, async () => {
   const target = currentToolchainTarget()!;
-  const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-toolchain-subset-e2e-'));
+  const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-toolchain-subset-e2e-'));
   const artifacts = new FakeArtifactRepo();
   const selected = ['uv', 'python'] as const satisfies readonly ManagedToolName[];
 
@@ -195,7 +195,7 @@ test('installManagedToolchain cleans prereq staging state after corrupt archive 
   skip: currentToolchainTarget() ? false : `Unsupported toolchain target: ${process.platform}-${process.arch}`,
 }, async () => {
   const target = currentToolchainTarget()!;
-  const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-toolchain-failure-e2e-'));
+  const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-toolchain-failure-e2e-'));
   const artifacts = new FakeArtifactRepo();
   const version = '0.0.0-corrupt';
 
@@ -231,7 +231,7 @@ test('installManagedToolchain cleans prereq staging state after corrupt archive 
 for (const damage of ['missing', 'directory'] as const) {
   test(`installManagedToolchain rejects a valid archive with a ${damage} command`, async () => {
     const target = currentToolchainTarget()!;
-    const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-toolchain-incomplete-'));
+    const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-toolchain-incomplete-'));
     const artifacts = new FakeArtifactRepo();
     const version = TOOL_VERSIONS.git;
     try {
@@ -259,7 +259,7 @@ for (const name of ALL_TOOLS) {
   for (const damage of ['command-missing', 'command-directory', 'alias-missing', 'inventory-missing']) {
     test(`managed ${name} repairs ${damage} without resetting other tools`, async () => {
       const target = currentToolchainTarget()!;
-      const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly repair 空格 '));
+      const runtimeHome = await mkdtemp(join(tmpdir(), 'psh repair 空格 '));
       const artifacts = new FakeArtifactRepo();
       const tools: ManagedToolName[] = [name, name === 'uv' ? 'git' : 'uv'];
       try {
@@ -301,7 +301,7 @@ for (const name of ALL_TOOLS) {
 
 test('failed tool upgrade preserves the working version and a later retry succeeds', async () => {
   const target = currentToolchainTarget()!;
-  const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-tool-upgrade-'));
+  const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-tool-upgrade-'));
   const artifacts = new FakeArtifactRepo();
   const before = '1.0.0';
   const after = '2.0.0';
@@ -330,7 +330,7 @@ test('failed tool upgrade preserves the working version and a later retry succee
 
 for (const target of SUPPORTED_TOOLCHAIN_TARGETS) {
   test(`managed command skips a directory candidate and reuses its valid alternative for ${target}`, async () => {
-    const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-command-candidate-'));
+    const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-command-candidate-'));
     const artifacts = new FakeArtifactRepo();
     try {
       await artifacts.addManagedToolArchive({ name: 'uv', version: TOOL_VERSIONS.uv, target });
@@ -358,7 +358,7 @@ for (const target of SUPPORTED_TOOLCHAIN_TARGETS) {
 
   test(`managed tool archive layout installs and reuses every command for ${target}`, async () => {
     // Model each release layout on every CI host. Native execution is a separate gate.
-    const runtimeHome = await mkdtemp(join(tmpdir(), 'cairnly-platform-layout-'));
+    const runtimeHome = await mkdtemp(join(tmpdir(), 'psh-platform-layout-'));
     const artifacts = new FakeArtifactRepo();
     try {
       for (const name of ALL_TOOLS) await artifacts.addManagedToolArchive({ name, version: TOOL_VERSIONS[name], target });
@@ -380,7 +380,7 @@ for (const target of SUPPORTED_TOOLCHAIN_TARGETS) {
 }
 
 class FakeArtifactRepo {
-  readonly origin = 'https://fake-artifacts.local/cairnly';
+  readonly origin = 'https://fake-artifacts.local/psh';
   private readonly entries = new Map<string, { body: Buffer; contentType: string; delayMs?: number }>();
   private readonly requests: string[] = [];
   private activeArtifactFetches = 0;
@@ -388,7 +388,7 @@ class FakeArtifactRepo {
 
   readonly fetch: typeof fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input.toString() : input.url);
-    const path = url.pathname.replace(/^\/cairnly/, '') || '/';
+    const path = url.pathname.replace(/^\/psh/, '') || '/';
     this.requests.push(path);
     const entry = this.entries.get(path);
     if (!entry) {
@@ -481,7 +481,7 @@ function lockFor(tools: readonly ManagedToolName[]): ManagedToolLockFile {
 async function createToolArchive(
   name: ManagedToolName, target: string, options: { commandDirectory?: boolean } = {},
 ): Promise<Buffer> {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-toolchain-archive-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-toolchain-archive-'));
   try {
     const source = join(root, 'src');
     const archive = join(root, 'payload.tar.gz');

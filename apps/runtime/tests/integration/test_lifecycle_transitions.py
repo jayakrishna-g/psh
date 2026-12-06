@@ -29,7 +29,7 @@ from local_runtime.chatlifecycle.states import ChatLifecycleState as St
 from local_runtime.chatlifecycle.transition_specs import all_transition_specs
 from local_runtime.event_bus.app import RuntimeEventApp
 from local_runtime.harness.tools.approval import resolve_approval
-from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
 from tests.integration.conftest import SeededStore, build_seeded_manager
 from tests.integration.llm_mock import ScriptedLLM, text_step, tool_step

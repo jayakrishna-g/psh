@@ -1,9 +1,9 @@
-import type { ContentPart, StructuredMessage } from 'cairnly-runtime-bindings';
+import type { ContentPart, StructuredMessage } from 'psh-runtime-bindings';
 import {
 	findSubAgentTaskForToolCall,
 	formatSubAgentTaskPreviewLines,
 	type SubAgentTaskMap,
-} from 'cairnly-runtime-bindings/sub-agent';
+} from 'psh-runtime-bindings/sub-agent';
 import { renderMarkdownToTerminal } from './markdown.js';
 
 export type RenderedLine = {

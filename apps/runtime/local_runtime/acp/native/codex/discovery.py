@@ -3,7 +3,7 @@
 The app-server ships inside the ``codex`` binary. A ``codex`` on the user's
 PATH comes first (it is the one they keep signed in and up to date); the
 Codex agent from the ACP registry (``codex-acp``) carries a pinned binary of
-its own under Cairnly's agents folder, used when there is no other.
+its own under psh's agents folder, used when there is no other.
 """
 
 from __future__ import annotations

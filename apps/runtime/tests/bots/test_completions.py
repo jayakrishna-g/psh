@@ -100,7 +100,7 @@ async def setup(runtime_settings, tmp_session_factory, monkeypatch, tmp_path):
         state["requests"].append(request)
         assert request.url == definition["endpoint_url"]
         assert request.headers["Authorization"] == "Bearer provider-secret"
-        assert not any(key.lower().startswith("x-cairnly") for key in request.headers)
+        assert not any(key.lower().startswith("x-psh") for key in request.headers)
         if state["response"] is not None:
             return state["response"](request)
         frames = [

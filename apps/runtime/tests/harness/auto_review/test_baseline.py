@@ -1,6 +1,6 @@
 """Entering auto mode drops the broad allow rules.
 
-The hole this closes: a user's `.cairnly/permissions.json` is written for a session
+The hole this closes: a user's `.psh/permissions.json` is written for a session
 they are watching. `execute: npm run* → allow` is reasonable there. Carried
 into an unattended run it means the classifier never sees those calls at all —
 including a script the agent just wrote.

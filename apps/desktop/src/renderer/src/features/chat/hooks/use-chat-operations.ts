@@ -1,5 +1,5 @@
 /**
- * Chat CRUD operations — calls the Cairnly runtime HTTP API directly from
+ * Chat CRUD operations — calls the psh runtime HTTP API directly from
  * the renderer using the selected workspace's explicit runtime binding.
  *
  * Replaces the IPC → ChatController proxy that used to live in the main process.
@@ -15,10 +15,10 @@ import {
   fetchMessageVariants,
   selectVariant,
   resolveComposerPreferences,
-} from 'cairnly-runtime-bindings/api';
-import { recordToStructuredMessage } from 'cairnly-runtime-bindings/structured';
-import type { ChatSummary, ChatRecord, ComposerPreferences } from 'cairnly-runtime-bindings/types';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+} from 'psh-runtime-bindings/api';
+import { recordToStructuredMessage } from 'psh-runtime-bindings/structured';
+import type { ChatSummary, ChatRecord, ComposerPreferences } from 'psh-runtime-bindings/types';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 import {
   useActiveWorkspaceId,
   useRuntimeUrlForWorkspace,

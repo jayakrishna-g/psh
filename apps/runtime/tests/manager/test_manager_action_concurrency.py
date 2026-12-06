@@ -338,7 +338,7 @@ async def test_delayed_rename_navigation_cannot_reopen_an_archived_project(runti
 
 async def test_a_refused_archive_can_try_the_same_action_again(runtime, tmp_session_factory):
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from cairnly_sdk.client.ws_protocol import PromptMessage
+    from psh_sdk.client.ws_protocol import PromptMessage
 
     service = runtime.manager_thread
     chat_id = (await workers(runtime))["Slow worker"]

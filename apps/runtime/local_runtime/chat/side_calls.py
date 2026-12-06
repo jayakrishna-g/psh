@@ -17,7 +17,7 @@ import structlog
 from pydantic import BaseModel
 from pydantic_ai import Agent, ToolOutput
 from pydantic_ai.settings import ModelSettings
-from cairnly_sdk.chat.scratchpad import find_scratch_tokens
+from psh_sdk.chat.scratchpad import find_scratch_tokens
 
 from local_runtime.composer import normalize_composer_preferences, normalize_optional_identifier
 
@@ -66,7 +66,7 @@ async def chat_model(
     conversation never leaves the incognito catalog for a side question.
     """
     preferences = normalize_composer_preferences((metadata or {}).get("composer_preferences"))
-    if preferences.harness_id != "cairnly":
+    if preferences.harness_id != "psh":
         return None
     llm_id = normalize_optional_identifier(preferences.llm_id)
     if llm_id is None:

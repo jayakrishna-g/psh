@@ -31,7 +31,7 @@ by this precedence (highest first):
 1. An explicit custom `mcp_config_path` supplied when registering the workspace.
    Relative paths resolve from the workspace root. Passing a standard path
    listed below does not change its precedence.
-2. `.cairnly/mcp.json`
+2. `.psh/mcp.json`
 3. `.mcp.json` at the workspace root
 4. `mcp.json` at the workspace root
 
@@ -46,7 +46,7 @@ All sources are watched, including missing files and custom paths outside
 the workspace. Creating, editing, or deleting a source reloads the combined
 configuration; changed servers reconnect and deleted overrides reveal the
 next source. Malformed files produce warnings without hiding valid files.
-The settings editor continues to read and write `.cairnly/mcp.json`; other files
+The settings editor continues to read and write `.psh/mcp.json`; other files
 are authored directly. Arbitrary filenames require `mcp_config_path`; the
 runtime does not scan arbitrary JSON files.
 
@@ -92,17 +92,17 @@ already-running runtime's environment; restart the runtime to inherit it.
 
 ## Flow
 
-Workspace instructions are loaded from root `AGENTS.md`, `.cairnly/Agents.md`,
+Workspace instructions are loaded from root `AGENTS.md`, `.psh/Agents.md`,
 and root `CLAUDE.md`, in that order, into the system prompt. Each existing,
 non-empty file is included under its own filename heading. Changes to these
 files refresh the workspace instruction cache; each chat's agent picks the new
 text up at its next turn (see agent rebuilds below).
 
 1. Desktop selects or opens a workspace.
-2. Runtime-bindings discovers repo-local config such as `.cairnly/mcp.json` and
-   `.cairnly/skills/`.
+2. Runtime-bindings discovers repo-local config such as `.psh/mcp.json` and
+   `.psh/skills/`.
 3. Desktop starts or connects to the local runtime daemon through
-   `cairnly-runtime-bindings/node`.
+   `psh-runtime-bindings/node`.
 4. Runtime registers the workspace and owns chats, message persistence,
    workspace MCP connections, skill catalogs, permissions, and model calls.
    Chats may run turns concurrently without a Runtime-wide or per-workspace
@@ -186,8 +186,8 @@ text up at its next turn (see agent rebuilds below).
      server rebuilds nothing); preferences baked into the agent (mode, model,
      incognito, auto mode, MCP on/off lists); the signed-in user; client
      context; the workspace root; the prompt's plan *text*, AGENTS.md, handoff
-     and SDK sections; user hooks (`~/.cairnly/hooks.json`,
-     `<workspace>/.cairnly/hooks.json`); the runtime-default MCP transports (a
+     and SDK sections; user hooks (`~/.psh/hooks.json`,
+     `<workspace>/.psh/hooks.json`); the runtime-default MCP transports (a
      GitLab or Harness token connected or rotated, the gateway URL changed);
      and the model registry's view of the chat's model
      (`LlmRegistry.build_fingerprint`: provider key, base URL, model settings,
@@ -672,7 +672,7 @@ deleted or transferred after selection. Space Assistant
 search shares the same index and reports coverage and source references. Search
 never ingests transcripts synchronously, and incomplete coverage requests a
 background refresh. `/api/chats/search` reports chats not yet indexed in the
-`X-Cairnly-Index-Pending` header (new or changed chats, not ones that cannot be
+`X-psh-Index-Pending` header (new or changed chats, not ones that cannot be
 indexed); the palette refreshes an open query every 3 seconds for up to a minute
 while it is nonzero, and without FTS5 it matches titles only. Archived/foreign/internal chats and stale excerpts are
 excluded. Desktop's palette merges indexed hits with its immediate fuzzy
@@ -782,7 +782,7 @@ against the denial budget. The fast filter still uses plain text; only an exact
 ## External Workspace Launch
 
 Chat references inside transcripts use
-`cairnly://workspace/<workspace_id>/chat/<chat_id>`. Desktop validates the URI and
+`psh://workspace/<workspace_id>/chat/<chat_id>`. Desktop validates the URI and
 resolves the chat's actual owned workspace through the read-only
 `GET /api/chats/{chat_id}/reference` API before normal Space/chat navigation.
 Only the clicked local project can be remembered when absent from Desktop's
@@ -800,11 +800,11 @@ and cannot undo a later archive; VS Code then says New chat reopens the folder.
 This applies with Space Assistant on or off. A removed managed worktree restores
 with its managed identity only from its original checkout. If its path now
 holds a different checkout, or no Git checkout, an explicit open restores it as
-an ordinary project: the stale worktree provenance is dropped, so Cairnly never
+an ordinary project: the stale worktree provenance is dropped, so psh never
 removes a checkout it did not create.
 
 The packaged app registers its variant-specific desktop app ID as a workspace
-URL protocol. `cairnly <folder>` (including `cairnly .`) canonicalizes and validates the
+URL protocol. `psh <folder>` (including `psh .`) canonicalizes and validates the
 directory, then asks the OS to open that protocol URL. Electron main owns the
 single-instance handoff, validates the directory again, activates it through
 `Orchestrator.initializeForWorkspace`, and navigates to a new chat in the
@@ -816,9 +816,9 @@ external request finishing afterward cannot navigate over the newer choice.
 The pure app-ID and URL-building contract lives in `runtime-bindings`; neither
 the CLI nor Desktop duplicates it.
 
-Windows installers add a direct **Open in Cairnly** verb for folders and folder
+Windows installers add a direct **Open in psh** verb for folders and folder
 backgrounds. macOS declares `public.folder`, and Linux declares
-`inode/directory`, so their file managers expose Cairnly through the native
+`inode/directory`, so their file managers expose psh through the native
 **Open With** UI. All three routes converge on the same Electron-main activation
 flow; they do not create a second workspace-registration implementation.
 
@@ -861,7 +861,7 @@ silently creates in a different project. Selection survives reconnects but is
 scoped to the account, Space and login session. The New Chat layout reserves
 space for recovery copy instead of translating tall content behind it.
 Removing a Git worktree
-checks ignored files and locks and quiesces Runtime agents. Removing only a Cairnly
+checks ignored files and locks and quiesces Runtime agents. Removing only a psh
 workspace registration preserves the Git worktree and files on disk.
 
 Git identity, status, branches, diffs, index operations, commits, push, and GitLab
@@ -891,16 +891,16 @@ Packaged Desktop onboarding installs only managed workspace-tool prereqs (`uv`,
 Python, Node, and git). The local runtime daemon starts from the packaged
 runtime launcher, which contains its managed Python image, runtime wheel, and
 core dependencies. Its cold start only extracts that image; it does not invoke
-`uv`, `pip`, or a package index. Desktop must not install `cairnly-local-runtime`
+`uv`, `pip`, or a package index. Desktop must not install `psh-local-runtime`
 through `uv tool install`. If the embedded
 distribution is damaged, PyApp runs `self restore` once and retries it; a
 failed restore is terminal. Before Desktop accepts a healthy packaged daemon,
 runtime-bindings performs a metadata preflight without staging or warming the
 packaged image and removes obsolete install `config.json` files. The runtime
 wheel carries release-embedded service routing,
-`CAIRNLY_MESH_SECRET`, and its complete release variant manifest, with production
+`PSH_MESH_SECRET`, and its complete release variant manifest, with production
 URL defaults; packaged startup does not depend on a Desktop-generated config or
-variant file and strips ambient `CAIRNLY_VARIANT_FILE`/`CAIRNLY_VARIANT`. Of the former
+variant file and strips ambient `PSH_VARIANT_FILE`/`PSH_VARIANT`. Of the former
 config values, the
 user's IANA timezone remains machine-specific and is passed as
 `RUNTIME_USER_TIMEZONE` in the environment of each local or SSH runtime
@@ -914,7 +914,7 @@ an older daemon ineligible for reuse. Restart and fresh-install paths refresh
 metadata and remove obsolete configs before spawning; they never create
 `config.json`. SSH
 remotes use the same self-contained PyApp runtime artifact and layout contract
-through `cairnly-runtime-bindings/node`;
+through `psh-runtime-bindings/node`;
 there is no legacy uv-based SSH installer. A packaged desktop carries its host
 launcher plus an
 `artifactManifest` pointer. Runtime-bindings follows that pointer to the
@@ -934,7 +934,7 @@ extraction behind it. Automatic startup, onboarding, and workspace callers
 observe the same warmup result; only explicit user repair can retry a failed
 warmup.
 First-run onboarding maps those implementation events into four user-facing
-milestones: preparing Cairnly, setting up included files, starting Cairnly, and final
+milestones: preparing psh, setting up included files, starting psh, and final
 checks. The long image-extraction period is identified as first-time local
 setup that requires no download. Raw command output and implementation terms
 stay out of normal progress copy and are available only in failure details.
@@ -971,7 +971,7 @@ Packaged Desktop registers a per-user login item and can start with
 `--background`. In that mode Electron main starts Desktop MCP, runtime warmup,
 the local runtime supervisor, updater, and a system tray without creating a
 renderer window. Closing the final window leaves this host running on every
-platform. The user-facing tray exposes New Chat, Open Cairnly, titled chat sections
+platform. The user-facing tray exposes New Chat, Open psh, titled chat sections
 for unread, running, and waiting-for-input activity, login startup, and explicit
 full quit. Chat rows navigate directly to their conversation. The renderer
 publishes only its unread projection, which Electron main caches so a
@@ -1546,7 +1546,7 @@ cancellation or cache data under another endpoint's key. These are in-memory
 views, not new persisted settings, transcripts or credentials.
 
 OpenSSH owns host-key confirmation and writes accepted keys to the user's normal
-`known_hosts`; Cairnly never persists password, passphrase, or verification-code
+`known_hosts`; psh never persists password, passphrase, or verification-code
 input. Electron retains one native OpenSSH process per connection identity,
 using a PTY on POSIX and ConPTY on Windows. The authentication dialog attaches to
 that process. Closing a connected dialog only detaches its view; cancelling the
@@ -1647,7 +1647,7 @@ the local runtime.
 
 The local app runtime remains the authentication authority for SSH workspaces.
 Before `remote-up`, Electron main reads the local runtime's current Supabase
-access token (never the refresh token) and streams it over SSH stdin to `cairnly-local-runtime stage-auth --user-id <id>`. The remote CLI
+access token (never the refresh token) and streams it over SSH stdin to `psh-local-runtime stage-auth --user-id <id>`. The remote CLI
 writes the token through the runtime's scoped auth store and asks an already
 running daemon to invalidate its auth cache. After each local refresh, main
 re-stages the new access token to every connected host
@@ -1907,7 +1907,7 @@ Space; `HandoffService` in Electron main runs the rest:
    and renames into place (`create`), or updates in place (`update`). A Git
    update moves the checkout to the source branch and commit, mirrors the
    working tree, keeps destination commits that would be lost and its
-   uncommitted tracked changes under `refs/cairnly/handoff/<timestamp>/`, and
+   uncommitted tracked changes under `refs/psh/handoff/<timestamp>/`, and
    copies untracked or ignored files it overwrites with different content to
    `<data>/handoff/backups/<id>/<timestamp>/`. A plain-folder update mirrors
    the files too, using each file's size and nanosecond modification time at
@@ -1928,7 +1928,7 @@ Space; `HandoffService` in Electron main runs the rest:
 6. **Complete.** `POST /api/workspaces/{ws}/chats/{chat}/handoff/complete`
    records `metadata.handed_off_to` on the source Chat and, by default, moves
    it to the recycle bin. It first checks the Chat against the revision the
-   export reported (`X-Cairnly-Handoff-Revision`); a Chat that was used or became
+   export reported (`X-psh-Handoff-Revision`); a Chat that was used or became
    busy during the transfer is left in place with a warning, because that
    activity is not in the copy. Imports of one source Chat are serialized.
    The renderer then opens the Chat in the target Space.
@@ -2040,7 +2040,7 @@ nothing produces .pptx or .docx unless the user asks for it.
 - Desktop builds on that. Every artifact chat starts on the New Chat page:
   making one (the Artifacts page's kind tiles), **Fork and edit** (a copy of
   the user's own artifact or of a shared one, changed in a new chat, the
-  original untouched), and **Ask Cairnly to fix** from the full-page viewer (an
+  original untouched), and **Ask psh to fix** from the full-page viewer (an
   edit in place, the artifact handed to the new chat). The page's `artifact`
   search param carries the intent (`features/artifact/artifact-intent.ts`);
   the page shows it as a pill above the composer, starts in **No project**
@@ -2052,7 +2052,7 @@ nothing produces .pptx or .docx unless the user asks for it.
   copy; its file keeps its name. None of these start in a Remote SSH Space,
   whose runtime has no artifact tools since the desktop app does not serve it
   (`artifact-availability.tsx`): the Artifacts page shows a note in place of
-  the kind tiles, Fork and edit and Ask Cairnly to fix are left out, and a stale
+  the kind tiles, Fork and edit and Ask psh to fix are left out, and a stale
   link on New Chat starts a plain chat. An artifact chat is never incognito
   either: the intent switches Incognito off and hides its toggle.
 - Four bundled skills guide the agent per kind of work: `artifact-reports`
@@ -2130,30 +2130,30 @@ nothing produces .pptx or .docx unless the user asks for it.
   only opens workspace paths, so there is no "Open file".) HTML and React previews run in
   `src/renderer/public/artifact-sandbox.html` in an opaque-origin iframe,
   never in the renderer. Desktop builds them with `reportStatus`, so the page
-  tells the host when it has rendered or failed (`cairnly-artifact:status`), and
+  tells the host when it has rendered or failed (`psh-artifact:status`), and
   with the app's own surface colours as the backdrop decks and posters sit on
   (`ArtifactStage` in `artifact-view-states.tsx`). Until a page reports, the
   view shows the kind's sketch as a building state; while a streaming message
   is writing the file (`artifact-in-progress.ts`) a failure still counts as
-  being built; otherwise a failure shows the error with **Ask Cairnly to fix**,
+  being built; otherwise a failure shows the error with **Ask psh to fix**,
   which fills the chat's composer in the panel. The sandbox is answered on
   every ready, since a moved iframe reloads.
 - Comments on parts of an artifact go to the chat's composer as `artifact`
-  annotations (`ArtifactAnnotationTarget` in `cairnly_sdk.chat.scratchpad`: the
+  annotations (`ArtifactAnnotationTarget` in `psh_sdk.chat.scratchpad`: the
   artifact id, a `sha256:` revision of the content shown, lines when known);
   workspace file annotations cannot point outside the workspace. The runtime
   resolves the file and names its absolute path in the annotation it hands
   the agent, so the agent edits the right place.
   **Annotate** in the panel turns on pick mode in a running artifact: Desktop
-  builds every sandbox page `annotatable` (`cairnly-runtime-bindings/artifact`),
+  builds every sandbox page `annotatable` (`psh-runtime-bindings/artifact`),
   which compiles React, slides and posters in JSX dev mode with a
   `react/jsx-dev-runtime` shim that stamps each DOM element with
-  `data-cairnly-src="<line>"`, and adds a small agent script that outlines the
+  `data-psh-src="<line>"`, and adds a small agent script that outlines the
   element under the pointer and posts the clicked one (tag, text, slide,
   line) to the host over `postMessage`. The host validates the pick, finds
   the element's line span (`artifact-annotation.ts`; HTML artifacts map the
   element's tag index back to the source), and opens the comment popover on
-  it. In Markdown artifacts, selected text maps back to its lines. Cairnly web
+  it. In Markdown artifacts, selected text maps back to its lines. psh web
   pages are built without the agent.
 - **Artifacts page** (`/artifacts` in the sidebar): create cards (Docs &
   reports, Slides, Posters, Dashboards & pages), the user's library (every
@@ -2177,7 +2177,7 @@ nothing produces .pptx or .docx unless the user asks for it.
   (`artifacts.index.tsx`, ...) because `.gitignore` drops any
   `artifacts/` directory.
 - React, slides and poster artifacts run through the page builders in
-  `cairnly-runtime-bindings/artifact` (shared with Cairnly web): an import map pins
+  `psh-runtime-bindings/artifact` (shared with psh web): an import map pins
   one React on esm.sh and points every other import at esm.sh with React kept
   external (common packages at pinned versions, `REACT_ARTIFACT_PACKAGES`),
   Sucrase compiles the JSX/TSX inside the sandbox, the module is imported from
@@ -2217,10 +2217,10 @@ revises is an artifact, and each capability's instructions say so.
 - Wire and persistence: none of its own. The page is the call's `html`
   argument (and `height`), kept in chat history like any tool call, so reload
   and stream resume replay it; deleting the chat deletes it.
-- Runtime-bindings `cairnly-runtime-bindings/inline-html` parses a shown call;
+- Runtime-bindings `psh-runtime-bindings/inline-html` parses a shown call;
   `buildTimeline` lifts it into an `inline-html` item; the bootstrap injected
   into `<head>` themes the page, reports its height and turns link clicks into
-  host requests. Outside a frame (the preview) it still sets up `cairnly` and the
+  host requests. Outside a frame (the preview) it still sets up `psh` and the
   theme, with nowhere to post.
 - Desktop `InlineHtmlFrame` runs it in `artifact-sandbox.html` with
   `sandbox="allow-scripts"` (opaque origin, no popups, dialogs or forms; CSP
@@ -2243,18 +2243,18 @@ revises is an artifact, and each capability's instructions say so.
   `stroke` attribute wins over a class, and the helpers win over a class),
   form styles, and an esm.sh import map for `three`, `d3` and `chart.js`
   (skipped when a page brings its own). A page's button may call
-  `cairnly.sendPrompt(text)`; only with a user gesture, and the host only fills
+  `psh.sendPrompt(text)`; only with a user gesture, and the host only fills
   the composer, never sends. Canvas cannot read CSS variables, so
-  `cairnly.color(name, alpha?)` returns a theme token as plain hex or rgba (painted
+  `psh.color(name, alpha?)` returns a theme token as plain hex or rgba (painted
   on a 1px canvas and read back, since Chromium keeps `oklch()` as written),
-  and the window gets a `cairnly:theme` event after each restyle so a chart can
+  and the window gets a `psh:theme` event after each restyle so a chart can
   redraw.
 - What the model is told: the always-on "Visuals in the reply" section says
   when a picture helps (and when it does not: step lists, code answers), which
   form to use, that a page comes last and the reply after the last tool call
   (only pages and the last text survive the fold), the SVG basics (no tool
   carries them) and artifacts versus inline. The page rules (layout, theme
-  tokens, `cairnly.*`, CDNs, size) travel in the `show_html` description, as T3
+  tokens, `psh.*`, CDNs, size) travel in the `show_html` description, as T3
   Code's do; `preview_html`'s description points there.
 
 ### Drawings in Markdown
@@ -2299,7 +2299,7 @@ Desktop draws both fences itself through Streamdown `plugins.renderers`
   different terminal failure after earlier retries is shown as that failure
   instead of being inferred as retry exhaustion.
   The event contract and live retry state are owned by
-  `cairnly-runtime-bindings/streaming`. Desktop consumes its `/stream-manager`
+  `psh-runtime-bindings/streaming`. Desktop consumes its `/stream-manager`
   entrypoint directly.
   The user prompt and message history are committed before model execution;
   transport retries retain the same live Pydantic AI run and serialized chat
@@ -2350,10 +2350,10 @@ Desktop draws both fences itself through Streamdown `plugins.renderers`
   account and session; an expired catalog cannot authorize models during an
   outage.
 - Model execution is still runtime-owned: an enabled Incognito catalog entry
-  runs through the Cairnly Gateway provider with the same credential path as every
+  runs through the psh Gateway provider with the same credential path as every
   other hosted model. Absent or disabled Incognito selections are rejected
   instead of falling through to the normal catalog.
-- The gateway-only `X-Cairnly-Conversation` delta-cache header is omitted for
+- The gateway-only `X-psh-Conversation` delta-cache header is omitted for
   Incognito and user-managed providers, including retries and model switches.
   Account changes/logout clear catalogs. Local custom providers remain
   independent.
@@ -2374,7 +2374,7 @@ chat-list, and WebSocket checks. The lock file remains on the remote host; the
 test reads its transport token only in memory.
 
 ```sh
-SSH_TEST_HOSTS='[{"host":"ssh.example.com","user":"alice","sshPort":22,"runtimeLockPath":"/home/alice/.cairnly/runtime/instances/INSTANCE/runtime.lock"}]' make test-ssh-live
+SSH_TEST_HOSTS='[{"host":"ssh.example.com","user":"alice","sshPort":22,"runtimeLockPath":"/home/alice/.psh/runtime/instances/INSTANCE/runtime.lock"}]' make test-ssh-live
 ```
 
 Most desktop work can use hosted gateway/registry instead of a local
@@ -2394,7 +2394,7 @@ export RUNTIME_REGISTRY_URL=https://registry.example.com
 # Sign-in: local Supabase (`supabase start`) or your deployment's project.
 export RUNTIME_SUPABASE_URL=http://127.0.0.1:55321
 export RUNTIME_SUPABASE_ANON_KEY=<anon key from `supabase status`>
-export CAIRNLY_MESH_SECRET=dev-mesh-secret-CHANGE-ME
+export PSH_MESH_SECRET=dev-mesh-secret-CHANGE-ME
 
 npm run dev:runtime
 ```
@@ -2422,7 +2422,7 @@ npm run dev:desktop:attached
 Terminal 3:
 
 ```bash
-CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 npm run --workspace=cli dev -- chat
+PSH_RUNTIME_URL=http://127.0.0.1:54321 npm run --workspace=cli dev -- chat
 ```
 
 For VS Code extension work, build or watch `vscode-extension` and run an
@@ -2437,12 +2437,12 @@ whose redirect allow-list must include the same callback.
 
 ## Workspace Config
 
-- `.cairnly/Agents.md` - workspace instructions created or refreshed by the bundled
+- `.psh/Agents.md` - workspace instructions created or refreshed by the bundled
   `init` skill. See [bundled and authored skills](desktop-runtime/skills.md).
-- `.cairnly/mcp.json` - repo-level MCP servers.
-- `.cairnly/skills/` - repo-authored skills.
-- `.cairnly/prompts/<name>.prompt.md` - [reusable slash prompts](desktop-runtime/prompts.md).
-- `.cairnly/agents/agent-name.agent.md` - [custom subagent profiles](desktop-runtime/subagents.md).
+- `.psh/mcp.json` - repo-level MCP servers.
+- `.psh/skills/` - repo-authored skills.
+- `.psh/prompts/<name>.prompt.md` - [reusable slash prompts](desktop-runtime/prompts.md).
+- `.psh/agents/agent-name.agent.md` - [custom subagent profiles](desktop-runtime/subagents.md).
 - `AGENTS.md` - agent entrypoint and context-loading rules.
 - `CONTEXT.md` - repo glossary for agents.
 - `docs/flows/` - compact task-oriented docs.
@@ -2463,8 +2463,8 @@ Before changing desktop state ownership, read
 - `apps/runtime/generated_docs/` for generated lifecycle, event, and
   state reference docs.
 - `scripts/diagnostics/README.md` for the offline Windows
-  diagnostics: `cairnly-doctor.ps1`, which diagnoses and repairs, and
-  `cairnly-fix.ps1`, the standalone restart loop that gets Cairnly running again without
+  diagnostics: `psh-doctor.ps1`, which diagnoses and repairs, and
+  `psh-fix.ps1`, the standalone restart loop that gets psh running again without
   the diagnosis. Use them when a Windows machine cannot start or reach its local
   runtime: they measure latency to the hosted services, check the ports recorded
   in the runtime lock files against reserved ranges and firewall rules, resolve

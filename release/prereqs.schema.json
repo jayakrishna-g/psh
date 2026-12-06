@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cairnly.local/schemas/prereqs.schema.json",
-  "title": "Cairnly Desktop Managed Prereqs Lock",
+  "$id": "https://psh.local/schemas/prereqs.schema.json",
+  "title": "psh Desktop Managed Prereqs Lock",
   "type": "object",
   "additionalProperties": false,
   "properties": {

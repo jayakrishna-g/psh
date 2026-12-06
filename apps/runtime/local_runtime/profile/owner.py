@@ -1,9 +1,9 @@
 """Settle who owns the local data, once per data directory.
 
 The owner id lives in ``profile.json``. A new install gets a random one, so it
-never depends on the OS account name or on a Cairnly Cloud sign-in.
+never depends on the OS account name or on a psh Cloud sign-in.
 
-Older runtimes owned chats as the Cairnly Cloud user id, or as the OS user name when
+Older runtimes owned chats as the psh Cloud user id, or as the OS user name when
 signed out. Space Assistant chat ids, private memory folders and SSH data
 folders are derived from that id, so an existing install keeps it: the owner
 with the most chats (a cloud id first, because only those have SSH data) becomes

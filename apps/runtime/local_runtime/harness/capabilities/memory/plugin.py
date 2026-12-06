@@ -8,12 +8,12 @@ from typing import Any
 from fastapi import APIRouter
 from local_runtime.harness.capabilities.memory.provider import build_memory_capabilities
 from local_runtime.harness.modes import resolve_profile
-from local_runtime.plugins.api import PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import PluginContext, PshPlugin
 from local_runtime.schemas.harness import MemoryCapabilityContext
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class MemoryPlugin(CairnlyPlugin):
+class MemoryPlugin(PshPlugin):
     name = "memory"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

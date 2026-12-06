@@ -1,4 +1,4 @@
-"""Cairnly-owned background shell tools.
+"""psh-owned background shell tools.
 
 ``run_in_background``, ``read_output``, ``kill_shell`` and ``list_shells`` call
 the Runtime backend's own shell methods directly; no upstream adapter or

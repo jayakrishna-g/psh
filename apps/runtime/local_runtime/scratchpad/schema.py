@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     AnnotationTarget,
     ExternalContentTarget,
     LocalContentTarget,
@@ -18,31 +18,31 @@ from cairnly_sdk.chat.scratchpad import (
     ScratchType,
     contains_ascii_control,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     AnnotationDescriptor as AnnotationDescriptor,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     ArtifactAnnotationTarget as ArtifactAnnotationTarget,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     DiffAnnotationTarget as DiffAnnotationTarget,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     FileAnnotationTarget as FileAnnotationTarget,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     MessageAnnotationTarget as MessageAnnotationTarget,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     ScratchTarget as ScratchTarget,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     find_scratch_tokens as find_scratch_tokens,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     format_scratch_token as format_scratch_token,
 )
-from cairnly_sdk.chat.scratchpad import (
+from psh_sdk.chat.scratchpad import (
     parse_scratch_token as parse_scratch_token,
 )
 
@@ -270,7 +270,7 @@ class ScratchpadRunScope(BaseModel):
     chat_id: str
     # The runtime data root is a protected control-plane boundary.  It may be
     # nested inside a registered workspace (for example in tests or a custom
-    # ``CAIRNLY_DATA_DIR``), but that must not make manifests, drafts, or immutable
+    # ``PSH_DATA_DIR``), but that must not make manifests, drafts, or immutable
     # objects visible through Console's native file tools.  Hand-built test
     # scopes may omit it; the Chat Scratchpad root is the conservative fallback.
     runtime_data_root: Path | None = None

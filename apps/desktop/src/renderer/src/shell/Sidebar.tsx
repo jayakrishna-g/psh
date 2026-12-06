@@ -989,7 +989,7 @@ export function Sidebar({
   };
 
   return (
-    <SidebarRoot variant="inset" collapsible="offcanvas" className="cairnly-renderer-sidebar">
+    <SidebarRoot variant="inset" collapsible="offcanvas" className="psh-renderer-sidebar">
       {/* Fixed header — history nav + primary nav stay pinned while the
           workspaces list below scrolls independently. History buttons hide
           in icon-rail mode where horizontal space is too tight. */}
@@ -1054,7 +1054,7 @@ export function Sidebar({
           </>
         )}
 
-        <SidebarMenu className="no-drag cairnly-renderer-sidebar-primary-actions gap-0.5">
+        <SidebarMenu className="no-drag psh-renderer-sidebar-primary-actions gap-0.5">
           <SidebarMenuItem>
             <SidebarMenuButton
               size="sm"
@@ -1655,7 +1655,7 @@ const WorkspaceRow = memo(function WorkspaceRow({
       label: t('create_worktree'),
       icon: SplitIcon,
       onSelect: () => {
-        // Named after the main project (`cairnly-grizzly`); the user can rename.
+        // Named after the main project (`psh-grizzly`); the user can rename.
         const labels = knownWorkspaceLabels(queryClient);
         const name = suggestWorktreeName(mainProjectName(ws, (id) => labels.get(id)), labels.values());
         setCreateWorktreeError(null);
@@ -2202,7 +2202,7 @@ function RemoteWorkspaceRow({
       icon: SplitIcon,
       enabled: worktreeOwner.enabled,
       onSelect: () => {
-        // Named after the main project (`cairnly-grizzly`); the user can rename.
+        // Named after the main project (`psh-grizzly`); the user can rename.
         const labels = knownWorkspaceLabels(queryClient);
         const name = suggestWorktreeName(mainProjectName(workspace, (id) => labels.get(id)), labels.values());
         setCreateWorktreeError(null);
@@ -3321,15 +3321,15 @@ const ChatSubItem = memo(function ChatSubItem({
     // a <button> inside the chat <button> (which is invalid HTML and emits a
     // React DOM-nesting warning).
     <ActionContextMenu entries={chatMenuEntries} onOpenChange={setContextMenuOpen}>
-      <SidebarMenuSubItem ref={rowRef} data-active={isActive} className="cairnly-sidebar-chat-row group/sub-item relative flex items-center">
+      <SidebarMenuSubItem ref={rowRef} data-active={isActive} className="psh-sidebar-chat-row group/sub-item relative flex items-center">
       {/* The row's highlight: one bar from the notification dot's column
           (1.4rem left of the button) to the right edge, so the button's box
           (and its right edge) never moves. It takes the shared hover,
-          pressed and selected looks from the .cairnly-sidebar-chat-row rules. */}
+          pressed and selected looks from the .psh-sidebar-chat-row rules. */}
       <span
         aria-hidden
         className={cn(
-          'cairnly-sidebar-chat-gutter pointer-events-none absolute inset-y-0 right-0 rounded-md',
+          'psh-sidebar-chat-gutter pointer-events-none absolute inset-y-0 right-0 rounded-md',
           inboxRow ? 'left-0' : 'left-[-1.4rem]',
         )}
       />

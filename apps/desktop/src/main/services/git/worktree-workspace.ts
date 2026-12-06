@@ -1,5 +1,5 @@
-import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
-import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
+import type { WorkspaceSummary } from 'psh-runtime-bindings/types';
+import { RuntimeGitClient } from 'psh-runtime-bindings/git';
 import type { CreateWorktreeWorkspaceRequest } from '../../../shared/git-types.js';
 import type { WorkspaceAppearance } from '../../../shared/workspace-appearance.js';
 import type { ProjectSettingsWriter } from '../project-settings.js';

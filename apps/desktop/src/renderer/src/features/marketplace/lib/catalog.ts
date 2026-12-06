@@ -1,4 +1,4 @@
-import type { SkillInfo } from 'cairnly-runtime-bindings/types';
+import type { SkillInfo } from 'psh-runtime-bindings/types';
 
 /** ``upload``: skills users uploaded to the Marketplace, installed only by skill_id from its copy. */
 export type SkillSource = 'aif' | 'community' | 'yaml' | 'upload';

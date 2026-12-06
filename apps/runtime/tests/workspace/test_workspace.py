@@ -22,15 +22,15 @@ from local_runtime.workspace.workspace import Workspace
 
 @pytest.fixture
 def workspace_dir(tmp_path: Path) -> Path:
-    cairnly = tmp_path / ".cairnly"
-    cairnly.mkdir()
-    (cairnly / "Agents.md").write_text("You are a helpful assistant.")
+    psh = tmp_path / ".psh"
+    psh.mkdir()
+    (psh / "Agents.md").write_text("You are a helpful assistant.")
     return tmp_path
 
 
 @pytest.fixture
 def mcp_config_file(workspace_dir: Path) -> Path:
-    path = workspace_dir / ".cairnly" / "mcp.json"
+    path = workspace_dir / ".psh" / "mcp.json"
     path.write_text(json.dumps({"mcpServers": {}}))
     return path
 
@@ -131,7 +131,7 @@ class TestWorkspace:
             ),
             encoding="utf-8",
         )
-        monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_home))
+        monkeypatch.setenv("PSH_RUNTIME_HOME", str(runtime_home))
         ws = Workspace(
             workspace_id="ws_test",
             workspace_root=workspace_dir,
@@ -249,7 +249,7 @@ class TestWorkspace:
                     )
                 ]
 
-        (workspace_dir / ".cairnly" / "mcp.json").write_text(
+        (workspace_dir / ".psh" / "mcp.json").write_text(
             json.dumps({"mcpServers": {"drawio": {"command": "drawio-mcp"}}})
         )
         fake_server = FakeServer()
@@ -485,7 +485,7 @@ class TestWorkspaceWatchLoop:
         try:
             await asyncio.wait_for(fired.wait(), 5)
             changes.clear()
-            (workspace_dir / ".cairnly" / "mcp.json").write_text(
+            (workspace_dir / ".psh" / "mcp.json").write_text(
                 '{"mcpServers": {"test": {}}}'
             )
             await asyncio.sleep(1.0)
@@ -521,7 +521,7 @@ class TestWorkspaceWatchLoop:
             await asyncio.wait_for(fired.wait(), 5)
             fired.clear()
             calls = 0
-            skill_dir = workspace_dir / ".cairnly" / "skills" / "demo"
+            skill_dir = workspace_dir / ".psh" / "skills" / "demo"
             skill_dir.mkdir(parents=True)
             (skill_dir / "SKILL.md").write_text("# Demo skill\n")
 
@@ -565,10 +565,10 @@ class TestRefreshGating:
         assert ws._raw_server_configs["shared"] == preferred
         assert ws._required_aliases() == {"legacy"}
 
-        write(".cairnly/mcp.json", "mcpServers", {"shared": {"command": "cairnly", "args": []}})
+        write(".psh/mcp.json", "mcpServers", {"shared": {"command": "psh", "args": []}})
         assert await ws.refresh(frozenset({ConfigChangeKind.mcp}))
-        assert ws._raw_server_configs["shared"] == {"command": "cairnly", "args": []}
-        (workspace_dir / ".cairnly/mcp.json").unlink()
+        assert ws._raw_server_configs["shared"] == {"command": "psh", "args": []}
+        (workspace_dir / ".psh/mcp.json").unlink()
         assert await ws.refresh(frozenset({ConfigChangeKind.mcp}))
         assert ws._raw_server_configs["shared"] == preferred
 
@@ -705,7 +705,7 @@ class TestRefreshGating:
 
         # Real content change: reported, and the new section is what agents
         # compare at turn start (BuildInputs.agents_md) — no blanket rebuild.
-        (workspace_dir / ".cairnly" / "Agents.md").write_text("New instructions.")
+        (workspace_dir / ".psh" / "Agents.md").write_text("New instructions.")
         assert await ws.refresh(frozenset({ConfigChangeKind.context})) is True
         assert "New instructions." in ws.context_file_section()
         agent.invalidate.assert_not_called()
@@ -795,7 +795,7 @@ class TestRefreshGating:
         ws._watch_callback.assert_not_awaited()
 
         # Real change -> fan-out fires.
-        (workspace_dir / ".cairnly" / "Agents.md").write_text("Changed instructions.")
+        (workspace_dir / ".psh" / "Agents.md").write_text("Changed instructions.")
         await ws._on_watch_change(frozenset({ConfigChangeKind.context}))
         ws._watch_callback.assert_awaited_once_with("ws_refresh")
 
@@ -1538,7 +1538,7 @@ async def test_workspace_discovers_skills_in_initialize_off_the_event_loop(
         real_initialize(self)
 
     monkeypatch.setattr(CapabilityRegistry, "initialize", recording_initialize)
-    skill = workspace_dir / ".cairnly" / "skills" / "pdf"
+    skill = workspace_dir / ".psh" / "skills" / "pdf"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: pdf\ndescription: Read PDFs.\n---\nUse it.\n")
 
@@ -1572,7 +1572,7 @@ async def test_a_watched_skills_change_reloads_skills_off_the_event_loop(
     from local_runtime.workspace.watch import ConfigChangeKind
 
     _patch_pool(monkeypatch)
-    skill = workspace_dir / ".cairnly" / "skills" / "pdf"
+    skill = workspace_dir / ".psh" / "skills" / "pdf"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: pdf\ndescription: Read PDFs.\n---\nUse it.\n")
     ws = Workspace(
@@ -1622,7 +1622,7 @@ async def test_a_cancelled_skills_refresh_publishes_nothing_and_invalidates_noth
     from local_runtime.workspace.watch import ConfigChangeKind
 
     _patch_pool(monkeypatch)
-    skill = workspace_dir / ".cairnly" / "skills" / "pdf"
+    skill = workspace_dir / ".psh" / "skills" / "pdf"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: pdf\ndescription: Read PDFs.\n---\nUse it.\n")
     ws = Workspace(

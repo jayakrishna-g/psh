@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { HandoffPlan, HandoffProjectInfo } from 'cairnly-runtime-bindings/handoff';
+import type { HandoffPlan, HandoffProjectInfo } from 'psh-runtime-bindings/handoff';
 import { HandoffService, type HandoffRuntimeApi } from '../src/main/services/handoff/handoff-service.ts';
 import { parsePreflightRequest, parseStartRequest } from '../src/main/services/handoff/requests.ts';
 import type { HandoffProgress, HandoffStartRequest } from '../src/shared/handoff-types.ts';
@@ -8,7 +8,7 @@ import type { SpaceSummary } from '../src/shared/space-types.ts';
 
 const LOCAL = 'http://127.0.0.1:4100';
 const REMOTE = 'http://127.0.0.1:4200';
-const MANAGED = '/home/dev/.cairnly/alice/handoff-projects/hp_0123456789abcdef/app';
+const MANAGED = '/home/dev/.psh/alice/handoff-projects/hp_0123456789abcdef/app';
 
 function space(overrides: Partial<SpaceSummary>): SpaceSummary {
   return {
@@ -85,7 +85,7 @@ function harness(options: {
     },
     async exportChatHandoff(url, workspaceId, chatId) {
       calls.push(['exportChat', url, workspaceId, chatId]);
-      return options.chatExport ? options.chatExport() : new Response(new Uint8Array([9, 9]), { headers: { 'x-cairnly-handoff-revision': 'rev-1' } });
+      return options.chatExport ? options.chatExport() : new Response(new Uint8Array([9, 9]), { headers: { 'x-psh-handoff-revision': 'rev-1' } });
     },
     async exportHandoffFiles(url, workspaceId, request) {
       calls.push(['exportFiles', url, workspaceId, request]);
@@ -322,7 +322,7 @@ test('an older Runtime without hand-off gets an actionable message', async () =>
   const { service } = harness({
     describe: async () => { throw Object.assign(new Error('Not Found'), { status: 404 }); },
   });
-  await assert.rejects(service.start(startRequest()), /This Mac runs a Cairnly version without hand-off/);
+  await assert.rejects(service.start(startRequest()), /This Mac runs a psh version without hand-off/);
 });
 
 test('IPC requests are validated before reaching the service', () => {

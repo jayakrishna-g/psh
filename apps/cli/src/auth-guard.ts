@@ -1,11 +1,11 @@
 import process from 'node:process';
 
-import type { AuthUser } from 'cairnly-runtime-bindings';
-import { variant } from 'cairnly-runtime-bindings/node';
+import type { AuthUser } from 'psh-runtime-bindings';
+import { variant } from 'psh-runtime-bindings/node';
 
 import { fetchWhoami, isRuntimeError } from './api.js';
 
-export function notLoggedInMessage(cliCommand = variant.cliCommand || 'cairnly'): string {
+export function notLoggedInMessage(cliCommand = variant.cliCommand || 'psh'): string {
 	return `Not logged in. Run \`${cliCommand} login\` to sign in.`;
 }
 

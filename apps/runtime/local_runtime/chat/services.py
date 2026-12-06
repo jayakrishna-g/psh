@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from cairnly_sdk.chat import ChatService
+from psh_sdk.chat import ChatService
 
 from local_runtime.auth.facade import AuthFacade
 from local_runtime.chatlifecycle.publisher import ChatLifecyclePublisher

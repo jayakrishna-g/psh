@@ -1,6 +1,6 @@
-"""Which agent runs a worker: Cairnly, or an agent the user enabled in Settings › Agents.
+"""Which agent runs a worker: psh, or an agent the user enabled in Settings › Agents.
 
-Space Assistant itself always runs on Cairnly; only its workers change agent. A worker
+Space Assistant itself always runs on psh; only its workers change agent. A worker
 on another agent works as a chat switched in the composer does: its next turn
 starts that agent, handed the conversation so far.
 """
@@ -17,13 +17,13 @@ if TYPE_CHECKING:
 WorkerMode = Literal["auto", "plan", "edit", "dangerous-edit"]
 
 
-def resolve_worker_mode(mode: str, harness_id: str = "cairnly") -> tuple[str, bool]:
+def resolve_worker_mode(mode: str, harness_id: str = "psh") -> tuple[str, bool]:
     """The composer's ``mode`` and ``auto_mode`` for a worker mode on an agent."""
     if mode not in {"auto", "plan", "edit", "dangerous-edit"}:
         raise ValueError("Choose Auto, Plan, Edit, or Full Access for a worker")
-    if harness_id != "cairnly":
-        # Another agent reviews its own actions in its default mode, and Cairnly's
-        # Plan is the agent's planning mode; Cairnly's approval modes do not apply.
+    if harness_id != "psh":
+        # Another agent reviews its own actions in its default mode, and psh's
+        # Plan is the agent's planning mode; psh's approval modes do not apply.
         if mode not in {"auto", "plan"}:
             raise ValueError("A worker on another agent runs in Auto (the agent's own default) or Plan")
         return ("plan" if mode == "plan" else "edit"), False
@@ -31,10 +31,10 @@ def resolve_worker_mode(mode: str, harness_id: str = "cairnly") -> tuple[str, bo
 
 
 async def worker_agents(registry: HarnessRegistry) -> list[dict[str, Any]]:
-    """Cairnly and every agent enabled in Settings › Agents, as the composer offers them."""
+    """psh and every agent enabled in Settings › Agents, as the composer offers them."""
     return [
         {"id": item.id, "label": item.label, "available": item.available, "reason": item.reason,
-         "goals": item.id == "cairnly"}
+         "goals": item.id == "psh"}
         for item in await asyncio.to_thread(registry.list)
     ]
 

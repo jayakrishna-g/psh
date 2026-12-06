@@ -10,7 +10,7 @@ setup = completion_setup
 
 
 
-async def test_completion_provider_is_wrapped_before_cairnly_sends_a_message(setup, monkeypatch):
+async def test_completion_provider_is_wrapped_before_psh_sends_a_message(setup, monkeypatch):
     client, _, _ = setup
     calls = []
     original = httpx2.AsyncClient.send

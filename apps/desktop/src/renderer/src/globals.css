@@ -272,7 +272,7 @@
 }
 
 @layer components {
-  .cairnly-markdown {
+  .psh-markdown {
     /* Streamdown adds a root `space-y-4` utility. Roll that utility-layer margin
        back only for ordinary prose so Typeset controls its rhythm. Interactive
        Streamdown wrappers keep their own `my-4` spacing. */
@@ -480,17 +480,17 @@
   ::selection {
     background-color: color-mix(in oklch, var(--primary), transparent 76%);
   }
-  .cairnly-renderer-sidebar ::selection {
+  .psh-renderer-sidebar ::selection {
     background-color: color-mix(in oklch, var(--sidebar-foreground), transparent 76%);
   }
 
   /* Submitted annotations remain visibly pinned to their exact rendered text. */
-.monaco-editor .cairnly-file-annotation-line {
+.monaco-editor .psh-file-annotation-line {
   background-color: color-mix(in srgb, var(--primary) 14%, transparent);
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--primary) 70%, transparent);
 }
 
-::highlight(cairnly-annotation) {
+::highlight(psh-annotation) {
     color: inherit;
     background-color: color-mix(in srgb, var(--primary) 28%, transparent);
     text-decoration-line: underline;
@@ -531,10 +531,10 @@
     font-variant-ligatures: none;
   }
 
-  .cairnly-ghost-window,
-  .cairnly-ghost-window body,
-  .cairnly-pet-window,
-  .cairnly-pet-window body {
+  .psh-ghost-window,
+  .psh-ghost-window body,
+  .psh-pet-window,
+  .psh-pet-window body {
     background: transparent;
   }
 
@@ -569,7 +569,7 @@
    provider. Appearance updates root semantic variables and lets the compositor
    repaint without rebuilding the React tree. The shell wears the theme's
    sidebar colour; the work canvas its --background. */
-  .cairnly-app-shell {
+  .psh-app-shell {
     --app-shell-primary: var(--shell-chrome);
     --app-shell-foreground: var(--contrast-sidebar-foreground);
     position: relative;
@@ -577,11 +577,11 @@
     background-color: var(--app-shell-primary);
   }
 
-  .cairnly-app-shell .group\/sidebar-wrapper {
+  .psh-app-shell .group\/sidebar-wrapper {
     background: transparent;
   }
 
-  .cairnly-renderer-sidebar [data-sidebar='sidebar'],
+  .psh-renderer-sidebar [data-sidebar='sidebar'],
   [data-sidebar='sidebar'][data-mobile='true'] {
     border: 0;
     background: transparent;
@@ -591,7 +591,7 @@
   /* The Arc-style inset canvas, edged as T3 Code's inset main area: a
      hairline at the subheader rule's strength under SidebarInset's
      shadow-sm/5, not a full-strength border over a deep drop. */
-  .cairnly-work-canvas {
+  .psh-work-canvas {
     border: 1px solid color-mix(in srgb, var(--work-canvas-border) 60%, transparent);
     border-radius: var(--radius);
     background: var(--background);
@@ -621,7 +621,7 @@
    rail's `pt-2` — which clears the macOS traffic lights, present only with the
    native frame — becomes dead space. (The work canvas's matching top inset is
    zeroed at its SidebarInset call site in `routes/_app/-layout.tsx`.) */
-  .custom-titlebar-shell .cairnly-renderer-sidebar {
+  .custom-titlebar-shell .psh-renderer-sidebar {
     padding-top: 0;
   }
 
@@ -887,13 +887,13 @@ a,
   -webkit-app-region: no-drag;
 }
 
-.cairnly-renderer-sidebar {
+.psh-renderer-sidebar {
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
 }
 
-.cairnly-renderer-sidebar [data-sidebar='menu-button'],
-.cairnly-renderer-sidebar [data-sidebar='menu-sub-button'] {
+.psh-renderer-sidebar [data-sidebar='menu-button'],
+.psh-renderer-sidebar [data-sidebar='menu-sub-button'] {
   min-height: 1.75rem;
   gap: 0.5rem;
   border-radius: calc(var(--radius) - 2px);
@@ -902,24 +902,24 @@ a,
   line-height: 1.45;
 }
 
-.cairnly-renderer-sidebar [data-sidebar='menu-button'][data-active='true'],
-.cairnly-renderer-sidebar [data-sidebar='menu-sub-button'][data-active='true'] {
+.psh-renderer-sidebar [data-sidebar='menu-button'][data-active='true'],
+.psh-renderer-sidebar [data-sidebar='menu-sub-button'][data-active='true'] {
   font-weight: 400;
 }
 
 /* Hidden and Settled pin their headings to the list's bottom edge; the list's
    bottom fade would wash them out, so it gives way while they are there. */
-.cairnly-renderer-sidebar [data-sidebar='content']:has([data-inbox-shelf='snoozed'], [data-inbox-shelf='done']) {
+.psh-renderer-sidebar [data-sidebar='content']:has([data-inbox-shelf='snoozed'], [data-inbox-shelf='done']) {
   --scroll-fade-b-size: 0px;
 }
 
 /* The sidebar's rows, T3 Code's: the theme's own active and hover row colors
    (T3 Code: white on its zinc-50 sidebar, #1a1b1b / #131313 in dark; each T3
    theme brings its own), flat, with no edge. theme.css sets them, on
-   [data-app-sidebar] in dark: resolved on the outer .cairnly-renderer-sidebar
+   [data-app-sidebar] in dark: resolved on the outer .psh-renderer-sidebar
    alone, they would take the page's row colours (dark: the 4% accent). */
-.cairnly-renderer-sidebar,
-.cairnly-renderer-sidebar [data-app-sidebar] {
+.psh-renderer-sidebar,
+.psh-renderer-sidebar [data-app-sidebar] {
   --selected: var(--sidebar-row-active, color-mix(in srgb, var(--sidebar-foreground) 9%, transparent));
   --selected-edge: transparent;
   --hover: var(--sidebar-row-hover, color-mix(in srgb, var(--sidebar-foreground) 5%, transparent));
@@ -928,16 +928,16 @@ a,
 /* The assistant's reply in the theme's prose color; headings and bold keep
    the full text color, so a palette that quiets prose (T3 Code) still lets
    them stand out. */
-.cairnly-assistant-prose {
+.psh-assistant-prose {
   color: var(--prose-foreground);
 }
 /* Typeset colors its body from --color-foreground, which .typeset-chat sets
    on the markdown root. */
-.cairnly-assistant-prose .typeset-chat {
+.psh-assistant-prose .typeset-chat {
   --color-foreground: var(--prose-foreground);
 }
-.cairnly-assistant-prose :is(h1, h2, h3, h4, h5, h6),
-.cairnly-assistant-prose :is(p, li) > :is(strong, b) {
+.psh-assistant-prose :is(h1, h2, h3, h4, h5, h6),
+.psh-assistant-prose :is(p, li) > :is(strong, b) {
   color: var(--foreground);
 }
 
@@ -946,33 +946,33 @@ a,
    the hover wash, the pressed wash or the selected tint and edge, so the pill
    is one shape with one edge (and hovering the "…" action keeps it lit). The
    button over it stays clear of its own sub-button fills. */
-.cairnly-renderer-sidebar .cairnly-sidebar-chat-row [data-sidebar='menu-sub-button'] {
+.psh-renderer-sidebar .psh-sidebar-chat-row [data-sidebar='menu-sub-button'] {
   background-color: transparent;
   box-shadow: none;
 }
-.cairnly-renderer-sidebar .cairnly-sidebar-chat-row:is(:hover, [data-active='true']) [data-sidebar='menu-sub-button'] {
+.psh-renderer-sidebar .psh-sidebar-chat-row:is(:hover, [data-active='true']) [data-sidebar='menu-sub-button'] {
   color: var(--sidebar-accent-foreground);
 }
-.cairnly-renderer-sidebar .cairnly-sidebar-chat-row:hover > .cairnly-sidebar-chat-gutter {
+.psh-renderer-sidebar .psh-sidebar-chat-row:hover > .psh-sidebar-chat-gutter {
   background-color: var(--hover);
 }
-.cairnly-renderer-sidebar .cairnly-sidebar-chat-row:active > .cairnly-sidebar-chat-gutter {
+.psh-renderer-sidebar .psh-sidebar-chat-row:active > .psh-sidebar-chat-gutter {
   background-color: var(--pressed);
 }
-.cairnly-renderer-sidebar .cairnly-sidebar-chat-row[data-active='true'] > .cairnly-sidebar-chat-gutter {
+.psh-renderer-sidebar .psh-sidebar-chat-row[data-active='true'] > .psh-sidebar-chat-gutter {
   background-color: var(--selected);
   box-shadow: inset 0 0 0 1px var(--selected-edge);
 }
 
-.cairnly-renderer-sidebar [data-sidebar='menu-button'] svg,
-.cairnly-renderer-sidebar [data-sidebar='menu-sub-button'] svg,
-.cairnly-renderer-sidebar [data-sidebar='menu-action'] svg {
+.psh-renderer-sidebar [data-sidebar='menu-button'] svg,
+.psh-renderer-sidebar [data-sidebar='menu-sub-button'] svg,
+.psh-renderer-sidebar [data-sidebar='menu-action'] svg {
   width: 1rem;
   height: 1rem;
   stroke-width: 1.8;
 }
 
-.cairnly-renderer-sidebar [data-sidebar='group-label'] {
+.psh-renderer-sidebar [data-sidebar='group-label'] {
   height: 1.5rem;
   color: var(--sidebar-muted-foreground);
   font-size: var(--font-size-xs);
@@ -980,29 +980,29 @@ a,
   letter-spacing: 0;
 }
 
-.cairnly-renderer-sidebar .cairnly-renderer-sidebar-primary-actions [data-sidebar='menu-button'] {
+.psh-renderer-sidebar .psh-renderer-sidebar-primary-actions [data-sidebar='menu-button'] {
   min-height: 1.875rem;
   font-size: var(--font-size-sm);
   font-weight: 400;
 }
 
-.cairnly-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu-button'] {
+.psh-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu-button'] {
   min-height: 1.75rem;
   font-size: var(--font-size-sm);
   font-weight: 400;
 }
 
-.cairnly-renderer-sidebar [data-sidebar='footer'],
-.cairnly-renderer-sidebar [data-sidebar='footer'] span {
+.psh-renderer-sidebar [data-sidebar='footer'],
+.psh-renderer-sidebar [data-sidebar='footer'] span {
   font-size: var(--font-size-sm);
 }
 
-.cairnly-renderer-sidebar [data-sidebar='footer'] {
+.psh-renderer-sidebar [data-sidebar='footer'] {
   gap: 0.25rem;
   padding: 0.375rem 0.5rem;
 }
 
-.cairnly-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu'] {
+.psh-renderer-sidebar [data-sidebar='footer'] [data-sidebar='menu'] {
   gap: 0.25rem;
 }
 
@@ -1011,27 +1011,27 @@ a,
    replies only: unlayered, these beat every utility, so outside a reply
    (MR Hub, Memory, the file viewer) they would override the
    styling each surface gives its own markdown. Body colour is
-   .cairnly-assistant-prose's --prose-foreground; headings at full contrast; one
+   .psh-assistant-prose's --prose-foreground; headings at full contrast; one
    0.65rem gap between blocks. A heading's 0.5rem bottom margin collapses into
    the next block's 0.65rem, as it does in T3, so 0.65rem is what renders. */
-.cairnly-assistant-prose .cairnly-markdown {
+.psh-assistant-prose .psh-markdown {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-.cairnly-assistant-prose .cairnly-markdown > * {
+.psh-assistant-prose .psh-markdown > * {
   margin-block: 0.65rem;
 }
 
-.cairnly-assistant-prose .cairnly-markdown > :first-child {
+.psh-assistant-prose .psh-markdown > :first-child {
   margin-top: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown > :last-child {
+.psh-assistant-prose .psh-markdown > :last-child {
   margin-bottom: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown :is(h1, h2, h3, h4, h5, h6) {
+.psh-assistant-prose .psh-markdown :is(h1, h2, h3, h4, h5, h6) {
   margin: 1.25rem 0 0.5rem;
   color: var(--contrast-foreground);
   font-weight: 600;
@@ -1040,88 +1040,88 @@ a,
   text-transform: none;
 }
 
-.cairnly-assistant-prose .cairnly-markdown > :is(h1, h2, h3, h4, h5, h6):first-child {
+.psh-assistant-prose .psh-markdown > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-top: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown h6 {
+.psh-assistant-prose .psh-markdown h6 {
   color: var(--contrast-muted-foreground);
 }
 
-.cairnly-assistant-prose .cairnly-markdown ul {
+.psh-assistant-prose .psh-markdown ul {
   --list-gutter: 1.25rem;
   padding-left: 1.25rem;
   list-style-type: disc;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ol {
+.psh-assistant-prose .psh-markdown ol {
   --list-gutter: 1.25rem;
   padding-left: var(--list-gutter);
   list-style-type: decimal;
 }
 
-.cairnly-assistant-prose .cairnly-markdown :is(ul, ol) :is(ul, ol) {
+.psh-assistant-prose .psh-markdown :is(ul, ol) :is(ul, ol) {
   margin-block: 0.65rem;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ul ul {
+.psh-assistant-prose .psh-markdown ul ul {
   list-style-type: circle;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ul ul ul {
+.psh-assistant-prose .psh-markdown ul ul ul {
   list-style-type: square;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ol ol {
+.psh-assistant-prose .psh-markdown ol ol {
   list-style-type: lower-alpha;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ol ol ol {
+.psh-assistant-prose .psh-markdown ol ol ol {
   list-style-type: lower-roman;
 }
 
-.cairnly-assistant-prose .cairnly-markdown ol > li::marker {
+.psh-assistant-prose .psh-markdown ol > li::marker {
   font-variant-numeric: tabular-nums;
 }
 
 /* Typeset insets item text from its marker and mutes the marker; T3 does
    neither. */
-.cairnly-assistant-prose .cairnly-markdown li {
+.psh-assistant-prose .psh-markdown li {
   margin-block: 0;
   padding-inline-start: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown li::marker {
+.psh-assistant-prose .psh-markdown li::marker {
   color: inherit;
 }
 
-.cairnly-assistant-prose .cairnly-markdown li + li {
+.psh-assistant-prose .psh-markdown li + li {
   margin-top: 0.25rem;
 }
 
-.cairnly-assistant-prose .cairnly-markdown li > p {
+.psh-assistant-prose .psh-markdown li > p {
   margin-block: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown li.task-list-item {
+.psh-assistant-prose .psh-markdown li.task-list-item {
   list-style-type: none;
 }
 
-.cairnly-assistant-prose .cairnly-markdown li.task-list-item input[type='checkbox'] {
+.psh-assistant-prose .psh-markdown li.task-list-item input[type='checkbox'] {
   margin: 0 0.35em 0.15em calc(-1 * var(--list-gutter, 1.25rem));
   vertical-align: middle;
 }
 
 /* Links in T3's info colour with no underline; a dotted rule on hover or
    focus. File references keep a dotted rule so they read as in-app. */
-.cairnly-assistant-prose .cairnly-markdown a:not([data-footnote-ref], [data-footnote-backref]) {
+.psh-assistant-prose .psh-markdown a:not([data-footnote-ref], [data-footnote-backref]) {
   color: var(--info-foreground);
   font-weight: inherit;
   text-decoration: none;
 }
 
-.cairnly-assistant-prose .cairnly-markdown a:not([data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible),
-.cairnly-assistant-prose .cairnly-markdown a[data-file-ref] {
+.psh-assistant-prose .psh-markdown a:not([data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible),
+.psh-assistant-prose .psh-markdown a[data-file-ref] {
   background-image: radial-gradient(circle, currentcolor 0.75px, transparent 1px);
   background-position: left bottom;
   background-repeat: repeat-x;
@@ -1130,23 +1130,23 @@ a,
 
 /* Quotes keep the reply's own text colour and draw their rule from it, so
    they stay readable on every theme (T3 Code #24036). */
-.cairnly-assistant-prose .cairnly-markdown blockquote {
+.psh-assistant-prose .psh-markdown blockquote {
   border-inline-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
   padding-inline-start: 0.8rem;
   color: inherit;
   font-style: normal;
 }
 
-.cairnly-assistant-prose .cairnly-markdown hr {
+.psh-assistant-prose .psh-markdown hr {
   border: 0;
   border-top: 1px solid var(--border);
 }
 
-.cairnly-assistant-prose .cairnly-markdown img {
+.psh-assistant-prose .psh-markdown img {
   display: inline-block;
 }
 
-.cairnly-assistant-prose .cairnly-markdown section[data-footnotes] {
+.psh-assistant-prose .psh-markdown section[data-footnotes] {
   margin-top: 1.25rem;
   border-top: 1px solid var(--contrast-border);
   padding-top: 0.75rem;
@@ -1154,15 +1154,15 @@ a,
   font-size: var(--font-size-xs);
 }
 
-.cairnly-assistant-prose .cairnly-markdown section[data-footnotes] ol {
+.psh-assistant-prose .psh-markdown section[data-footnotes] ol {
   margin: 0;
 }
 
-.cairnly-assistant-prose .cairnly-markdown section[data-footnotes] li + li {
+.psh-assistant-prose .psh-markdown section[data-footnotes] li + li {
   margin-top: 0.35rem;
 }
 
-.cairnly-assistant-prose .cairnly-markdown a:is([data-footnote-ref], [data-footnote-backref]) {
+.psh-assistant-prose .psh-markdown a:is([data-footnote-ref], [data-footnote-backref]) {
   display: inline-flex;
   min-width: 1rem;
   align-items: center;
@@ -1181,7 +1181,7 @@ a,
    the secondary fill with a soft border in light mode, the input tint and no
    border in dark — a quiet mono language label with icon actions on the
    header line, and the code on the same sheet beneath it. */
-.cairnly-markdown [data-streamdown='code-block'] {
+.psh-markdown [data-streamdown='code-block'] {
   width: 100%;
   max-width: 100%;
   margin-block: 0.65rem;
@@ -1195,12 +1195,12 @@ a,
   line-height: 1.375;
 }
 
-.dark .cairnly-markdown [data-streamdown='code-block'] {
+.dark .psh-markdown [data-streamdown='code-block'] {
   border-color: transparent;
   background: color-mix(in srgb, var(--input) 32%, transparent);
 }
 
-.cairnly-markdown [data-streamdown='code-block-header'] {
+.psh-markdown [data-streamdown='code-block-header'] {
   height: 1.875rem;
   padding: 0.375rem 0.375rem 0 0.75rem;
   background-color: transparent !important;
@@ -1208,11 +1208,11 @@ a,
   font-size: var(--font-size-2xs);
 }
 
-.cairnly-markdown [data-streamdown='code-block-header'] > span {
+.psh-markdown [data-streamdown='code-block-header'] > span {
   margin-inline-start: 0;
 }
 
-.cairnly-markdown [data-streamdown='code-block-body'] {
+.psh-markdown [data-streamdown='code-block-body'] {
   padding: 0.8rem 0.9rem;
   border: 0;
   border-radius: 0;
@@ -1220,27 +1220,27 @@ a,
   font-size: var(--font-size-code);
 }
 
-.cairnly-markdown [data-streamdown='code-block-body'] pre {
+.psh-markdown [data-streamdown='code-block-body'] pre {
   background: transparent !important;
 }
 
 /* T3: a selected theme puts chat code on its code surface; the default look
    keeps the fills above. Themed palettes tint the secondary surfaces with
    their accent, which fights syntax highlighting. */
-html[data-theme-id] .cairnly-markdown [data-streamdown='code-block'] {
+html[data-theme-id] .psh-markdown [data-streamdown='code-block'] {
   border-color: var(--contrast-border);
   background: var(--code-background);
   color: var(--code-foreground);
 }
 
-html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
+html[data-theme-id] .psh-markdown [data-streamdown='code-block-header'] {
   color: color-mix(in srgb, var(--code-foreground) 72%, transparent);
 }
 
 /* T3's inline code: a bordered chip on the muted fill. */
 /* T3's new design: inline code is a borderless tint of the text colour, sized
    to the text around it (0.85em: 12px in body copy, larger in a heading). */
-.cairnly-markdown :not(pre) > code {
+.psh-markdown :not(pre) > code {
   border: 1px solid transparent;
   border-radius: 0.25rem;
   box-decoration-break: clone;
@@ -1251,14 +1251,14 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   font-size: 0.85em;
 }
 
-.cairnly-assistant-prose .cairnly-markdown strong {
+.psh-assistant-prose .psh-markdown strong {
   font-weight: 600;
 }
 
 /* A workspace file named in inline code (markdown-response.tsx): T3's file
    chip — the code chip's shape with the file's icon, and a hover that says
    it opens. A button, not a link: it only ever opens the Files pane. */
-.cairnly-markdown button.cairnly-file-link {
+.psh-markdown button.psh-file-link {
   display: inline-flex;
   margin: 0;
   max-width: 100%;
@@ -1278,15 +1278,15 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   cursor: pointer;
 }
 
-.cairnly-markdown button.cairnly-file-link > span {
+.psh-markdown button.psh-file-link > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cairnly-markdown button.cairnly-file-link:hover,
-.cairnly-markdown button.cairnly-file-link:focus-visible {
+.psh-markdown button.psh-file-link:hover,
+.psh-markdown button.psh-file-link:focus-visible {
   background: var(--accent);
   color: var(--foreground);
 }
@@ -1296,7 +1296,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    24rem (T3's expanded layout; Streamdown has no expand toggle) so arbitrary
    content cannot blow a column out. The copy and download controls stay
    Streamdown's, above the table. */
-.cairnly-markdown [data-streamdown='table-wrapper'] {
+.psh-markdown [data-streamdown='table-wrapper'] {
   width: 100%;
   max-width: 100%;
   margin-block: 0.65rem;
@@ -1307,7 +1307,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   background: transparent;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] > div:last-child {
+.psh-markdown [data-streamdown='table-wrapper'] > div:last-child {
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1315,11 +1315,11 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 
 /* Keep the wrapper's gap as the single source of spacing between its controls
    and scrolling table. */
-.cairnly-markdown [data-streamdown='table-wrapper'] > :not([hidden]) ~ :not([hidden]) {
+.psh-markdown [data-streamdown='table-wrapper'] > :not([hidden]) ~ :not([hidden]) {
   margin-block: 0;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] table {
+.psh-markdown [data-streamdown='table-wrapper'] table {
   width: 100%;
   min-width: max-content;
   max-width: none;
@@ -1332,35 +1332,35 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   font-size: var(--font-size-sm);
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] :is(th, td) {
+.psh-markdown [data-streamdown='table-wrapper'] :is(th, td) {
   text-wrap: pretty;
 }
 
 /* Top-aligned so wrapped rows share a first line, and the outer columns sit
    flush with the surrounding prose (T3 Code #24835). */
-.cairnly-markdown [data-streamdown='table-wrapper'] :is(th, td) {
+.psh-markdown [data-streamdown='table-wrapper'] :is(th, td) {
   padding: 0.45rem 0.75rem;
   border: 0;
   text-align: start;
   vertical-align: top;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] :is(th, td):first-child {
+.psh-markdown [data-streamdown='table-wrapper'] :is(th, td):first-child {
   padding-inline-start: 0;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] :is(th, td):last-child {
+.psh-markdown [data-streamdown='table-wrapper'] :is(th, td):last-child {
   padding-inline-end: 0;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] thead th {
+.psh-markdown [data-streamdown='table-wrapper'] thead th {
   padding-block: 0.55rem;
   border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.cairnly-markdown [data-streamdown='table-wrapper'] tbody td {
+.psh-markdown [data-streamdown='table-wrapper'] tbody td {
   max-width: 24rem;
   border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
   overflow-wrap: anywhere;
@@ -1437,7 +1437,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    accounting for the component's default padding and gap. This scoped layout
    removes both, so align the overlay to our header instead. Do not reset
    every sibling margin: that would turn the overlay into a second header row. */
-.cairnly-markdown
+.psh-markdown
   [data-streamdown='code-block-header']
   + div:has(> [data-streamdown='code-block-actions']) {
   height: 1.875rem;
@@ -1447,7 +1447,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 
 /* Streamdown floats its actions on a frosted strip; T3's sit bare on the
    header line. */
-.cairnly-markdown [data-streamdown='code-block-actions'] {
+.psh-markdown [data-streamdown='code-block-actions'] {
   gap: 0.125rem;
   padding: 0 0.375rem 0 0;
   border: 0;
@@ -1456,7 +1456,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 }
 
 /* T3's ghost-muted icon-xs buttons. */
-.cairnly-markdown [data-streamdown='code-block-actions'] button {
+.psh-markdown [data-streamdown='code-block-actions'] button {
   display: inline-flex;
   width: 1.5rem;
   height: 1.5rem;
@@ -1467,36 +1467,36 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   color: var(--muted-foreground);
 }
 
-.cairnly-markdown [data-streamdown='code-block-actions'] button:hover {
+.psh-markdown [data-streamdown='code-block-actions'] button:hover {
   background: var(--hover, var(--accent));
   color: var(--foreground);
 }
 
-.cairnly-markdown [data-streamdown='code-block-actions'] button svg {
+.psh-markdown [data-streamdown='code-block-actions'] button svg {
   width: 0.75rem;
   height: 0.75rem;
 }
 
-.cairnly-markdown .cairnly-drawing {
+.psh-markdown .psh-drawing {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--background);
 }
 
-.cairnly-markdown .cairnly-drawing > .cairnly-diagram,
-.cairnly-markdown .cairnly-drawing > .cairnly-inline-svg {
+.psh-markdown .psh-drawing > .psh-diagram,
+.psh-markdown .psh-drawing > .psh-inline-svg {
   padding: 0.75rem;
 }
 
-.cairnly-markdown .cairnly-drawing-source {
+.psh-markdown .psh-drawing-source {
   background: var(--muted);
   color: var(--contrast-foreground);
 }
 
 /* pele draws Mermaid syntax with these variables; point them at the app's
    tokens so diagrams follow the theme without being drawn again. */
-.cairnly-diagram {
+.psh-diagram {
   --pele-bg: transparent;
   --pele-fg: var(--contrast-foreground);
   --pele-muted: var(--contrast-muted-foreground);
@@ -1518,13 +1518,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   --pele-series-8: var(--info);
 }
 
-.cairnly-diagram svg,
-.cairnly-inline-svg svg {
+.psh-diagram svg,
+.psh-inline-svg svg {
   max-width: 100%;
   height: auto;
 }
 
-.cairnly-markdown [data-streamdown='code-block-body'] {
+.psh-markdown [data-streamdown='code-block-body'] {
   margin: 0;
   overflow-x: auto;
 }
@@ -1532,7 +1532,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* Streamdown 2.5 wraps the Shiki <pre> inside code-block-body. Typeset's
    generic block-code surface would otherwise add a second background,
    rounded corners, padding, margin, and horizontal scroller inside it. */
-.cairnly-markdown [data-streamdown='code-block-body'] > pre {
+.psh-markdown [data-streamdown='code-block-body'] > pre {
   margin: 0;
   padding: 0;
   border-radius: 0;
@@ -1540,17 +1540,17 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   overflow: visible;
 }
 
-.cairnly-markdown [data-streamdown='code-block-body'] code > span {
+.psh-markdown [data-streamdown='code-block-body'] code > span {
   display: block;
 }
 
-.cairnly-markdown [data-streamdown='code-block-body'] code > span::before {
+.psh-markdown [data-streamdown='code-block-body'] code > span::before {
   content: none !important;
   display: none !important;
 }
 
 /* Keep the Shiki code content transparent so the body owns the surface. */
-.cairnly-markdown [data-streamdown='code-block-body'] code {
+.psh-markdown [data-streamdown='code-block-body'] code {
   background: transparent !important;
   background-color: transparent !important;
 }
@@ -1565,7 +1565,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    Force the dark variant via `!important` — only applies to spans
    that actually declared `--shiki-dark`, so non-shiki content is
    untouched. */
-.dark .cairnly-markdown [data-streamdown='code-block-body'] [style*='--shiki-dark'] {
+.dark .psh-markdown [data-streamdown='code-block-body'] [style*='--shiki-dark'] {
   color: var(--shiki-dark) !important;
 }
 
@@ -1696,7 +1696,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    highlight along its top edge, a faint glow of the theme color in the
    corner and a sheen that sweeps across on hover. Built from theme tokens,
    so it reads in light and dark alike. */
-.cairnly-glossy-card {
+.psh-glossy-card {
   isolation: isolate;
   border-color: color-mix(in oklch, var(--border), var(--foreground) 6%);
   background:
@@ -1713,7 +1713,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   transition: box-shadow 200ms ease-out, transform 200ms ease-out;
 }
 
-.cairnly-glossy-card:hover {
+.psh-glossy-card:hover {
   box-shadow:
     inset 0 1px 0 hsl(0 0% 100% / 0.05),
     0 2px 4px color-mix(in srgb, var(--shadow-color) 14%, transparent),
@@ -1722,7 +1722,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 
 /* The sheen rests to the right and sweeps across on hover. Behind the
    content, above the fill. */
-.cairnly-glossy-card::before {
+.psh-glossy-card::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1740,12 +1740,12 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cairnly-glossy-card:hover::before {
+.psh-glossy-card:hover::before {
   transform: translateX(-18%);
 }
 
 /* An icon on its own glossy tile, tinted by the icon's color. */
-.cairnly-glossy-icon {
+.psh-glossy-icon {
   background: linear-gradient(
     180deg,
     color-mix(in srgb, currentColor 12%, transparent),
@@ -1757,7 +1757,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 }
 
 /* A sheet of paper catching the light from its top corner. */
-.cairnly-glossy-paper::after {
+.psh-glossy-paper::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1767,13 +1767,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cairnly-glossy-card,
-  .cairnly-glossy-card::before {
+  .psh-glossy-card,
+  .psh-glossy-card::before {
     transition: none;
   }
 }
 
-.cairnly-chat-composer-frame {
+.psh-chat-composer-frame {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1795,7 +1795,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   box-shadow: var(--composer-shadow);
 }
 
-.dark .cairnly-chat-composer-frame {
+.dark .psh-chat-composer-frame {
   box-shadow: inset 0 1px 0 var(--composer-highlight);
 }
 
@@ -1805,20 +1805,20 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    the stretch of edge the attachment covers, 22px in from either side, so no
    line separates them. The 1px clip margin keeps the edge drawn while the
    minimize animation clips the card. */
-:is(.cairnly-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty)) .cairnly-chat-composer-frame {
+:is(.psh-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty)) .psh-chat-composer-frame {
   --composer-seam-bottom: 2px;
 }
 
-.cairnly-chat-composer:has([data-composer-attachment='top'][data-tucked]:not([data-empty])) .cairnly-chat-composer-frame {
+.psh-chat-composer:has([data-composer-attachment='top'][data-tucked]:not([data-empty])) .psh-chat-composer-frame {
   --composer-seam-top: 2px;
 }
 
-:is(.cairnly-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .cairnly-chat-composer-frame {
+:is(.psh-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .psh-chat-composer-frame {
   border-color: transparent;
   overflow-clip-margin: 1px;
 }
 
-:is(.cairnly-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .cairnly-chat-composer-frame::after {
+:is(.psh-chat-composer, [data-new-chat-composer-anchor]):has([data-run-context-strip] > div:not(:empty), [data-composer-attachment='top'][data-tucked]:not([data-empty])) .psh-chat-composer-frame::after {
   content: '';
   position: absolute;
   inset: -1px;
@@ -1840,21 +1840,21 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 
 
 
-.cairnly-chat-composer-frame > .cairnly-chat-composer-layout-shell,
-.cairnly-chat-composer-frame .cairnly-chat-composer-panel,
-.cairnly-chat-composer-frame [data-composer-editor-row] {
+.psh-chat-composer-frame > .psh-chat-composer-layout-shell,
+.psh-chat-composer-frame .psh-chat-composer-panel,
+.psh-chat-composer-frame [data-composer-editor-row] {
   display: contents;
 }
 
-.cairnly-chat-composer-frame [data-scratchpad-attachment-tray],
-.cairnly-chat-composer-frame [data-composer-editor] {
+.psh-chat-composer-frame [data-scratchpad-attachment-tray],
+.psh-chat-composer-frame [data-composer-editor] {
   grid-column: 1 / -1;
   min-width: 0;
 }
 
 /* Both strips sit on the frame's last line, so a rail that has to wrap keeps
    the send button beside its last row. Equal heights keep one row centred. */
-.cairnly-chat-composer-frame [data-composer-input-actions] {
+.psh-chat-composer-frame [data-composer-input-actions] {
   grid-column: 2;
   align-self: end;
   gap: 0.25rem;
@@ -1864,7 +1864,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   padding: 0.25rem 0.25rem 0.4375rem 0;
 }
 
-.cairnly-chat-composer-frame [data-composer-lower-controls] {
+.psh-chat-composer-frame [data-composer-lower-controls] {
   grid-column: 1;
   min-width: 0;
   min-height: 2.4375rem;
@@ -1877,14 +1877,14 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    min-h-19.5): a chat's card is 102px tall, T3's 113px in the same
    proportions. New Chat's prominent editor is taller already; the resting
    composer is one line. */
-.cairnly-chat-composer-frame:not([data-composer-resting]):not(:has(.cairnly-chat-composer-prominent-surface)) .cairnly-composer-rich {
+.psh-chat-composer-frame:not([data-composer-resting]):not(:has(.psh-chat-composer-prominent-surface)) .psh-composer-rich {
   min-height: 2.8125rem !important;
 }
 
 /* T3 Code's resting composer (composer-resting.ts): the prompt beside the
    input actions on one row; the mode and model row moves to the strip under
    the card. A longer prompt grows the row; the actions stay on its last line. */
-.cairnly-chat-composer-frame[data-composer-resting] {
+.psh-chat-composer-frame[data-composer-resting] {
   /* T3's resting body: py-2 around a 32px line, so a 50px card. The prompt's
      text and the buttons keep the full card's insets, so minimizing moves them
      only up or down. */
@@ -1892,7 +1892,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   column-gap: 0.5rem;
 }
 
-.cairnly-chat-composer-frame[data-composer-resting] [data-composer-editor] {
+.psh-chat-composer-frame[data-composer-resting] [data-composer-editor] {
   grid-column: 1;
   align-self: end;
 }
@@ -1900,7 +1900,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* The prompt line is 32px; its text keeps the full card's 19px inset. */
 /* !important: the editor's own min-h-10 and padding are utilities, which win
    over this layer otherwise. */
-.cairnly-chat-composer-frame[data-composer-resting] .cairnly-composer-rich {
+.psh-chat-composer-frame[data-composer-resting] .psh-composer-rich {
   min-height: 2rem !important;
   /* AutoResizePlugin sizes the editor inline only when its text changes, so a
      composer that rests mid-draft would keep the full card's taller prompt. */
@@ -1908,13 +1908,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   padding: 0.34375rem 0.75rem !important;
 }
 
-.cairnly-chat-composer-frame[data-composer-resting] .cairnly-composer-rich + div > div {
+.psh-chat-composer-frame[data-composer-resting] .psh-composer-rich + div > div {
   top: 0.34375rem;
 }
 
 /* The input actions on the prompt's line, the same buttons, size and spacing
    as in the full card, so minimizing only moves them up or down. */
-.cairnly-chat-composer-frame[data-composer-resting] [data-composer-input-actions] {
+.psh-chat-composer-frame[data-composer-resting] [data-composer-input-actions] {
   padding: 0;
 }
 
@@ -1940,7 +1940,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 
 /* 28px controls, as tall as the git island beside them, so the strip keeps
    one height whether or not the composer rests. */
-[data-run-context-strip] [data-composer-lower-controls] .cairnly-chat-composer-control {
+[data-run-context-strip] [data-composer-lower-controls] .psh-chat-composer-control {
   min-height: 1.75rem !important;
   height: 1.75rem;
 }
@@ -2046,7 +2046,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    T3's popover color is a menu surface, and on some themes it is far lighter
    (Grove, Ocean, Ember, Iris in dark) or darker (T3 Chat in dark) than the
    page, so the card read as a slab or a hole. */
-.cairnly-details-glass {
+.psh-details-glass {
   --details-surface: color-mix(in srgb, var(--background), white 70%);
   border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
   background: color-mix(
@@ -2059,7 +2059,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   box-shadow: none;
 }
 
-.dark .cairnly-details-glass {
+.dark .psh-details-glass {
   /* T3 Code's dark card: its page with 3% white, as T3's own popover is. */
   --details-surface: color-mix(in srgb, var(--background) 97%, white);
   -webkit-backdrop-filter: blur(16px) saturate(1.08);
@@ -2069,27 +2069,27 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* The details card's rows, T3 Code's (threadDetailsPanelStyles.ts): 13px
    medium in the text color at 80%, and under the pointer a 3.5% black wash
    (8% white in dark). */
-.cairnly-detail-row {
+.psh-detail-row {
   font-size: 13px;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 80%, transparent);
 }
 
-.cairnly-detail-row:is(button, a):hover:not(:disabled) {
+.psh-detail-row:is(button, a):hover:not(:disabled) {
   background: rgb(0 0 0 / 3.5%);
 }
 
-.dark .cairnly-detail-row:is(button, a):hover:not(:disabled) {
+.dark .psh-detail-row:is(button, a):hover:not(:disabled) {
   background: rgb(255 255 255 / 8%);
 }
 
 /* A split row (Open in): the whole row lights, and the half under the
    pointer stacks a second wash, as T3 Code's split controls do. */
-.cairnly-detail-split:hover {
+.psh-detail-split:hover {
   background: rgb(0 0 0 / 3.5%);
 }
 
-.dark .cairnly-detail-split:hover {
+.dark .psh-detail-split:hover {
   background: rgb(255 255 255 / 8%);
 }
 
@@ -2231,7 +2231,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   --composer-shadow: 0 14px 32px -18px rgb(0 0 0 / 75%);
 }
 
-:is([data-composer-dock], [data-new-chat-composer-anchor]) .cairnly-chat-composer-frame {
+:is([data-composer-dock], [data-new-chat-composer-anchor]) .psh-chat-composer-frame {
   /* On top of the strip tucked under it: the strip's backdrop-filter makes it
      a stacking context, and coming later it would otherwise paint over the
      card's bottom edge. */
@@ -2244,7 +2244,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    outline, open on the side that meets the card. Tucked ones are inset and
    run under the card; floating ones (the drawer) hang from the slot above it. Elevated ones cast a shadow away from the
    card. error and warning tones tint the outline and the fill. */
-.cairnly-composer-attachment {
+.psh-composer-attachment {
   --attachment-outline: var(--composer-outline);
   --attachment-tint: transparent;
   /* T3 Code's rounded-2xl (radius + 8px), for strips and banners alike. */
@@ -2257,30 +2257,30 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   backdrop-filter: var(--composer-glass-filter);
 }
 
-.cairnly-composer-attachment[data-composer-attachment='top'] {
+.psh-composer-attachment[data-composer-attachment='top'] {
   border-bottom: 0;
   border-radius: var(--attachment-radius) var(--attachment-radius) 0 0;
 }
 
-.cairnly-composer-attachment[data-composer-attachment='top']:not([data-tucked]) {
+.psh-composer-attachment[data-composer-attachment='top']:not([data-tucked]) {
   margin-bottom: -1px;
 }
 
-.cairnly-composer-attachment[data-composer-attachment='bottom'] {
+.psh-composer-attachment[data-composer-attachment='bottom'] {
   border-top: 0;
   border-radius: 0 0 var(--attachment-radius) var(--attachment-radius);
 }
 
 /* The top dock mirrors the bottom strip's shadow: the card's own, cast upward. */
-.cairnly-composer-attachment[data-composer-attachment='top'][data-elevated] {
+.psh-composer-attachment[data-composer-attachment='top'][data-elevated] {
   --attachment-shadow: 0 -1px 2px rgb(0 0 0 / 5%);
 }
 
-.dark .cairnly-composer-attachment[data-composer-attachment='top'][data-elevated] {
+.dark .psh-composer-attachment[data-composer-attachment='top'][data-elevated] {
   --attachment-shadow: 0 -14px 32px -18px rgb(0 0 0 / 75%);
 }
 
-.cairnly-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
+.psh-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
   --attachment-shadow: var(--composer-shadow);
 }
 
@@ -2288,11 +2288,11 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    strip's brighter 7% white one, which outlined the strip but not the card), a
    1% white lift over the card's glass (its composer-seam-below), a deeper drop,
    and the card's shade falling on it at the seam. */
-.dark .cairnly-composer-attachment[data-composer-attachment='bottom'][data-tone='default'] {
+.dark .psh-composer-attachment[data-composer-attachment='bottom'][data-tone='default'] {
   --attachment-tint: rgb(255 255 255 / 1%);
 }
 
-.dark .cairnly-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
+.dark .psh-composer-attachment[data-composer-attachment='bottom'][data-elevated] {
   --attachment-shadow: 0 14px 32px -18px rgb(0 0 0 / 75%), inset 0 10px 10px -10px rgb(0 0 0 / 18%);
 }
 
@@ -2301,7 +2301,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    under the card, starting a pixel inside the card's edge (T3's seam), so the
    card and the attachment read as one sheet of glass instead of a darker band
    where two blurred layers stack, or a sliver of bare backdrop between them. */
-.cairnly-composer-attachment[data-tucked] {
+.psh-composer-attachment[data-tucked] {
   --composer-seam: calc(1.25rem - 1px);
   isolation: isolate;
   border-color: transparent;
@@ -2311,7 +2311,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   box-shadow: none;
 }
 
-.cairnly-composer-attachment[data-tucked]::before {
+.psh-composer-attachment[data-tucked]::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -2325,22 +2325,22 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   box-shadow: var(--attachment-shadow, none);
 }
 
-.cairnly-composer-attachment[data-tucked][data-composer-attachment='top']::before {
+.psh-composer-attachment[data-tucked][data-composer-attachment='top']::before {
   border-bottom: 0;
   mask-image: linear-gradient(to top, transparent var(--composer-seam), black var(--composer-seam));
 }
 
-.cairnly-composer-attachment[data-tucked][data-composer-attachment='bottom']::before {
+.psh-composer-attachment[data-tucked][data-composer-attachment='bottom']::before {
   border-top: 0;
   mask-image: linear-gradient(to bottom, transparent var(--composer-seam), black var(--composer-seam));
 }
 
-.cairnly-composer-attachment[data-tone='error'] {
+.psh-composer-attachment[data-tone='error'] {
   --attachment-outline: color-mix(in srgb, var(--destructive) 32%, transparent);
   --attachment-tint: color-mix(in srgb, var(--destructive) 8%, transparent);
 }
 
-.cairnly-composer-attachment[data-tone='warning'] {
+.psh-composer-attachment[data-tone='warning'] {
   --attachment-outline: color-mix(in srgb, var(--warning) 28%, transparent);
   --attachment-tint: color-mix(in srgb, var(--warning) 8%, transparent);
 }
@@ -2359,15 +2359,15 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   display: none;
 }
 
-.cairnly-composer-banner-icon {
+.psh-composer-banner-icon {
   color: var(--muted-foreground);
 }
 
-[data-composer-banner][data-variant='error'] .cairnly-composer-banner-icon {
+[data-composer-banner][data-variant='error'] .psh-composer-banner-icon {
   color: var(--destructive);
 }
 
-[data-composer-banner][data-variant='warning'] .cairnly-composer-banner-icon {
+[data-composer-banner][data-variant='warning'] .psh-composer-banner-icon {
   color: var(--warning);
 }
 
@@ -2388,12 +2388,12 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    the rule is gated on the streaming class, so opening a finished chat never
    replays it. Opacity only, one shot, no layout change. */
 @media (prefers-reduced-motion: no-preference) {
-  .cairnly-markdown-streaming > * {
+  .psh-markdown-streaming > * {
     transition: opacity 600ms ease-out;
   }
 
   @starting-style {
-    .cairnly-markdown-streaming > * {
+    .psh-markdown-streaming > * {
       opacity: 0;
     }
   }
@@ -2641,13 +2641,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    through and collide with the banner's own text — two strings overprinting each
    other, illegible. Everything accent-tinted here is layered over that opaque
    base, never letting the bar below read through. */
-.cairnly-agent-driving {
+.psh-agent-driving {
   background-color: var(--background);
 }
 /* A slow flowing accent gradient — the ambient "something is happening" wash.
    `background-size: 200%` plus a moving position gives a gentle drift rather
    than a hard flash, which gets tiring across a long agent turn. */
-.cairnly-agent-driving::before {
+.psh-agent-driving::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -2658,11 +2658,11 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
     color-mix(in srgb, var(--primary) 8%, transparent) 80%
   );
   background-size: 200% 100%;
-  animation: cairnly-agent-driving-flow 3s linear infinite;
+  animation: psh-agent-driving-flow 3s linear infinite;
 }
 /* An indeterminate progress bar hugging the bottom edge — the single most
    legible "working" cue, and it reads even at a glance from another pane. */
-.cairnly-agent-driving::after {
+.psh-agent-driving::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -2671,19 +2671,19 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   width: 35%;
   border-radius: 9999px;
   background: var(--primary);
-  animation: cairnly-agent-driving-track 1.5s ease-in-out infinite;
+  animation: psh-agent-driving-track 1.5s ease-in-out infinite;
 }
 /* The label chip: a soft accent capsule so the text reads as a pill floating on
    the wash rather than bare glyphs on a gradient. */
-.cairnly-agent-driving-chip {
+.psh-agent-driving-chip {
   color: var(--primary);
   background-color: color-mix(in srgb, var(--primary) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent);
 }
-.cairnly-agent-driving-spark {
-  animation: cairnly-agent-driving-pulse 1.6s ease-in-out infinite;
+.psh-agent-driving-spark {
+  animation: psh-agent-driving-pulse 1.6s ease-in-out infinite;
 }
-@keyframes cairnly-agent-driving-flow {
+@keyframes psh-agent-driving-flow {
   from {
     background-position: 200% 0;
   }
@@ -2691,7 +2691,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
     background-position: 0 0;
   }
 }
-@keyframes cairnly-agent-driving-track {
+@keyframes psh-agent-driving-track {
   0% {
     transform: translateX(-120%);
   }
@@ -2699,7 +2699,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
     transform: translateX(400%);
   }
 }
-@keyframes cairnly-agent-driving-pulse {
+@keyframes psh-agent-driving-pulse {
   0%,
   100% {
     opacity: 0.55;
@@ -2713,12 +2713,12 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* Keep the banner, drop the motion, for anyone who asked us to. The static wash
    and progress bar stay put so the banner still reads as accent + "working". */
 @media (prefers-reduced-motion: reduce) {
-  .cairnly-agent-driving::before,
-  .cairnly-agent-driving::after,
-  .cairnly-agent-driving-spark {
+  .psh-agent-driving::before,
+  .psh-agent-driving::after,
+  .psh-agent-driving-spark {
     animation: none;
   }
-  .cairnly-agent-driving::after {
+  .psh-agent-driving::after {
     width: 100%;
   }
 }
@@ -2726,20 +2726,20 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* Effort slider particles twinkle independently. Negative delays are supplied
    per particle so the track is already alive when its popover opens instead of
    flashing every point in sync. */
-.cairnly-effort-spark {
+.psh-effort-spark {
   color: color-mix(in srgb, var(--foreground) 82%, transparent);
-  animation-name: cairnly-effort-sparkle;
+  animation-name: psh-effort-sparkle;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--foreground) 32%, transparent));
   will-change: opacity, transform;
 }
-.cairnly-effort-spark[data-shape='dot'] {
+.psh-effort-spark[data-shape='dot'] {
   border-radius: 9999px;
   background: currentColor;
 }
-.cairnly-effort-spark[data-shape='glint']::before,
-.cairnly-effort-spark[data-shape='glint']::after {
+.psh-effort-spark[data-shape='glint']::before,
+.psh-effort-spark[data-shape='glint']::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -2748,15 +2748,15 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   background: currentColor;
   transform: translate(-50%, -50%);
 }
-.cairnly-effort-spark[data-shape='glint']::before {
+.psh-effort-spark[data-shape='glint']::before {
   width: 1px;
   height: 100%;
 }
-.cairnly-effort-spark[data-shape='glint']::after {
+.psh-effort-spark[data-shape='glint']::after {
   width: 100%;
   height: 1px;
 }
-@keyframes cairnly-effort-sparkle {
+@keyframes psh-effort-sparkle {
   0%,
   100% {
     opacity: 0.18;
@@ -2772,7 +2772,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cairnly-effort-spark {
+  .psh-effort-spark {
     animation: none;
     opacity: 0.7;
     filter: none;
@@ -2787,13 +2787,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    Tabs use the shared interaction states: the hover wash under the pointer,
    the selected tint and edge on the active tab of the focused group, and the
    pressed wash on the active tab of any other group. */
-.cairnly-mini-dock {
+.psh-mini-dock {
   --dv-tabs-and-actions-container-height: 40px;
   /* T3 Code's panel tabs: compact pills, 9rem at most. */
-  --cairnly-tab-width: 9rem;
-  --cairnly-tab-min-width: 5rem;
+  --psh-tab-width: 9rem;
+  --psh-tab-min-width: 5rem;
 }
-.cairnly-mini-dock .dv-tabs-and-actions-container {
+.psh-mini-dock .dv-tabs-and-actions-container {
   /* No rule under the strip, as in T3: a surface that needs one draws its
      own subheader line. */
   padding: 4px 8px;
@@ -2802,7 +2802,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* Full screen without the custom title bar, the strip holding the chat's top
    bar stands in for its row (workbench-title-bar.tsx), so its free space drags
    the window as the row did. Tabs and buttons keep their clicks. */
-.cairnly-mini-dock .dv-tabs-and-actions-container:has([data-workbench-title-bar]) .dv-void-container {
+.psh-mini-dock .dv-tabs-and-actions-container:has([data-workbench-title-bar]) .dv-void-container {
   -webkit-app-region: drag;
 }
 /* Chrome-style overflow: tabs shrink evenly toward the 5rem floor while they
@@ -2815,21 +2815,21 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    The scrollable sizes to its tabs (basis `auto`) and may shrink, but never
    grows: dockview's void container owns the free space, so the `+` and the
    right chevron sit right after the last tab and the drag area stays whole. */
-.cairnly-mini-dock .dv-tabs-and-actions-container .dv-scrollable {
+.psh-mini-dock .dv-tabs-and-actions-container .dv-scrollable {
   flex: 0 1 auto;
   min-width: 0;
 }
-.cairnly-mini-dock .dv-tabs-container {
+.psh-mini-dock .dv-tabs-container {
   align-items: center;
   gap: 4px;
 }
-.cairnly-mini-dock .dv-tab {
-  flex: 0 1 var(--cairnly-tab-width);
-  min-width: var(--cairnly-tab-min-width);
+.psh-mini-dock .dv-tab {
+  flex: 0 1 var(--psh-tab-width);
+  min-width: var(--psh-tab-min-width);
   /* The strip sizes itself from its tabs' widest content: without a cap, a
      long chat title counts at its full, untruncated width, so the strip
      reserves empty space after the (truncated) tab and the + floats far off. */
-  max-width: var(--cairnly-tab-width);
+  max-width: var(--psh-tab-width);
   /* T3 Code's tab pill: 24px, 12px type, muted until hovered or chosen. */
   height: 24px;
   min-height: 24px;
@@ -2840,47 +2840,47 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 }
 /* Dockview colours tabs through six-class selectors; these match them so the
    hover wash and the active pill apply at all. */
-.cairnly-mini-dock .dv-groupview > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-inactive-tab:hover {
+.psh-mini-dock .dv-groupview > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-inactive-tab:hover {
   color: var(--foreground);
   background-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
-.cairnly-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
-.cairnly-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
+.psh-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
+.psh-mini-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
   color: var(--foreground);
   background-color: var(--accent);
   box-shadow: none;
 }
-.cairnly-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
-.cairnly-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
+.psh-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab,
+.psh-mini-dock .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab:hover {
   color: var(--foreground);
   background-color: var(--pressed);
   box-shadow: none;
 }
 /* A background tab shows its close control only under the pointer or focus;
    it keeps its place, so nothing shifts as the pointer arrives. */
-.cairnly-mini-dock .dv-tab.dv-inactive-tab:not(:hover):not(:focus-within) [data-tab-close] {
+.psh-mini-dock .dv-tab.dv-inactive-tab:not(:hover):not(:focus-within) [data-tab-close] {
   opacity: 0;
 }
 /* Every level between the tab and its label must be allowed to shrink, or the
    title's intrinsic width would keep the tab from reaching its floor. */
-.cairnly-mini-dock .dv-tab .dv-icon-tab,
-.cairnly-mini-dock .dv-tab .dv-default-tab {
+.psh-mini-dock .dv-tab .dv-icon-tab,
+.psh-mini-dock .dv-tab .dv-default-tab {
   min-width: 0;
 }
-.cairnly-mini-dock .dv-tab .dv-default-tab-content {
+.psh-mini-dock .dv-tab .dv-default-tab-content {
   min-width: 0;
   line-height: 16px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.cairnly-mini-dock .dv-icon-tab > .dv-default-tab {
+.psh-mini-dock .dv-icon-tab > .dv-default-tab {
   width: auto;
   min-width: 0;
   flex: 1 1 auto;
   padding-left: 6px;
 }
-.cairnly-mini-dock .dv-file-tab-dirty-action {
+.psh-mini-dock .dv-file-tab-dirty-action {
   display: inline-flex;
   width: 16px;
   height: 16px;
@@ -2893,10 +2893,10 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   color: var(--foreground);
   background: transparent;
 }
-.cairnly-mini-dock .dv-file-tab-dirty-action:hover {
+.psh-mini-dock .dv-file-tab-dirty-action:hover {
   background: var(--hover);
 }
-.cairnly-mini-dock .dv-file-tab-dirty-dot {
+.psh-mini-dock .dv-file-tab-dirty-dot {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
@@ -2919,13 +2919,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   width: 10px;
   height: 10px;
 }
-.cairnly-mini-dock .dv-tab .dv-default-tab-action {
+.psh-mini-dock .dv-tab .dv-default-tab-action {
   width: 16px;
   height: 16px;
   margin-left: 4px;
   border-radius: 4px;
 }
-.cairnly-mini-dock .dv-tab .dv-default-tab-action svg {
+.psh-mini-dock .dv-tab .dv-default-tab-action svg {
   width: 12px;
   height: 12px;
 }
@@ -2940,7 +2940,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 }
 
 /* ── Panel content area ── */
-.cairnly-chat-dock > .dv-grid-view.dv-dockview {
+.psh-chat-dock > .dv-grid-view.dv-dockview {
   /* Dockview already reserves the split gap geometrically. Paint the outer
      dock with the shell chrome so that space remains visible between chat
      groups instead of blending into their shared background. */
@@ -2950,7 +2950,7 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
 /* The dark shell sits about as deep as the canvas, so the gap lifts a little
    off it; on the plain shell, split chats ran together in the darkest
    palettes. */
-.dark .cairnly-chat-dock > .dv-grid-view.dv-dockview {
+.dark .psh-chat-dock > .dv-grid-view.dv-dockview {
   background-color: color-mix(in oklch, var(--shell-chrome), var(--foreground) 6%);
 }
 
@@ -2978,46 +2978,46 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
    margins are tight; weights and colors echo the chat bubble's markdown
    look at the composer's 14px body size. */
 
-.cairnly-composer-rich h1 {
+.psh-composer-rich h1 {
   font-size: var(--font-size-lg);
   font-weight: 700;
   line-height: 1.3;
   margin: 0.25rem 0;
 }
-.cairnly-composer-rich h2 {
+.psh-composer-rich h2 {
   font-size: var(--font-size-base);
   font-weight: 700;
   line-height: 1.3;
   margin: 0.2rem 0;
 }
-.cairnly-composer-rich h3 {
+.psh-composer-rich h3 {
   font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: 1.3;
   margin: 0.15rem 0;
 }
-.cairnly-composer-rich ul,
-.cairnly-composer-rich ol {
+.psh-composer-rich ul,
+.psh-composer-rich ol {
   margin: 0.15rem 0;
   padding-left: 1.25rem;
 }
-.cairnly-composer-rich ul {
+.psh-composer-rich ul {
   list-style: disc;
 }
-.cairnly-composer-rich ol {
+.psh-composer-rich ol {
   list-style: decimal;
 }
-.cairnly-composer-rich li {
+.psh-composer-rich li {
   margin: 0;
 }
-.cairnly-composer-rich code {
+.psh-composer-rich code {
   font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   font-size: var(--font-size-code);
   background: color-mix(in srgb, var(--muted) 60%, transparent);
   padding: 0 0.2rem;
   border-radius: 0.2rem;
 }
-.cairnly-composer-rich > code {
+.psh-composer-rich > code {
   display: block;
   min-height: 4.5rem;
   margin: 0.25rem 0;
@@ -3028,13 +3028,13 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   padding: 0.75rem;
   white-space: pre-wrap;
 }
-.cairnly-composer-rich strong {
+.psh-composer-rich strong {
   font-weight: 600;
 }
-.cairnly-composer-rich em {
+.psh-composer-rich em {
   font-style: italic;
 }
-.cairnly-composer-rich s {
+.psh-composer-rich s {
   text-decoration: line-through;
 }
 
@@ -3107,9 +3107,9 @@ html[data-theme-id] .cairnly-markdown [data-streamdown='code-block-header'] {
   border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   background: var(--background);
 }
-.cairnly-mini-dock .dv-tab { font-size: var(--font-size-xs); }
-.cairnly-mini-dock .dv-tab:focus-visible,
-.cairnly-mini-dock .dv-icon-tab button:focus-visible {
+.psh-mini-dock .dv-tab { font-size: var(--font-size-xs); }
+.psh-mini-dock .dv-tab:focus-visible,
+.psh-mini-dock .dv-icon-tab button:focus-visible {
   outline: 1px solid var(--ring);
   outline-offset: -1px;
 }

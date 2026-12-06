@@ -25,7 +25,7 @@ import {
   Square,
   X,
 } from "lucide-react";
-import { isRuntimeError } from "cairnly-runtime-bindings/api";
+import { isRuntimeError } from "psh-runtime-bindings/api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import { Badge } from "@/ui/badge";

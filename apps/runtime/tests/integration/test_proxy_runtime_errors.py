@@ -39,14 +39,14 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from tests.agent_streams import stream_events
 
 # The production llm-proxy lives in the hosted services repository. Point
-# CAIRNLY_LLM_PROXY_DIR at a prepared checkout of it (its .venv synced) to run
-# these cross-service cases; CAIRNLY_LLM_PROXY_PYTHONPATH adds anything else its
-# server needs on sys.path (its own cairnly_sdk, for one).
-_PROXY_DIR = os.environ.get("CAIRNLY_LLM_PROXY_DIR", "").strip()
-_PROXY_PYTHONPATH = os.environ.get("CAIRNLY_LLM_PROXY_PYTHONPATH", "").strip()
+# PSH_LLM_PROXY_DIR at a prepared checkout of it (its .venv synced) to run
+# these cross-service cases; PSH_LLM_PROXY_PYTHONPATH adds anything else its
+# server needs on sys.path (its own psh_sdk, for one).
+_PROXY_DIR = os.environ.get("PSH_LLM_PROXY_DIR", "").strip()
+_PROXY_PYTHONPATH = os.environ.get("PSH_LLM_PROXY_PYTHONPATH", "").strip()
 pytestmark = pytest.mark.skipif(
     not _PROXY_DIR,
-    reason="needs the hosted llm-proxy (services repository); set CAIRNLY_LLM_PROXY_DIR to run",
+    reason="needs the hosted llm-proxy (services repository); set PSH_LLM_PROXY_DIR to run",
 )
 
 
@@ -172,7 +172,7 @@ async def test_proxy_failure_drives_real_runtime_turn(
         extra={},
         metadata={
             "composer_preferences": normalize_composer_preferences(
-                {"llm_id": "cairnly-coding"}
+                {"llm_id": "psh-coding"}
             ).model_dump(mode="json")
         },
     )
@@ -194,7 +194,7 @@ async def test_proxy_failure_drives_real_runtime_turn(
     if compression_enabled:
         compression.update(
             {
-                "cairnly_capabilities": {
+                "psh_capabilities": {
                     "request_gzip": {
                         "max_encoded_bytes": 16000000,
                         "max_decoded_bytes": 64000000,
@@ -263,7 +263,7 @@ async def test_proxy_failure_drives_real_runtime_turn(
                 llm_registry=SimpleNamespace(
                     is_available_fallback=AsyncMock(return_value=True),
                     list_models=AsyncMock(
-                        return_value=[{"id": "cairnly-work", "supports_reasoning": False}]
+                        return_value=[{"id": "psh-work", "supports_reasoning": False}]
                     ),
                 ),
             )
@@ -325,15 +325,15 @@ async def test_proxy_failure_drives_real_runtime_turn(
             assert observed["wire_encodings"] == [
                 "gzip" if compression_enabled else "identity"
             ] * len(calls)
-    source_calls = [call for call in calls if call["model"] == "cairnly-coding"]
+    source_calls = [call for call in calls if call["model"] == "psh-coding"]
     assert len(source_calls) == attempts
-    assert sum(call["model"] == "cairnly-work" for call in calls) == int(switch)
+    assert sum(call["model"] == "psh-work" for call in calls) == int(switch)
     assert any(event.get("status") == "switching_model" for event in events) is switch
     assert sum(event.get("status") == "waiting_for_rate_limit" for event in published) == (
         2 if rate_limited else 0
     )
     assert chat.metadata["composer_preferences"]["llm_id"] == (
-        "cairnly-work" if switch else "cairnly-coding"
+        "psh-work" if switch else "psh-coding"
     )
     assert any(event.get("type") == "error" for event in events) is (
         not switch and not recovers
@@ -387,7 +387,7 @@ async def test_malformed_nonstream_completion_uses_bounded_runtime_recovery(prox
             base_url=proxy_url + "/llm/v1", api_key="synthetic-runtime-key",
             http_client=client, max_retries=0,
         )
-        model = OpenAIChatModel("cairnly-coding", provider=OpenAIProvider(openai_client=sdk))
+        model = OpenAIChatModel("psh-coding", provider=OpenAIProvider(openai_client=sdk))
 
         async def run():
             # Agent.run() in Pydantic AI 2.57 drains a stream. Exercise the
@@ -408,7 +408,7 @@ async def test_malformed_nonstream_completion_uses_bounded_runtime_recovery(prox
                 assert error_body_type(error.body) == "invalid_model_output"
             else:
                 assert error.response.status_code == 502
-                assert error.response.headers["x-cairnly-error-type"] == "invalid_model_output"
+                assert error.response.headers["x-psh-error-type"] == "invalid_model_output"
         calls = (await control.get(proxy_url + "/state")).json()["calls"]
         assert len(calls) == attempts
         assert all(call["stream"] is False for call in calls)
@@ -418,7 +418,7 @@ async def test_malformed_nonstream_completion_uses_bounded_runtime_recovery(prox
 @pytest.mark.asyncio
 @pytest.mark.parametrize("phase", ["headers", "stream"])
 async def test_proxy_context_overflow_reaches_runtime_compaction_classifier(proxy_url, phase):
-    from cairnly_sdk.client.event_translator import StreamEventTranslator
+    from psh_sdk.client.event_translator import StreamEventTranslator
 
     async with httpx.AsyncClient(trust_env=False) as control, make_llm_http_client() as client:
         await control.post(proxy_url + "/control", json={"phase": phase, "kind": "context"})
@@ -426,7 +426,7 @@ async def test_proxy_context_overflow_reaches_runtime_compaction_classifier(prox
             base_url=proxy_url + "/v1", api_key="synthetic", http_client=client, max_retries=0
         )
         model = StreamingOpenAIChatModel(
-            "cairnly-coding", provider=OpenAIProvider(openai_client=sdk)
+            "psh-coding", provider=OpenAIProvider(openai_client=sdk)
         )
         events = [
             event

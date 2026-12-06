@@ -1,8 +1,8 @@
 """Agent-shell child-environment isolation.
 
-The harness must scrub the daemon's CAIRNLY_* identity/storage block from the
+The harness must scrub the daemon's PSH_* identity/storage block from the
 environment agent shells inherit. Without it, tooling spawned by an agent
-resolves CAIRNLY_HOME / CAIRNLY_DATA_DIR / CAIRNLY_RUNTIME_INSTANCE_DIR and silently
+resolves PSH_HOME / PSH_DATA_DIR / PSH_RUNTIME_INSTANCE_DIR and silently
 attaches to the live runtime install — its data dir, SQLite databases, and
 instance locks — contending with the desktop app the user is actually
 running. That is the exact failure mode behind the runtime_storage_owned
@@ -25,7 +25,7 @@ from local_runtime.harness import backend as backend_module
 from local_runtime.harness import bundled_bin
 from local_runtime.harness.backend import SandboxedLocalBackend
 from local_runtime.harness.child_env import (
-    _ALLOWED_CAIRNLY_KEYS,
+    _ALLOWED_PSH_KEYS,
     RUNTIME_IDENTITY_ENV_KEYS,
     child_shell_env,
 )
@@ -33,29 +33,29 @@ from local_runtime.harness.child_env import (
 # A representative identity block, matching runtimeInstanceEnv() in
 # runtime-bindings/src/node-runtime/runtime-bootstrap.ts.
 DAEMON_IDENTITY_ENV = {
-    "CAIRNLY_HOME": "/cairnly-home",
-    "CAIRNLY_DATA_DIR": "/cairnly-home",
-    "CAIRNLY_RUNTIME_HOME": "/cairnly-home/runtime",
-    "CAIRNLY_LOG_DIR": "/cairnly-home/logs",
-    "CAIRNLY_RUNTIME_INSTANCE_DIR": "/cairnly-home/runtime/instances/x",
-    "CAIRNLY_RUNTIME_LOG_DIR": "/cairnly-home/runtime/instances/x/logs",
-    "CAIRNLY_RUNTIME_LOG_ID": "x",
-    "CAIRNLY_RUNTIME_VERSION": "26.703.0",
-    "CAIRNLY_RUNTIME_INSTANCE": "desktop",
-    "CAIRNLY_RUNTIME_CLIENT_ID": "desktop",
-    "CAIRNLY_RUNTIME_CLIENT_UID": "uid",
-    "CAIRNLY_RUNTIME_CLIENT_UID_HASH": "hash",
-    "CAIRNLY_RUNTIME_INSTANCE_ID": "x",
-    "CAIRNLY_RUNTIME_PLATFORM_KEY": "darwin-arm64",
-    "CAIRNLY_RUNTIME_REGISTRY_RECORD": "/cairnly-home/runtime/registry.json",
-    "CAIRNLY_DESKTOP_MCP_URL": "http://127.0.0.1:1/mcp",
-    "CAIRNLY_DESKTOP_MCP_TOKEN": "secret-token",
-    "CAIRNLY_VARIANT_FILE": "/cairnly-home/variant.json",
-    "CAIRNLY_VARIANT": "prod",
-    "CAIRNLY_RUNTIME_COMMAND": "cairnly-local-runtime",
-    "PYAPP": "/cairnly-home/pyapp",
-    "PYAPP_COMMAND_NAME": "cairnly-local-runtime",
-    "PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME": "/cairnly-home/pyapp-install",
+    "PSH_HOME": "/psh-home",
+    "PSH_DATA_DIR": "/psh-home",
+    "PSH_RUNTIME_HOME": "/psh-home/runtime",
+    "PSH_LOG_DIR": "/psh-home/logs",
+    "PSH_RUNTIME_INSTANCE_DIR": "/psh-home/runtime/instances/x",
+    "PSH_RUNTIME_LOG_DIR": "/psh-home/runtime/instances/x/logs",
+    "PSH_RUNTIME_LOG_ID": "x",
+    "PSH_RUNTIME_VERSION": "26.703.0",
+    "PSH_RUNTIME_INSTANCE": "desktop",
+    "PSH_RUNTIME_CLIENT_ID": "desktop",
+    "PSH_RUNTIME_CLIENT_UID": "uid",
+    "PSH_RUNTIME_CLIENT_UID_HASH": "hash",
+    "PSH_RUNTIME_INSTANCE_ID": "x",
+    "PSH_RUNTIME_PLATFORM_KEY": "darwin-arm64",
+    "PSH_RUNTIME_REGISTRY_RECORD": "/psh-home/runtime/registry.json",
+    "PSH_DESKTOP_MCP_URL": "http://127.0.0.1:1/mcp",
+    "PSH_DESKTOP_MCP_TOKEN": "secret-token",
+    "PSH_VARIANT_FILE": "/psh-home/variant.json",
+    "PSH_VARIANT": "prod",
+    "PSH_RUNTIME_COMMAND": "psh-local-runtime",
+    "PYAPP": "/psh-home/pyapp",
+    "PYAPP_COMMAND_NAME": "psh-local-runtime",
+    "PYAPP_INSTALL_DIR_PSH-LOCAL-RUNTIME": "/psh-home/pyapp-install",
 }
 
 ORDINARY_ENV = {
@@ -156,11 +156,11 @@ def test_child_shell_env_preserves_ordinary_env(daemon_identity_env):
         assert env.get(key) == value, f"{key} must survive the scrub"
 
 
-def test_child_shell_env_scrubs_unknown_cairnly_keys(daemon_identity_env, monkeypatch):
-    """New CAIRNLY_* variables must be isolated by default, not leaked by default."""
-    monkeypatch.setenv("CAIRNLY_SOME_FUTURE_VAR", "leak-me")
+def test_child_shell_env_scrubs_unknown_psh_keys(daemon_identity_env, monkeypatch):
+    """New PSH_* variables must be isolated by default, not leaked by default."""
+    monkeypatch.setenv("PSH_SOME_FUTURE_VAR", "leak-me")
     env = child_shell_env()
-    assert "CAIRNLY_SOME_FUTURE_VAR" not in env
+    assert "PSH_SOME_FUTURE_VAR" not in env
 
 
 def test_child_shell_env_strips_shell_init_hooks(daemon_identity_env, monkeypatch, tmp_path):
@@ -180,12 +180,12 @@ def test_child_shell_env_strips_shell_init_hooks(daemon_identity_env, monkeypatc
 
 
 def test_child_shell_env_scrubs_runtime_credential_exchange_vars(daemon_identity_env, monkeypatch):
-    """A retired credential shim's exchange vars are ordinary CAIRNLY_* keys and never reach a child."""
-    monkeypatch.setenv("CAIRNLY_CREDENTIAL_SHIM_URL", "http://127.0.0.1:1/api/credential-shim/credentials")
-    monkeypatch.setenv("CAIRNLY_CREDENTIAL_SHIM_KEY", "rotating-handle")
+    """A retired credential shim's exchange vars are ordinary PSH_* keys and never reach a child."""
+    monkeypatch.setenv("PSH_CREDENTIAL_SHIM_URL", "http://127.0.0.1:1/api/credential-shim/credentials")
+    monkeypatch.setenv("PSH_CREDENTIAL_SHIM_KEY", "rotating-handle")
     env = child_shell_env()
-    assert "CAIRNLY_CREDENTIAL_SHIM_URL" not in env
-    assert "CAIRNLY_CREDENTIAL_SHIM_KEY" not in env
+    assert "PSH_CREDENTIAL_SHIM_URL" not in env
+    assert "PSH_CREDENTIAL_SHIM_KEY" not in env
 
 
 def test_identity_block_covers_runtime_instance_env_surface():
@@ -195,12 +195,12 @@ def test_identity_block_covers_runtime_instance_env_surface():
     until the harness scrub list is extended.
     """
     published = {
-        "CAIRNLY_HOME", "CAIRNLY_DATA_DIR", "CAIRNLY_RUNTIME_HOME", "CAIRNLY_RUNTIME_INSTANCE_DIR",
-        "CAIRNLY_LOG_DIR", "CAIRNLY_RUNTIME_LOG_DIR", "CAIRNLY_RUNTIME_LOG_ID",
-        "CAIRNLY_RUNTIME_VERSION", "CAIRNLY_RUNTIME_INSTANCE", "CAIRNLY_RUNTIME_CLIENT_ID",
-        "CAIRNLY_RUNTIME_CLIENT_UID", "CAIRNLY_RUNTIME_CLIENT_UID_HASH",
-        "CAIRNLY_RUNTIME_INSTANCE_ID", "CAIRNLY_RUNTIME_PLATFORM_KEY",
-        "CAIRNLY_RUNTIME_REGISTRY_RECORD",
+        "PSH_HOME", "PSH_DATA_DIR", "PSH_RUNTIME_HOME", "PSH_RUNTIME_INSTANCE_DIR",
+        "PSH_LOG_DIR", "PSH_RUNTIME_LOG_DIR", "PSH_RUNTIME_LOG_ID",
+        "PSH_RUNTIME_VERSION", "PSH_RUNTIME_INSTANCE", "PSH_RUNTIME_CLIENT_ID",
+        "PSH_RUNTIME_CLIENT_UID", "PSH_RUNTIME_CLIENT_UID_HASH",
+        "PSH_RUNTIME_INSTANCE_ID", "PSH_RUNTIME_PLATFORM_KEY",
+        "PSH_RUNTIME_REGISTRY_RECORD",
     }
     assert published <= set(RUNTIME_IDENTITY_ENV_KEYS)
 
@@ -220,10 +220,10 @@ def environment_probe(tmp_path: Path) -> str:
     script.write_text(
         "import json, os\n"
         f"identity = {RUNTIME_IDENTITY_ENV_KEYS!r}\n"
-        # Any documented exception the scrub deliberately keeps (_ALLOWED_CAIRNLY_KEYS).
-        f"allowed = {tuple(sorted(_ALLOWED_CAIRNLY_KEYS))!r}\n"
+        # Any documented exception the scrub deliberately keeps (_ALLOWED_PSH_KEYS).
+        f"allowed = {tuple(sorted(_ALLOWED_PSH_KEYS))!r}\n"
         f"ordinary = {tuple(ORDINARY_ENV)!r}\n"
-        "print(json.dumps({'identity_keys': [k for k in os.environ if (k.startswith('CAIRNLY_') and k not in allowed) or k in identity], "
+        "print(json.dumps({'identity_keys': [k for k in os.environ if (k.startswith('PSH_') and k not in allowed) or k in identity], "
         "'ordinary': {k: os.getenv(k) for k in ordinary}}))\n",
         encoding="utf-8",
     )
@@ -322,7 +322,7 @@ async def test_spawn_sites_pass_explicit_scrubbed_env(
     env = captured.get("env")
     assert isinstance(env, dict), "Both spawn sites must pass env= explicitly"
     assert not any(
-        (key.startswith("CAIRNLY_") and key not in _ALLOWED_CAIRNLY_KEYS)
+        (key.startswith("PSH_") and key not in _ALLOWED_PSH_KEYS)
         or key in RUNTIME_IDENTITY_ENV_KEYS
         for key in env
     )

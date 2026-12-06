@@ -20,7 +20,7 @@ under its data root. The source packs its workspace into a gzip tarball:
     The manifest: format, project ID and name, source branch and ``HEAD``.
 
 An update moves a Git checkout to the source branch and commit, mirrors the
-working tree, and keeps refs under ``refs/cairnly/handoff/`` for destination work
+working tree, and keeps refs under ``refs/psh/handoff/`` for destination work
 it moved aside; untracked or ignored files it overwrites are copied to
 ``<data>/handoff/backups/``. A plain folder is mirrored too; files changed
 there since the last transfer go to the same backup folder first. Member
@@ -81,11 +81,11 @@ from local_runtime.persistence.files.atomic import atomic_replace
 
 logger = structlog.get_logger(__name__)
 
-FILES_FORMAT = "cairnly.handoff-files/v1"
+FILES_FORMAT = "psh.handoff-files/v1"
 FILES_MANIFEST = "handoff-files.json"
 FILES_PREFIX = "files/"
 GIT_BUNDLE = "git.bundle"
-BACKUP_REF_PREFIX = "refs/cairnly/handoff"
+BACKUP_REF_PREFIX = "refs/psh/handoff"
 _INCOMING_REF = f"{BACKUP_REF_PREFIX}/incoming"
 
 _SHA_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
@@ -498,7 +498,7 @@ def pack_workspace(
 
     files = 0
     synced: SyncedFiles = {}
-    with tempfile.TemporaryDirectory(prefix="cairnly-handoff-", dir=output.parent) as scratch:
+    with tempfile.TemporaryDirectory(prefix="psh-handoff-", dir=output.parent) as scratch:
         with tarfile.open(output, "w:gz", compresslevel=3) as tar:
             for name in entries:
                 if add_path(tar, root / name, f"{FILES_PREFIX}{name}", warnings):
@@ -542,7 +542,7 @@ def _read_manifest(tar: tarfile.TarFile) -> dict[str, Any]:
     if manifest.get("format") != FILES_FORMAT:
         raise HandoffError(
             "handoff_archive_unsupported",
-            "This Runtime does not understand the hand-off archive; update Cairnly on both machines",
+            "This Runtime does not understand the hand-off archive; update psh on both machines",
         )
     validate_project_id(manifest.get("project_id"))
     if not isinstance(manifest.get("name"), str):
@@ -628,7 +628,7 @@ def _create(
     destination.parent.mkdir(parents=True, exist_ok=True)
     warnings: list[str] = list(manifest.get("warnings") or [])
     staging = Path(
-        tempfile.mkdtemp(prefix=f".{destination.name}.cairnly-handoff-", dir=destination.parent)
+        tempfile.mkdtemp(prefix=f".{destination.name}.psh-handoff-", dir=destination.parent)
     )
     try:
         members = _incoming(tar, warnings, with_git=True)
@@ -700,7 +700,7 @@ def _move_checkout(
             )
 
     if git.get("bundle"):
-        with tempfile.TemporaryDirectory(prefix="cairnly-handoff-") as scratch:
+        with tempfile.TemporaryDirectory(prefix="psh-handoff-") as scratch:
             member = tar.getmember(GIT_BUNDLE)
             if not member.isfile():
                 raise HandoffError("handoff_archive_invalid", "The Git bundle is not a file")
@@ -746,10 +746,10 @@ def _move_checkout(
                 backup = f"{BACKUP_REF_PREFIX}/{stamp}/{branch}"
                 run_git(root, ["update-ref", backup, old_tip])
                 backups.append(backup)
-        run_git(root, ["update-ref", "-m", "cairnly hand-off", ref, head])
-        run_git(root, ["symbolic-ref", "-m", "cairnly hand-off", "HEAD", ref])
+        run_git(root, ["update-ref", "-m", "psh hand-off", ref, head])
+        run_git(root, ["symbolic-ref", "-m", "psh hand-off", "HEAD", ref])
     else:
-        run_git(root, ["update-ref", "--no-deref", "-m", "cairnly hand-off", "HEAD", head])
+        run_git(root, ["update-ref", "--no-deref", "-m", "psh hand-off", "HEAD", head])
 
 
 def _is_dirty_tracked(root: Path) -> bool:
@@ -832,7 +832,7 @@ def _update_checkout(
     old_tracked = _tracked(destination)
     # Keep uncommitted tracked changes reachable before files are replaced.
     if _is_dirty_tracked(destination):
-        stash, _ = run_git(destination, ["stash", "create", "cairnly hand-off: uncommitted work"])
+        stash, _ = run_git(destination, ["stash", "create", "psh hand-off: uncommitted work"])
         if stash.strip():
             backup = f"{BACKUP_REF_PREFIX}/{stamp}/uncommitted"
             run_git(destination, ["update-ref", backup, stash.strip()])

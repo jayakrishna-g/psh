@@ -33,7 +33,7 @@ type IndexChunk = tuple[str | None, int, str | None, str]
 logger = structlog.get_logger(__name__)
 
 # Readable chats the index has not reached yet, on the palette's search response.
-INDEX_PENDING_HEADER = "X-Cairnly-Index-Pending"
+INDEX_PENDING_HEADER = "X-psh-Index-Pending"
 # Unchanged transcripts are never re-read, so changing what _chunks indexes
 # needs a bump too. 4: tool results left out. 5: rebuild with confined reads.
 _SCHEMA_VERSION = 5
@@ -106,7 +106,7 @@ def _match(terms: Sequence[str], fts: bool, *, keystroke: bool) -> tuple[str, st
             rank.append(index.rank())
     if keystroke and not trigram and not grams:
         predicates.append("c.role='catalog'")
-    predicates.extend("instr(cairnly_casefold(c.body),?) > 0" for _ in literal)
+    predicates.extend("instr(psh_casefold(c.body),?) > 0" for _ in literal)
     params.extend(literal)
     return joins, " AND ".join(predicates), params, " + ".join(rank) or "c.id"
 
@@ -213,7 +213,7 @@ class ChatContextIndex:
         workspace = await self.runtime.workspace_store.get_required(chat.workspace_id)
         if (chat.user_id != user_id or chat.status != "active"
             or is_manager_chat_id(chat_id)
-            or (workspace.workspace_key or "").startswith("cairnly-internal:")
+            or (workspace.workspace_key or "").startswith("psh-internal:")
             or await workspace_archived(self.runtime, user_id, workspace.id)):
             raise PermissionError("Chat is not searchable by this user")
         await self._require_identity(user_id)
@@ -263,8 +263,8 @@ class ChatContextIndex:
             # FTS triggers derive their text with these on every connection.
             # Contentless deletes replay them, so changing either one requires
             # a _SCHEMA_VERSION bump.
-            connection.create_function("cairnly_casefold", 1, _casefold, deterministic=True)
-            connection.create_function("cairnly_cjk_grams", 1, _cjk_grams, deterministic=True)
+            connection.create_function("psh_casefold", 1, _casefold, deterministic=True)
+            connection.create_function("psh_cjk_grams", 1, _cjk_grams, deterministic=True)
             connection.execute("PRAGMA journal_mode=WAL")
             if connection.execute("PRAGMA user_version").fetchone()[0] != _SCHEMA_VERSION:
                 connection.execute("BEGIN IMMEDIATE")
@@ -308,8 +308,8 @@ class ChatContextIndex:
                     connection.execute(f"DROP TRIGGER IF EXISTS {name}")
                 for name in ("chunks_fts", "grams_fts"):
                     connection.execute(f"DROP TABLE IF EXISTS {name}")
-                _TEXT_INDEX.create(connection, source="chunks", expressions=("cairnly_casefold({row}.body)",))
-                _CJK_INDEX.create(connection, source="chunks", expressions=("cairnly_cjk_grams({row}.body)",))
+                _TEXT_INDEX.create(connection, source="chunks", expressions=("psh_casefold({row}.body)",))
+                _CJK_INDEX.create(connection, source="chunks", expressions=("psh_cjk_grams({row}.body)",))
             connection.commit()
         except sqlite3.OperationalError as error:
             connection.rollback()
@@ -332,7 +332,7 @@ class ChatContextIndex:
                 ChatModel.user_id == user_id, ChatModel.status == "active",
                 ChatModel.workspace_id.not_in(archived),
                 ~ChatModel.id.startswith(MANAGER_CHAT_PREFIX, autoescape=True),
-                or_(WorkspaceModel.workspace_key.is_(None), ~WorkspaceModel.workspace_key.startswith("cairnly-internal:")),
+                or_(WorkspaceModel.workspace_key.is_(None), ~WorkspaceModel.workspace_key.startswith("psh-internal:")),
             ).order_by(ChatModel.updated_at.desc(), ChatModel.id)
             if workspace_ids is not None:
                 statement = statement.where(ChatModel.workspace_id.in_(workspace_ids))

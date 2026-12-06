@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 router = APIRouter(prefix="/api/workspace-templates", tags=["workspace-templates"])
 
-_WORKSPACE_CAIRNLY_DIR = ".cairnly"
+_WORKSPACE_PSH_DIR = ".psh"
 _GITHUB_API = "https://api.github.com"
 _TEMPLATE_CATALOG_TTL_SECONDS = 60 * 60
 _TEMPLATE_CATALOG_WRITE_LOCK = asyncio.Lock()
@@ -64,14 +64,14 @@ def _safe_relative_path(raw_path: str) -> PurePosixPath:
 
 
 def _template_target(workspace_root: Path, relative_path: PurePosixPath) -> Path:
-    base = (workspace_root / _WORKSPACE_CAIRNLY_DIR).resolve()
+    base = (workspace_root / _WORKSPACE_PSH_DIR).resolve()
     target = (base / Path(*relative_path.parts)).resolve()
     try:
         target.relative_to(base)
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
-            detail=f"Workspace template path escapes .cairnly: {relative_path}",
+            detail=f"Workspace template path escapes .psh: {relative_path}",
         ) from exc
     return target
 

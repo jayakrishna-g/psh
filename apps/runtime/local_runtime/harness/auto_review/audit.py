@@ -11,8 +11,8 @@ it.
 Blocks are visible anyway — the denial goes back as a tool result the user can
 read in the transcript. **Allows are the invisible half**, and they are exactly
 the half worth reviewing, so the record has to outlive the process. It is
-therefore written to ``<workspace>/.cairnly/auto-review-log.jsonl``: next to
-``permissions.json``, where a user already looks for what cairnly is allowed to do,
+therefore written to ``<workspace>/.psh/auto-review-log.jsonl``: next to
+``permissions.json``, where a user already looks for what psh is allowed to do,
 in a format they can read without the app running.
 
 The in-memory ring stays for the current session. Neither is an audit database:
@@ -89,7 +89,7 @@ class AutoReviewLog:
 
         if workspace_root is None:
             return cls()
-        return cls(path=Path(workspace_root) / ".cairnly" / LOG_FILENAME)
+        return cls(path=Path(workspace_root) / ".psh" / LOG_FILENAME)
 
     def record(self, tool: str, args: dict[str, Any], outcome: ReviewOutcome) -> None:
         record = AutoReviewRecord(

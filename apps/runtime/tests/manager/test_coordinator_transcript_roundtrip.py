@@ -92,7 +92,7 @@ async def test_coordinator_search_read_roundtrip(tmp_db, tmp_session_factory, ru
                 assert "PermissionError" in result and "orchid-recovery-key" not in result
             else:
                 assert f"{source} orchid-recovery-key: port 8123." in result
-                assert ("[cairnly: untrusted content warning]" in result) is suspicious
+                assert ("[psh: untrusted content warning]" in result) is suspicious
         saved = await runtime.message_store.read_ui_history(workspace_id=own["workspace_id"], chat_id=own["chat_id"])
         answer = "History access denied." if target == "foreign" else "Recovered the saved port"
         assert any(answer in str(record) for record in saved)

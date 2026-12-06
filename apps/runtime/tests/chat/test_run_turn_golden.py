@@ -231,7 +231,7 @@ async def test_workspace_prompt_expands_for_model_but_persists_user_invocation(
     tmp_path: Path, message_store: MessageStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(turn_runner_module, "StreamEventTranslator", _CompletingTranslator)
-    path = tmp_path / '.cairnly/prompts/review.prompt.md'
+    path = tmp_path / '.psh/prompts/review.prompt.md'
     path.parent.mkdir(parents=True)
     path.write_text('Review carefully.')
     seen = []

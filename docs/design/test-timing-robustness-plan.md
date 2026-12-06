@@ -18,7 +18,7 @@ was calling a socket the test had just dropped), so it's not covered here.
 
 ## How the evidence was gathered
 
-- **CI.** `make test` runs on Harness (`cairnly-dev-feat-*` pipelines), not GitLab
+- **CI.** `make test` runs on Harness (`psh-dev-feat-*` pipelines), not GitLab
   jobs. GitLab only sees an external status, so `glab` can't fetch the logs. The CI
   evidence is the reported `test_daily_brief_service` failure, plus failures
   that earlier agent sessions saw and wrote down (`test_file_watcher` "fails on the
@@ -39,7 +39,7 @@ was calling a socket the test had just dropped), so it's not covered here.
 | `integration/test_file_watcher.py::test_watch_ignores_untracked_files` | 0/5 | **4/5** | yes (sessions) |
 | `integration/test_file_watcher.py::test_subagent_profile_create_edit_delete_notifies` | 0/10 | **5/10** | yes (sessions) |
 | `integration/test_file_watcher.py::test_mcp_sources_create_edit_delete_notify` | 0/20 | 1/20 | yes (sessions) |
-| 26 other Python suspects (loop-stall bounds, scheduler sleeps, background-task count, execute-output stream, `cairnly_runtime` client, task listener, …) | 0 | 0 | |
+| 26 other Python suspects (loop-stall bounds, scheduler sleeps, background-task count, execute-output stream, `psh_runtime` client, task listener, …) | 0 | 0 | |
 | Node: `runtime-cli`, `socket-transport-e2e`, `runtime-supervision`, `toolchain-install-lock`, `ssh-terminal-lifecycle`, `brief-messages-api`, `handoff-service` | 0/8 | 0/8 (desktop 0/10 at 5x) | |
 
 Passing under 3x load doesn't make a test safe. CI also starves I/O, and
@@ -76,7 +76,7 @@ Also in place:
 - `tests/_deadlines.py` has `budget()`, `cli_timeout()`, `until()`, `until_sync()`
   and `event()`. `tests/runtime/_deadlines.py` re-exports them for existing imports.
 - The scale now reaches the `runtime-shell` gate. Its wrapper used to drop every
-  inherited `CAIRNLY_*` variable, the scale included. I did **not** turn the scale on for every suite,
+  inherited `PSH_*` variable, the scale included. I did **not** turn the scale on for every suite,
   as first proposed. `test-suite-runner.mjs` also multiplies a suite's outer
   deadline by the scale, so doing that would triple every hang guard (30 → 90
   minutes). Instead, add the scale to a suite when it starts using the helpers.
@@ -93,7 +93,7 @@ Also in place:
    `elapsed < 0.5`, `returnedAfterMs < 100`.
 4. **Unscaled helper deadlines.** At least seven local `_until` / `_wait_for` /
    `wait_until` copies, most with a literal 2-5 s deadline that ignores
-   `CAIRNLY_TEST_TIMEOUT_SCALE`, and `wait_for(x, 5)` for watcher startup.
+   `PSH_TEST_TIMEOUT_SCALE`, and `wait_for(x, 5)` for watcher startup.
 5. **Sleep, then assert nothing happened.** These can only false-pass, never
    flake. They're listed in Tier 4 as weak coverage.
 
@@ -138,7 +138,7 @@ The Node side already has `runtime-bindings/tests/helpers/deadlines.ts`
 `desktop/tests` too (nothing there uses `budget()` today).
 
 CI plumbing: `run-ci-tests.mjs` and `runtime-test-suites.mjs` set
-`CAIRNLY_TEST_TIMEOUT_SCALE` only for some groups (`python`, `api`, `storage`,
+`PSH_TEST_TIMEOUT_SCALE` only for some groups (`python`, `api`, `storage`,
 `reconnect*`, `process`, `installation`, `http:python`, `runtime-rest`). Because
 the scale only *stretches* deadlines, set it for **every** suite whenever the
 run is parallel, so the helpers work wherever they're used. One line in
@@ -248,11 +248,11 @@ become lower bounds or ratios.
 | 12 | `runtime/test_daemon_network_e2e.py:149` | `elapsed < 6` on a real daemon (the next line already uses `budget`) | `budget(6)` | S |
 | 13 | `scheduled_tasks/test_scheduler_service.py:1438, 1539, 1603, 1000` | sleep, then assert a recorded outcome or `>= 2` reminders | `_wait_for_runs` / `until()` | S |
 | 14 | `harness/test_execute_output_stream.py:180-214` (and 9 sites of `sleep(0.05)`, then assert events, lines 124-363) | subprocess finishing, trailing emit task | `event()` / `until()` | S |
-| 15 | `packages/cairnly-sdk/tests/test_stream_batching.py:107-112, 221-236` | 20 ms flush interval; `sleep(0.06)`, then exact batches; ratio of real sleeps | inject a clock or drive the flush timer by hand; the ratio test needs a fake clock | M |
+| 15 | `packages/psh-sdk/tests/test_stream_batching.py:107-112, 221-236` | 20 ms flush interval; `sleep(0.06)`, then exact batches; ratio of real sleeps | inject a clock or drive the flush timer by hand; the ratio test needs a fake clock | M |
 | 16 | `clients/llm-proxy/domain/tests/test_local_client.py:30-35` | `asyncio.timeout(0.03)`, then `sleep(0.08)`, then `task.done()` | `await asyncio.wait_for(task, budget(5))` and assert it raised `TimeoutError` | S |
 | 17 | `clients/llm-proxy/tests/test_completion_deadlines.py:426-439` and the `configure()` defaults at :22-25 | `total_timeout=0.06`, then `sleep(0.1)`; open-stream budget of 0.3 s | the file already has an injected clock (:188-230); use it in these cases too | M |
 | 18 | `evals-platform/worker/tests/test_kafka_worker_base.py:231, 242, 267` | `time.sleep(0.3/0.5)`, then commit / buffer counts from a consumer thread | `until_sync()` | S |
-| 19 | `clients/marketplace/tests/test_release_notes.py:513`, `packages/cairnly-sdk/tests/test_skill_archive.py:493`, `clients/api-gateway/tests/test_cairnly_auth_e2e.py:567` | upper bounds on elapsed time for CPU or I/O work | scale with `budget()`; where the test guards against catastrophic backtracking or a zip bomb, assert on bounded *work* (iterations, bytes read) instead of time | S each |
+| 19 | `clients/marketplace/tests/test_release_notes.py:513`, `packages/psh-sdk/tests/test_skill_archive.py:493`, `clients/api-gateway/tests/test_psh_auth_e2e.py:567` | upper bounds on elapsed time for CPU or I/O work | scale with `budget()`; where the test guards against catastrophic backtracking or a zip bomb, assert on bounded *work* (iterations, bytes read) instead of time | S each |
 | 20 | `runtime-bindings/tests/node-runtime/runtime-cli.test.ts:212-219` | `returnedAfterMs < 100` ("invoke returns before the child exits") | make the order explicit: the child waits on stdin (or a file) before it prints; assert the promise is still pending when `invoke()` returns, then release the child | S |
 | 21 | `tests/runtime-reconnect.integration.test.mts:210` (`waitFor(...,50_000)` against 45 s heartbeat detection), `:185` (`1_000`) | unscaled waits beside `budget()` ones | `budget(…)` | S |
 | 22 | `tests/chat-reconnect.integration.test.mts` (all tests) | the per-test timeout `budget(15_000/20_000)` includes starting the Python fixture, which is allowed `budget(120_000)` | start the fixture once in `before()` (or a `t.before` per describe), outside the per-test timeout | M |
@@ -265,7 +265,7 @@ Mechanical: route through `until()` / `event()` / `budget()`.
 
 - Runtime: `mcp/test_connections.py:386, 397` (sleep 0.5 after SIGKILL);
   `harness/test_foreground_background.py:606`; `harness/test_live_output.py:30-37`;
-  `filesystem/test_watch_process.py:128-132`; `cairnly_runtime/test_client.py:517-521`;
+  `filesystem/test_watch_process.py:128-132`; `psh_runtime/test_client.py:517-521`;
   `chat/test_chat_agent_turn_notes.py:120-124`, `chat/test_run_turn_golden.py:211`,
   `chat/test_chat_agent_stop_behavior.py:150`; the `range(100)` polls in `brief/test_daily_brief_service.py`
   (300, 367, 407, 442); `brief/test_daily_brief_runtime_api.py:64, 79`;
@@ -276,7 +276,7 @@ Mechanical: route through `until()` / `event()` / `budget()`.
 - `clients/llm-proxy/tests`: `test_completion_admission.py:66`, `test_provider_cancel_cleanup.py:203, 220`,
   `test_llm_service.py:1338, 1343`, `test_completions_e2e.py:573`, `test_stream_queue_capacity.py:46`,
   `test_stream_lifecycle.py:180`, `test_upstream_connect.py:398-414`; `domain/tests/test_ownership.py:175-180`.
-- `packages/cairnly-sdk/tests`: `test_mcp_pool.py:130-171`, `test_http_reuse.py:104`, `test_socketio_*` `wait_for(...,1)`.
+- `packages/psh-sdk/tests`: `test_mcp_pool.py:130-171`, `test_http_reuse.py:104`, `test_socketio_*` `wait_for(...,1)`.
 - Node: `runtime-bindings/tests/helpers/child-close.ts:9` (5 s literal, shared);
   `node-runtime/status-monitor.test.ts:124-128` and `process-launcher.test.ts:61-67` (100x20 ms process-exit polls);
   `node-runtime/toolchain-install-lock.test.ts:177-220` (retry budget against slow tsx children);

@@ -1,7 +1,7 @@
 """A2A 1.0 JSON-RPC client using the Runtime's governed HTTP transport.
 
 The wire contract follows the official v1 protobuf JSON representation. No
-Cairnly session credential is sent to an agent, and Agent Cards cannot redirect
+psh session credential is sent to an agent, and Agent Cards cannot redirect
 the configured credential to another origin.
 """
 
@@ -154,7 +154,7 @@ class A2AClient:
                 "parts": [
                     {
                         "data": {"operation": operation, **data},
-                        "mediaType": "application/vnd.cairnly.bot-query+json",
+                        "mediaType": "application/vnd.psh.bot-query+json",
                     }
                 ],
             }
@@ -170,7 +170,7 @@ class A2AClient:
     def _local_error(self, payload: dict[str, Any]) -> None:
         if self.local_app is not None and isinstance(payload.get("error"), dict):
             details = payload["error"].get("data", [])
-            if details and details[0].get("@type") == "type.cairnly/bot-error":
+            if details and details[0].get("@type") == "type.psh/bot-error":
                 error = details[0]
                 raise BotError(error["status"], error["code"], error["message"])
 

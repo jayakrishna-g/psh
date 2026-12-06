@@ -55,7 +55,7 @@ from pydantic_ai.messages import (
     ToolReturnPart,
     UserPromptPart,
 )
-from cairnly_sdk.chat.content_parts import ScratchRefPart
+from psh_sdk.chat.content_parts import ScratchRefPart
 
 from local_runtime.persistence.chat.history_user_parts import (
     _first_text as _first_text,

@@ -109,7 +109,7 @@ def resolve_path(fs: FilesystemDep, path: RelativePath) -> dict[str, str]:
 @router.put("/content")
 async def write_file(
     request: Request, fs: FilesystemDep, path: RelativePath,
-    expected_revision: Annotated[str, Header(alias="X-Cairnly-File-Revision", max_length=80)],
+    expected_revision: Annotated[str, Header(alias="X-psh-File-Revision", max_length=80)],
 ) -> dict[str, Any]:
     # Bound the incoming stream as well as the eventual write; don't decode JSON
     # or base64 for binary editors, and never buffer unbounded request bodies.

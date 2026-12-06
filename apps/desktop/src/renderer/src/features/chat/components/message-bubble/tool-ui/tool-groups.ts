@@ -11,7 +11,7 @@
  * back to back, are one delegation: a collapsible block of their agents.
  */
 
-import type { ActivityStep, ToolCallItem } from 'cairnly-runtime-bindings/timeline';
+import type { ActivityStep, ToolCallItem } from 'psh-runtime-bindings/timeline';
 import { isSpawnCall } from '@/features/chat/lib/subagent-view';
 import {
   commandExitCode,

@@ -8,11 +8,11 @@ from typing import Any
 from fastapi import APIRouter
 from local_runtime.harness.capabilities.todo.capability import RuntimeTodoCapability
 from local_runtime.harness.capabilities.todo.storage import ChatTodoStorage
-from local_runtime.plugins.api import CHATS, PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import CHATS, PluginContext, PshPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class TodoPlugin(CairnlyPlugin):
+class TodoPlugin(PshPlugin):
     name = "todo"
     requires = (CHATS,)
 

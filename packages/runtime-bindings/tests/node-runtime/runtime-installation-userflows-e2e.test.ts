@@ -22,27 +22,27 @@ const onceSocket = (socket: Socket, event: string, signal: AbortSignal) =>
 
 for (const scenario of ['fresh', '0001', '0002', '0003', 'active-reinstall']) {
   test(`installation permits workspace, chat and socket flows (${scenario})`, {
-    skip: process.env.CAIRNLY_RUN_RUNTIME_CLI_E2E !== '1',
+    skip: process.env.PSH_RUN_RUNTIME_CLI_E2E !== '1',
     timeout: budget(process.platform === 'win32' ? 240_000 : 120_000),
   }, async t => {
-    const previousNoReload = process.env.CAIRNLY_RUNTIME_NO_RELOAD;
-    process.env.CAIRNLY_RUNTIME_NO_RELOAD = '1';
+    const previousNoReload = process.env.PSH_RUNTIME_NO_RELOAD;
+    process.env.PSH_RUNTIME_NO_RELOAD = '1';
     t.after(() => {
-      if (previousNoReload === undefined) delete process.env.CAIRNLY_RUNTIME_NO_RELOAD;
-      else process.env.CAIRNLY_RUNTIME_NO_RELOAD = previousNoReload;
+      if (previousNoReload === undefined) delete process.env.PSH_RUNTIME_NO_RELOAD;
+      else process.env.PSH_RUNTIME_NO_RELOAD = previousNoReload;
     });
-    const root = await mkdtemp(join(tmpdir(), 'cairnly-install-userflow-'));
-    const database = join(root, 'data', 'install-user', 'cairnly.db');
+    const root = await mkdtemp(join(tmpdir(), 'psh-install-userflow-'));
+    const database = join(root, 'data', 'install-user', 'psh.db');
     const env: NodeJS.ProcessEnv = {
-      CAIRNLY_HOME: join(root, 'home'), CAIRNLY_DATA_DIR: join(root, 'data'),
-      CAIRNLY_RUNTIME_HOME: join(root, 'runtime'), CAIRNLY_LOG_DIR: join(root, 'logs'),
+      PSH_HOME: join(root, 'home'), PSH_DATA_DIR: join(root, 'data'),
+      PSH_RUNTIME_HOME: join(root, 'runtime'), PSH_LOG_DIR: join(root, 'logs'),
       DB_PATH: database, AUTH_PATH: join(root, 'auth.json'),
-      CAIRNLY_RUNTIME_INSTANCE_DIR: join(root, 'runtime', 'test-instance'),
-      CAIRNLY_RUNTIME_INSTANCE_ID: 'installation-userflow', CAIRNLY_RUNTIME_CLIENT_UID: 'installation-userflow',
-      CAIRNLY_VARIANT_FILE: join(stack, 'variant.dev.json'), CAIRNLY_RUNTIME_NO_RELOAD: '1',
+      PSH_RUNTIME_INSTANCE_DIR: join(root, 'runtime', 'test-instance'),
+      PSH_RUNTIME_INSTANCE_ID: 'installation-userflow', PSH_RUNTIME_CLIENT_UID: 'installation-userflow',
+      PSH_VARIANT_FILE: join(stack, 'variant.dev.json'), PSH_RUNTIME_NO_RELOAD: '1',
       // Use production Alembic startup, not development create_all.
       DEV_MODE: 'false', LOAD_INFRA_ENV: '0',
-      PYTHONPATH: [runtime, join(stack, 'packages', 'cairnly-sdk')].join(delimiter),
+      PYTHONPATH: [runtime, join(stack, 'packages', 'psh-sdk')].join(delimiter),
       UV_PROJECT_ENVIRONMENT: join(runtime, '.venv'), UV_NO_SYNC: '1', UV_OFFLINE: '1',
       UV_CACHE_DIR: join(root, 'uv-cache'),
     };

@@ -1,6 +1,6 @@
 /**
  * "Make a copy" of a shared artifact: the runtime copies it into the user's
- * own artifacts, where they can open it, edit it with Cairnly, share it or delete
+ * own artifacts, where they can open it, edit it with psh, share it or delete
  * it like anything they made. The toast offers to open the copy.
  */
 
@@ -8,8 +8,8 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { cloneSharedArtifact } from 'cairnly-runtime-bindings/api';
-import type { ArtifactDetail } from 'cairnly-runtime-bindings/types';
+import { cloneSharedArtifact } from 'psh-runtime-bindings/api';
+import type { ArtifactDetail } from 'psh-runtime-bindings/types';
 
 import { notify } from '@/features/notifications/notification-toast';
 import { shareArtifactErrorKey } from '@/features/share/share-error';

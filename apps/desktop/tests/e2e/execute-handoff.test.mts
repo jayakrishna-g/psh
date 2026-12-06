@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 test('real Desktop UI hands foreground processes to Runtime background ownership', {
   timeout: 360_000, skip: process.platform === 'win32' && 'The native fixture requires a POSIX shell',
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-execute-handoff-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-execute-handoff-'));
   const children: ReturnType<typeof spawn>[] = [];
   const deadlines: NodeJS.Timeout[] = [];
   t.after(async () => {
@@ -36,10 +36,10 @@ test('real Desktop UI hands foreground processes to Runtime background ownership
     await rm(root, { recursive: true, force: true });
   });
   const server = spawn(
-    process.env.CAIRNLY_RUNTIME_PYTHON ?? fileURLToPath(new URL('.venv/bin/python', runtime)),
+    process.env.PSH_RUNTIME_PYTHON ?? fileURLToPath(new URL('.venv/bin/python', runtime)),
     ['-u', 'tests/integration/execute_handoff_fixture.py'], {
       cwd: fileURLToPath(runtime), stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, LOAD_INFRA_ENV: '0', PYTHONPATH: '.:../../packages/cairnly-sdk', CAIRNLY_EXECUTE_TEST_ROOT: root },
+      env: { ...process.env, LOAD_INFRA_ENV: '0', PYTHONPATH: '.:../../packages/psh-sdk', PSH_EXECUTE_TEST_ROOT: root },
     },
   );
   children.push(server);

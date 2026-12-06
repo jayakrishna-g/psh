@@ -10,7 +10,7 @@ from datetime import timedelta
 DEFAULT_MISFIRE_GRACE_TIME: int | None = None
 #: The file that holds ``scheduler_job_state``. Its own SQLite file, not the
 #: runtime database: it is written synchronously from the scheduler's thread,
-#: which would contend for ``cairnly.db``'s write lock with the async engine
+#: which would contend for ``psh.db``'s write lock with the async engine
 #: serving chats, and it stays out of the Alembic chain. (The name dates from
 #: when APScheduler's schedules were kept here too.)
 JOB_STORE_FILENAME = "scheduler-jobs.db"
@@ -65,8 +65,8 @@ START_READY_TIMEOUT_SECONDS = 30.0
 CLOCK_SKEW_TOLERANCE = timedelta(minutes=5)
 #: How long :meth:`JobContext.run_on_runtime` waits for the runtime's loop.
 DEFAULT_RUN_ON_RUNTIME_TIMEOUT = 30.0
-#: The scheduler's thread; each run is a task named ``cairnly-scheduler-job:<id>``.
-SCHEDULER_THREAD_NAME = "cairnly-scheduler"
+#: The scheduler's thread; each run is a task named ``psh-scheduler-job:<id>``.
+SCHEDULER_THREAD_NAME = "psh-scheduler"
 
 #: Runtime moments an ``every`` job can ask to be checked on (``wake_on=``),
 #: besides its tick. ``scheduler/events_router.py`` maps each to the fact
@@ -79,5 +79,5 @@ SIGNALS = frozenset({TURN_FINISHED, NETWORK_ONLINE, AUTH_RESTORED})
 #: Metric names, shaped like Codex's ``codex.memory.phase1`` family: one
 #: counter tagged ``status`` (started / succeeded / failed / unchanged) and
 #: one duration histogram, both tagged ``job_id``.
-METRIC_JOB_RUNS = "cairnly.scheduler.job"
-METRIC_JOB_E2E_MS = "cairnly.scheduler.job.e2e_ms"
+METRIC_JOB_RUNS = "psh.scheduler.job"
+METRIC_JOB_E2E_MS = "psh.scheduler.job.e2e_ms"

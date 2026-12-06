@@ -12,9 +12,9 @@ import { useActiveChatStore } from '../../../src/renderer/src/state/active-chat-
 import { useChatStreamStore } from '../../../src/renderer/src/features/chat/state/chat-stream-store';
 import { wakeupUpdateSummaries } from '../../../src/renderer/src/features/chat/lib/task-wakeup';
 import { desktopStreamManager } from '../../../src/renderer/src/lib/desktop-stream-manager';
-import { configureRuntimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
+import { configureRuntimeClientIdentity } from 'psh-runtime-bindings/client-identity';
 import { version } from '../../../package.json';
-import type { ChatRecord } from 'cairnly-runtime-bindings/types';
+import type { ChatRecord } from 'psh-runtime-bindings/types';
 import translations from '../../../../../packages/localization/renderer/en/chat.json';
 import { TooltipProvider } from '../../../src/renderer/src/ui/tooltip';
 import { setAppearanceMode, setSpaceThemeOverride } from '../../../src/renderer/src/lib/theme/store';
@@ -27,7 +27,7 @@ import '../../../src/renderer/src/globals.css';
 
 const runtimeUrl = (window as any).executeTestRuntimeUrl as string;
 const workspaceId = 'ws1';
-configureRuntimeClientIdentity({ name: 'cairnly-desktop', version });
+configureRuntimeClientIdentity({ name: 'psh-desktop', version });
 desktopStreamManager.configureLocalRuntimeConnection(runtimeUrl, 'isolated-execute-test');
 desktopStreamManager.setLocalRuntimeUrl(runtimeUrl);
 void i18next.use(initReactI18next).init({

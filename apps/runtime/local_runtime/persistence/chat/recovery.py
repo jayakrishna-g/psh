@@ -20,7 +20,7 @@ import orjson
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from cairnly_sdk.chat import normalize_chat_metadata
+from psh_sdk.chat import normalize_chat_metadata
 
 from local_runtime.composer import normalize_composer_preferences
 from local_runtime.persistence.files.file_layout import segment_filename
@@ -486,7 +486,7 @@ class ChatHistoryRecovery:
                         cwd=workspace.workspace_root,
                         client_context=workspace.client_context,
                         mcp_config_path=str(
-                            Path(workspace.workspace_root) / ".cairnly" / "mcp.json"
+                            Path(workspace.workspace_root) / ".psh" / "mcp.json"
                         ),
                         created_at=now,
                         updated_at=now,
@@ -683,7 +683,7 @@ def _prepare_workspace(workspace: RecoveryWorkspace) -> _PreparedWorkspace:
         workspace_key=workspace.workspace_key,
         client_context={
             "host_client": "desktop",
-            "client_name": "Cairnly Desktop",
+            "client_name": "psh Desktop",
         },
     )
 

@@ -1,4 +1,4 @@
-import type { ScratchDraftItem, ScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
+import type { ScratchDraftItem, ScratchRefPart } from 'psh-runtime-bindings/scratchpad';
 import {
   scratchReferenceIdentity,
   type ScratchReferenceTransitionQueue,

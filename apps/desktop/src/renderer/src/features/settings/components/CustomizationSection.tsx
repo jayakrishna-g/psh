@@ -6,11 +6,11 @@ import { toast } from 'sonner';
 import {
   getCustomization,
   updateCustomization,
-} from 'cairnly-runtime-bindings/api';
+} from 'psh-runtime-bindings/api';
 import type {
   CustomizationSettings,
   CustomizationTone,
-} from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/types';
 import { queryKeys } from '@/lib/query-keys';
 import { spaceCachedQueryOptions } from '@/lib/space-query-cache';
 import { useSpaceCachedQuery } from '@/lib/use-space-cached-query';

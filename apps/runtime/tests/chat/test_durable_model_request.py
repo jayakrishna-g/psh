@@ -24,8 +24,8 @@ def checkpoint():
 async def test_planned_fallback_survives_restart_and_uses_alternate_budget(tmp_path):
     store = RecoveryStore(tmp_path)
     original = checkpoint().model_copy(update={
-        "llm_id": "cairnly-work", "attempts": 5, "state": "sending", "claimed_by": "old-runtime",
-        "payload": {"messages": [], "model_identity": {"provider": "gateway", "model": "cairnly-work"}},
+        "llm_id": "psh-work", "attempts": 5, "state": "sending", "claimed_by": "old-runtime",
+        "payload": {"messages": [], "model_identity": {"provider": "gateway", "model": "psh-work"}},
     })
     await store.create(original)
     planned = await store.begin_fallback("chat-1", "request-1", "old-runtime", observed_transient_failure=True)
@@ -33,13 +33,13 @@ async def test_planned_fallback_survives_restart_and_uses_alternate_budget(tmp_p
     claimed = await store.claim("chat-1", planned.request_id, "new-runtime")
     assert claimed.state == "switching_model"
     journal = DurableModelRequest(store, claimed, owner="new-runtime", resumed=True)
-    await journal.prepare([], model_identity={"provider": "gateway", "model": "cairnly-coding"})
+    await journal.prepare([], model_identity={"provider": "gateway", "model": "psh-coding"})
     await journal.before_send(httpx2.Request("POST", "https://model.invalid/v1/chat"), 1)
     saved = await store.get("chat-1")
     assert saved.attempts == 1
-    assert saved.llm_id == "cairnly-coding"
-    assert saved.payload["fallback_from"] == "cairnly-work"
-    assert saved.payload["model_identity"]["model"] == "cairnly-coding"
+    assert saved.llm_id == "psh-coding"
+    assert saved.payload["fallback_from"] == "psh-work"
+    assert saved.payload["model_identity"]["model"] == "psh-coding"
 
 
 @pytest.mark.asyncio
@@ -64,7 +64,7 @@ async def test_exhausted_transient_model_request_plans_one_durable_fallback(tmp_
 
     def journal_factory():
         return DurableModelRequest(
-            store, checkpoint().model_copy(update={"llm_id": "cairnly-coding"}),
+            store, checkpoint().model_copy(update={"llm_id": "psh-coding"}),
             owner="runtime", probe=reachable, sleep=no_sleep,
         )
 
@@ -81,7 +81,7 @@ async def test_exhausted_transient_model_request_plans_one_durable_fallback(tmp_
     assert len(sends) == 5
     saved = await store.get("chat-1")
     assert saved.state == "switching_model"
-    assert saved.llm_id == "cairnly-work"
+    assert saved.llm_id == "psh-work"
     assert recovery.fallback_record.request_id == saved.request_id
 
 
@@ -226,7 +226,7 @@ async def test_real_agent_publishes_checkpoint_before_http_and_blocks_tool_repla
     from local_runtime.llm.retry_transport import make_llm_http_client
     from pydantic_ai import Agent
     from pydantic_ai.models.function import DeltaToolCall, FunctionModel
-    from cairnly_sdk.client.event_translator import StreamEventTranslator
+    from psh_sdk.client.event_translator import StreamEventTranslator
 
     store = RecoveryStore(tmp_path)
     calls = 0
@@ -291,7 +291,7 @@ async def test_restart_reconstructs_completed_response_prefix_without_partial_ou
         ToolCallPart,
         ToolReturnPart,
     )
-    from cairnly_sdk.client.event_translator import StreamEventTranslator
+    from psh_sdk.client.event_translator import StreamEventTranslator
 
     messages = [
         ModelRequest(parts=[UserPromptPart("write a file")]),
@@ -352,7 +352,7 @@ async def test_configuration_change_while_waiting_prevents_retry(tmp_path):
     # A rate limit never switches models; without a waiter it retries in place.
     (429, {}, 5, "failed"),
     (401, {}, 1, "failed"),
-    (429, {"x-cairnly-error-type": "budget_exceeded"}, 1, "failed"),
+    (429, {"x-psh-error-type": "budget_exceeded"}, 1, "failed"),
 ])
 @pytest.mark.parametrize("allow_fallback", [True, False])
 async def test_openai_wrapped_http_exhaustion_plans_fallback(
@@ -363,7 +363,7 @@ async def test_openai_wrapped_http_exhaustion_plans_fallback(
     from pydantic_ai import Agent
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
-    from cairnly_sdk.client.event_translator import StreamEventTranslator
+    from psh_sdk.client.event_translator import StreamEventTranslator
 
     store = RecoveryStore(tmp_path)
     sends = []
@@ -373,15 +373,15 @@ async def test_openai_wrapped_http_exhaustion_plans_fallback(
 
     async def respond(request):
         sends.append(request)
-        return httpx2.Response(status, headers=headers, json={"error": {"message": "unavailable", "type": headers.get("x-cairnly-error-type", "server_error")}})
+        return httpx2.Response(status, headers=headers, json={"error": {"message": "unavailable", "type": headers.get("x-psh-error-type", "server_error")}})
 
     recovery = ModelRequestRecovery(allow_fallback=allow_fallback, journal_factory=lambda: DurableModelRequest(
-        store, checkpoint().model_copy(update={"llm_id": "cairnly-coding"}), owner="runtime",
+        store, checkpoint().model_copy(update={"llm_id": "psh-coding"}), owner="runtime",
     ), sleep=no_sleep)
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(respond), sleep=no_sleep) as client:
         from openai import AsyncOpenAI
         sdk = AsyncOpenAI(base_url="http://mock.invalid/v1", api_key="synthetic", http_client=client, max_retries=0)
-        agent = Agent(OpenAIChatModel("cairnly-coding", provider=OpenAIProvider(openai_client=sdk)))
+        agent = Agent(OpenAIChatModel("psh-coding", provider=OpenAIProvider(openai_client=sdk)))
         events = [e async for e in StreamEventTranslator("test").stream(stream_events(agent, "hello", capabilities=[recovery]))]
     assert len(sends) == expected_sends
     assert (await store.get("chat-1")).state == (expected_state if allow_fallback else "failed")
@@ -400,14 +400,14 @@ async def test_model_rejection_switches_without_exhausting_transport_budget(tmp_
     async def no_sleep(_): pass
     async def transport(request):
         calls.append(request)
-        return httpx2.Response(status, headers={'x-cairnly-error-type': kind}, json={'error': {'type': kind}})
+        return httpx2.Response(status, headers={'x-psh-error-type': kind}, json={'error': {'type': kind}})
     def journal():
-        return DurableModelRequest(store, checkpoint().model_copy(update={'llm_id':'cairnly-coding'}), owner='runtime')
+        return DurableModelRequest(store, checkpoint().model_copy(update={'llm_id':'psh-coding'}), owner='runtime')
     recovery = ModelRequestRecovery(journal_factory=journal, sleep=no_sleep)
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(transport), sleep=no_sleep) as client:
         async def model(messages, info):
             response = await client.post('https://model.invalid/v1/chat')
-            raise ModelHTTPError(response.status_code, 'cairnly-coding', response.json())
+            raise ModelHTTPError(response.status_code, 'psh-coding', response.json())
             yield ''
         with pytest.raises(ModelHTTPError):
             await Agent(FunctionModel(stream_function=model), capabilities=[recovery]).run('hello')
@@ -448,7 +448,7 @@ def test_sdk_wrapped_status_error_does_not_wait_for_network(tmp_path):
 
 @pytest.mark.asyncio
 async def test_checkpoint_history_is_saved_without_the_system_prompt(tmp_path):
-    prompt = "You are Cairnly. " * 5000
+    prompt = "You are psh. " * 5000
     history = [ModelRequest(parts=[UserPromptPart(content="hi")], instructions=prompt)]
     store = RecoveryStore(tmp_path)
     journal = DurableModelRequest(store, checkpoint(), owner="runtime")

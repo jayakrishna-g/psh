@@ -1,5 +1,5 @@
 /**
- * Remote Runtime Bootstrap — check, install, and start the Cairnly runtime
+ * Remote Runtime Bootstrap — check, install, and start the psh runtime
  * on a remote machine via SSH.
  *
  * All commands are executed over SSH using the system `ssh` binary,
@@ -33,7 +33,7 @@ import {
   RUNTIME_BINARY_MANIFEST_NAME,
   variant,
   warmPackagedRuntimeAssets,
-} from 'cairnly-runtime-bindings/node';
+} from 'psh-runtime-bindings/node';
 
 import { requiredRuntimeVersion as resolveRequiredRuntimeVersion } from '../config/version.js';
 import { sshCommands } from './sessions.js';
@@ -203,11 +203,11 @@ const PACKAGED_RUNTIME_ROUTING_ENV_KEYS = [
   'SUPABASE_URL',
   'USER_TIMEZONE',
   'WEB_CLIENT_BFF_URL',
-  'CAIRNLY_MESH_SECRET',
-  'CAIRNLY_RUNTIME_CONFIG',
-  'CAIRNLY_USER_TIMEZONE',
-  'CAIRNLY_VARIANT',
-  'CAIRNLY_VARIANT_FILE',
+  'PSH_MESH_SECRET',
+  'PSH_RUNTIME_CONFIG',
+  'PSH_USER_TIMEZONE',
+  'PSH_VARIANT',
+  'PSH_VARIANT_FILE',
 ] as const;
 const REMOTE_RUNTIME_DIAGNOSTIC_SOURCES = new Set<RemoteRuntimeDiagnostic['source']>([
   'runtime.log',
@@ -332,12 +332,12 @@ export async function sshExecWithBinaryInput(
   return sshCommands.run(opts, remoteCmd, { input, timeoutMs, maxBufferBytes });
 }
 
-function remoteCairnlyHome(): string {
+function remotePshHome(): string {
   return path.posix.join('$HOME', runtimeVariantHomeDirectory(variant));
 }
 
 function remoteRuntimeRoot(): string {
-  return path.posix.join(remoteCairnlyHome(), 'runtime');
+  return path.posix.join(remotePshHome(), 'runtime');
 }
 
 function remoteRuntimeLauncher(): string {
@@ -356,8 +356,8 @@ function remoteVersionLayout(version: string, platformKey: RemotePlatformKey) {
 }
 
 function remoteShellVersionLayout() {
-  const versionToken = '__CAIRNLY_VERSION__';
-  const platformToken = '__CAIRNLY_PLATFORM__';
+  const versionToken = '__PSH_VERSION__';
+  const platformToken = '__PSH_PLATFORM__';
   const segments = runtimeVersionLayoutSegments({
     runtimeVersion: versionToken,
     platformKey: platformToken,
@@ -381,7 +381,7 @@ export function buildRuntimeStatusCommand(userId?: string): string {
   return args.join(' ');
 }
 
-export const REMOTE_RUNTIME_NOT_INSTALLED_MARKER = '__CAIRNLY_RUNTIME_NOT_INSTALLED__';
+export const REMOTE_RUNTIME_NOT_INSTALLED_MARKER = '__PSH_RUNTIME_NOT_INSTALLED__';
 
 export function buildRuntimeStatusProbeCommand(userId?: string): string {
   const launcher = remoteRuntimeLauncher();
@@ -536,24 +536,24 @@ export function buildRemoteVerifyCommand(
 /** The launcher shim content. Reads `current-version` at exec time so the
  *  atomic flip in {@link buildRemoteActivateCommand} switches versions. */
 export function buildRemoteLauncherShim(): string {
-  const cairnlyHome = remoteCairnlyHome();
+  const pshHome = remotePshHome();
   const layout = remoteShellVersionLayout();
   return [
     '#!/usr/bin/env sh',
     'set -eu',
-    `CAIRNLY_HOME="${cairnlyHome}"`,
-    'ROOT="$CAIRNLY_HOME/runtime"',
+    `PSH_HOME="${pshHome}"`,
+    'ROOT="$PSH_HOME/runtime"',
     'IFS=" " read -r VERSION PLATFORM < "$ROOT/current-runtime"',
     `VERSION_ROOT="$ROOT/${layout.versionDir}"`,
     `unset ${PACKAGED_RUNTIME_ROUTING_ENV_KEYS.join(' ')}`,
     `exec env "${PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY}=$VERSION_ROOT/${layout.pyappInstallDir}" \\`,
-    '  CAIRNLY_HOME="$CAIRNLY_HOME" \\',
-    '  CAIRNLY_DATA_DIR="$CAIRNLY_HOME" \\',
-    '  CAIRNLY_RUNTIME_HOME="$ROOT" \\',
-    '  CAIRNLY_LOG_DIR="$CAIRNLY_HOME/logs" \\',
-    '  CAIRNLY_RUNTIME_VERSION="$VERSION" \\',
-    '  CAIRNLY_RUNTIME_PLATFORM_KEY="$PLATFORM" \\',
-    '  CAIRNLY_RUNTIME_LOCATION="remote" \\',
+    '  PSH_HOME="$PSH_HOME" \\',
+    '  PSH_DATA_DIR="$PSH_HOME" \\',
+    '  PSH_RUNTIME_HOME="$ROOT" \\',
+    '  PSH_LOG_DIR="$PSH_HOME/logs" \\',
+    '  PSH_RUNTIME_VERSION="$VERSION" \\',
+    '  PSH_RUNTIME_PLATFORM_KEY="$PLATFORM" \\',
+    '  PSH_RUNTIME_LOCATION="remote" \\',
     '  UV_CACHE_DIR="$ROOT/cache/uv" \\',
     `  "$VERSION_ROOT/${layout.packagedRuntimeBinaryPath}" "$@"`,
     '',
@@ -577,9 +577,9 @@ export function buildRemoteConfigureCommand(
     // PyApp treats install-dir existence as "installed" — a leftover from a
     // failed prior attempt must go before warm-up, and must not be pre-created.
     `rm -rf "${layout.pyappInstallDir}"`,
-    `cat > "$ROOT/bin/${command}.next" <<'__CAIRNLY_REMOTE_SHIM__'`,
+    `cat > "$ROOT/bin/${command}.next" <<'__PSH_REMOTE_SHIM__'`,
     buildRemoteLauncherShim().trimEnd(),
-    '__CAIRNLY_REMOTE_SHIM__',
+    '__PSH_REMOTE_SHIM__',
     `chmod 755 "$ROOT/bin/${command}.next"`,
   ].join('\n');
 }
@@ -593,7 +593,7 @@ export function buildRemoteWarmCommand(
   platformKey: RemotePlatformKey,
   action: 'version' | 'restore' | 'status',
 ): string {
-  const cairnlyHome = remoteCairnlyHome();
+  const pshHome = remotePshHome();
   const root = remoteRuntimeRoot();
   const layout = remoteVersionLayout(version, platformKey);
   const userTimeZone = runtimeUserTimeZone();
@@ -604,13 +604,13 @@ export function buildRemoteWarmCommand(
       : 'status --json';
   const invocationCommand = [
     `env "${PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY}=${layout.pyappInstallDir}"`,
-    `CAIRNLY_HOME="${cairnlyHome}"`,
-    `CAIRNLY_DATA_DIR="${cairnlyHome}"`,
-    `CAIRNLY_RUNTIME_HOME="${root}"`,
-    `CAIRNLY_LOG_DIR="${cairnlyHome}/logs"`,
-    `CAIRNLY_RUNTIME_VERSION="${version}"`,
-    `CAIRNLY_RUNTIME_PLATFORM_KEY="${platformKey}"`,
-    'CAIRNLY_RUNTIME_LOCATION="remote"',
+    `PSH_HOME="${pshHome}"`,
+    `PSH_DATA_DIR="${pshHome}"`,
+    `PSH_RUNTIME_HOME="${root}"`,
+    `PSH_LOG_DIR="${pshHome}/logs"`,
+    `PSH_RUNTIME_VERSION="${version}"`,
+    `PSH_RUNTIME_PLATFORM_KEY="${platformKey}"`,
+    'PSH_RUNTIME_LOCATION="remote"',
     ...(userTimeZone ? [`RUNTIME_USER_TIMEZONE=${shellQuote(userTimeZone)}`] : []),
     `UV_CACHE_DIR="${root}/cache/uv"`,
     `"${layout.packagedRuntimeBinaryPath}" ${invocation}`,
@@ -890,13 +890,13 @@ async function resolveRemoteRuntimeArtifactForPlatform(
   platformKey: RemotePlatformKey,
   version: string,
 ): Promise<RemoteRuntimeArtifact> {
-  const override = process.env.CAIRNLY_REMOTE_RUNTIME_BINARY?.trim();
+  const override = process.env.PSH_REMOTE_RUNTIME_BINARY?.trim();
   if (override) {
     let stat;
     try {
       stat = await fs.promises.stat(override);
     } catch {
-      throw new Error(`CAIRNLY_REMOTE_RUNTIME_BINARY points at a missing file: ${override}`);
+      throw new Error(`PSH_REMOTE_RUNTIME_BINARY points at a missing file: ${override}`);
     }
     return { localPath: override, sha256: await sha256OfFile(override), size: stat.size };
   }
@@ -1252,7 +1252,7 @@ export async function installRemoteRuntimePybinary(
 /**
  * Ensure a healthy daemon is running on the remote and return its port.
  *
- * Delegates to ``cairnly-local-runtime remote-up --json`` on the remote
+ * Delegates to ``psh-local-runtime remote-up --json`` on the remote
  * (added in 1A.5). One CLI call replaces the prior dance of checking
  * status, conditionally killing an unhealthy daemon, spawning a new
  * one, and polling for healthy.
@@ -1493,7 +1493,7 @@ export async function bootstrapRemoteRuntime(opts: {
         ok: false, error: platformProbe.detail, phase: 'check',
         runtimeFailure: {
           code: 'remote_python_unavailable',
-          message: 'The host needs Python 3.6 or newer, or a working installed Cairnly runtime.',
+          message: 'The host needs Python 3.6 or newer, or a working installed psh runtime.',
           retryable: false,
         },
       };

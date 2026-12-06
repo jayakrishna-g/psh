@@ -181,7 +181,7 @@ def serve(
     reload: bool = False,
 ) -> None:
     """Start the runtime daemon."""
-    if reload and os.environ.get("CAIRNLY_RUNTIME_NO_RELOAD") == "1":
+    if reload and os.environ.get("PSH_RUNTIME_NO_RELOAD") == "1":
         reload = False
 
     # Windows has no os.fork(), so the detach path can't double-fork. Hand off to

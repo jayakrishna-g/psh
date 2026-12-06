@@ -202,7 +202,7 @@ async def test_provider_native_request_allows_one_live_send_but_no_restart_repla
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("source,target", [("cairnly-coding", "cairnly-work"), ("cairnly-work", "cairnly-coding")])
+@pytest.mark.parametrize("source,target", [("psh-coding", "psh-work"), ("psh-work", "psh-coding")])
 async def test_fallback_keeps_turn_and_tool_checkpoint_but_cannot_bounce(tmp_path, source, target):
     store = RecoveryStore(tmp_path)
     record = checkpoint().model_copy(update={
@@ -232,7 +232,7 @@ async def test_fallback_keeps_turn_and_tool_checkpoint_but_cannot_bounce(tmp_pat
 async def test_fallback_rejects_ineligible_checkpoint(tmp_path, changes):
     store = RecoveryStore(tmp_path)
     record = checkpoint().model_copy(update={
-        "llm_id": "cairnly-coding", "attempts": 5, "state": "sending", "claimed_by": "runtime",
+        "llm_id": "psh-coding", "attempts": 5, "state": "sending", "claimed_by": "runtime",
         **changes,
     })
     await store.create(record)
@@ -297,7 +297,7 @@ async def test_global_fallback_preference_survives_restart_and_applies_to_all_ch
     assert await reopened.get_fallback_enabled() is False
     for chat_id in ("chat-a", "chat-b"):
         await reopened.create(checkpoint().model_copy(update={
-            "chat_id": chat_id, "llm_id": "cairnly-coding", "attempts": 5,
+            "chat_id": chat_id, "llm_id": "psh-coding", "attempts": 5,
             "state": "sending", "claimed_by": "runtime",
         }))
         assert await reopened.begin_fallback(chat_id, "request-1", "runtime", observed_transient_failure=True) is None
@@ -341,11 +341,11 @@ async def test_settings_api_persists_preference_and_rejects_invalid_values(tmp_p
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('source,models,target', [
-    ('cairnly-coding', ['cairnly-coding', 'cairnly-work'], 'cairnly-work'),
-    ('cairnly-work', ['cairnly-coding', 'cairnly-work'], 'cairnly-coding'),
-    ('gateway-other', ['cairnly-coding', 'cairnly-work'], 'cairnly-coding'),
-    ('cairnly-coding', ['cairnly-coding', 'cairnly-coding'], None),
-    ('cairnly-coding', ['gateway-other', 'cairnly-work'], 'gateway-other'),
+    ('psh-coding', ['psh-coding', 'psh-work'], 'psh-work'),
+    ('psh-work', ['psh-coding', 'psh-work'], 'psh-coding'),
+    ('gateway-other', ['psh-coding', 'psh-work'], 'psh-coding'),
+    ('psh-coding', ['psh-coding', 'psh-coding'], None),
+    ('psh-coding', ['gateway-other', 'psh-work'], 'gateway-other'),
 ])
 async def test_configured_fallbacks_skip_active_model(tmp_path, source, models, target):
     store = RecoveryStore(tmp_path)
@@ -366,19 +366,19 @@ async def test_old_toggle_settings_start_without_fallback_models(tmp_path):
     settings = await store.get_settings()
     assert settings.automatic_model_fallback is False
     assert settings.fallback_models == ()
-    await store.update_settings(fallback_models=['cairnly-work', 'cairnly-coding'])
+    await store.update_settings(fallback_models=['psh-work', 'psh-coding'])
     assert await store.get_fallback_enabled() is False
 
 
 @pytest.mark.asyncio
 async def test_fallback_skips_unavailable_first_choice(tmp_path):
     store = RecoveryStore(tmp_path)
-    await store.update_settings(fallback_models=['retired-model', 'cairnly-work'])
+    await store.update_settings(fallback_models=['retired-model', 'psh-work'])
     await store.create(checkpoint().model_copy(update={
-        'llm_id': 'cairnly-coding', 'attempts': 5, 'state': 'sending', 'claimed_by': 'runtime',
+        'llm_id': 'psh-coding', 'attempts': 5, 'state': 'sending', 'claimed_by': 'runtime',
     }))
-    switched = await store.begin_fallback('chat-1', 'request-1', 'runtime', observed_transient_failure=True, eligible_models=['cairnly-work'])
-    assert switched.llm_id == 'cairnly-work'
+    switched = await store.begin_fallback('chat-1', 'request-1', 'runtime', observed_transient_failure=True, eligible_models=['psh-work'])
+    assert switched.llm_id == 'psh-work'
     # Existing per-turn limit still prevents cycling back to a prior model.
     await store.update('chat-1', switched.request_id, state='failed', attempts=5)
     assert await store.begin_fallback('chat-1', switched.request_id, 'runtime') is None
@@ -395,20 +395,20 @@ async def test_settings_api_validates_up_to_two_available_gateway_models(tmp_pat
 
     app = FastAPI()
     store = RecoveryStore(tmp_path)
-    registry = SimpleNamespace(is_available_fallback=AsyncMock(side_effect=lambda model: model in {'cairnly-work', 'other-gateway'}))
+    registry = SimpleNamespace(is_available_fallback=AsyncMock(side_effect=lambda model: model in {'psh-work', 'other-gateway'}))
     app.state.manager = SimpleNamespace(recovery_store=store, llm_registry=registry)
     app.include_router(router)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         url = '/api/model-recovery/settings'
-        response = await client.put(url, json={'fallback_models': ['other-gateway', 'cairnly-work']})
+        response = await client.put(url, json={'fallback_models': ['other-gateway', 'psh-work']})
         assert response.status_code == 200
         assert response.json()['automatic_model_fallback'] is True
         await client.put(url, json={'automatic_model_fallback': False})
-        assert (await client.get(url)).json()['fallback_models'] == ['other-gateway', 'cairnly-work']
-        for models in (['cairnly-work'] * 3, ['', 'cairnly-work'], [None, 'cairnly-work'], ['custom', 'cairnly-work']):
+        assert (await client.get(url)).json()['fallback_models'] == ['other-gateway', 'psh-work']
+        for models in (['psh-work'] * 3, ['', 'psh-work'], [None, 'psh-work'], ['custom', 'psh-work']):
             assert (await client.put(url, json={'fallback_models': models})).status_code == 422
-        assert (await store.get_settings()).fallback_models == ('other-gateway', 'cairnly-work')
-        for models in (['cairnly-work'], []):
+        assert (await store.get_settings()).fallback_models == ('other-gateway', 'psh-work')
+        for models in (['psh-work'], []):
             response = await client.put(url, json={'fallback_models': models})
             assert response.status_code == 200
             assert response.json()['fallback_models'] == models
@@ -545,12 +545,12 @@ async def test_saved_fallback_settings_are_kept_for_both_privacy_modes(tmp_path)
     import json
     (tmp_path / 'model-recovery-settings.json').write_text(json.dumps({
         'automatic_model_fallback': False,
-        'fallback_models': ['cairnly-work', 'another-gateway'],
+        'fallback_models': ['psh-work', 'another-gateway'],
     }))
     settings = await RecoveryStore(tmp_path).get_settings()
-    assert settings.fallback_models == ('cairnly-work', 'another-gateway')
+    assert settings.fallback_models == ('psh-work', 'another-gateway')
     assert not settings.automatic_model_fallback
-    assert settings.models_for_mode(incognito=True) == ('cairnly-work', 'another-gateway')
+    assert settings.models_for_mode(incognito=True) == ('psh-work', 'another-gateway')
 
 
 @pytest.mark.asyncio

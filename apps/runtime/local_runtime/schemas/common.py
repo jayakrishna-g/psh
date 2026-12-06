@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StrictBool, StrictStr, model_validator
 HostClient = Literal["cli", "vscode", "web", "desktop", "other"]
 
 class ComposerPreferences(BaseModel):
-    harness_id: str = Field(default="cairnly", pattern=r"^[a-z][a-z0-9_-]{0,63}$")
+    harness_id: str = Field(default="psh", pattern=r"^[a-z][a-z0-9_-]{0,63}$")
     mode: str | None = None
     llm_id: str | None = None
     incognito: bool = False
@@ -29,7 +29,7 @@ class ComposerPreferences(BaseModel):
     # Per-chat "off" switches. Carries a mix of two namespaces, each consumed
     # by its own path with no collision: runtime-default server_ids (e.g.
     # "mr_hub", filtered in the defaults acquisition) AND config-pool
-    # aliases from .cairnly/mcp.json / global mcp.json (filtered in
+    # aliases from .psh/mcp.json / global mcp.json (filtered in
     # Workspace.mcp_toolsets/get_tools/tool_count). Disabling here hides the
     # server from THIS chat only; the shared pool connection stays up.
     disabled_mcp_server_ids: list[str] = Field(default_factory=list)

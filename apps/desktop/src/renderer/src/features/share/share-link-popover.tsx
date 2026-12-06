@@ -1,5 +1,5 @@
 /**
- * The "Share" popover for anything published to Cairnly web as a read-only link:
+ * The "Share" popover for anything published to psh web as a read-only link:
  * a chat (`ShareChatButton`) or an artifact (`ShareArtifactButton`).
  *
  * The runtime publishes the snapshot under the signed-in user and returns the

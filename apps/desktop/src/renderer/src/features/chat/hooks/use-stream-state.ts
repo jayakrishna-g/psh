@@ -14,8 +14,8 @@
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/shallow';
-import { EMPTY_STREAM_STATE } from 'cairnly-runtime-bindings/stream-manager';
-import { subagentCommandApproval } from 'cairnly-runtime-bindings/approval';
+import { EMPTY_STREAM_STATE } from 'psh-runtime-bindings/stream-manager';
+import { subagentCommandApproval } from 'psh-runtime-bindings/approval';
 import type {
   BackgroundTask,
   ChatErrorInfo,
@@ -26,10 +26,10 @@ import type {
   LlmRetryStatus,
   PendingApproval,
   PendingInteraction,
-} from 'cairnly-runtime-bindings/stream-manager';
-import { getChatTasks } from 'cairnly-runtime-bindings/structured';
-import type { StructuredMessage, SubAgentTask } from 'cairnly-runtime-bindings/structured';
-import type { ChatSummary, ComposerPreferences, InterruptedTask, QueuedPrompt, SteeringPrompt, TaskMonitor, Todo } from 'cairnly-runtime-bindings/types';
+} from 'psh-runtime-bindings/stream-manager';
+import { getChatTasks } from 'psh-runtime-bindings/structured';
+import type { StructuredMessage, SubAgentTask } from 'psh-runtime-bindings/structured';
+import type { ChatSummary, ComposerPreferences, InterruptedTask, QueuedPrompt, SteeringPrompt, TaskMonitor, Todo } from 'psh-runtime-bindings/types';
 import {
   chatStreamKey,
   EMPTY_QUEUED_PROMPTS,

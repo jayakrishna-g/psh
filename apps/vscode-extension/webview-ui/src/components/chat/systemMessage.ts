@@ -1,4 +1,4 @@
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 
 export function getSystemCompactionDetails(message: Pick<StructuredMessage, 'content' | 'metadata'>): {
   label: string;

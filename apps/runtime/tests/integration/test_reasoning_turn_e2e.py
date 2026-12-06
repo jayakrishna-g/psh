@@ -10,7 +10,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 from local_runtime.chat.agent import ChatAgentState
-from local_runtime.llm.clients import CairnlyGatewayLlmClient
+from local_runtime.llm.clients import PshGatewayLlmClient
 from local_runtime.llm.presets import provider_preset
 from local_runtime.llm.schemas import LlmModelConfig, LlmProviderConfig
 from local_runtime.network.http import shutdown_runtime_transport
@@ -75,7 +75,7 @@ async def test_gateway_reasoning_tool_loop_streams_and_persists(seeded, tmp_path
     await shutdown_runtime_transport()
     try:
         async with TestServer(app) as server:
-            adapter = CairnlyGatewayLlmClient(
+            adapter = PshGatewayLlmClient(
                 gateway_url=str(server.make_url("/")).rstrip("/"),
                 auth=SimpleNamespace(load_access_token=AsyncMock(return_value="test-user-session")),
                 catalog_models=AsyncMock(return_value=[]),

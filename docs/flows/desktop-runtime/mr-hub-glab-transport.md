@@ -6,7 +6,7 @@ are kept, and `gitlab_direct.request` is the only place that chooses.
 
 ## The Switch
 
-`CAIRNLY_MR_HUB_TRANSPORT` — `http` (the default, and anything unrecognised) or
+`PSH_MR_HUB_TRANSPORT` — `http` (the default, and anything unrecognised) or
 `glab`.
 
 The variable is read on every call, not cached, so the transport can be changed
@@ -16,7 +16,7 @@ logs `gitlab_transport_unrecognised` once per distinct value: `glab-cli`,
 CLI on.
 
 ```text
-mr_hub routes -> gitlab_direct.request -> httpx           (CAIRNLY_MR_HUB_TRANSPORT unset)
+mr_hub routes -> gitlab_direct.request -> httpx           (PSH_MR_HUB_TRANSPORT unset)
                                       \-> glab_cli.request -> glab api  (=glab)
 ```
 
@@ -67,7 +67,7 @@ by hand.
 
 ## Why
 
-`.cairnly/Agents.md` makes `glab` the project's GitLab interface, and an agent on
+`.psh/Agents.md` makes `glab` the project's GitLab interface, and an agent on
 this machine can run it from a shell. With this transport on, everything the MR
 surface can do is something an agent can do too, with the same credential and
 the same instance.
@@ -78,7 +78,7 @@ the same instance.
 | --- | --- |
 | `glab` not on `PATH` | Every route in the covered set above fails with `502` naming the missing CLI; the six httpx-only routes keep working. There is no automatic fallback to HTTP; the setting would mean nothing if there were |
 | Instance on a custom port, under a subpath, or not `https` | `502` naming the reason, because `glab api --hostname` takes a bare host and builds `https://<host>/api/v4/` itself. Those instances must stay on HTTP |
-| No GitLab PAT stored | `GitLabNotConnected`, before the CLI is reached, so a stored `glab auth login` can never answer for Cairnly |
+| No GitLab PAT stored | `GitLabNotConnected`, before the CLI is reached, so a stored `glab auth login` can never answer for psh |
 | Call exceeds 60s | `502`. The number is the read half of `gitlab_direct.TIMEOUT`, which exists for slow MR diffs — but it is a *whole-call* budget here (spawn, upload, download, exit), while httpx's resets on every chunk received. So the CLI is strictly the stricter of the two, and a `/changes` response that streams for over 60s in total fails here and succeeds over HTTP. No finite number closes that gap; the test pins only that the CLI is never given *less* |
 | Caller cancelled | The child is killed and reaped before the cancellation propagates |
 
@@ -96,7 +96,7 @@ Two inherited variables are the reason it is an allowlist rather than a copy:
 lookup, so inheriting either would let something other than the stored PAT
 decide who a call is made as.
 
-`GLAB_CONFIG_DIR` points at `<data dir>/glab-cli`, which Cairnly owns and leaves
+`GLAB_CONFIG_DIR` points at `<data dir>/glab-cli`, which psh owns and leaves
 empty, so the user's own `glab auth login` is not merely outranked — it is not
 visible. Measured both ways against a real instance: with that directory empty
 and `GITLAB_TOKEN` set, `glab api user` returns `200`; with the token removed it

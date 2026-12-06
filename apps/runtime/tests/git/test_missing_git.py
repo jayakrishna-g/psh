@@ -103,9 +103,9 @@ def test_runtime_process_becomes_healthy_without_git(tmp_path):
         PATH=str(empty_path),
         LOAD_INFRA_ENV="0",
         DEV_MODE="true",
-        CAIRNLY_HOME=str(tmp_path / "home"),
-        CAIRNLY_DATA_DIR=str(tmp_path / "data"),
-        CAIRNLY_RUNTIME_HOME=str(tmp_path / "runtime"),
+        PSH_HOME=str(tmp_path / "home"),
+        PSH_DATA_DIR=str(tmp_path / "data"),
+        PSH_RUNTIME_HOME=str(tmp_path / "runtime"),
     )
     env.pop("GIT_PYTHON_REFRESH", None)
     env.pop("GIT_PYTHON_GIT_EXECUTABLE", None)

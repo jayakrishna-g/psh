@@ -14,7 +14,7 @@ from local_runtime.manager.service import ManagerService
 from local_runtime.workspace.project_settings import merge_project_settings, read_project_settings
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
-from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
 
 @pytest.fixture
@@ -223,7 +223,7 @@ async def test_coordinator_model_manages_one_recoverable_worktree_with_real_git(
         path.name: path.read_bytes() for path in destination.iterdir() if path.is_file()
     }
     before_index = (tree_repo.git_dir / "index").read_bytes()
-    before_marker = (tree_repo.git_dir / "cairnly-worktree-id").read_bytes()
+    before_marker = (tree_repo.git_dir / "psh-worktree-id").read_bytes()
     worker = await service.create_chat("test-user", workspace_id, title="Active worker")
     archived_worker = await service.create_chat("test-user", workspace_id, title="Archived worker")
     for chat in (worker, archived_worker):
@@ -297,7 +297,7 @@ async def test_coordinator_model_manages_one_recoverable_worktree_with_real_git(
     assert current.workspace_root == registered.workspace_root
     assert tree_repo.head_commit() == tree_head
     assert (tree_repo.git_dir / "index").read_bytes() == before_index
-    assert (tree_repo.git_dir / "cairnly-worktree-id").read_bytes() == before_marker
+    assert (tree_repo.git_dir / "psh-worktree-id").read_bytes() == before_marker
     assert {
         path.name: path.read_bytes() for path in destination.iterdir() if path.is_file()
     } == before_files

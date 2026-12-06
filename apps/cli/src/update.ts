@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 
 import {
   variant,
-} from 'cairnly-runtime-bindings/node';
+} from 'psh-runtime-bindings/node';
 
 const require = createRequire(import.meta.url);
 
@@ -13,33 +13,33 @@ function currentCliVersion(): string {
   try {
     return String(require('../package.json').version || '0.0.0');
   } catch {
-    return process.env.CAIRNLY_CLIENT_VERSION || '0.0.0';
+    return process.env.PSH_CLIENT_VERSION || '0.0.0';
   }
 }
 
 // Bundled-CLI mode: the standalone build marks its entry with
-// `process.env.CAIRNLY_BUNDLED_CLI = '1'` (see cli/build.mjs --standalone). In that
+// `process.env.PSH_BUNDLED_CLI = '1'` (see cli/build.mjs --standalone). In that
 // mode the CLI version/identity ride the desktop app bundle, and updates are
 // app-owned — npm self-update would install a SECOND, possibly older CLI.
 function bundledCli(): boolean {
-  return process.env.CAIRNLY_BUNDLED_CLI === '1';
+  return process.env.PSH_BUNDLED_CLI === '1';
 }
 
 function appVersion(): string {
-  return process.env.CAIRNLY_CLIENT_VERSION || process.env.CAIRNLY_APP_VERSION || '0.0.0';
+  return process.env.PSH_CLIENT_VERSION || process.env.PSH_APP_VERSION || '0.0.0';
 }
 
 function packageName(): string {
   try {
-    return String(require('../package.json').name || 'cairnly-cli');
+    return String(require('../package.json').name || 'psh-cli');
   } catch {
-    return 'cairnly-cli';
+    return 'psh-cli';
   }
 }
 
 function npmRegistry(): string {
   return (
-    process.env.CAIRNLY_NPM_REGISTRY_URL ||
+    process.env.PSH_NPM_REGISTRY_URL ||
     process.env.NPM_REGISTRY_URL ||
     'https://registry.npmjs.org/'
   );
@@ -80,9 +80,9 @@ export type StartupFailureHintOptions = {
  * the command that fixes it. Called only on the failure path — a healthy start
  * says nothing.
  *
- * The advice is `cairnly update` and never a raw npm command: the registry's
+ * The advice is `psh update` and never a raw npm command: the registry's
  * `latest` tag is not the activated release, so pointing a user at it could
- * install a version nobody activated. `cairnly update` resolves the feed instead.
+ * install a version nobody activated. `psh update` resolves the feed instead.
  */
 export function runtimeStartupFailureHint(options: StartupFailureHintOptions): string[] {
 	const runtimeError = options.runtimeError.trim();
@@ -90,21 +90,21 @@ export function runtimeStartupFailureHint(options: StartupFailureHintOptions): s
 
 	const lines = [
 		options.bundled
-			? `This CLI is bundled with the Cairnly app (version ${options.cliVersion}).`
+			? `This CLI is bundled with the psh app (version ${options.cliVersion}).`
 			: `This CLI is version ${options.cliVersion}.`,
 	];
 
 	if (runtimeFailureLooksVersionRelated(runtimeError)) {
 		lines.push(
 			'The runtime it needs is not the one published for this release — '
-			+ 'this usually means the CLI is older than the Cairnly app installed alongside it.',
+			+ 'this usually means the CLI is older than the psh app installed alongside it.',
 		);
 	}
 
 	lines.push(
 		options.bundled
-			? 'Update the Cairnly app to get a matching runtime.'
-			: 'Run `cairnly update` to move this CLI to the currently released version.',
+			? 'Update the psh app to get a matching runtime.'
+			: 'Run `psh update` to move this CLI to the currently released version.',
 	);
 	return lines;
 }
@@ -198,14 +198,14 @@ export async function performDistTagUpdate(
 ): Promise<boolean> {
 	if (identity.bundled) {
 		throw new Error(
-			'This CLI is bundled with the Cairnly app, so npm must not replace it. '
-			+ 'Update the Cairnly app; the bundled CLI follows it.',
+			'This CLI is bundled with the psh app, so npm must not replace it. '
+			+ 'Update the psh app; the bundled CLI follows it.',
 		);
 	}
 	if (identity.devSourceRun) {
 		throw new Error(
 			'This CLI is running from a source tree, so its version is the build placeholder, not a release. '
-			+ 'Run `cairnly update` from an installed CLI.',
+			+ 'Run `psh update` from an installed CLI.',
 		);
 	}
 
@@ -223,7 +223,7 @@ export async function performDistTagUpdate(
 }
 
 /**
- * `cairnly update`: make this CLI the version the channel's dist-tag names.
+ * `psh update`: make this CLI the version the channel's dist-tag names.
  *
  * Admin moves that tag when a desktop build is activated, so this keeps the
  * CLI and the runtime it starts pointed at one release. There is no version
@@ -234,15 +234,15 @@ export async function runUpdate(_runtimeUrl: string): Promise<void> {
 	const current = currentCliVersion();
 	const moduleDir = fileURLToPath(new URL('.', import.meta.url));
 	if (bundledCli()) {
-		process.stderr.write(`Current Cairnly CLI version: ${current}\n`);
-		process.stderr.write('This CLI is bundled with the Cairnly app. Update the Cairnly app and the bundled CLI follows.\n');
+		process.stderr.write(`Current psh CLI version: ${current}\n`);
+		process.stderr.write('This CLI is bundled with the psh app. Update the psh app and the bundled CLI follows.\n');
 		return;
 	}
 
 	const channel = variant.electronUpdateChannel;
 	const tag = distTagForChannel(channel);
 	process.stderr.write(
-		`Installing the Cairnly CLI version activated for the ${tag} channel (current: ${current}).\n`,
+		`Installing the psh CLI version activated for the ${tag} channel (current: ${current}).\n`,
 	);
 
 	const installed = await performDistTagUpdate(
@@ -258,12 +258,12 @@ export async function runUpdate(_runtimeUrl: string): Promise<void> {
 	);
 	if (installed) {
 		process.stderr.write(
-			`Updated Cairnly CLI from the ${tag} tag. Restart any running \`cairnly\` session to use it.\n`,
+			`Updated psh CLI from the ${tag} tag. Restart any running \`psh\` session to use it.\n`,
 		);
 	}
 }
 
 export async function notifyIfUpdateAvailable(_runtimeUrl: string): Promise<void> {
-  // No background feed polling in the CLI. `cairnly update` prints the npm-owned
+  // No background feed polling in the CLI. `psh update` prints the npm-owned
   // update command, keeping release plumbing out of the runtime path.
 }

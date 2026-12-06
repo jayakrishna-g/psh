@@ -2,7 +2,7 @@
 
 A loaded CI host (parallel workers, concurrent suites, real daemon starts)
 slows every step without any product fault, so a deadline tuned on an idle
-machine expires on CI. ``CAIRNLY_TEST_TIMEOUT_SCALE`` (set by
+machine expires on CI. ``PSH_TEST_TIMEOUT_SCALE`` (set by
 ``scripts/test-suite-runner.mjs`` for parallel runs) stretches every wait
 here. It never shortens one, and a passing case still returns as soon as its
 condition holds, so only a failing case waits longer.
@@ -21,9 +21,9 @@ import os
 import time
 from collections.abc import Awaitable, Callable
 
-SCALE = float(os.environ.get("CAIRNLY_TEST_TIMEOUT_SCALE") or 1)
+SCALE = float(os.environ.get("PSH_TEST_TIMEOUT_SCALE") or 1)
 if not 1 <= SCALE <= 10:
-    raise ValueError(f"CAIRNLY_TEST_TIMEOUT_SCALE must be from 1 to 10, got {SCALE}")
+    raise ValueError(f"PSH_TEST_TIMEOUT_SCALE must be from 1 to 10, got {SCALE}")
 
 
 def budget(seconds: float) -> float:

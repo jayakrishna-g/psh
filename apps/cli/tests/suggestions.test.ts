@@ -21,7 +21,7 @@ const SKILLS = [
 	{
 		name: 'writer',
 		description: 'Draft project docs',
-		source_path: '/repo/.cairnly/skills/writer',
+		source_path: '/repo/.psh/skills/writer',
 		scope: 'workspace' as const,
 	},
 ];

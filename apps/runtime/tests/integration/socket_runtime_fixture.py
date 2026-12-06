@@ -17,8 +17,8 @@ import socket
 import sys
 from pathlib import Path
 
-root = Path(os.environ["CAIRNLY_RECONNECT_TEST_ROOT"]).resolve()
-os.environ["CAIRNLY_DATA_DIR"] = str(root / "data")
+root = Path(os.environ["PSH_RECONNECT_TEST_ROOT"]).resolve()
+os.environ["PSH_DATA_DIR"] = str(root / "data")
 
 import httpx
 import uvicorn
@@ -82,9 +82,9 @@ async def main():
         api_gateway_url="http://127.0.0.1:9", supabase_url="http://127.0.0.1:9",
     )
     heartbeat_options = {
-        key: float(os.environ[f"CAIRNLY_RECONNECT_TEST_{key.upper()}"])
+        key: float(os.environ[f"PSH_RECONNECT_TEST_{key.upper()}"])
         for key in ("ping_interval", "ping_timeout")
-        if f"CAIRNLY_RECONNECT_TEST_{key.upper()}" in os.environ
+        if f"PSH_RECONNECT_TEST_{key.upper()}" in os.environ
     }
     server = RuntimeSocketIOServer(
         cors_allowed_origins=[], prompt_queue_store=SqlitePromptQueueStore(factory),
@@ -266,7 +266,7 @@ async def main():
 
     listener = socket.socket()
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    listener.bind(("127.0.0.1", int(os.environ.get("CAIRNLY_RECONNECT_TEST_PORT", "0"))))
+    listener.bind(("127.0.0.1", int(os.environ.get("PSH_RECONNECT_TEST_PORT", "0"))))
 
     class ReadyServer(uvicorn.Server):
         async def startup(self, sockets=None):

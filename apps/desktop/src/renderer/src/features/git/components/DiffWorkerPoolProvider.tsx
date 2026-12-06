@@ -3,7 +3,7 @@ import { WorkerPoolContextProvider, useWorkerPool } from '@pierre/diffs/react';
 import diffWorkerUrl from '@pierre/diffs/worker/worker-portable.js?url';
 import {
   resolveDiffThemeName,
-  type CairnlyPierreThemeName,
+  type PshPierreThemeName,
 } from '@/features/git/lib/diff-rendering';
 
 function useDiffThemeName() {
@@ -18,7 +18,7 @@ function useDiffThemeName() {
   return themeName;
 }
 
-function DiffWorkerThemeSync({ themeName }: { themeName: CairnlyPierreThemeName }) {
+function DiffWorkerThemeSync({ themeName }: { themeName: PshPierreThemeName }) {
   const workerPool = useWorkerPool();
 
   useEffect(() => {

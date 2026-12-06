@@ -5,7 +5,7 @@ import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import { formatBytes } from '@/lib/format-bytes';
 import { abbreviateHomePath } from '@/lib/display-path';
-import type { StorageUsageReport } from 'cairnly-runtime-bindings/storage';
+import type { StorageUsageReport } from 'psh-runtime-bindings/storage';
 import { SettingsCard, SettingsCardHeader } from '@/features/settings/components/settings-primitives';
 import { formatCount, formatRelativeTime, formatShare } from '@/features/settings/lib/runtime-format';
 import type { DeviceBreakdown, DeviceSegmentId } from '@/features/settings/lib/storage-breakdown';
@@ -31,7 +31,7 @@ const SEGMENT_LABEL: Record<DeviceSegmentId, string> = {
   other: 'storage_segment_other',
 };
 
-/** "This device": everything Cairnly keeps on this computer, by what it is. */
+/** "This device": everything psh keeps on this computer, by what it is. */
 export function DeviceSummary({ report, breakdown, title, worktreesRoot, updating, worktreesPending, locale }: {
   report: StorageUsageReport;
   breakdown: DeviceBreakdown;

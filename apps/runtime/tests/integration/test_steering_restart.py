@@ -7,7 +7,7 @@ from local_runtime.harness.task_listener import TaskWakeup
 from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from pydantic_ai.messages import UserPromptPart
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,
@@ -103,8 +103,8 @@ async def test_restart_approval_resume_drains_late_steering(
 
     from local_runtime.harness.tools.approval import _clear_all_pending_for_tests
     from pydantic_ai.models.function import DeltaToolCall
-    from cairnly_sdk.client.session import StreamSessionState, StreamStatus
-    from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+    from psh_sdk.client.session import StreamSessionState, StreamStatus
+    from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['restart-approval'], ['approval-workspace'])
@@ -112,7 +112,7 @@ async def test_restart_approval_resume_drains_late_steering(
         'composer_preferences': {'mode': 'edit', 'llm_id': 'test-model'},
     })
     if steer_macro:
-        directory = tmp_path / 'approval-workspace' / '.cairnly' / 'prompts'
+        directory = tmp_path / 'approval-workspace' / '.psh' / 'prompts'
         directory.mkdir(parents=True)
         prompt_file = directory / 'continue-work.prompt.md'
         prompt_file.write_text('---\nname: continue-work\n---\nKeep the original requested write.\n')
@@ -179,8 +179,8 @@ async def test_stale_approval_reply_releases_its_slot_without_stranding_work(
     admission_manager, seeded, tmp_path, monkeypatch, other_approval,  # noqa: F811
 ):
     from local_runtime.schemas.storage import PendingApproval
-    from cairnly_sdk.client.session import StreamSessionState, StreamStatus
-    from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+    from psh_sdk.client.session import StreamSessionState, StreamStatus
+    from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['stale-approval'], ['stale-workspace'])
@@ -245,7 +245,7 @@ async def test_stale_approval_reply_releases_its_slot_without_stranding_work(
 async def test_restart_approval_reply_waits_for_an_active_turn_instead_of_dropping(
     admission_manager, seeded, tmp_path, monkeypatch,  # noqa: F811
 ):
-    from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['busy-approval'], ['busy-workspace'])
@@ -284,7 +284,7 @@ async def test_restart_approval_reply_resumes_its_own_chat_not_the_sockets_strea
     admission_manager, seeded, tmp_path, monkeypatch,  # noqa: F811
 ):
     from local_runtime.schemas.storage import PendingApproval
-    from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['parked-chat', 'busy-chat'], ['parked-ws', 'busy-ws'])
@@ -321,8 +321,8 @@ async def test_restart_approval_reply_resumes_its_own_chat_not_the_sockets_strea
 async def test_restart_approval_refused_before_resuming_keeps_the_pending_card(
     admission_manager, seeded, tmp_path, monkeypatch,  # noqa: F811
 ):
-    from cairnly_sdk.client.session import StreamSessionState, StreamStatus
-    from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+    from psh_sdk.client.session import StreamSessionState, StreamStatus
+    from psh_sdk.client.ws_protocol import ApprovalResponseMessage
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['held-chat'], ['held-ws'])
@@ -358,9 +358,9 @@ async def test_restart_elicitation_resume_drains_late_steering(
 
     from local_runtime.chat.steering import SteeringCapability
     from local_runtime.persistence.sql.stream_session_store import SqliteStreamSessionStore
-    from cairnly_sdk.client.session import StreamSessionState
-    from cairnly_sdk.client.ws_protocol import ElicitationResponseMessage
-    from cairnly_sdk.mcp import elicitation as sdk_elicitation
+    from psh_sdk.client.session import StreamSessionState
+    from psh_sdk.client.ws_protocol import ElicitationResponseMessage
+    from psh_sdk.mcp import elicitation as sdk_elicitation
 
     from tests.integration.llm_mock import ScriptedLLM, text_step, tool_step
     from tests.integration.test_elicitation_resume import _install_eliciting_tool
@@ -448,7 +448,7 @@ async def test_restart_elicitation_resume_drains_late_steering(
 async def test_explicit_steering_resumes_a_paused_queue(
     admission_manager, seeded, tmp_path, monkeypatch, stale_checkpoint, action,  # noqa: F811
 ):
-    from cairnly_sdk.client.session import StreamSessionState, StreamStatus
+    from psh_sdk.client.session import StreamSessionState, StreamStatus
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['paused-steer'], ['paused-workspace'])
@@ -641,7 +641,7 @@ async def test_wakeup_does_not_replace_a_durable_suspended_turn(
         conversation_revision,
     )
     from local_runtime.schemas.storage import PendingApproval
-    from cairnly_sdk.client.session import StreamSessionState, StreamStatus
+    from psh_sdk.client.session import StreamSessionState, StreamStatus
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ['suspended'], ['suspended-workspace'])
@@ -769,7 +769,7 @@ async def test_missing_durable_steering_stops_automatic_wakeups(
     from dataclasses import replace
 
     from pydantic_ai.messages import ModelRequest
-    from cairnly_sdk.client.session import StreamStatus
+    from psh_sdk.client.session import StreamStatus
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ["lost-steer"], ["lost-workspace"])

@@ -6,11 +6,11 @@ from collections.abc import Sequence
 from typing import Any
 
 from local_runtime.harness.capabilities.time.capability import TimeCapability
-from local_runtime.plugins.api import PluginContext, CairnlyPlugin
+from local_runtime.plugins.api import PluginContext, PshPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class TimePlugin(CairnlyPlugin):
+class TimePlugin(PshPlugin):
     name = "time"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

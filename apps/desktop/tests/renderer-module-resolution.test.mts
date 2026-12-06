@@ -8,10 +8,10 @@ import { build } from 'vite';
 import { onRendererWarning } from '../renderer-imports';
 
 test('renderer compilation rejects unresolved CommonJS dependencies', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-renderer-import-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-renderer-import-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const entry = join(root, 'entry.cjs');
-  await writeFile(entry, 'module.exports = require("cairnly-missing-renderer-dependency");');
+  await writeFile(entry, 'module.exports = require("psh-missing-renderer-dependency");');
   await assert.rejects(build({
     configFile: false,
     logLevel: 'silent',
@@ -20,7 +20,7 @@ test('renderer compilation rejects unresolved CommonJS dependencies', async (t) 
       lib: { entry, formats: ['es'] },
       rollupOptions: { onwarn: onRendererWarning },
     },
-  }), /Unresolved renderer import.*cairnly-missing-renderer-dependency/);
+  }), /Unresolved renderer import.*psh-missing-renderer-dependency/);
 });
 
 test('ANSI output renderer bundles its dependencies without bare imports', async () => {

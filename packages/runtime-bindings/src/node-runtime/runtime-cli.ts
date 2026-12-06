@@ -31,7 +31,7 @@ import { resolveRuntimeBinary } from './runtime-binary.js';
 import type { RuntimeBootstrapEvent, RuntimeBootstrapPhase } from './runtime-bootstrap.js';
 import { variant } from './variant.js';
 
-const DEFAULT_RUNTIME_COMMAND = 'cairnly-local-runtime';
+const DEFAULT_RUNTIME_COMMAND = 'psh-local-runtime';
 const DEFAULT_UV_INDEX_STRATEGY = 'first-index';
 
 // ---------------------------------------------------------------------------
@@ -49,13 +49,13 @@ export type RuntimeBootstrapOptions = {
   scopeUserId?: string;
   /**
    * Absolute path to the runtime entry point (e.g. the venv's
-   * `bin/cairnly-local-runtime`). When set, this wins over PATH lookup and
+   * `bin/psh-local-runtime`). When set, this wins over PATH lookup and
    * devSourceRun. Used by the packaged desktop app after first-run setup.
    */
   runtimeBinary?: string;
   /**
    * Package root to inspect for a bundled runtime binary. Defaults to the
-   * installed cairnly-runtime-bindings package root.
+   * installed psh-runtime-bindings package root.
    */
   runtimeBinaryPackageRoot?: string;
   /**
@@ -237,13 +237,13 @@ const PACKAGED_RUNTIME_ENV_BLOCKLIST = [
   'SUPABASE_URL',
   'USER_TIMEZONE',
   'WEB_CLIENT_BFF_URL',
-  'CAIRNLY_MESH_SECRET',
-  'CAIRNLY_RUNTIME_CONFIG',
-  'CAIRNLY_USER_TIMEZONE',
-  'CAIRNLY_VARIANT',
-  'CAIRNLY_VARIANT_FILE',
+  'PSH_MESH_SECRET',
+  'PSH_RUNTIME_CONFIG',
+  'PSH_USER_TIMEZONE',
+  'PSH_VARIANT',
+  'PSH_VARIANT_FILE',
 ];
-const DEV_SOURCE_DEFAULT_CAIRNLY_MESH_SECRET = 'dev-mesh-secret-CHANGE-ME';
+const DEV_SOURCE_DEFAULT_PSH_MESH_SECRET = 'dev-mesh-secret-CHANGE-ME';
 
 function runtimeProcessEnv(
   options: { packaged: boolean; devSourceRun?: boolean },
@@ -263,11 +263,11 @@ function runtimeProcessEnv(
     }
   }
   if (options.devSourceRun) {
-    if (!env.CAIRNLY_VARIANT && !env.CAIRNLY_VARIANT_FILE) {
-      env.CAIRNLY_VARIANT = 'dev';
+    if (!env.PSH_VARIANT && !env.PSH_VARIANT_FILE) {
+      env.PSH_VARIANT = 'dev';
     }
-    if (!env.CAIRNLY_MESH_SECRET) {
-      env.CAIRNLY_MESH_SECRET = DEV_SOURCE_DEFAULT_CAIRNLY_MESH_SECRET;
+    if (!env.PSH_MESH_SECRET) {
+      env.PSH_MESH_SECRET = DEV_SOURCE_DEFAULT_PSH_MESH_SECRET;
     }
   }
   for (const [key, value] of Object.entries(explicitEnv)) {
@@ -313,11 +313,11 @@ function resolveCommandSpec(options: RuntimeBootstrapOptions): CommandSpec {
     };
   }
   if (options.devSourceRun) {
-    const sourceVariant = process.env.CAIRNLY_VARIANT_FILE
+    const sourceVariant = process.env.PSH_VARIANT_FILE
       ? variant.variant
-      : process.env.CAIRNLY_VARIANT || 'dev';
+      : process.env.PSH_VARIANT || 'dev';
     const reload =
-      sourceVariant === 'dev' && process.env.CAIRNLY_RUNTIME_NO_RELOAD !== '1';
+      sourceVariant === 'dev' && process.env.PSH_RUNTIME_NO_RELOAD !== '1';
     return {
       mode: 'dev-source',
       command: 'uv',
@@ -466,7 +466,7 @@ export function createLocalRuntimeCliAdapter(
     // Desktop publishes its MCP endpoint after constructing the shared adapter.
     // Refresh that host metadata without changing the selected launcher/scope.
     const env = { ...spec.env };
-    for (const key of ['CAIRNLY_DESKTOP_MCP_URL', 'CAIRNLY_DESKTOP_MCP_TOKEN']) {
+    for (const key of ['PSH_DESKTOP_MCP_URL', 'PSH_DESKTOP_MCP_TOKEN']) {
       if (options.runtimeBinaryEnv?.[key] !== undefined) continue;
       if (process.env[key] === undefined) delete env[key];
       else env[key] = process.env[key];
@@ -568,7 +568,7 @@ export function createLocalRuntimeCliAdapter(
       : payload.healthy ? 'waiting_for_ready' : 'waiting_for_health';
     emit(phase, startup?.delayed
       ? "Taking longer than expected. We'll connect automatically."
-      : 'Starting Cairnly. We’ll connect automatically when it’s ready.', {
+      : 'Starting psh. We’ll connect automatically when it’s ready.', {
       startup: { ...startup, delayed: startup?.delayed === true },
     });
   }
@@ -712,7 +712,7 @@ export function createLocalRuntimeCliAdapter(
  * lockfile, and daemon CLI entirely — the client only probes `/health`
  * and uses the given URL.
  *
- * Used when CAIRNLY_RUNTIME_URL is set; intended for desktop dev iteration
+ * Used when PSH_RUNTIME_URL is set; intended for desktop dev iteration
  * where the runtime source is being hot-reloaded independently.
  */
 export function createAttachedRuntimeCliAdapter(rawUrl: string): RuntimeCliAdapter {
@@ -766,7 +766,7 @@ export function createAttachedRuntimeCliAdapter(rawUrl: string): RuntimeCliAdapt
     async freshInstallAndStart(): Promise<string> {
       // Attach-mode: the client does not own the runtime process or install.
       // Treat "fresh install" as a readiness probe so dev onboarding keeps
-      // working when CAIRNLY_RUNTIME_URL is intentionally set.
+      // working when PSH_RUNTIME_URL is intentionally set.
       await waitForHealth(url, RUNTIME_HEALTH_TIMEOUT_MS);
       await waitForReady(url, RUNTIME_READY_TIMEOUT_MS);
       return url;
@@ -788,7 +788,7 @@ export function createAttachedRuntimeCliAdapter(rawUrl: string): RuntimeCliAdapt
       return {
         status: 1,
         stdout: '',
-        stderr: 'runtime CLI invoke is not supported in attached mode (CAIRNLY_RUNTIME_URL)',
+        stderr: 'runtime CLI invoke is not supported in attached mode (PSH_RUNTIME_URL)',
       };
     },
   };

@@ -8,7 +8,7 @@ import { startPythonServer } from './fixtures/python-server.mjs';
 import { budget } from '../packages/runtime-bindings/tests/helpers/deadlines.js';
 
 test('fixture stop closes descendant listeners and releases their database before resolving', { timeout: budget(25_000) }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-fixture-stop-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-fixture-stop-'));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const server = await startPythonServer(t, new URL('./fixtures/python-server-tree.py', import.meta.url), {
     FIXTURE_DATABASE: join(root, 'index.db'),

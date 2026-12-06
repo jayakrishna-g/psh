@@ -15,7 +15,7 @@ import {
   MessageSquareIcon,
   Trash2Icon,
 } from 'lucide-react';
-import type { ArtifactSummary } from 'cairnly-runtime-bindings/types';
+import type { ArtifactSummary } from 'psh-runtime-bindings/types';
 
 import { useWorkspaces } from '@/features/workspace/hooks/use-workspaces';
 import { useRuntimeUrl } from '@/providers/host-state-provider';

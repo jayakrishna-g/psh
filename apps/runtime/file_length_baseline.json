@@ -19,6 +19,6 @@
   "tests/scheduler/test_app_scheduler.py": 3780,
   "tests/scratchpad/test_service.py": 2023,
   "tests/workspace/test_workspace.py": 1661,
-  "tests/cairnly_runtime/test_client.py": 1005,
-  "cairnly_runtime/client.py": 1113
+  "tests/psh_runtime/test_client.py": 1005,
+  "psh_runtime/client.py": 1113
 }

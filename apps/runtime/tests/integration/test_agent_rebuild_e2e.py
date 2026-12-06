@@ -124,7 +124,7 @@ class _Rig:
 
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """User hooks live in ~/.cairnly/hooks.json; never read (or run) the developer's."""
+    """User hooks live in ~/.psh/hooks.json; never read (or run) the developer's."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
@@ -476,8 +476,8 @@ _PROBE_SERVER = textwrap.dedent(
 
 
 def _write_mcp_config(root: Path, servers: dict[str, dict[str, Any]]) -> None:
-    (root / ".cairnly").mkdir(exist_ok=True)
-    (root / ".cairnly" / "mcp.json").write_text(json.dumps({"mcpServers": servers}))
+    (root / ".psh").mkdir(exist_ok=True)
+    (root / ".psh" / "mcp.json").write_text(json.dumps({"mcpServers": servers}))
 
 
 def _probe_entry(script: Path, **env: str) -> dict[str, Any]:
@@ -600,8 +600,8 @@ async def test_a_server_this_chat_disabled_never_rebuilds_it(rig: _Rig, tmp_path
 
 
 def _write_hooks(root: Path, command: str) -> None:
-    (root / ".cairnly").mkdir(parents=True, exist_ok=True)
-    (root / ".cairnly" / "hooks.json").write_text(
+    (root / ".psh").mkdir(parents=True, exist_ok=True)
+    (root / ".psh" / "hooks.json").write_text(
         json.dumps(
             {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": command}]}]}}
         )

@@ -8,7 +8,7 @@ from local_runtime.persistence.chat.message_dump import dump_messages
 from local_runtime.persistence.chat.message_store import MessageStore
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
 
-PROMPT = "You are Cairnly. " * 5000
+PROMPT = "You are psh. " * 5000
 
 
 def _history():

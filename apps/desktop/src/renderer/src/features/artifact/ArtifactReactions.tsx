@@ -5,7 +5,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { GitForkIcon, ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';
-import type { ArtifactVote } from 'cairnly-runtime-bindings/types';
+import type { ArtifactVote } from 'psh-runtime-bindings/types';
 
 import { cn } from '@/lib/utils';
 

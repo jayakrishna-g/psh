@@ -19,7 +19,7 @@ Three things read it:
 * **Diagnosis.** ``last_error`` and ``consecutive_failures`` say why a job has
   stopped working without searching a week of logs.
 
-The table lives in the scheduler's own ``scheduler-jobs.db``, not ``cairnly.db``:
+The table lives in the scheduler's own ``scheduler-jobs.db``, not ``psh.db``:
 it is written through plain synchronous SQLite on the scheduler's own loop, and it is
 not the runtime's Alembic-managed data. It is written at start (new
 declarations) and when a job runs — never by the every-minute due checks,

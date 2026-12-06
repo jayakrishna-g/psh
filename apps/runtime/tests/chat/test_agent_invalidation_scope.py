@@ -121,7 +121,7 @@ class _Stored:
 
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """User hooks live in ~/.cairnly/hooks.json; never read the developer's."""
+    """User hooks live in ~/.psh/hooks.json; never read the developer's."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
@@ -238,8 +238,8 @@ async def test_nothing_changed_keeps_the_agent(tmp_path: Path) -> None:
 
 
 def _write_hooks(root: Path, command: str) -> None:
-    (root / ".cairnly").mkdir(parents=True, exist_ok=True)
-    (root / ".cairnly" / "hooks.json").write_text(
+    (root / ".psh").mkdir(parents=True, exist_ok=True)
+    (root / ".psh" / "hooks.json").write_text(
         json.dumps(
             {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": command}]}]}}
         )
@@ -256,7 +256,7 @@ def _write_hooks(root: Path, command: str) -> None:
         (lambda s, w, a: s.write_plan("add-login", "1. Add the form."), "active_plan"),
         (lambda s, w, a: s.extra.update(client_context={"host_client": "cli", "shell": "/bin/zsh"}),
          "client_context"),
-        (lambda s, w, a: s.metadata.update(cairnly_runtime={"instructions": "Be brief."}),
+        (lambda s, w, a: s.metadata.update(psh_runtime={"instructions": "Be brief."}),
          "sdk_instructions"),
         (lambda s, w, a: setattr(w, "agents_md", "Use npm."), "agents_md"),
         # Moving the root also moves where hooks are read from.

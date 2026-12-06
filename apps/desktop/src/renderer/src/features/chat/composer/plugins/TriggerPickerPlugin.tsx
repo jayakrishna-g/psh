@@ -42,7 +42,7 @@ import { cn } from '@/lib/utils';
 import { Kbd } from '@/ui/kbd';
 import { MENU_SURFACE_CLASS } from '@/ui/menu-surface';
 import { queryKeys } from '@/lib/query-keys';
-import type { ComposerPreferences, SkillInfo } from 'cairnly-runtime-bindings/types';
+import type { ComposerPreferences, SkillInfo } from 'psh-runtime-bindings/types';
 
 import {
   SLASH_TRIGGER,

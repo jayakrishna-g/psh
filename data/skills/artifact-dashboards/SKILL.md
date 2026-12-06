@@ -9,7 +9,7 @@ metadata:
 # Dashboards and web pages as artifacts
 
 Interactive work is one `react` artifact: a single JSX (or TSX) file in the
-user's Cairnly artifacts folder that default-exports a component. It runs
+user's psh artifacts folder that default-exports a component. It runs
 sandboxed with React 18, Tailwind and the packages the artifact instructions
 list (`recharts`, `lucide-react`, `d3`, `lodash`, `date-fns`, ...). Use `html`
 instead for a static page or one built on a non-React library.

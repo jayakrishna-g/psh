@@ -29,8 +29,8 @@ test('@ opens the chats mode of the palette', () => {
 
 test('the palette lists recent chats first, then every other loaded chat by activity', () => {
   const client = new QueryClient();
-  client.setQueryData(queryKeys.workspaces(), [{ id: 'cairnly', label: 'cairnly' }, { id: 'docs', label: 'docs' }]);
-  client.setQueryData(queryKeys.workspaceChats('http://runtime', 'cairnly', 0, 20), {
+  client.setQueryData(queryKeys.workspaces(), [{ id: 'psh', label: 'psh' }, { id: 'docs', label: 'docs' }]);
+  client.setQueryData(queryKeys.workspaceChats('http://runtime', 'psh', 0, 20), {
     pinnedChats: [summary('pinned', 'Pinned plan', '2026-09-01T00:00:00Z')],
     recentChats: [
       summary('a', 'Fix sidebar hover', '2026-09-28T10:00:00Z'),
@@ -39,7 +39,7 @@ test('the palette lists recent chats first, then every other loaded chat by acti
     hasMore: false,
   });
   // A longer page of the same list must not list its chats twice.
-  client.setQueryData(queryKeys.workspaceChats('http://runtime', 'cairnly', 0, 40), {
+  client.setQueryData(queryKeys.workspaceChats('http://runtime', 'psh', 0, 40), {
     pinnedChats: [],
     recentChats: [summary('old', 'Old spike', '2026-08-01T00:00:00Z')],
     hasMore: false,
@@ -52,16 +52,16 @@ test('the palette lists recent chats first, then every other loaded chat by acti
   useRecentChatsStore.setState({
     chats: [
       { workspaceId: 'docs', chatId: 'notes', title: 'Release notes' },
-      { workspaceId: 'cairnly', chatId: 'a', title: null },
+      { workspaceId: 'psh', chatId: 'a', title: null },
     ],
   });
 
-  const entries = knownChatEntries(client, { workspaceId: 'cairnly', chatId: 'a' }, 'New chat');
+  const entries = knownChatEntries(client, { workspaceId: 'psh', chatId: 'a' }, 'New chat');
   assert.deepEqual(entries.map((entry) => [entry.chatId, entry.title, entry.workspaceLabel, entry.current]), [
     ['notes', 'Release notes', 'docs', false],
-    ['a', 'Fix sidebar hover', 'cairnly', true],
-    ['pinned', 'Pinned plan', 'cairnly', false],
-    ['old', 'Old spike', 'cairnly', false],
+    ['a', 'Fix sidebar hover', 'psh', true],
+    ['pinned', 'Pinned plan', 'psh', false],
+    ['old', 'Old spike', 'psh', false],
   ]);
   // A held switch walks only the recent ones; their titles were remembered.
   assert.deepEqual(recentChatEntries(client, null, 'New chat').map((entry) => entry.chatId), ['notes', 'a']);
@@ -74,21 +74,21 @@ test('the palette lists recent chats first, then every other loaded chat by acti
 
 test('the palette also lists the chats the flat Projects list loaded', () => {
   const client = new QueryClient();
-  client.setQueryData(queryKeys.workspaces(), [{ id: 'cairnly', label: 'cairnly' }, { id: 'docs', label: 'docs' }]);
-  client.setQueryData(queryKeys.crossProjectChats('http://runtime', ['docs', 'cairnly'], '0.0', 30, 'recent'), {
+  client.setQueryData(queryKeys.workspaces(), [{ id: 'psh', label: 'psh' }, { id: 'docs', label: 'docs' }]);
+  client.setQueryData(queryKeys.crossProjectChats('http://runtime', ['docs', 'psh'], '0.0', 30, 'recent'), {
     chats: [
-      { ...summary('flat-a', 'Across projects', '2026-09-28T09:00:00Z'), workspace_id: 'cairnly' },
+      { ...summary('flat-a', 'Across projects', '2026-09-28T09:00:00Z'), workspace_id: 'psh' },
       { ...summary('flat-b', null, '2026-09-20T00:00:00Z'), workspace_id: 'docs' },
       // Without its project, a row has nowhere to open.
       summary('stray', 'No project', '2026-09-29T00:00:00Z'),
     ],
     hasMore: false,
   });
-  useRecentChatsStore.setState({ chats: [{ workspaceId: 'cairnly', chatId: 'flat-a', title: null }] });
+  useRecentChatsStore.setState({ chats: [{ workspaceId: 'psh', chatId: 'flat-a', title: null }] });
 
   const entries = knownChatEntries(client, null, 'New chat');
   assert.deepEqual(entries.map((entry) => [entry.chatId, entry.title, entry.workspaceLabel]), [
-    ['flat-a', 'Across projects', 'cairnly'],
+    ['flat-a', 'Across projects', 'psh'],
     ['flat-b', 'New chat', 'docs'],
   ]);
 });

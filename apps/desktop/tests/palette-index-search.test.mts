@@ -35,7 +35,7 @@ test('palette searches transcripts through the shared Runtime route with project
     assert.equal(url.searchParams.get('q'), 'zebra');
     assert.deepEqual(url.searchParams.getAll('workspace_id'), ['ws-a', 'ws-b']);
     return new Response(JSON.stringify([{ chat_id: 'content', workspace_id: 'ws-a', title: 'API' }]), {
-      headers: { 'Content-Type': 'application/json', 'X-Cairnly-Index-Pending': '3' },
+      headers: { 'Content-Type': 'application/json', 'X-psh-Index-Pending': '3' },
     });
   });
   const page = await indexed.fetchIndexedChats('http://runtime.test', ['ws-a', 'ws-b'], 'zebra');

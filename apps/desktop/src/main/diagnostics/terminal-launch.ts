@@ -84,7 +84,7 @@ export function spawnTerminal(
 
     const timer = setTimeout(() => {
       // Still running: it is the terminal, in the foreground. Detach it from this
-      // process so quitting Cairnly does not take the diagnostics window down with it.
+      // process so quitting psh does not take the diagnostics window down with it.
       child.unref();
       settle({ ok: true });
     }, options.rejectionWindowMs);

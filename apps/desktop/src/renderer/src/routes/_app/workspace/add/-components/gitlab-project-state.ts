@@ -1,4 +1,4 @@
-import type { RuntimeRepositoryIdentity } from 'cairnly-runtime-bindings/git';
+import type { RuntimeRepositoryIdentity } from 'psh-runtime-bindings/git';
 
 export type GitlabCloneWorkspace = {
   workspaceId: string;

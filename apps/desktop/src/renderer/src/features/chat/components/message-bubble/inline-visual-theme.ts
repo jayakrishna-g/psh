@@ -10,7 +10,7 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { INLINE_HTML_THEME_TOKENS, inlineHtmlTokenValue, type InlineHtmlTheme } from 'cairnly-runtime-bindings/inline-html';
+import { INLINE_HTML_THEME_TOKENS, inlineHtmlTokenValue, type InlineHtmlTheme } from 'psh-runtime-bindings/inline-html';
 
 // Where a page token is read from when the app names it differently: text
 // colours as the app draws them (after the user's contrast setting), and

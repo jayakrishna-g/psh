@@ -14,7 +14,7 @@ on that flag::
         raise ApprovalRequired
 
 — so a naive pre-approval skips ``approval_required_func`` altogether, and in
-cairnly that function is where a ``deny`` rule on an ``execute`` command is
+psh that function is where a ``deny`` rule on an ``execute`` command is
 enforced (execute-like tools are always advertised precisely because their
 command is only knowable at call time). Auto mode would then be able to run a
 command the user's own permission file forbids. So the predicate is called
@@ -409,7 +409,7 @@ def guard_external_toolset(
 ) -> AbstractToolset[Any]:
     """Put a toolset that has no approval layer of its own under auto mode.
 
-    The console is gated by ``.cairnly/permissions.json``; MCP servers, workspace
+    The console is gated by ``.psh/permissions.json``; MCP servers, workspace
     toolsets and skills are not. Nothing asks before an MCP tool runs, so
     "relax an approval that was already going to be asked for" has nothing to
     act on and those tools would sail past auto mode untouched — which is how

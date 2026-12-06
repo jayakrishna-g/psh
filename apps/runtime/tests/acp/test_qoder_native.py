@@ -1,8 +1,8 @@
-"""Qoder chats through the runtime and its Agent SDK, installed as Cairnly installs it.
+"""Qoder chats through the runtime and its Agent SDK, installed as psh installs it.
 
 Qoder's own SDK cannot live in this repository, so a stand-in with its API
 (``fixtures/qoder_sdk``, over Anthropic's SDK) is packed as Qoder's source
-distribution and installed through Cairnly's installer, and the stand-in
+distribution and installed through psh's installer, and the stand-in
 ``claude`` CLI plays ``qodercli``.
 """
 
@@ -23,7 +23,7 @@ from local_runtime.acp.library import AgentSetting
 from local_runtime.acp.native import NativeLocation
 from local_runtime.acp.native.qoder import sdk
 from local_runtime.acp.native.qoder.adapter import QoderAdapter
-from local_runtime.acp.native.qoder.chat import CairnlyToolsServer
+from local_runtime.acp.native.qoder.chat import PshToolsServer
 from local_runtime.acp.toolkit import ToolOutcome, ToolSpec
 from local_runtime.network import http as network
 from local_runtime.schemas.common import ComposerPreferences
@@ -137,7 +137,7 @@ async def test_the_sdk_is_fetched_checked_and_unpacked_without_anything_else(
 
 
 @pytest.mark.asyncio
-async def test_cairnlys_tools_answer_as_qoders_query_layer_calls_them():
+async def test_pshs_tools_answer_as_qoders_query_layer_calls_them():
     calls = []
 
     async def call(name, arguments):
@@ -151,7 +151,7 @@ async def test_cairnlys_tools_answer_as_qoders_query_layer_calls_them():
         )
 
     spec = ToolSpec(name="ls", description="Lists", input_schema={"type": "object"})
-    server = CairnlyToolsServer(SimpleNamespace(call=call), [spec])  # type: ignore[arg-type]
+    server = PshToolsServer(SimpleNamespace(call=call), [spec])  # type: ignore[arg-type]
     listed = await server.request_handlers[types.ListToolsRequest](
         types.ListToolsRequest(method="tools/list")
     )
@@ -180,7 +180,7 @@ async def test_a_qoder_turn_streams_with_its_guidance_tools_and_context(qoder):
     usage = [event for event in events if event["type"] == "context_usage"][-1]
     assert usage["context_tokens_estimate"] == 20000 and usage["context_window"] == 200000
     report = json.loads(reply(await run(manager, chat.chat_id, "settings")))
-    assert report["appended"] is True and report["cairnly_server"] is True
+    assert report["appended"] is True and report["psh_server"] is True
     assert report["model"] == "default" and report["mode"] == "auto"
     events = await run(manager, chat.chat_id, "tool list_skills {}")
     result = next(event for event in events if event["type"] == "tool_result")
@@ -188,7 +188,7 @@ async def test_a_qoder_turn_streams_with_its_guidance_tools_and_context(qoder):
 
 
 @pytest.mark.asyncio
-async def test_qoders_commands_go_through_cairnlys_approval(qoder):
+async def test_qoders_commands_go_through_pshs_approval(qoder):
     manager, create = qoder
     chat = await create()
     asked, events = await run_answering(

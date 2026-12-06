@@ -1,10 +1,10 @@
-"""An external agent's own tools, recorded as the Cairnly tools they are.
+"""An external agent's own tools, recorded as the psh tools they are.
 
-Cairnly's chat draws its native tools by name and arguments: a ``read_file``
+psh's chat draws its native tools by name and arguments: a ``read_file``
 shows the excerpt, an ``edit_file`` its diff, an ``execute`` the terminal.
 An ACP agent reports the same work in its own words (Claude's "Edit
 src/app.ts", with a ``diff`` block; Codex's shell command; a ``kind`` of read,
-edit, execute, search or fetch). This maps such a call onto the Cairnly tool and
+edit, execute, search or fetch). This maps such a call onto the psh tool and
 argument names the chat already knows, so it is drawn the same way; anything
 it cannot place keeps the agent's own title and the generic view.
 
@@ -22,7 +22,7 @@ _PATH_KEYS = ("file_path", "path", "file", "filename", "notebook_path")
 # A tool result an adapter wrapped in a Markdown fence (Claude's ```console).
 _FENCE = re.compile(r"^\s*```[\w-]*\n(.*?)\n?```\s*$", re.DOTALL)
 
-# Claude Agent's tool names, by the Cairnly tool each is.
+# Claude Agent's tool names, by the psh tool each is.
 _CLAUDE_TOOLS = {
     "Read": "read_file",
     "Write": "write_file",
@@ -60,8 +60,8 @@ def _vendor_tool_name(meta: Any) -> str | None:
     return None
 
 
-def cairnly_tool(state: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
-    """The Cairnly tool name and arguments an agent's call amounts to, if it is one."""
+def psh_tool(state: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
+    """The psh tool name and arguments an agent's call amounts to, if it is one."""
     given = state.get("raw_input")
     raw: dict[str, Any] = given if isinstance(given, dict) else {}
     kind = state.get("kind")
@@ -165,9 +165,9 @@ def cairnly_tool(state: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
 
 # Claude Code's "Exit code 3" first line on a failed Bash call.
 _EXIT_LINE = re.compile(r"^Exit code (-?\d+)\n?")
-# Cairnly's own execute status line, already there (Codex results, a Cairnly tool).
+# psh's own execute status line, already there (Codex results, a psh tool).
 _COMMAND_STATUS = re.compile(r"^Command (failed|succeeded|finished) \(")
-# Claude Code's "     1→text" numbering, as Cairnly's read view numbers lines ("1\ttext").
+# Claude Code's "     1→text" numbering, as psh's read view numbers lines ("1\ttext").
 _ARROW_NUMBER = re.compile(r"^(\s*\d+)\u2192", re.MULTILINE)
 _FOUND_FILES = re.compile(r"^Found \d+ files?$")
 _MATCH_LINE = re.compile(r"^.+?:\d+:")
@@ -175,7 +175,7 @@ _NOTHING_FOUND = {"No files found", "No matches found"}
 
 
 def command_result(output: str, exit_code: int | None, *, failed: bool) -> str:
-    """A command's output under the status line Cairnly's execute view reads its exit code from."""
+    """A command's output under the status line psh's execute view reads its exit code from."""
     if exit_code is None and failed:
         status = "Command failed (no exit code):"
     elif exit_code is None:
@@ -192,7 +192,7 @@ def _listed(header: str, lines: list[str]) -> str:
 
 
 def _search_result(name: str, pattern: str, output: str) -> str:
-    """Claude Code's Grep and Glob results, in the wording Cairnly's search views count."""
+    """Claude Code's Grep and Glob results, in the wording psh's search views count."""
     lines = [line for line in output.strip().splitlines() if line.strip()]
     if not lines or lines[0].strip() in _NOTHING_FOUND:
         return f"No files matching '{pattern}'" if name == "glob" else f"No matches for '{pattern}'"
@@ -206,10 +206,10 @@ def _search_result(name: str, pattern: str, output: str) -> str:
     return output
 
 
-def cairnly_result(name: str, args: dict[str, Any], output: str, *, failed: bool = False) -> str:
-    """The agent's result text in the form the Cairnly tool's view reads.
+def psh_result(name: str, args: dict[str, Any], output: str, *, failed: bool = False) -> str:
+    """The agent's result text in the form the psh tool's view reads.
 
-    Cairnly's views read a result's wording: an execute's exit code from its
+    psh's views read a result's wording: an execute's exit code from its
     status line, a grep's or glob's count from its header, a failure of any
     other tool from a leading ``Error:``. A failed call reads as failed after
     a reload too, since the text is what the transcript keeps.

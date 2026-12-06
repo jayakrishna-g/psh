@@ -16,8 +16,8 @@ import { releaseEnv } from '../release.mjs';
 const MANAGED = [
   'ELECTRON_MIRROR',
   'ELECTRON_BUILDER_BINARIES_MIRROR',
-  'CAIRNLY_ELECTRON_MIRROR',
-  'CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR',
+  'PSH_ELECTRON_MIRROR',
+  'PSH_ELECTRON_BUILDER_BINARIES_MIRROR',
 ];
 
 /** Run `fn` with only the given mirror vars present in process.env. */
@@ -53,17 +53,17 @@ test('a runner that sets its own mirror keeps it', () => {
   assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://internal.example/builder/');
 });
 
-test('CAIRNLY_-prefixed overrides win over a plain one', () => {
+test('PSH_-prefixed overrides win over a plain one', () => {
   const env = withEnv(
     {
-      CAIRNLY_ELECTRON_MIRROR: 'https://cairnly.example/electron/',
+      PSH_ELECTRON_MIRROR: 'https://psh.example/electron/',
       ELECTRON_MIRROR: 'https://internal.example/electron/',
-      CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR: 'https://cairnly.example/builder/',
+      PSH_ELECTRON_BUILDER_BINARIES_MIRROR: 'https://psh.example/builder/',
       ELECTRON_BUILDER_BINARIES_MIRROR: 'https://internal.example/builder/',
     },
     () => releaseEnv('beta'),
   );
 
-  assert.equal(env.ELECTRON_MIRROR, 'https://cairnly.example/electron/');
-  assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://cairnly.example/builder/');
+  assert.equal(env.ELECTRON_MIRROR, 'https://psh.example/electron/');
+  assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://psh.example/builder/');
 });

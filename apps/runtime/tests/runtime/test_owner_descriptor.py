@@ -14,7 +14,7 @@ from typer.testing import CliRunner
 
 def test_fresh_owner_publishes_complete_identity_and_separate_credentials(tmp_path):
     lock = tmp_path / "runtime/instances/version-a/runtime.lock"
-    with StorageOwner(data_root=tmp_path / "data", database=tmp_path / "data/cairnly.db",
+    with StorageOwner(data_root=tmp_path / "data", database=tmp_path / "data/psh.db",
                       runtime_lock=lock, scope_user_id=None, port=54321,
                       auth_token="private-transport-token") as owner:
         descriptor = StorageOwner.discover(owner.data_root, owner.database)
@@ -40,11 +40,11 @@ def test_fresh_owner_publishes_complete_identity_and_separate_credentials(tmp_pa
 
 @pytest.mark.parametrize("scope", [None, "alice"])
 def test_ensure_reuses_storage_owner_without_versioned_record(monkeypatch, tmp_path, scope):
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
     data = tmp_path / "data" / scope if scope else tmp_path / "data"
     settings = RuntimeSettings(_env_file=None, dev_mode=True, scope_user_id=scope,
-                               db_path=data / "cairnly.db", lock_path=tmp_path / "runtime/new/runtime.lock")
+                               db_path=data / "psh.db", lock_path=tmp_path / "runtime/new/runtime.lock")
     monkeypatch.setattr(commands, "RuntimeSettings", lambda **kw: settings)
     monkeypatch.setattr(launching, "_launch_runtime", lambda *a, **kw: pytest.fail("launched duplicate"))
     with StorageOwner(data_root=data, database=settings.db_path,
@@ -66,10 +66,10 @@ def test_ensure_reuses_storage_owner_without_versioned_record(monkeypatch, tmp_p
 
 @pytest.fixture
 def owner_settings(monkeypatch, tmp_path):
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_RUNTIME_HOME", str(tmp_path / "runtime"))
     settings = RuntimeSettings(_env_file=None, dev_mode=True,
-                               db_path=tmp_path / "data/cairnly.db",
+                               db_path=tmp_path / "data/psh.db",
                                lock_path=tmp_path / "runtime/current/runtime.lock")
     monkeypatch.setattr(commands, "RuntimeSettings", lambda **kw: settings)
     monkeypatch.setattr(launching, "_launch_runtime", lambda *a, **kw: pytest.fail("launched duplicate"))
@@ -205,7 +205,7 @@ def test_legacy_owner_without_record_or_verified_endpoint_is_not_stopped(owner_s
 
 
 def test_connection_cleanup_preserves_a_different_generation(tmp_path):
-    with StorageOwner(data_root=tmp_path, database=tmp_path / "cairnly.db", auth_token="old") as owner:
+    with StorageOwner(data_root=tmp_path, database=tmp_path / "psh.db", auth_token="old") as owner:
         value = {**json.loads(owner.connection_path.read_text()), "owner_id": "replacement", "token": "new"}
         owner.connection_path.write_text(json.dumps(value))
     assert json.loads(owner.connection_path.read_text()) == value

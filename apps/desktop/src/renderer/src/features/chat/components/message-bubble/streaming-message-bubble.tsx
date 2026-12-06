@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
-import type { StoreLlm } from 'cairnly-runtime-bindings/types';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
+import type { StoreLlm } from 'psh-runtime-bindings/types';
 import { useExecutingToolCallIds, useStreamingContent } from '@/features/chat/hooks/use-stream-state';
 import { MessageBubble } from './message-bubble';
 import { NO_TOOL_REVIEWS, ToolReviewContext, toolCallsUnderReview } from './tool-ui/tool-review';

@@ -24,7 +24,7 @@ import DOMPurify from 'dompurify';
 import { useTranslation } from 'react-i18next';
 import type { CustomRendererProps } from 'streamdown';
 import { CodeIcon, CopyIcon, DownloadIcon, Maximize2Icon, ShapesIcon } from 'lucide-react';
-import { designKitSvgCss } from 'cairnly-runtime-bindings/inline-html';
+import { designKitSvgCss } from 'psh-runtime-bindings/inline-html';
 
 import { downloadBlob } from '@/lib/download';
 import { cn } from '@/lib/utils';
@@ -71,12 +71,12 @@ const sanitizeDiagram = (svg: string): Node =>
   purify().sanitize(svg, { ...DIAGRAM_SVG_PURIFY, FORBID_TAGS: [...DIAGRAM_SVG_PURIFY.FORBID_TAGS], FORBID_ATTR: [...DIAGRAM_SVG_PURIFY.FORBID_ATTR] });
 
 // The design kit's SVG classes, scoped to ```svg blocks, added to the page once.
-const KIT_STYLE_ID = 'cairnly-inline-svg-kit';
+const KIT_STYLE_ID = 'psh-inline-svg-kit';
 function ensureKitStyle(): void {
   if (document.getElementById(KIT_STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = KIT_STYLE_ID;
-  style.textContent = designKitSvgCss('.cairnly-inline-svg');
+  style.textContent = designKitSvgCss('.psh-inline-svg');
   document.head.append(style);
 }
 
@@ -110,7 +110,7 @@ function DrawingFence({ kind, code, isIncomplete }: { kind: Kind; code: string; 
   };
 
   return (
-    <div className="cairnly-drawing group/drawing relative my-[var(--typeset-flow)] w-full" data-kind={kind}>
+    <div className="psh-drawing group/drawing relative my-[var(--typeset-flow)] w-full" data-kind={kind}>
       {!isIncomplete && (
         <div className="absolute right-1 top-1 z-10 flex gap-0.5 rounded-md bg-background/90 opacity-0 transition-opacity focus-within:opacity-100 group-hover/drawing:opacity-100">
           <ToolbarButton
@@ -149,7 +149,7 @@ function DrawingFence({ kind, code, isIncomplete }: { kind: Kind; code: string; 
           )}
           <div
             ref={drawing}
-            className={cn('flex w-full justify-center overflow-x-auto', kind === 'svg' ? 'cairnly-inline-svg' : 'cairnly-diagram', error && 'hidden')}
+            className={cn('flex w-full justify-center overflow-x-auto', kind === 'svg' ? 'psh-inline-svg' : 'psh-diagram', error && 'hidden')}
             style={wrapperStyle}
           >
             {kind === 'mermaid' ? (
@@ -165,7 +165,7 @@ function DrawingFence({ kind, code, isIncomplete }: { kind: Kind; code: string; 
       )}
       <DrawingViewer
         markup={expanded}
-        className={kind === 'svg' ? 'cairnly-inline-svg' : 'cairnly-diagram'}
+        className={kind === 'svg' ? 'psh-inline-svg' : 'psh-diagram'}
         style={wrapperStyle}
         onClose={() => setExpanded(null)}
       />
@@ -189,7 +189,7 @@ function ToolbarButton({ label, onClick, children }: { label: string; onClick: (
 
 function SourceView({ source }: { source: string }) {
   return (
-    <pre className="cairnly-drawing-source m-0 overflow-x-auto whitespace-pre p-3 font-mono text-xs leading-relaxed">
+    <pre className="psh-drawing-source m-0 overflow-x-auto whitespace-pre p-3 font-mono text-xs leading-relaxed">
       {source}
     </pre>
   );

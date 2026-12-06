@@ -107,7 +107,7 @@ Common item fields:
   "type": "registry:block",
   "title": "Login Form",
   "description": "A login form with email and password fields.",
-  "dependencies": ["cairnly"],
+  "dependencies": ["psh"],
   "registryDependencies": ["button", "input", "label"],
   "files": [
     {

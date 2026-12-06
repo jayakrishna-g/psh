@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from cairnly_sdk.chat.service import ChatDomainError
-from cairnly_sdk.client.ws_protocol import PromptAck, PromptMessage
+from psh_sdk.chat.service import ChatDomainError
+from psh_sdk.client.ws_protocol import PromptAck, PromptMessage
 
 from local_runtime.composer import normalize_composer_preferences
 
@@ -29,7 +29,7 @@ async def check_harness_prompt(manager: SessionManager, message: PromptMessage) 
             # handles it, and a chat that does not exist runs no external agent.
             return
         preferences = normalize_composer_preferences(chat.metadata.get("composer_preferences"))
-        if preferences.harness_id != "cairnly":
+        if preferences.harness_id != "psh":
             choice = next(
                 (item for item in manager.harnesses.list() if item.id == preferences.harness_id),
                 None,

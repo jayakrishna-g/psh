@@ -1,8 +1,8 @@
 """User-defined hooks around the agent loop.
 
 Four points: a prompt arriving, a tool about to run, a tool having run, and a
-chat ending. Configured in ``~/.cairnly/hooks.json`` and
-``<workspace>/.cairnly/hooks.json``.
+chat ending. Configured in ``~/.psh/hooks.json`` and
+``<workspace>/.psh/hooks.json``.
 """
 
 from local_runtime.harness.hooks.capability import HooksCapability

@@ -25,7 +25,7 @@ from local_runtime.harness.deps import HarnessDeps
 from local_runtime.harness.factory import build_backend, build_capabilities
 from local_runtime.main import create_runtime_app
 from local_runtime.persistence.chat.message_store import MessageStore
-from local_runtime.plugins.api import CHATS, AgentInfo, CairnlyPlugin
+from local_runtime.plugins.api import CHATS, AgentInfo, PshPlugin
 from local_runtime.plugins.capability import PluginCapability, ToolNames, drop_unusable
 from local_runtime.plugins.manager import ENTRY_POINT_GROUP, PluginManager
 from local_runtime.plugins.ordering import load_order
@@ -401,10 +401,10 @@ async def test_a_plugin_adds_settings_capabilities_and_a_spec_name(manager, data
         CAPABILITY
         + """
 from pydantic import BaseModel
-from local_runtime.plugins import CairnlyPlugin
+from local_runtime.plugins import PshPlugin
 class Settings(BaseModel):
     tool: str = "greet"
-class Full(CairnlyPlugin):
+class Full(PshPlugin):
     name = "full"
     def settings_model(self): return Settings
     def capability_types(self): return [Greeter]
@@ -581,7 +581,7 @@ async def test_a_package_cannot_take_a_builtins_name(manager, data_dir, site):
 
 
 async def test_a_builtin_that_fails_is_left_out(data_dir, tmp_path):
-    class Broken(CairnlyPlugin):
+    class Broken(PshPlugin):
         name = "broken"
 
         def capabilities(self, ctx):

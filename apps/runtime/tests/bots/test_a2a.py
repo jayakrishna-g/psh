@@ -54,7 +54,7 @@ async def install_agent(setup, monkeypatch, *, url=RPC):
     async def provider(request):
         calls.append(request)
         assert request.headers["Authorization"] == "Bearer provider-secret"
-        assert not any(key.lower().startswith("x-cairnly") for key in request.headers)
+        assert not any(key.lower().startswith("x-psh") for key in request.headers)
         if request.method == "GET":
             assert str(request.url) == CARD
             if state.get("a2a_after_card"):

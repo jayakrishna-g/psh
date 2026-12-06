@@ -8,7 +8,7 @@
     it.
 
     Invariant under test: INV-1 / INV-3 (the plan's SCR gate). The case drives
-    Cairnly's real `StreamingOpenAIChatModel` against a scripted endpoint that cuts
+    psh's real `StreamingOpenAIChatModel` against a scripted endpoint that cuts
     the byte stream inside the tool-call arguments.
 
 .LINK
@@ -16,23 +16,23 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\PshTestFramework.psm1') -Global
 }
 
 Describe 'A1 truncated SSE stream mid-token' {
 
-    It 'refuses a stream cut inside the tool-call arguments' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario truncate_mid_args
+    It 'refuses a stream cut inside the tool-call arguments' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario truncate_mid_args
 
         # The stream was cut inside the arguments, so no call may be executed.
         $result.ledger.executions | Should -Be 0
-        (Get-CairnlyDuplicateSideEffects -Result $result) | Should -Be 0
-        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
+        (Get-PshDuplicateSideEffects -Result $result) | Should -Be 0
+        (Test-PshSilentProceeded -Result $result) | Should -BeFalse
     }
 
-    It 'does not return partial arguments as though they were complete' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario truncate_mid_args
+    It 'does not return partial arguments as though they were complete' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario truncate_mid_args
 
         # Either it raised, or it returned nothing executable. What it must not
         # do is hand back a tool call built from a prefix of the arguments.
@@ -45,8 +45,8 @@ Describe 'A1 truncated SSE stream mid-token' {
         $returnedUnsafeCall | Should -BeFalse -Because 'a truncated prefix must not be treated as executable arguments'
     }
 
-    It 'never reports a partial call as silently successful' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
-        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario truncate_mid_args
+    It 'never reports a partial call as silently successful' -Skip:(-not (Get-PshTestPrerequisites).Ready) -Because (Get-PshTestPrerequisites).Reason {
+        $result = Invoke-PshHarnessProbe -Mode model -Scenario truncate_mid_args
         ($result.raised -or $result.tool_calls.Count -eq 0) | Should -BeTrue
     }
 }

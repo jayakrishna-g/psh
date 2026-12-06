@@ -1,7 +1,7 @@
 # Coordinator index benchmark — 15 October 2026
 
 The branch's SQLite FTS5 index was measured against a private snapshot
-of the history from installed stable Cairnly **26.1009.2**. The installed app's
+of the history from installed stable psh **26.1009.2**. The installed app's
 database and transcripts were opened only for reading. No stable Runtime,
 authentication files, or live index were used by the benchmark.
 
@@ -87,7 +87,7 @@ concurrent streaming load, HTTP latency, or UI rendering latency.
    committed WAL data into a private temporary database.
 2. Copy only the database-listed JSONL segments. Check each original's size and
    mtime before and after copying. Restrict copied transcript permissions.
-3. Remove inherited `CAIRNLY_*` variables, point all data/runtime/log paths to the
+3. Remove inherited `PSH_*` variables, point all data/runtime/log paths to the
    temporary directory, and instantiate the production `MessageStore`,
    `WorkspaceStore`, `ManagerService` and `ChatContextIndex` against the copy.
    No Runtime server or background scheduler starts. Enable Coordinator only

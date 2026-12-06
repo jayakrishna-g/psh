@@ -18,7 +18,7 @@ LLM calls).
 | Mode names | `build` (full) / `plan` (read-only) | `edit` (default) / `plan` / `dangerous-edit` |
 | Mode prompts | `prompt: "{file:./prompts/build.txt}"` per agent | Jinja2 templates at `agent/prompts/modes/<mode>.md.j2` |
 | Per-mode tool gates | `{tool: bool}` in JSON config | Hardcoded `ModeProfile` (Pydantic) per mode |
-| Per-call approval | `permission: { edit: ask, bash: ask }` | `.cairnly/permissions.json` rules + `PermissionEvaluator` |
+| Per-call approval | `permission: { edit: ask, bash: ask }` | `.psh/permissions.json` rules + `PermissionEvaluator` |
 | System-prompt composition | Identity + per-agent prompt | §1 identity → §1.5 mode framing → §2 environment → §3 user files → §4 memory → §5 console |
 | Persistent memory | `AGENTS.md` + memory tool | Typed-entry store under `<data-root>/workspaces/<id>/memory/` |
 | Subagents (default) | `general` (full), `explore` (read-only) | `general` (`SubAgentCapability`) |
@@ -29,7 +29,7 @@ LLM calls).
 
 - **edit** — the default. Full toolset; writes/edits require approval, while
   read-only execute commands can auto-run after safecmd-backed validation.
-  The permission evaluator runs against `.cairnly/permissions.json` + global
+  The permission evaluator runs against `.psh/permissions.json` + global
   rules; `allow`/`ask`/`deny` decisions take precedence over the static
   approval flags.
 - **plan** — read-only. `write` and `edit` are filtered out before
@@ -44,7 +44,7 @@ LLM calls).
 | Feature | opencode | Plan |
 |---|---|---|
 | Mode aliases | `build` ≡ our `edit` | Accept `build` as alias of `edit` on the wire |
-| Custom user modes | `.opencode/modes/<name>.md` (project) + `~/.config/opencode/modes/<name>.md` (global) | Same convention under `.cairnly/modes/<name>.md` |
+| Custom user modes | `.opencode/modes/<name>.md` (project) + `~/.config/opencode/modes/<name>.md` (global) | Same convention under `.psh/modes/<name>.md` |
 | User-overridable prompts | `prompt: "{file:./path}"` | Mode templates loadable from workspace, falling back to bundled |
 | Per-mode model | `model: "provider/model-id"` | Honour `mode.model` override; chat row's composer prefs stay the default |
 | Per-mode temperature / top_p | yes | Plumb through model_settings |
@@ -52,8 +52,8 @@ LLM calls).
 | Per-mode step budget | `steps: number` | Map to `max_concurrency` / per-turn iteration cap |
 | Custom subagents | `.opencode/agent/<name>.md` | Add subagent loading + `@name` mention syntax |
 | `explore` subagent | yes | Read-only subagent variant |
-| LSP integration | Established implementation has opt-in LSP; V2 docs currently say its runtime is not implemented | [Cairnly-managed LSP plan](../../../docs/design/cairnly-managed-lsp-plan.md): Runtime-owned installable servers, editor sessions, and later agent diagnostics; no agent-framework LSP dependency |
-| Config schema | `opencode.json` validated against `opencode.ai/config.json` | `.cairnly/config.json` + JSON-Schema export from our Pydantic models |
+| LSP integration | Established implementation has opt-in LSP; V2 docs currently say its runtime is not implemented | [psh-managed LSP plan](../../../docs/design/psh-managed-lsp-plan.md): Runtime-owned installable servers, editor sessions, and later agent diagnostics; no agent-framework LSP dependency |
+| Config schema | `opencode.json` validated against `opencode.ai/config.json` | `.psh/config.json` + JSON-Schema export from our Pydantic models |
 | Themes | yes | Not planned (UI lives in desktop, not in runtime) |
 
 ## Why our names differ from opencode
@@ -70,7 +70,7 @@ LLM calls).
 
 opencode's per-tool `{edit: "ask"}` shape is simple but not granular —
 there's no way to say "ask before writing under `src/`, allow under
-`tests/`". Our `PermissionEvaluator` reads `.cairnly/permissions.json` rules
+`tests/`". Our `PermissionEvaluator` reads `.psh/permissions.json` rules
 keyed by tool + glob pattern + action, evaluates per call, and supports
 sticky decisions ("always allow this in this workspace"). The cost is a
 slightly richer config file; the benefit is the granularity opencode users

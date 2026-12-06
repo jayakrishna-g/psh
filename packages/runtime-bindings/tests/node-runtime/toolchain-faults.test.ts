@@ -10,7 +10,7 @@ import { ArtifactDownloader } from '../../src/node-runtime/toolchain/artifact-do
 import { ToolchainInventory } from '../../src/node-runtime/toolchain/inventory.js';
 
 async function fixture(t: TestContext) {
-  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-fault-'));
+  const root = await mkdtemp(join(tmpdir(), 'psh-install-fault-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const source = join(root, 'source');
   await mkdir(source);

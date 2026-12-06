@@ -9,7 +9,7 @@ from local_runtime.harness.capabilities.todo.router import get_chat_todos
 from local_runtime.main import create_runtime_app
 from local_runtime.persistence.sql.models import ChatModel
 from local_runtime.persistence.sql.session import create_engine, create_session_factory
-from cairnly_sdk.chat import ChatDomainError
+from psh_sdk.chat import ChatDomainError
 
 
 def _create_workspace_chat(client: TestClient, runtime_settings: Any) -> tuple[str, str]:

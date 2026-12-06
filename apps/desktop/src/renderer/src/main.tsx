@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { ErrorBoundary } from 'react-error-boundary';
-import { configureRuntimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
+import { configureRuntimeClientIdentity } from 'psh-runtime-bindings/client-identity';
 import { initializeChatUiPersistence } from '@/chat-dock/chat-ui-store';
 import {
   HostStateProvider,
@@ -46,8 +46,8 @@ window.addEventListener('beforeunload', disposeUnreadSync, { once: true });
 if (import.meta.hot) import.meta.hot.dispose(disposeUnreadSync);
 // Keep complete class names here: Tailwind removes dynamically assembled
 // selectors from @layer base, leaving auxiliary windows with an opaque body.
-if (windowKind === 'ghost') document.documentElement.classList.add('cairnly-ghost-window');
-if (windowKind === 'pet') document.documentElement.classList.add('cairnly-pet-window');
+if (windowKind === 'ghost') document.documentElement.classList.add('psh-ghost-window');
+if (windowKind === 'pet') document.documentElement.classList.add('psh-pet-window');
 const disposePreferenceSync = installRendererPreferenceStorageSync(window);
 window.addEventListener('beforeunload', disposePreferenceSync, { once: true });
 if (import.meta.hot) import.meta.hot.dispose(disposePreferenceSync);

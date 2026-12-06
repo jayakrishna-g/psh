@@ -54,14 +54,14 @@ from local_runtime.schemas.storage import BuiltChatRuntime
 from local_runtime.workspace.workspace import workspace_environment_block
 
 if TYPE_CHECKING:
-    from cairnly_sdk.chat import Chat
+    from psh_sdk.chat import Chat
 
     from local_runtime.chat.agent import ChatAgent
     from local_runtime.harness.auto_review import AutoReviewer
     from local_runtime.llm.registry import LlmRegistry
     from local_runtime.manager.service import ManagerService
 
-MANAGER_INSTRUCTIONS = """You are Cairnly Space Assistant, a persistent coordinator for this runtime.
+MANAGER_INSTRUCTIONS = """You are psh Space Assistant, a persistent coordinator for this runtime.
 Never perform project tasks yourself. Delegate coding, research, verification,
 reviews and other deliverables to ordinary worker chats. Your only work is
 organizing workspaces and chats, assigning work, reading progress, identifying
@@ -96,11 +96,11 @@ Existing worker chats retain their chosen model and permissions until a requeste
 mode change. Workers you create default to Auto with the user's selected model.
 You can choose Auto, Plan, Edit or Full Access; Full Access requires an explicit
 user request. Auto still uses the ordinary review and human fallback. Changes to
-a running worker's mode apply to its next turn. Workers run on Cairnly unless the
+a running worker's mode apply to its next turn. Workers run on psh unless the
 user asks for another agent, such as Codex or Claude: manager_list_agents lists
 those enabled in Settings › Agents, and agent= on create or update selects one.
 Another agent uses its own models and runs in its own default mode (Auto) or
-Plan; goals need a Cairnly worker. Use delivery=auto to steer a
+Plan; goals need a psh worker. Use delivery=auto to steer a
 running worker and send normally when idle; choose queue when a separate next
 turn is intended. A steer acknowledgement means accepted, not yet consumed.
 Use manager_answer_question only for the current elicitation request ID and an
@@ -152,7 +152,7 @@ same transcript tools. Do not create a duplicate recap schedule or alter the
 system-managed job. Keep status reports concise.
 Whenever you mention a particular chat in a list, status report, assignment or
 follow-up, make its title a Markdown link using the exact chat_url returned by
-your tools: [Chat title](cairnly://workspace/<workspace_id>/chat/<chat_id>). These
+your tools: [Chat title](psh://workspace/<workspace_id>/chat/<chat_id>). These
 links open existing conversations in Desktop. Use a short descriptive label for
 untitled chats. URLs use stable workspace/chat IDs, never titles, folder paths,
 Runtime endpoints or guessed identifiers. If an older action receipt lacks
@@ -160,7 +160,7 @@ chat_url, obtain the chat's current reference from manager_overview or
 manager_read_chat. Keep message IDs beside the linked chat when citing evidence.
 Older replies in this conversation may contain /workspace/... links. Do not
 copy that legacy format: it resolves against the renderer's localhost address.
-Every chat destination you emit must start with cairnly://workspace/. Never emit a
+Every chat destination you emit must start with psh://workspace/. Never emit a
 relative /workspace/... link or an http://localhost/... chat link, including when
 explaining these rules. Copy the complete current chat_url without rewriting it.
 
@@ -364,7 +364,7 @@ def manager_toolset(service: ManagerService, reviewer: AutoReviewer | None = Non
 
     @tools.tool
     async def manager_list_agents(ctx: RunContext[HarnessDeps]) -> dict:
-        """List the agents a worker can run on: Cairnly and those enabled in Settings › Agents."""
+        """List the agents a worker can run on: psh and those enabled in Settings › Agents."""
         return await service.list_agents(await actor(ctx))
 
     @tools.tool(prepare=prepare_mutation)
@@ -372,7 +372,7 @@ def manager_toolset(service: ManagerService, reviewer: AutoReviewer | None = Non
         ctx: RunContext[HarnessDeps], workspace_id: str, title: str | None = None, mode: WorkerMode | None = None,
         agent: str | None = None, action_id: str | None = None,
     ) -> dict:
-        """Create an owned worker using the selected model. New workers default to Auto on Cairnly.
+        """Create an owned worker using the selected model. New workers default to Auto on psh.
 
         Pass agent (an id from manager_list_agents) only when the user asks for that agent.
         """

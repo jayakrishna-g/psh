@@ -143,7 +143,7 @@ async def test_loopback_bypasses_proxy_transport(monkeypatch):
 
 
 async def test_discovery_sdk_uses_injected_policy_and_keeps_cache(monkeypatch):
-    from cairnly_sdk.discovery.locator import ServiceLocator
+    from psh_sdk.discovery.locator import ServiceLocator
 
     seen = []
 

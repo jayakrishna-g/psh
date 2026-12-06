@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EMPTY_STREAM_STATE, type ChatStreamState } from 'cairnly-runtime-bindings/stream-manager';
+import { EMPTY_STREAM_STATE, type ChatStreamState } from 'psh-runtime-bindings/stream-manager';
 import { StreamCoalescer } from '../src/renderer/src/lib/stream-coalescer.ts';
 
 // A controllable raf shim: tests drive frames manually via `runFrame()`. The

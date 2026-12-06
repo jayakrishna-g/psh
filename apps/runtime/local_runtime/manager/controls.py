@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Literal
 
 from sqlalchemy import func, select
-from cairnly_sdk.client.ws_protocol import PromptMessage
+from psh_sdk.client.ws_protocol import PromptMessage
 
 from local_runtime.chat.goal.models import DEFAULT_MAX_ROUNDS, GoalPhase, GoalRecord
 from local_runtime.chat.goal.store import StaleGoalRevision

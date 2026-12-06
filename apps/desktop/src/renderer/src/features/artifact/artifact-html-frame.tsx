@@ -5,7 +5,7 @@ import {
   parseArtifactStatus,
   type ArtifactElementPick,
   type ArtifactStatus,
-} from 'cairnly-runtime-bindings/artifact';
+} from 'psh-runtime-bindings/artifact';
 
 import { cn } from '@/lib/utils';
 
@@ -19,14 +19,14 @@ import { cn } from '@/lib/utils';
  * an identical copy of the page; see it for the message protocol.
  *
  * An annotatable page (built with `annotatable: true`) also talks the annotate
- * protocol (`cairnly-runtime-bindings/artifact`): `annotate.enabled` turns pick
+ * protocol (`psh-runtime-bindings/artifact`): `annotate.enabled` turns pick
  * mode on in the frame, and picks come back through `annotate.onPick`. A page
  * built with `reportStatus: true` says when it has rendered or failed, through
  * `onStatus`.
  */
 
-const READY = 'cairnly-artifact-sandbox:ready';
-const RENDER = 'cairnly-artifact-sandbox:render';
+const READY = 'psh-artifact-sandbox:ready';
+const RENDER = 'psh-artifact-sandbox:render';
 
 /** What the frame knows of its page: loading (again, after a reload), rendered, or failed. */
 export type ArtifactFrameStatus = ArtifactStatus | { state: 'loading' };

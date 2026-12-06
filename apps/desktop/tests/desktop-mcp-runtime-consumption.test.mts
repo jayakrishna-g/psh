@@ -11,19 +11,19 @@ const runtimeRoot = resolve(desktopRoot, '../runtime');
 const require = createRequire(import.meta.url);
 
 test('runtime consumes the desktop MCP endpoint over Streamable HTTP', { timeout: 90_000 }, async (t) => {
-  if (process.env.CAIRNLY_RUN_DESKTOP_MCP_RUNTIME_SMOKE !== '1') {
-    t.skip('set CAIRNLY_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1 to run the native cross-process smoke');
+  if (process.env.PSH_RUN_DESKTOP_MCP_RUNTIME_SMOKE !== '1') {
+    t.skip('set PSH_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1 to run the native cross-process smoke');
     return;
   }
   assert.ok(existsSync(join(desktopRoot, 'out/main/desktopMcpProcess.js')), 'Build Desktop before running this smoke');
   const python = join(runtimeRoot, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
   assert.ok(existsSync(python), 'Install the sibling Runtime test virtualenv first');
   const electron: string = require('electron');
-  const root = mkdtempSync(join(tmpdir(), 'cairnly-desktop-mcp-smoke-'));
+  const root = mkdtempSync(join(tmpdir(), 'psh-desktop-mcp-smoke-'));
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    CAIRNLY_DESKTOP_MCP_SMOKE_ROOT: root,
-    CAIRNLY_DESKTOP_MCP_SMOKE_PYTHON: python,
+    PSH_DESKTOP_MCP_SMOKE_ROOT: root,
+    PSH_DESKTOP_MCP_SMOKE_PYTHON: python,
   };
   delete env.ELECTRON_RUN_AS_NODE;
   const child = spawn(electron, [join(import.meta.dirname, 'fixtures/desktop-mcp-native.cjs')], {

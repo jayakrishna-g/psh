@@ -158,7 +158,7 @@ async def test_desktop_removal_closes_admission_before_stopping_so_queued_work_c
     runtime, tmp_path, tmp_session_factory, monkeypatch,
 ):
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from cairnly_sdk.client.ws_protocol import PromptMessage
+    from psh_sdk.client.ws_protocol import PromptMessage
 
     project, chat = await worker(runtime, tmp_path)
     queue = SqlitePromptQueueStore(tmp_session_factory)

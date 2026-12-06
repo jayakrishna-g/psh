@@ -16,10 +16,10 @@ def _facade(tmp_path: Path) -> AuthFacade:
     settings = RuntimeSettings(
         supabase_url=SUPABASE_URL,
         supabase_anon_key=SUPABASE_ANON_KEY,
-        cairnly_mesh_secret="test-mesh-secret",
+        psh_mesh_secret="test-mesh-secret",
         default_cwd=tmp_path,
         db_path=tmp_path / "t.db",
-        auth_path=tmp_path / "auth.json",  # keep the KV store under tmp, not ~/.cairnly-runtime
+        auth_path=tmp_path / "auth.json",  # keep the KV store under tmp, not ~/.psh-runtime
     )
     # File-backed auth store: no DB/session_factory needed.
     return AuthFacade(settings, db=None, session_factory=None)

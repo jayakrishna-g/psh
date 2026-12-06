@@ -111,7 +111,7 @@ TODO_DESCRIPTIONS: dict[str, str] = {
 
 @dataclass(init=False)
 class RuntimeTodoCapability(TodoCapability):
-    """Cairnly runtime wrapper for the upstream todo capability.
+    """psh runtime wrapper for the upstream todo capability.
 
     ``pydantic-ai-todo`` still owns the toolset. This subclass adds our runtime
     concerns: chat-bound persistence, live ``todo_state`` stream snapshots, and

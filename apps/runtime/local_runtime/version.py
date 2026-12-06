@@ -16,6 +16,6 @@ RUNTIME_API_VERSION = 3
 def get_runtime_version() -> str:
     """Return the installed runtime package version."""
     try:
-        return normalize_public_release_version(version("cairnly-local-runtime"))
+        return normalize_public_release_version(version("psh-local-runtime"))
     except PackageNotFoundError:
         return "0.1.0"

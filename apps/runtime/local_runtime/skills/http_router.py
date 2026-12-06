@@ -7,8 +7,8 @@ Two endpoints:
   Powers the chat composer's ``/`` slash picker.
 * ``POST /api/skills/install`` — install a skill from a ``skills.sh``-style
   ``owner/repo@skill-name`` reference into either the workspace
-  (``<workspace>/.cairnly/skills/<name>/``) or the global location
-  (``~/.cairnly/skills/<name>/``). We do not write into ``.agents/skills/`` —
+  (``<workspace>/.psh/skills/<name>/``) or the global location
+  (``~/.psh/skills/<name>/``). We do not write into ``.agents/skills/`` —
   that path is shared with other agents and belongs to a cross-agent
   installer like ``npx skills add``.
 
@@ -68,7 +68,7 @@ from local_runtime.skills.reviewed_install import (
 from local_runtime.skills.toolset import build_skills_toolset
 from local_runtime.workspace.watch import ConfigChangeKind
 from pydantic_ai_skills import SkillsToolset
-from cairnly_sdk.skills import (
+from psh_sdk.skills import (
     SkillArchiveError,
     SkillArchiveLimits,
     extract_to_directory,
@@ -78,7 +78,7 @@ from cairnly_sdk.skills import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from cairnly_sdk.skills.archive import SkillFile
+    from psh_sdk.skills.archive import SkillFile
 
 # agentskills.io name rule: 1-64 chars, lowercase letters/digits/hyphens,
 # no leading/trailing hyphen, no consecutive hyphens. Same regex enforced by
@@ -114,7 +114,7 @@ def _workspace_skill_dirs(workspace_root: Path) -> list[Path]:
         Path.home() / ".agents" / "skills",
         data_dir() / "skills",
         workspace_root / ".agents" / "skills",
-        workspace_root / ".cairnly" / "skills",
+        workspace_root / ".psh" / "skills",
         *bundled_skill_directories(),
     ]
     return [p.resolve() for p in candidates if p is not None and p.is_dir()]
@@ -135,7 +135,7 @@ def _scope_for_path(
     except ValueError:
         pass
     # The global skills folder counts even when the data dir isn't under
-    # $HOME (a custom CAIRNLY_HOME), so its installs still show their updates.
+    # $HOME (a custom PSH_HOME), so its installs still show their updates.
     if source_path.is_relative_to((data_dir() / "skills").resolve()):
         return "global"
     home = Path.home()
@@ -305,7 +305,7 @@ def _require_workspace(workspace_root: str | None) -> Path:
 
 def _skills_base(target: Literal["workspace", "global"], workspace_root: str | None) -> Path:
     """Where Marketplace skills, their staging and lock file go; a linked
-    .cairnly or .cairnly/skills is refused."""
+    .psh or .psh/skills is refused."""
     workspace = _require_workspace(workspace_root) if target == "workspace" else None
     return skills_root_for(target, workspace)
 
@@ -481,7 +481,7 @@ async def _download_repo_archive(owner: str, repo: str) -> bytes | None:
     url = f"{_GITHUB_ARCHIVE}/{owner}/{repo}/tar.gz/HEAD"
     try:
         async with make_http_client(timeout=httpx2.Timeout(20.0, read=60.0), follow_redirects=False) as client:
-            async with client.stream("GET", url, headers={"User-Agent": "cairnly-runtime"}) as response:
+            async with client.stream("GET", url, headers={"User-Agent": "psh-runtime"}) as response:
                 if response.status_code == 404:
                     raise HTTPException(status_code=404, detail=f"{owner}/{repo} wasn't found on GitHub")
                 if response.status_code != 200:
@@ -595,7 +595,7 @@ async def _fetch_github_skill(owner: str, repo: str, skill_name: str, hinted_pat
         await asyncio.to_thread(extract_to_directory, files, workdir)
         return
     logger.info("Installing skill file by file from the GitHub API", repo=f"{owner}/{repo}", skill=skill_name)
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "cairnly-runtime"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "psh-runtime"}
     async with make_http_client(timeout=20.0, headers=headers) as client:
         if hinted_path:
             src_path = hinted_path
@@ -708,7 +708,7 @@ async def _resolve_marketplace_install(
             json_body={"source": body.source, "item_id": body.item_id},
         )
     except httpx2.HTTPStatusError as exc:
-        # Surface Marketplace's own codes ("isn't available", "Update Cairnly")
+        # Surface Marketplace's own codes ("isn't available", "Update psh")
         # instead of "Upstream request failed".
         if exc.response.status_code in (404, 426):
             raise marketplace_install_error(exc.response, body.display_name) from exc
@@ -879,7 +879,7 @@ async def install_skill(
     try:
         descriptor = await _resolve_marketplace_install(gateway, body)
         source, item_id = descriptor["source"], descriptor["item_id"]
-        with tempfile.TemporaryDirectory(prefix="cairnly-skill-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="psh-skill-") as tmp:
             # Downloads run outside the lock (like reviewed installs), so a
             # slow GitHub fetch never holds up installs into this root.
             workdir = Path(tmp) / skill_name

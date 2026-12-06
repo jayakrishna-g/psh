@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
-import { acceptChatPlan, type PlanAcceptMode } from 'cairnly-runtime-bindings/api';
+import { acceptChatPlan, type PlanAcceptMode } from 'psh-runtime-bindings/api';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
 import { useChatSummary, useStreamingMessages } from '@/features/chat/hooks/use-stream-state';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
 import { settle } from '@/lib/settle';
 
 /**
@@ -47,7 +47,7 @@ export function usePlanActions(workspaceId: string, chatId: string) {
       );
       const acceptedMode = result.harness_mode === 'dangerous-edit' ? 'dangerous-edit' : 'edit';
       const switched = harnessId !== undefined
-        && harnessId !== (chat.composer_preferences?.harness_id ?? 'cairnly');
+        && harnessId !== (chat.composer_preferences?.harness_id ?? 'psh');
       const prefs = {
         ...chat.composer_preferences,
         mode: acceptedMode,
@@ -55,8 +55,8 @@ export function usePlanActions(workspaceId: string, chatId: string) {
         // Option ids belong to one agent: the runtime's answer is the new agent's own.
         harness_options: result.harness_options ?? (switched ? {} : chat.composer_preferences?.harness_options),
         ...(switched ? { harness_id: harnessId, incognito: false } : {}),
-        // A chat that ran only external agents has no model yet, and Cairnly needs one.
-        ...(switched && harnessId === 'cairnly' ? { llm_id: llmId ?? null } : {}),
+        // A chat that ran only external agents has no model yet, and psh needs one.
+        ...(switched && harnessId === 'psh' ? { llm_id: llmId ?? null } : {}),
       };
       const target = { workspaceId, runtimeUrl, chatId };
       desktopStreamManager.updateChat(target, {
@@ -76,7 +76,7 @@ export function usePlanActions(workspaceId: string, chatId: string) {
   return {
     latestPlan,
     isActive,
-    currentHarnessId: chat?.composer_preferences?.harness_id ?? 'cairnly',
+    currentHarnessId: chat?.composer_preferences?.harness_id ?? 'psh',
     currentLlmId: chat?.composer_preferences?.llm_id,
     busy,
     error,

@@ -72,7 +72,7 @@ function AnnotationZone({
       zoneId = accessor.addZone(zone);
     });
     const widget: editor.IOverlayWidget = {
-      getId: () => `cairnly-file-annotation-${zoneId}`,
+      getId: () => `psh-file-annotation-${zoneId}`,
       getDomNode: () => nodes.content,
       getPosition: () => null,
     };
@@ -158,7 +158,7 @@ export function CodeFileAnnotations({
     codeEditor.updateOptions({ glyphMargin: canComment });
     if (!canComment) return;
     const widget: editor.IGlyphMarginWidget = {
-      getId: () => "cairnly-file-line-comment",
+      getId: () => "psh-file-line-comment",
       getDomNode: () => glyphNode,
       getPosition: () => ({
         lane: monaco.editor.GlyphMarginLane.Center,
@@ -201,7 +201,7 @@ export function CodeFileAnnotations({
       codeEditor.onMouseLeave(hide),
       codeEditor.onDidScrollChange(hide),
       codeEditor.addAction({
-        id: "cairnly.add-file-comment",
+        id: "psh.add-file-comment",
         label: t("annotation_add_line_comment"),
         contextMenuGroupId: "navigation",
         contextMenuOrder: 10,
@@ -223,7 +223,7 @@ export function CodeFileAnnotations({
         range: new monaco.Range(annotation.start, 1, annotation.end, 1),
         options: {
           isWholeLine: true,
-          className: "cairnly-file-annotation-line",
+          className: "psh-file-annotation-line",
           stickiness:
             monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
         },

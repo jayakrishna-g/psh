@@ -92,8 +92,8 @@ def _user(uid: str = "user-1", name: str | None = "Person One") -> dict[str, Any
 async def test_same_user_shares_one_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
-    first = await manager.acquire(authenticated_cairnly_user=_user())
-    second = await manager.acquire(authenticated_cairnly_user=_user())
+    first = await manager.acquire(authenticated_psh_user=_user())
+    second = await manager.acquire(authenticated_psh_user=_user())
 
     assert len(built) == 1
     assert built[0].transport_inits == 1  # ONE transport across both builds
@@ -110,8 +110,8 @@ async def test_distinct_users_get_distinct_connections(
 ) -> None:
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
-    a = await manager.acquire(authenticated_cairnly_user=_user("user-a", "Person A"))
-    b = await manager.acquire(authenticated_cairnly_user=_user("user-b", "Person B"))
+    a = await manager.acquire(authenticated_psh_user=_user("user-a", "Person A"))
+    b = await manager.acquire(authenticated_psh_user=_user("user-b", "Person B"))
 
     assert len(built) == 2
     assert a[0].toolset is not b[0].toolset
@@ -127,8 +127,8 @@ async def test_header_rotation_installs_fresh_transport(
     (an in-flight run would keep it alive via the refcount)."""
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
-    old = (await manager.acquire(authenticated_cairnly_user=_user(name="Old Name")))[0].toolset
-    rotated = (await manager.acquire(authenticated_cairnly_user=_user(name="New Name")))[
+    old = (await manager.acquire(authenticated_psh_user=_user(name="Old Name")))[0].toolset
+    rotated = (await manager.acquire(authenticated_psh_user=_user(name="New Name")))[
         0
     ].toolset
 
@@ -139,7 +139,7 @@ async def test_header_rotation_installs_fresh_transport(
     assert base64.b64decode(rotated.headers["X-User-Name-Base64"]).decode() == "New Name"
 
     # Same token again → reuse, no third transport.
-    again = (await manager.acquire(authenticated_cairnly_user=_user(name="New Name")))[
+    again = (await manager.acquire(authenticated_psh_user=_user(name="New Name")))[
         0
     ].toolset
     assert again is rotated and len(built) == 2
@@ -153,7 +153,7 @@ async def test_disabled_server_is_not_connected(
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
     acquired = await manager.acquire(
-        authenticated_cairnly_user=_user(), disabled_server_ids={"identity_mcp"}
+        authenticated_psh_user=_user(), disabled_server_ids={"identity_mcp"}
     )
 
     assert acquired == []
@@ -182,10 +182,10 @@ async def test_opt_in_mr_hub_requires_enabled_server_ids(
     def fake_build_toolset(
         self: RuntimeDefaultMCPServer,
         *,
-        authenticated_cairnly_user: Any,
+        authenticated_psh_user: Any,
         disabled_server_ids: Any = None,
         enabled_server_ids: Any = None,
-        cairnly_bearer_auth: Any = None,
+        psh_bearer_auth: Any = None,
     ) -> Any:
         transport = FakeTransport({"Authorization": "Bearer x"})
         built_toolsets.append(transport)
@@ -194,11 +194,11 @@ async def test_opt_in_mr_hub_requires_enabled_server_ids(
     monkeypatch.setattr(RuntimeDefaultMCPServer, "build_toolset", fake_build_toolset)
     manager = DefaultsPoolManager(servers=(server,))
 
-    assert await manager.acquire(authenticated_cairnly_user=_user()) == []
+    assert await manager.acquire(authenticated_psh_user=_user()) == []
     assert built_toolsets == []
 
     acquired = await manager.acquire(
-        authenticated_cairnly_user=_user(),
+        authenticated_psh_user=_user(),
         enabled_server_ids={MR_HUB_SERVER_ID},
     )
     assert len(acquired) == 1
@@ -211,10 +211,10 @@ async def test_opt_in_mr_hub_requires_enabled_server_ids(
 async def test_mr_hub_bearer_rotation_keeps_the_pooled_transport_when_dynamic(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """With a Cairnly token fetcher the bearer is resolved per request, so a token
+    """With a psh token fetcher the bearer is resolved per request, so a token
     rotation between agent builds must reuse the pooled MR Hub transport (and
-    hand it a CairnlyBearerAuth for the right user) instead of reconnecting."""
-    from local_runtime.mcp.defaults import MR_HUB_SERVER_ID, CairnlyBearerAuth
+    hand it a PshBearerAuth for the right user) instead of reconnecting."""
+    from local_runtime.mcp.defaults import MR_HUB_SERVER_ID, PshBearerAuth
 
     server = _server(
         server_id=MR_HUB_SERVER_ID,
@@ -226,10 +226,10 @@ async def test_mr_hub_bearer_rotation_keeps_the_pooled_transport_when_dynamic(
     )
     built: list[tuple[FakeTransport, Any]] = []
 
-    def fake_build_toolset(self: RuntimeDefaultMCPServer, *, cairnly_bearer_auth: Any = None, **_: Any) -> Any:
+    def fake_build_toolset(self: RuntimeDefaultMCPServer, *, psh_bearer_auth: Any = None, **_: Any) -> Any:
         transport = FakeTransport(None)
         transport.http_client = SimpleNamespace(aclose=_async_noop)
-        built.append((transport, cairnly_bearer_auth))
+        built.append((transport, psh_bearer_auth))
         return transport
 
     async def fetch(user_id: str | None, *, force: bool = False) -> str | None:
@@ -240,20 +240,20 @@ async def test_mr_hub_bearer_rotation_keeps_the_pooled_transport_when_dynamic(
     user = _user()
 
     first = await manager.acquire(
-        authenticated_cairnly_user={**user, "_cairnly_access_token": "tok-1"},
+        authenticated_psh_user={**user, "_psh_access_token": "tok-1"},
         enabled_server_ids={MR_HUB_SERVER_ID},
-        cairnly_token_fetcher=fetch,
+        psh_token_fetcher=fetch,
     )
     second = await manager.acquire(
-        authenticated_cairnly_user={**user, "_cairnly_access_token": "tok-2"},
+        authenticated_psh_user={**user, "_psh_access_token": "tok-2"},
         enabled_server_ids={MR_HUB_SERVER_ID},
-        cairnly_token_fetcher=fetch,
+        psh_token_fetcher=fetch,
     )
 
     assert len(built) == 1
     assert first[0].toolset is second[0].toolset
     auth = built[0][1]
-    assert isinstance(auth, CairnlyBearerAuth)
+    assert isinstance(auth, PshBearerAuth)
     assert auth._user_id == user["id"]
     await manager.close()
 
@@ -271,7 +271,7 @@ async def test_mr_hub_gateway_that_cannot_connect_is_omitted(
     from local_runtime.mcp.defaults import MR_HUB_SERVER_ID, RUNTIME_DEFAULT_MCP_SERVERS
 
     monkeypatch.delenv("MR_HUB_MCP_URL", raising=False)
-    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "https://cairnly-gateway-dev.example.com")
+    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "https://psh-gateway-dev.example.com")
     mr_hub = next(s for s in RUNTIME_DEFAULT_MCP_SERVERS if s.server_id == MR_HUB_SERVER_ID)
     built: list[FakeTransport] = []
 
@@ -283,14 +283,14 @@ async def test_mr_hub_gateway_that_cannot_connect_is_omitted(
 
     monkeypatch.setattr(RuntimeDefaultMCPServer, "build_server", fake_build_server)
     manager = DefaultsPoolManager(servers=(mr_hub,))
-    user = {"id": "user-1", "_cairnly_access_token": "session-token"}
+    user = {"id": "user-1", "_psh_access_token": "session-token"}
 
     assert await manager.acquire(
-        authenticated_cairnly_user=user, enabled_server_ids={MR_HUB_SERVER_ID}
+        authenticated_psh_user=user, enabled_server_ids={MR_HUB_SERVER_ID}
     ) == []
 
     retried = await manager.acquire(
-        authenticated_cairnly_user=user, enabled_server_ids={MR_HUB_SERVER_ID}
+        authenticated_psh_user=user, enabled_server_ids={MR_HUB_SERVER_ID}
     )
     assert [a.toolset for a in retried] == [built[1]]
     assert built[1].headers["Authorization"] == "Bearer session-token"
@@ -303,7 +303,7 @@ async def test_unauthenticated_user_skips_auth_requiring_server(
 ) -> None:
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
-    acquired = await manager.acquire(authenticated_cairnly_user=None)
+    acquired = await manager.acquire(authenticated_psh_user=None)
 
     assert acquired == []  # requires_authenticated_user gate preserved
     assert built == []
@@ -332,9 +332,9 @@ async def test_connect_failure_is_omitted_then_retried(
     monkeypatch.setattr(RuntimeDefaultMCPServer, "build_server", fake_build_server)
     manager = DefaultsPoolManager(servers=(server,))
 
-    assert await manager.acquire(authenticated_cairnly_user=_user()) == []
+    assert await manager.acquire(authenticated_psh_user=_user()) == []
 
-    retried = await manager.acquire(authenticated_cairnly_user=_user())
+    retried = await manager.acquire(authenticated_psh_user=_user())
     assert len(retried) == 1 and retried[0].toolset is built[1]
     await manager.close()
 
@@ -344,7 +344,7 @@ async def test_evict_all_drops_entries_but_not_inflight_holders(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
-    toolset = (await manager.acquire(authenticated_cairnly_user=_user()))[0].toolset
+    toolset = (await manager.acquire(authenticated_psh_user=_user()))[0].toolset
 
     async with toolset:  # an in-flight agent run holds the transport
         await manager.evict_all()
@@ -352,7 +352,7 @@ async def test_evict_all_drops_entries_but_not_inflight_holders(
     assert toolset.running_count == 0
 
     # Post-eviction acquire builds a fresh connection.
-    fresh = (await manager.acquire(authenticated_cairnly_user=_user()))[0].toolset
+    fresh = (await manager.acquire(authenticated_psh_user=_user()))[0].toolset
     assert fresh is not toolset
     await manager.close()
 
@@ -364,7 +364,7 @@ async def test_concurrent_acquires_share_one_connection(
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
     results = await asyncio.gather(
-        *(manager.acquire(authenticated_cairnly_user=_user()) for _ in range(5))
+        *(manager.acquire(authenticated_psh_user=_user()) for _ in range(5))
     )
 
     toolsets = {r[0].toolset for r in results}
@@ -398,7 +398,7 @@ async def test_evict_during_inflight_acquire_leaves_nothing_pooled(
     manager = DefaultsPoolManager(servers=(server,))
 
     acquire_task = asyncio.create_task(
-        manager.acquire(authenticated_cairnly_user=_user())
+        manager.acquire(authenticated_psh_user=_user())
     )
     for _ in range(8):
         await asyncio.sleep(0)  # acquire is parked inside the gated connect
@@ -434,7 +434,7 @@ async def test_acquire_after_evict_generation_is_aborted(
     with pytest.raises(RuntimeError):
         await manager._acquire_one(
             manager._servers[0],
-            authenticated_cairnly_user=_user(),
+            authenticated_psh_user=_user(),
             user_id="user-1",
             generation=generation_before,
         )
@@ -449,7 +449,7 @@ async def test_close_refuses_new_acquisitions(
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
     await manager.close()
 
-    assert await manager.acquire(authenticated_cairnly_user=_user()) == []
+    assert await manager.acquire(authenticated_psh_user=_user()) == []
     assert built == []
 
 
@@ -487,7 +487,7 @@ async def test_egress_reset_drops_pooled_entries_without_bumping_generation(
 ) -> None:
     manager, built = _manager(_server(), monkeypatch=monkeypatch)
 
-    entry = (await manager.acquire(authenticated_cairnly_user=_user()))[0].toolset
+    entry = (await manager.acquire(authenticated_psh_user=_user()))[0].toolset
     generation_before = manager._generation
     fingerprint_before = dict(manager._fingerprints)
 
@@ -498,7 +498,7 @@ async def test_egress_reset_drops_pooled_entries_without_bumping_generation(
     assert entry.running_count == 0  # pool hold released
 
     # And the next acquire builds a FRESH transport rather than reusing.
-    rebuilt = (await manager.acquire(authenticated_cairnly_user=_user()))[0].toolset
+    rebuilt = (await manager.acquire(authenticated_psh_user=_user()))[0].toolset
     assert rebuilt is not entry
     assert len(built) == 2
     assert fingerprint_before is not manager._fingerprints
@@ -561,9 +561,9 @@ async def test_fingerprints_equal_what_acquire_stores(monkeypatch: pytest.Monkey
 
     manager, _, _ = _mr_hub_pool(monkeypatch)
     kwargs = {
-        "authenticated_cairnly_user": _user(),
+        "authenticated_psh_user": _user(),
         "enabled_server_ids": {MR_HUB_SERVER_ID},
-        "cairnly_token_fetcher": _fetch_token,
+        "psh_token_fetcher": _fetch_token,
     }
 
     await manager.acquire(**kwargs)
@@ -581,9 +581,9 @@ async def test_a_rotated_pat_moves_the_fingerprint_exactly_when_the_pool_swaps_t
 
     manager, gitlab, harness = _mr_hub_pool(monkeypatch)
     kwargs = {
-        "authenticated_cairnly_user": _user(),
+        "authenticated_psh_user": _user(),
         "enabled_server_ids": {MR_HUB_SERVER_ID},
-        "cairnly_token_fetcher": _fetch_token,
+        "psh_token_fetcher": _fetch_token,
     }
     first = (await manager.acquire(**kwargs))[0].toolset
     held_by_agent = manager.fingerprints(**kwargs)
@@ -605,7 +605,7 @@ async def test_a_rotated_pat_moves_the_fingerprint_exactly_when_the_pool_swaps_t
 
 
 @pytest.mark.asyncio
-async def test_a_cairnly_token_refresh_is_not_a_change_when_the_bearer_is_per_request(
+async def test_a_psh_token_refresh_is_not_a_change_when_the_bearer_is_per_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from local_runtime.mcp.defaults import MR_HUB_SERVER_ID
@@ -614,9 +614,9 @@ async def test_a_cairnly_token_refresh_is_not_a_change_when_the_bearer_is_per_re
     common = {"enabled_server_ids": {MR_HUB_SERVER_ID}}
 
     def fingerprints(token: str, fetcher: Any) -> dict[str, str]:
-        user = {**_user(), "_cairnly_access_token": token}
+        user = {**_user(), "_psh_access_token": token}
         return manager.fingerprints(
-            authenticated_cairnly_user=user, cairnly_token_fetcher=fetcher, **common
+            authenticated_psh_user=user, psh_token_fetcher=fetcher, **common
         )
 
     assert fingerprints("tok-1", _fetch_token) == fingerprints("tok-2", _fetch_token)
@@ -634,13 +634,13 @@ async def test_only_servers_enabled_for_this_chat_are_fingerprinted(
     manager, _, _ = _mr_hub_pool(monkeypatch)
     user = _user()
 
-    assert manager.fingerprints(authenticated_cairnly_user=user) == {}  # opt-in server, not enabled
+    assert manager.fingerprints(authenticated_psh_user=user) == {}  # opt-in server, not enabled
     assert set(
-        manager.fingerprints(authenticated_cairnly_user=user, enabled_server_ids={MR_HUB_SERVER_ID})
+        manager.fingerprints(authenticated_psh_user=user, enabled_server_ids={MR_HUB_SERVER_ID})
     ) == {MR_HUB_SERVER_ID}
     assert (
         manager.fingerprints(
-            authenticated_cairnly_user=user,
+            authenticated_psh_user=user,
             enabled_server_ids={MR_HUB_SERVER_ID},
             disabled_server_ids={MR_HUB_SERVER_ID},
         )

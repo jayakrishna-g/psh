@@ -26,8 +26,8 @@ import { AppChromeThemeBridge } from '../../../src/renderer/src/shell/AppChromeT
 import { useSpaceTransition } from '../../../src/renderer/src/features/spaces/use-space-transition';
 import { useSpaceTheme } from '../../../src/renderer/src/features/spaces/use-space-theme';
 import type { SpaceSummary, SpacesSnapshot } from '../../../src/shared/space-types';
-import { RuntimeFilesystemClient } from 'cairnly-runtime-bindings/filesystem';
-import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
+import { RuntimeFilesystemClient } from 'psh-runtime-bindings/filesystem';
+import { RuntimeGitClient } from 'psh-runtime-bindings/git';
 import { MarketplacePage } from '../../../src/renderer/src/features/marketplace/components/MarketplacePage';
 import { TooltipProvider } from '../../../src/renderer/src/ui/tooltip';
 import { shortcutsManager } from '../../../src/renderer/src/features/settings/lib/shortcuts-store';
@@ -618,7 +618,7 @@ function App() {
   Object.assign((window as any).spaceTest, { restore: setShowRestore, sidebar: (show: boolean) => { setShowChatCache(false); setShowSidebar(show); } });
   // Expose the actual provider action to exercise concurrent requests and WAAPI.
   Object.assign((window as any).spaceTest, { activate: activateSpace, marketplace: (show = true) => setShowMarketplace(show), addProject: () => setShowAddProject('ssh'), chatCache: (show: boolean) => { setShowMarketplace(false); setShowChatCache(show); }, connectionNotice: (show: boolean) => { setShowChatCache(false); setShowMarketplace(false); setShowConnectionNotice(show); }, activeNotice: (show = true) => { setShowMarketplace(false); setShowConnectionNotice(false); setShowActiveNotice(show); } });
-  return <div className="cairnly-app-shell flex h-screen gap-2 p-2">
+  return <div className="psh-app-shell flex h-screen gap-2 p-2">
     <SessionClearProbe />
     {spaces.map(space => <div key={space.id} data-space-dock={space.id} hidden={space.id !== activeSpace.id}>
       <input aria-label={`Draft ${space.id}`} />
@@ -635,7 +635,7 @@ function App() {
       </div>
       <div className="mt-auto"><SpaceSwitcher variant="footer" allowCreate /></div>
     </aside>}
-    <main className="cairnly-work-canvas flex flex-1 flex-col justify-center gap-5 p-12 text-foreground">
+    <main className="psh-work-canvas flex flex-1 flex-col justify-center gap-5 p-12 text-foreground">
       <h1 className="text-3xl font-medium">Good morning</h1>
       <div className="flex items-center gap-2 text-sm"><span>Work on</span><SpaceSwitcher variant="inline" /></div>
       <div className="rounded-xl border p-4 text-muted-foreground">Start a conversation in this Space…</div>

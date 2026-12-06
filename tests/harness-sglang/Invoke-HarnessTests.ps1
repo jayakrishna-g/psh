@@ -6,7 +6,7 @@
     Runs the per-case Pester files with whichever framework is available:
 
       * Pester, via `Invoke-Pester`, when it is installed; or
-      * the bundled minimal framework in `lib/CairnlyTestFramework.psm1`, which
+      * the bundled minimal framework in `lib/PshTestFramework.psm1`, which
         defines the same `Describe` / `It` / `Should` surface so the case files
         run unmodified where Pester (and PowerShellGet) are absent.
 
@@ -39,10 +39,10 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Path) { $Path = Join-Path $here 'cases' }
 $Path = (Resolve-Path -LiteralPath $Path).Path
 
-Import-Module (Join-Path $here 'lib\CairnlyHarnessTestKit.psm1') -Force
-Import-Module (Join-Path $here 'lib\CairnlyTestFramework.psm1') -Force
+Import-Module (Join-Path $here 'lib\PshHarnessTestKit.psm1') -Force
+Import-Module (Join-Path $here 'lib\PshTestFramework.psm1') -Force
 
-$framework = if (Test-CairnlyPesterAvailable) { 'Pester' } else { 'bundled fallback' }
+$framework = if (Test-PshPesterAvailable) { 'Pester' } else { 'bundled fallback' }
 
 $files = @()
 foreach ($pattern in $Case) {

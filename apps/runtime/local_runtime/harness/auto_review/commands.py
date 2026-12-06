@@ -359,7 +359,7 @@ _ALWAYS_REACHES_BEYOND = frozenset({
 })
 
 #: Forge CLIs, which are not all-or-nothing. Reading an MR is the ordinary work
-#: an agent does all day and `.cairnly/Agents.md` makes `glab` the way to do it, so
+#: an agent does all day and `.psh/Agents.md` makes `glab` the way to do it, so
 #: trusting the whole program would be wrong and reviewing the whole program
 #: would make the tool useless. Graded by subcommand, the way `git` is.
 _FORGE_REMOTE_SUBCOMMANDS: dict[str, frozenset[str]] = {

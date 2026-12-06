@@ -1,5 +1,5 @@
-import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
-import type { TimelineItem } from 'cairnly-runtime-bindings/timeline';
+import type { StructuredMessage } from 'psh-runtime-bindings/structured';
+import type { TimelineItem } from 'psh-runtime-bindings/timeline';
 
 export type IndexedTimelineItem = {
   item: TimelineItem;

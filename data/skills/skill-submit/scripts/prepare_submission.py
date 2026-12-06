@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check, pack and submit a skill to the Cairnly Marketplace (skill-submit).
+"""Check, pack and submit a skill to the psh Marketplace (skill-submit).
 
 Run by the runtime through ``run_skill_script`` with the runtime's own
 Python. Without ``--submit`` nothing leaves this computer: it checks the
 folder and packs it into a zip in the user's Downloads. With ``--submit`` and
 ``--note`` it also uploads that zip (or sends the link) to the web client as
-the signed-in Cairnly user, using the runtime's own session, and returns the
+the signed-in psh user, using the runtime's own session, and returns the
 submission's page. The session token is never printed.
 
 Prints one JSON object:
@@ -13,7 +13,7 @@ Prints one JSON object:
 ``{"ok": true, "submitted": true, "submission_id": ..., "status": ..., "url": ...}`` (submitted),
 or ``{"ok": false, "problems": [...]}`` / ``{"ok": false, "error": {"code": ..., "message": ...}}``.
 
-The checks mirror the Marketplace's own (``cairnly_sdk.skills`` limits and the
+The checks mirror the Marketplace's own (``psh_sdk.skills`` limits and the
 Marketplace file-type policy) so problems are fixed here, not after a rejection;
 the Marketplace still checks everything again.
 """
@@ -63,7 +63,7 @@ def _web_client_url() -> str:
             return url.rstrip("/")
     except Exception:
         pass
-    return (os.environ.get("CAIRNLY_WEB_CLIENT_URL") or "http://127.0.0.1:3000").rstrip("/")
+    return (os.environ.get("PSH_WEB_CLIENT_URL") or "http://127.0.0.1:3000").rstrip("/")
 
 
 def _front_matter(skill_md: Path) -> dict[str, str]:
@@ -148,7 +148,7 @@ def submit_url(link: str | None) -> str:
 
 
 def _runtime_session_token() -> str | None:
-    """The signed-in user's Cairnly session, from this machine's running runtime."""
+    """The signed-in user's psh session, from this machine's running runtime."""
     try:
         from local_runtime.cli import _read_lock
         from local_runtime.settings import get_settings
@@ -188,7 +188,7 @@ def submit(zip_path: Path | None, link: str | None, note: str) -> dict:
     token = _runtime_session_token()
     if not token:
         return {"ok": False, "error": {"code": "not_signed_in",
-                "message": "Cairnly isn't signed in here, so it can't submit for you. Open submit_url and submit there."}}
+                "message": "psh isn't signed in here, so it can't submit for you. Open submit_url and submit there."}}
     fields = {"note": note}
     if link:
         fields["link"] = link
@@ -235,8 +235,8 @@ def main() -> int:
         "--open",
         choices=("none", "system"),
         default="none",
-        help="none (default): only return submit_url, which the agent opens in Cairnly's own browser; "
-        "system: open it in the default browser (fallback when Cairnly's browser isn't available)",
+        help="none (default): only return submit_url, which the agent opens in psh's own browser; "
+        "system: open it in the default browser (fallback when psh's browser isn't available)",
     )
     parser.add_argument("--submit", action="store_true",
                         help="Also submit it as the signed-in user (needs --note); only after the user said so")

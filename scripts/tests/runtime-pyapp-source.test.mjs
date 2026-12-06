@@ -72,8 +72,8 @@ for (const sourceCase of [
     assert.equal(downloads, 1);
     assert.deepEqual(readFileSync(downloadedArchive), archive);
     assert.ok(existsSync(join(preparedSource, 'Cargo.toml')));
-    assert.match(readFileSync(join(preparedSource, 'build.rs'), 'utf8'), /CAIRNLY_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
-    assert.match(readFileSync(join(preparedSource, 'src', 'distribution.rs'), 'utf8'), /CAIRNLY_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
+    assert.match(readFileSync(join(preparedSource, 'build.rs'), 'utf8'), /PSH_PROJECT_PATH_DEPENDENCY_FILE_PATCH/);
+    assert.match(readFileSync(join(preparedSource, 'src', 'distribution.rs'), 'utf8'), /PSH_EMBEDDED_WHEEL_CONSTRAINT_PATCH/);
   });
 }
 

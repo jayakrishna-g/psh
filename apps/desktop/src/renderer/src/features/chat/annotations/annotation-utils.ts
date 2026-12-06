@@ -19,7 +19,7 @@ export type AnnotationSelectionRect = {
   height: number;
 };
 
-const ANNOTATION_HIGHLIGHT_NAME = 'cairnly-annotation';
+const ANNOTATION_HIGHLIGHT_NAME = 'psh-annotation';
 
 type CustomHighlightRegistry = {
   delete(name: string): boolean;

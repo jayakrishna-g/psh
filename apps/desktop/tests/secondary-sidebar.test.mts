@@ -31,7 +31,7 @@ test('the navigator column is put away until asked for, then shows the view its 
 test('putting it out or away is one choice on this machine', () => {
   const { setOpen } = useSecondarySidebarStore.getState();
   setOpen(true);
-  assert.deepEqual(JSON.parse(stored.get('cairnly:renderer:secondary-sidebar:v1') ?? '{}').state, { open: true });
+  assert.deepEqual(JSON.parse(stored.get('psh:renderer:secondary-sidebar:v1') ?? '{}').state, { open: true });
   setOpen(false);
   assert.equal(useSecondarySidebarStore.getState().open, false);
 });

@@ -28,7 +28,7 @@ import {
 import type { OnboardingStepComponentProps } from '../types';
 
 /**
- * Optional "Connect to Cairnly Cloud" step. Cairnly works without an account; the
+ * Optional "Connect to psh Cloud" step. psh works without an account; the
  * cloud only adds hosted models, sharing, feedback and the store.
  */
 export function LoginStep({ items }: OnboardingStepComponentProps) {

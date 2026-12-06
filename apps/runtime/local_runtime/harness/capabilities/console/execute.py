@@ -1,4 +1,4 @@
-"""Cairnly-owned foreground ``execute`` tool and the argument types it shares."""
+"""psh-owned foreground ``execute`` tool and the argument types it shares."""
 
 from __future__ import annotations
 

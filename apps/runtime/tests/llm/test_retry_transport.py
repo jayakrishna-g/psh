@@ -235,7 +235,7 @@ async def test_retries_preserve_the_exact_serialized_chat_request() -> None:
         nonlocal calls
         calls += 1
         request_bodies.append(await request.aread())
-        request_ids.append(request.headers.get("X-Cairnly-Request-Id"))
+        request_ids.append(request.headers.get("X-psh-Request-Id"))
         return httpx2.Response(503 if calls < 5 else 200, request=request)
 
     async with make_llm_http_client(
@@ -245,7 +245,7 @@ async def test_retries_preserve_the_exact_serialized_chat_request() -> None:
         response = await client.post(
             "https://provider.test/v1/chat/completions",
             json=payload,
-            headers={"X-Cairnly-Request-Id": "request-1"},
+            headers={"X-psh-Request-Id": "request-1"},
         )
 
     assert response.status_code == 200
@@ -277,7 +277,7 @@ async def test_non_transient_status_is_not_retried(status_code: int) -> None:
 
 @pytest.mark.asyncio
 async def test_non_retryable_error_type_header_skips_retry_despite_429() -> None:
-    """llm-proxy stamps X-Cairnly-Error-Type on error responses; budget_exceeded
+    """llm-proxy stamps X-psh-Error-Type on error responses; budget_exceeded
     arrives as a 429 but waiting cannot refill a spent budget."""
     calls = 0
 
@@ -287,7 +287,7 @@ async def test_non_retryable_error_type_header_skips_retry_despite_429() -> None
         return httpx2.Response(
             429,
             request=request,
-            headers={"X-Cairnly-Error-Type": "budget_exceeded"},
+            headers={"X-psh-Error-Type": "budget_exceeded"},
         )
 
     async with make_llm_http_client(
@@ -313,7 +313,7 @@ async def test_plain_rate_limit_with_error_type_header_is_still_retried() -> Non
             return httpx2.Response(
                 429,
                 request=request,
-                headers={"X-Cairnly-Error-Type": "rate_limit_error"},
+                headers={"X-psh-Error-Type": "rate_limit_error"},
             )
         return httpx2.Response(200, request=request, json={"ok": True})
 
@@ -691,7 +691,7 @@ async def test_gateway_rate_limit_preserves_response_for_model_switch(prefer_fal
     async def respond(request):
         calls.append(request)
         if len(calls) < 3:
-            return httpx2.Response(429, headers={'Retry-After': '0', 'X-Cairnly-Error-Type': 'rate_limit_error'},
+            return httpx2.Response(429, headers={'Retry-After': '0', 'X-psh-Error-Type': 'rate_limit_error'},
                                   json={'error': {'type': 'rate_limit_error', 'message': 'limited'}})
         return httpx2.Response(200, json={'ok': True})
 

@@ -306,7 +306,7 @@ def test_legacy_workspace_memory_becomes_a_discoverable_typed_entry(
     tmp_path: Path,
 ) -> None:
     workspace_root = tmp_path / "workspace"
-    legacy_root = workspace_root / ".cairnly"
+    legacy_root = workspace_root / ".psh"
     legacy_root.mkdir(parents=True)
     legacy_content = "# Project notes\n\nAlways run the checked-in task wrapper."
     (legacy_root / "MEMORY.md").write_text(legacy_content, encoding="utf-8")
@@ -692,7 +692,7 @@ def test_memory_persistence_scrubber_removes_internal_block_at_start() -> None:
     generated = render_memory_instructions()
     _, separator, generated_block = generated.partition("\n\n")
     assert separator
-    assert generated_block.startswith("<!-- cairnly-internal:generated-memory:")
+    assert generated_block.startswith("<!-- psh-internal:generated-memory:")
     tagged = ModelRequest(
         parts=[UserPromptPart(content="hello")],
         instructions=generated_block,
@@ -709,9 +709,9 @@ def test_memory_persistence_scrubber_removes_legacy_generated_block() -> None:
         parts=[UserPromptPart(content="hello")],
         instructions=(
             "Base instructions\n\nWorkspace memory:\n\n"
-            "<!-- cairnly-internal:generated-memory:v1:begin -->\n"
+            "<!-- psh-internal:generated-memory:v1:begin -->\n"
             "Legacy generated policy\n"
-            "<!-- cairnly-internal:generated-memory:v1:end -->"
+            "<!-- psh-internal:generated-memory:v1:end -->"
         ),
     )
 

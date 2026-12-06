@@ -168,11 +168,11 @@ def test_builder_runtime_default_mcp_requires_auth_and_honors_disable() -> None:
     assert "RuntimeDefaultMCPCapability" not in _build_names("edit")
     assert "RuntimeDefaultMCPCapability" not in _build_names(
         "edit",
-        authenticated_cairnly_user={"id": "user-1"},
+        authenticated_psh_user={"id": "user-1"},
     )
     assert "RuntimeDefaultMCPCapability" not in _build_names(
         "edit",
-        authenticated_cairnly_user={"id": "user-1"},
+        authenticated_psh_user={"id": "user-1"},
         disabled_runtime_default_mcp_server_ids={MR_HUB_SERVER_ID},
     )
 

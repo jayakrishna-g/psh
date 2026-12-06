@@ -40,14 +40,14 @@ LATER = "2026-10-07T00:00:00+00:00"
 
 @pytest.fixture
 async def manager(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SessionManager:
-    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PSH_DATA_DIR", str(tmp_path / "data"))
     settings = RuntimeSettings(
         dev_mode=True,
         default_user_id=USER,
         scope_user_id="devbox",
         default_cwd=tmp_path,
-        db_path=tmp_path / "cairnly.db",
-        lock_path=tmp_path / "cairnly.lock",
+        db_path=tmp_path / "psh.db",
+        lock_path=tmp_path / "psh.lock",
     )
     engine = await create_engine(settings.db_path)
     await init_tables(engine)
@@ -172,13 +172,13 @@ async def test_internal_keys_keep_their_own_rows_beside_the_project(
     manager: SessionManager, project: Path
 ) -> None:
     store = manager.workspace_store
-    internal = await store.upsert(str(project), workspace_key="cairnly-internal:mr-cache:1")
+    internal = await store.upsert(str(project), workspace_key="psh-internal:mr-cache:1")
     workspace = await store.upsert(str(project), workspace_key=CURRENT_KEY)
 
     assert workspace.id != internal.id
-    assert (await store.upsert(str(project), workspace_key="cairnly-internal:mr-cache:1")).id == internal.id
+    assert (await store.upsert(str(project), workspace_key="psh-internal:mr-cache:1")).id == internal.id
     assert (await store.upsert(str(project), workspace_key=LEGACY_KEY)).id == workspace.id
-    assert (await store.get(internal.id)).workspace_key == "cairnly-internal:mr-cache:1"
+    assert (await store.get(internal.id)).workspace_key == "psh-internal:mr-cache:1"
 
 
 async def test_until_folded_a_folder_resolves_to_its_exact_key_then_the_newest(

@@ -1,4 +1,4 @@
-import { configureRuntimeFetch } from 'cairnly-runtime-bindings/http';
+import { configureRuntimeFetch } from 'psh-runtime-bindings/http';
 import { httpResponse } from '../../shared/http';
 
 /**

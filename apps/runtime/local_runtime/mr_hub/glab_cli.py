@@ -5,7 +5,7 @@ the same request and hands it to ``glab api``, which is the CLI's own REST
 passthrough: one code path for every endpoint, so there is no per-endpoint
 command table to keep in step as the MR surface grows.
 
-Why do it at all, when ``httpx`` already works: ``.cairnly/Agents.md`` makes ``glab``
+Why do it at all, when ``httpx`` already works: ``.psh/Agents.md`` makes ``glab``
 the project's GitLab interface ("``glab``, not ``gh``"), and an agent on this
 machine can run it from a shell. Everything the MR surface can do through this
 transport is therefore something an agent can do too, with the same auth and the
@@ -155,7 +155,7 @@ def _hostname(gitlab_url: str | None = None) -> str:
 
 
 def _config_dir() -> str:
-    """A config directory of Cairnly's own, so no stored login can answer for us.
+    """A config directory of psh's own, so no stored login can answer for us.
 
     ``glab`` reads ``~/.config/glab-cli/config.yml``, which is where
     ``glab auth login`` leaves whichever account the user signed in as. Pointing

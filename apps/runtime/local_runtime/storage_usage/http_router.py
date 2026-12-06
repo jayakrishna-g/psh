@@ -1,5 +1,5 @@
 """Settings → Storage over HTTP: the report, a deeper look at one folder, the
-worktrees Cairnly made, and removal jobs the desktop polls."""
+worktrees psh made, and removal jobs the desktop polls."""
 
 from __future__ import annotations
 

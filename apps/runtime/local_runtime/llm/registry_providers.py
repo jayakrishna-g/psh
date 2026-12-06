@@ -17,7 +17,7 @@ from .pricing import ModelMetadataMap, resolve_context_length, resolve_pricing
 from .registry_base import (
     GENERIC_REASONING_LEVELS,
     SYSTEM_PROVIDER_IDS,
-    CAIRNLY_GATEWAY_PROVIDER_ID,
+    PSH_GATEWAY_PROVIDER_ID,
     LlmRegistryBase,
     LlmRegistryError,
     _slug,
@@ -50,7 +50,7 @@ class LlmRegistryProviders(LlmRegistryBase):
         include_system: bool = True,
         incognito: bool = False,
     ) -> list[LlmProviderResponse]:
-        # The hosted gateway is a Cairnly Cloud service: list it only when this
+        # The hosted gateway is a psh Cloud service: list it only when this
         # runtime has one configured.
         include_gateway = include_system and bool(self._settings.api_gateway_url)
         if incognito:
@@ -299,8 +299,8 @@ class LlmRegistryProviders(LlmRegistryBase):
 
     async def discover_models(self, provider_id: str) -> LlmDiscoveryResponse:
         price_map = await self._pricing_map()
-        if provider_id == CAIRNLY_GATEWAY_PROVIDER_ID:
-            preset = await self._provider_preset("cairnly_gateway")
+        if provider_id == PSH_GATEWAY_PROVIDER_ID:
+            preset = await self._provider_preset("psh_gateway")
             provider = self._gateway_provider_config(preset)
             models = await self._client_for_provider(provider, preset).discover_models(
                 provider,
@@ -373,17 +373,17 @@ class LlmRegistryProviders(LlmRegistryBase):
         *,
         price_map: ModelMetadataMap | None = None,
     ) -> LlmProviderResponse:
-        preset = await self._provider_preset("cairnly_gateway")
+        preset = await self._provider_preset("psh_gateway")
         unavailable_reason = None
         try:
             models = await self._gateway_models(price_map=price_map)
         except Exception as exc:
             logger.debug("Failed to load gateway provider models", error=str(exc))
             models = []
-            unavailable_reason = "Cairnly Gateway models are unavailable."
+            unavailable_reason = "psh Gateway models are unavailable."
         return LlmProviderResponse(
-            id=CAIRNLY_GATEWAY_PROVIDER_ID,
-            kind="cairnly_gateway",
+            id=PSH_GATEWAY_PROVIDER_ID,
+            kind="psh_gateway",
             display_name=preset.display_name,
             enabled=True,
             has_api_key=False,
@@ -397,13 +397,13 @@ class LlmRegistryProviders(LlmRegistryBase):
         )
 
     async def _incognito_provider_response(self) -> LlmProviderResponse:
-        """Incognito models, served through Cairnly Gateway with the user's own session."""
+        """Incognito models, served through psh Gateway with the user's own session."""
         # Cached/bundled preset only: Incognito listings never load Marketplace data.
-        preset = self._cached_provider_preset("cairnly_gateway")
+        preset = self._cached_provider_preset("psh_gateway")
         signed_in = bool(await self._auth.get_authenticated_user())
         return LlmProviderResponse(
-            id=CAIRNLY_GATEWAY_PROVIDER_ID,
-            kind="cairnly_gateway",
+            id=PSH_GATEWAY_PROVIDER_ID,
+            kind="psh_gateway",
             display_name=preset.display_name,
             enabled=True,
             has_api_key=signed_in,

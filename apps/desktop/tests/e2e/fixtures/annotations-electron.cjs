@@ -4,7 +4,7 @@ const { writeFile } = require('node:fs/promises');
 const { app, BrowserWindow, session } = require('electron');
 
 const root = process.argv[2];
-app.setName('Cairnly Annotations E2E');
+app.setName('psh Annotations E2E');
 app.setPath('userData', join(root, 'electron-profile'));
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.disableHardwareAcceleration();
@@ -81,7 +81,7 @@ app
       'document.querySelector("[data-annotation-composer] textarea")';
     const button = (label) =>
       `Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === ${JSON.stringify(label)})`;
-    const highlights = `Array.from(CSS.highlights.get('cairnly-annotation') || [], range => range.toString())`;
+    const highlights = `Array.from(CSS.highlights.get('psh-annotation') || [], range => range.toString())`;
     const key = (keyCode, modifiers = []) => {
       win.webContents.sendInputEvent({ type: 'keyDown', keyCode, modifiers });
       win.webContents.sendInputEvent({ type: 'keyUp', keyCode, modifiers });
@@ -219,7 +219,7 @@ app
         'The comment editor must not repeat the selected text',
       );
       assert.equal(await read(`${button('Add comment')}.disabled`), true);
-      if (process.env.CAIRNLY_ANNOTATION_COMPOSER_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_COMPOSER_SCREENSHOT) {
         await read("window.annotationHarness.setTheme('dark')");
         await read('Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))');
         const crop = await read(`(() => {
@@ -227,7 +227,7 @@ app
           return { x: Math.floor(rect.x) - 8, y: Math.floor(rect.y) - 8, width: Math.ceil(rect.width) + 16, height: Math.ceil(rect.height) + 16 };
         })()`);
         const darkBackground = await read(`getComputedStyle(${textarea}.closest('[data-slot="popover-content"]')).backgroundColor`);
-        await writeFile(process.env.CAIRNLY_ANNOTATION_COMPOSER_SCREENSHOT, (await win.webContents.capturePage(crop)).toPNG());
+        await writeFile(process.env.PSH_ANNOTATION_COMPOSER_SCREENSHOT, (await win.webContents.capturePage(crop)).toPNG());
         await read("window.annotationHarness.setTheme('light')");
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
         await assertCompactEditor();
@@ -236,7 +236,7 @@ app
           darkBackground,
           'The light theme must change the comment editor surface',
         );
-        await writeFile(process.env.CAIRNLY_ANNOTATION_COMPOSER_SCREENSHOT.replace(/\.png$/, '-light.png'), (await win.webContents.capturePage(crop)).toPNG());
+        await writeFile(process.env.PSH_ANNOTATION_COMPOSER_SCREENSHOT.replace(/\.png$/, '-light.png'), (await win.webContents.capturePage(crop)).toPNG());
         await read("window.annotationHarness.setTheme('dark')");
       }
       await read(`${button('Cancel')}.click()`);
@@ -358,12 +358,12 @@ app
         ),
         /Retry this comment/,
       );
-      if (process.env.CAIRNLY_ANNOTATION_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_SCREENSHOT) {
         await read(
           'Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))',
         );
         await writeFile(
-          process.env.CAIRNLY_ANNOTATION_SCREENSHOT,
+          process.env.PSH_ANNOTATION_SCREENSHOT,
           (await win.webContents.capturePage()).toPNG(),
         );
       }
@@ -398,12 +398,12 @@ app
         /0px 0px 0px 1px/,
         'The outer comment frame must retain a visible focus ring in Monaco',
       );
-      if (process.env.CAIRNLY_ANNOTATION_COMPOSER_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_COMPOSER_SCREENSHOT) {
         const crop = await read(`(() => {
           const rect = ${textarea}.closest('[data-code-annotation-zone]').getBoundingClientRect();
           return { x: Math.floor(rect.x) - 4, y: Math.floor(rect.y) - 4, width: Math.ceil(rect.width) + 8, height: Math.ceil(rect.height) + 8 };
         })()`);
-        await writeFile(process.env.CAIRNLY_ANNOTATION_COMPOSER_SCREENSHOT.replace(/\.png$/, '-monaco.png'), (await win.webContents.capturePage(crop)).toPNG());
+        await writeFile(process.env.PSH_ANNOTATION_COMPOSER_SCREENSHOT.replace(/\.png$/, '-monaco.png'), (await win.webContents.capturePage(crop)).toPNG());
       }
       await assertCompactEditor();
       assert.equal(
@@ -434,12 +434,12 @@ app
         ),
         /Use a named constant here/,
       );
-      if (process.env.CAIRNLY_ANNOTATION_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_SCREENSHOT) {
         await read(
           'Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))',
         );
         await writeFile(
-          process.env.CAIRNLY_ANNOTATION_SCREENSHOT.replace(/\.png$/, '-file.png'),
+          process.env.PSH_ANNOTATION_SCREENSHOT.replace(/\.png$/, '-file.png'),
           (await win.webContents.capturePage()).toPNG(),
         );
       }
@@ -473,7 +473,7 @@ app
       );
       // Monaco paints decorations on a later frame than the React marker.
       await waitFor(
-        `${source}.querySelectorAll('.cairnly-file-annotation-line').length === 0`,
+        `${source}.querySelectorAll('.psh-file-annotation-line').length === 0`,
         'Removing the file annotation must clear its line highlight',
       );
       const diff = 'document.getElementById("diff-view")';
@@ -505,8 +505,8 @@ app
         gutterLayout.actionsRight + 2 <= gutterLayout.numberLeft,
         `Diff hover actions must not cover the line number: ${JSON.stringify(gutterLayout)}`,
       );
-      if (process.env.CAIRNLY_ANNOTATION_GUTTER_SCREENSHOT) {
-        await writeFile(process.env.CAIRNLY_ANNOTATION_GUTTER_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+      if (process.env.PSH_ANNOTATION_GUTTER_SCREENSHOT) {
+        await writeFile(process.env.PSH_ANNOTATION_GUTTER_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const commentButtonPoint = await read(`(() => {
         const rect = window.annotationTestQuery('button[aria-label="Add comment on this line"]', ${diff})[0].getBoundingClientRect();
@@ -667,12 +667,12 @@ app
           ),
           new RegExp(`Check this ${view} passage`),
         );
-        if (process.env.CAIRNLY_ANNOTATION_SCREENSHOT) {
+        if (process.env.PSH_ANNOTATION_SCREENSHOT) {
           await read(
             'Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))',
           );
           await writeFile(
-            process.env.CAIRNLY_ANNOTATION_SCREENSHOT.replace(
+            process.env.PSH_ANNOTATION_SCREENSHOT.replace(
               /\.png$/,
               `-${view}.png`,
             ),
@@ -768,9 +768,9 @@ app
       })()`);
       assert.ok(bounds.width <= 300 && bounds.height < 100, JSON.stringify(bounds));
       assert.ok(bounds.bottom <= bounds.anchorTop, `The comment must appear above its chip: ${JSON.stringify(bounds)}`);
-      if (process.env.CAIRNLY_ANNOTATION_CHIP_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_CHIP_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))');
-        await writeFile(process.env.CAIRNLY_ANNOTATION_CHIP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await writeFile(process.env.PSH_ANNOTATION_CHIP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       key('Escape');
       await waitFor(`!${chipPreview}`, 'Escape must dismiss the comment');
@@ -852,9 +852,9 @@ app
       app.exit(0);
     } catch (error) {
       console.error(error.stack || error);
-      if (process.env.CAIRNLY_ANNOTATION_SCREENSHOT) {
+      if (process.env.PSH_ANNOTATION_SCREENSHOT) {
         await writeFile(
-          process.env.CAIRNLY_ANNOTATION_SCREENSHOT.replace(
+          process.env.PSH_ANNOTATION_SCREENSHOT.replace(
             /\.png$/,
             '-failure.png',
           ),

@@ -7,8 +7,8 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { voteOnSharedArtifact } from 'cairnly-runtime-bindings/api';
-import type { ArtifactVote } from 'cairnly-runtime-bindings/types';
+import { voteOnSharedArtifact } from 'psh-runtime-bindings/api';
+import type { ArtifactVote } from 'psh-runtime-bindings/types';
 
 import { notify } from '@/features/notifications/notification-toast';
 import { shareArtifactErrorKey } from '@/features/share/share-error';

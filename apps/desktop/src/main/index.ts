@@ -10,7 +10,7 @@ import log from 'electron-log/main.js';
 import unhandled from 'electron-unhandled';
 import contextMenu from 'electron-context-menu';
 import Store from 'electron-store';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
 import { configureAppIdentity } from './app/identity.js';
 import { configureDesktopLogging, launchDetails } from './app/logging.js';
 import { startNewLaunchLog } from './app/log-files.js';
@@ -19,7 +19,7 @@ import { createAutostartController } from './app/autostart.js';
 import { GhostModeController } from './app/ghost-mode.js';
 import { DesktopPetWindowController } from './app/desktop-pet-window.js';
 import { setupAppLifecycle } from './app/lifecycle.js';
-import { registerCairnlyFileScheme } from './app/protocol.js';
+import { registerPshFileScheme } from './app/protocol.js';
 import { captureEarlyWorkspaceOpenEvents } from './app/workspace-open-capture.js';
 import { workspaceProtocolScheme } from './app/workspace-open.js';
 import type { DesktopStoreSchema } from './config/store.js';
@@ -135,7 +135,7 @@ contextMenu({ showSaveImageAs: true, showInspectElement: !app.isPackaged });
 
 // Privileged scheme registration must run before `app` is ready. The handler
 // itself is installed after ready, inside the lifecycle whenReady block.
-registerCairnlyFileScheme();
+registerPshFileScheme();
 
 // ── Services ────────────────────────────────────────────────────────────────
 

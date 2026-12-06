@@ -23,10 +23,10 @@ _FULL_CTX = {
 def test_identity_prompt_renders_memory_first_operating_contract() -> None:
     out = render_identity_prompt(**_FULL_CTX)
 
-    assert "# Cairnly agent" in out
-    assert "# Cairnly local agent" not in out
+    assert "# psh agent" in out
+    assert "# psh local agent" not in out
     assert (
-        "You are Cairnly, intended to help users understand, complete, and verify "
+        "You are psh, intended to help users understand, complete, and verify "
         "their tasks." in " ".join(out.split())
     )
     assert "general-purpose agent" not in out

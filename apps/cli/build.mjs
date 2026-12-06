@@ -41,7 +41,7 @@ await build({
   outfile: 'dist/index.js',
   target: 'node20',
   jsx: 'automatic',
-  external: ['cairnly-runtime-bindings', 'cairnly-runtime-bindings/*'],
+  external: ['psh-runtime-bindings', 'psh-runtime-bindings/*'],
   plugins: [emptyDevtools],
   banner: { js: requireBanner },
 });

@@ -1,7 +1,7 @@
 # Auto mode, exercised against a running daemon
 
 These drive auto mode the whole way round — HTTP to create the chat, Socket.IO
-to send the prompt, cairnly's own agent loop, a real OpenAI-compatible provider, and
+to send the prompt, psh's own agent loop, a real OpenAI-compatible provider, and
 the real filesystem. Nothing inside the runtime is stubbed. The only fake is the
 model on the other side of the network, scripted so each scenario emits an exact
 tool call and an exact verdict; the point is to pin the *plumbing*, not to
@@ -20,7 +20,7 @@ uv sync --frozen --group dev
 FAKE_LLM_PORT=8877 python dev_utils/auto_review_live/fake_llm.py &
 
 # 2. the daemon
-.venv/bin/cairnly-local-runtime-dev serve --port 8801 &
+.venv/bin/psh-local-runtime-dev serve --port 8801 &
 
 # 3. register the fake provider
 curl -X POST http://127.0.0.1:8801/api/llm/providers -H 'Content-Type: application/json' -d '{
@@ -44,7 +44,7 @@ other people (`merge_mr`, `approve_mr`) alongside ones that only read
 the path that console-only testing cannot:
 
 ```bash
-cat > ~/.cairnly/mcp.json <<'JSON'
+cat > ~/.psh/mcp.json <<'JSON'
 {"mcpServers": {"mrhub": {"command": "<runtime>/.venv/bin/python",
                           "args": ["<repo>/apps/runtime/dev_utils/auto_review_live/fake_mr_hub.py"]}}}
 JSON

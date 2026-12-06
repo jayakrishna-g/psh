@@ -1,6 +1,6 @@
 # Local development
 
-This repository holds only the desktop half of Cairnly. The runtime and Desktop
+This repository holds only the desktop half of psh. The runtime and Desktop
 call hosted services (API gateway, registry, marketplace, LLM proxy, web
 client) and Supabase for sign-in; run those from the services repository or
 point at hosted ones.
@@ -10,12 +10,12 @@ point at hosted ones.
 ```bash
 corepack enable
 pnpm install
-python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep
+python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
 (cd apps/runtime && uv sync)
 ```
 
-`apps/runtime` resolves `cairnly-ripgrep` from `dist/cairnly-ripgrep` and `cairnly-sdk`
-from `packages/cairnly-sdk` (editable).
+`apps/runtime` resolves `psh-ripgrep` from `dist/psh-ripgrep` and `psh-sdk`
+from `packages/psh-sdk` (editable).
 
 ## Configuration
 

@@ -19,7 +19,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 import structlog
-from cairnly_sdk.core.errors import describe_exception
+from psh_sdk.core.errors import describe_exception
 
 from local_runtime.acp.config import AcpHarnessConfig
 from local_runtime.acp.process import AcpProcess
@@ -52,7 +52,7 @@ class JsonRpcError(Exception):
 
 
 async def _unhandled_request(method: str, params: dict[str, Any]) -> Any:
-    raise JsonRpcError(METHOD_NOT_FOUND, f"Cairnly does not handle {method}")
+    raise JsonRpcError(METHOD_NOT_FOUND, f"psh does not handle {method}")
 
 
 async def _ignored_notification(method: str, params: dict[str, Any]) -> None:

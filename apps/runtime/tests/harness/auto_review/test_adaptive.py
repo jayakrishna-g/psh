@@ -10,7 +10,7 @@ from local_runtime.harness.permissions import PermissionRule, load_permissions
 
 
 def _rules(workspace: Path) -> list[dict]:
-    return json.loads((workspace / ".cairnly" / "permissions.json").read_text())["rules"]
+    return json.loads((workspace / ".psh" / "permissions.json").read_text())["rules"]
 
 
 def test_countermand_persists_an_ask_rule(tmp_path: Path):
@@ -102,7 +102,7 @@ def test_a_denial_under_auto_mode_is_recorded(tmp_path: Path):
     from local_runtime.harness.tools.approval import _record_auto_mode_countermands
     from pydantic_ai import DeferredToolRequests
     from pydantic_ai.messages import ToolCallPart
-    from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
     evaluator = load_permissions(tmp_path)
     evaluator.append_rule(
@@ -125,7 +125,7 @@ def test_an_approval_is_not_recorded_as_a_countermand(tmp_path: Path):
     from local_runtime.harness.tools.approval import _record_auto_mode_countermands
     from pydantic_ai import DeferredToolRequests
     from pydantic_ai.messages import ToolCallPart
-    from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
     evaluator = load_permissions(tmp_path)
     before = list(evaluator.rules)
@@ -147,7 +147,7 @@ def test_a_persisted_decision_is_left_to_the_sticky_path(tmp_path: Path):
     from local_runtime.harness.tools.approval import _record_auto_mode_countermands
     from pydantic_ai import DeferredToolRequests
     from pydantic_ai.messages import ToolCallPart
-    from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+    from psh_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
     evaluator = load_permissions(tmp_path)
     before = list(evaluator.rules)

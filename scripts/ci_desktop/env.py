@@ -12,7 +12,7 @@ from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_SDK_ROOT = _REPO_ROOT / "packages" / "cairnly-sdk"
+_SDK_ROOT = _REPO_ROOT / "packages" / "psh-sdk"
 if str(_SDK_ROOT) not in sys.path:
     sys.path.insert(0, str(_SDK_ROOT))
 
@@ -22,7 +22,7 @@ def repo_root() -> Path:
 
 
 def settings_env_files() -> tuple[Path, ...]:
-    explicit = os.environ.get("CAIRNLY_INFRA_ENV")
+    explicit = os.environ.get("PSH_INFRA_ENV")
     candidates = [
         Path(explicit).expanduser().resolve() if explicit else None,
         repo_root() / "infra.env",
@@ -64,8 +64,8 @@ class DesktopCiRegistrySettings(BaseSettings):
     desktop_ci_actor_email: str = Field(
         default="",
         validation_alias=AliasChoices(
-            "CAIRNLY_DESKTOP_CI_ACTOR_EMAIL",
-            "CAIRNLY_CI_DESKTOP_ACTOR_EMAIL",
+            "PSH_DESKTOP_CI_ACTOR_EMAIL",
+            "PSH_CI_DESKTOP_ACTOR_EMAIL",
             "GITLAB_USER_EMAIL",
             "CI_COMMIT_AUTHOR_EMAIL",
             "HARNESS_TRIGGERED_BY_EMAIL",

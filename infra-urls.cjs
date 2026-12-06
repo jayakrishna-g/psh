@@ -3,8 +3,8 @@
 // No hosted deployment is assumed. Defaults point at the local dev stack
 // (api-gateway :8000, registry :8001, web client :3000); a deployment sets its
 // own URLs, baked into packaged builds, through the environment:
-//   CAIRNLY_API_GATEWAY_URL, CAIRNLY_REGISTRY_URL, CAIRNLY_WEB_CLIENT_URL       (prod)
-//   CAIRNLY_DEV_API_GATEWAY_URL, CAIRNLY_DEV_REGISTRY_URL, CAIRNLY_DEV_WEB_CLIENT_URL (dev)
+//   PSH_API_GATEWAY_URL, PSH_REGISTRY_URL, PSH_WEB_CLIENT_URL       (prod)
+//   PSH_DEV_API_GATEWAY_URL, PSH_DEV_REGISTRY_URL, PSH_DEV_WEB_CLIENT_URL (dev)
 const LOCAL_RUNTIME_URLS = {
   gateway: 'http://localhost:8000',
   registry: 'http://localhost:8001',
@@ -19,11 +19,11 @@ function configuredUrls(env, prefix) {
   };
 }
 
-const PROD_RUNTIME_URLS = configuredUrls(process.env, 'CAIRNLY_');
-const DEV_RUNTIME_URLS = configuredUrls(process.env, 'CAIRNLY_DEV_');
+const PROD_RUNTIME_URLS = configuredUrls(process.env, 'PSH_');
+const DEV_RUNTIME_URLS = configuredUrls(process.env, 'PSH_DEV_');
 
 function isNonProdReleaseVariant(env = process.env) {
-  const variant = String(env.CAIRNLY_VARIANT || '').trim().toLowerCase();
+  const variant = String(env.PSH_VARIANT || '').trim().toLowerCase();
   if (variant === 'beta' || variant === 'nightly' || variant === 'dev') return true;
   const channel = String(
     env.RELEASE_CHANNEL || env.ELECTRON_UPDATE_CHANNEL || env.CHANNEL || '',
@@ -32,8 +32,8 @@ function isNonProdReleaseVariant(env = process.env) {
 }
 
 function runtimeUrlsForEnv(env = process.env) {
-  const variant = String(env.CAIRNLY_VARIANT || '').trim().toLowerCase();
-  return configuredUrls(env, variant === 'dev' ? 'CAIRNLY_DEV_' : 'CAIRNLY_');
+  const variant = String(env.PSH_VARIANT || '').trim().toLowerCase();
+  return configuredUrls(env, variant === 'dev' ? 'PSH_DEV_' : 'PSH_');
 }
 
 function defaultRuntimeApiGatewayUrl(env = process.env) {

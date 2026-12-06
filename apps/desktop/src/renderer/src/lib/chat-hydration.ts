@@ -1,5 +1,5 @@
-import { CHAT_OPEN_TURNS, fetchChat } from 'cairnly-runtime-bindings/api';
-import type { ChatRecord } from 'cairnly-runtime-bindings/types';
+import { CHAT_OPEN_TURNS, fetchChat } from 'psh-runtime-bindings/api';
+import type { ChatRecord } from 'psh-runtime-bindings/types';
 
 export async function loadChatHydrationRecord<T>(
   openChat: () => Promise<void>,

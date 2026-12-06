@@ -21,7 +21,7 @@ test(
     timeout: 60_000,
   },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "cairnly-terminal-typography-"));
+    const root = await mkdtemp(join(tmpdir(), "psh-terminal-typography-"));
     let child: ReturnType<typeof spawn> | undefined;
     t.after(async () => {
       if (child?.pid && child.exitCode === null && child.signalCode === null) {

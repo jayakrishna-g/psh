@@ -24,7 +24,7 @@ from pydantic_ai.profiles import ModelProfile
 from sqlalchemy import select
 from tests.manager import test_manager_archive_admission as archive_fixtures
 from tests.manager.test_manager_archive_admission import checkpoint, worker
-from cairnly_sdk.chat.service import ChatDomainError
+from psh_sdk.chat.service import ChatDomainError
 
 runtime = archive_fixtures.runtime
 
@@ -123,7 +123,7 @@ async def test_restore_in_actual_coordinator_turn_rechecks_authority(
             )
             assert response.status_code == 200
             await asyncio.gather(*signals)
-            # A Cairnly Cloud account switch never changes who owns local work.
+            # A psh Cloud account switch never changes who owns local work.
             assert (await runtime.auth.effective_identity())[0] == "test-user"
             assert tracker.state == AuthState.AUTHENTICATED
 
@@ -139,7 +139,7 @@ async def test_restore_in_actual_coordinator_turn_rechecks_authority(
             ))).all()
         [receipt] = [json.loads(row.value) for row in rows]
         if transition != "disabled":
-            # Cairnly Cloud sign-out or account switch is not a local authority change.
+            # psh Cloud sign-out or account switch is not a local authority change.
             assert status == "active"
             assert receipt["state"] == "succeeded"
             assert receipt["result"]["chat_id"] == target.chat_id

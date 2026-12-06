@@ -37,15 +37,15 @@ def test_environment_expands_server_fields_without_mutating_config(monkeypatch, 
 
     from local_runtime.mcp.lifecycle import parse_mcp_servers
 
-    monkeypatch.setenv('CAIRNLY_TEST_EXEC', 'python')
-    monkeypatch.setenv('CAIRNLY_TEST_ROOT', str(tmp_path))
-    monkeypatch.setenv('CAIRNLY_TEST_TOKEN', 'test-secret')
-    monkeypatch.delenv('CAIRNLY_TEST_HOST', raising=False)
+    monkeypatch.setenv('PSH_TEST_EXEC', 'python')
+    monkeypatch.setenv('PSH_TEST_ROOT', str(tmp_path))
+    monkeypatch.setenv('PSH_TEST_TOKEN', 'test-secret')
+    monkeypatch.delenv('PSH_TEST_HOST', raising=False)
     raw = {'mcpServers': {
-        'local': {'command': '${CAIRNLY_TEST_EXEC}', 'args': ['${CAIRNLY_TEST_ROOT}/tool.py'],
-                  'cwd': '${CAIRNLY_TEST_ROOT}', 'env': {'TOKEN': '${env:CAIRNLY_TEST_TOKEN}'}},
-        'remote': {'url': 'https://${CAIRNLY_TEST_HOST:-example.com}/mcp',
-                   'headers': {'Authorization': 'Bearer ${CAIRNLY_TEST_TOKEN}'}},
+        'local': {'command': '${PSH_TEST_EXEC}', 'args': ['${PSH_TEST_ROOT}/tool.py'],
+                  'cwd': '${PSH_TEST_ROOT}', 'env': {'TOKEN': '${env:PSH_TEST_TOKEN}'}},
+        'remote': {'url': 'https://${PSH_TEST_HOST:-example.com}/mcp',
+                   'headers': {'Authorization': 'Bearer ${PSH_TEST_TOKEN}'}},
     }}
     original = deepcopy(raw)
     parsed = parse_mcp_servers(raw, source='test')
@@ -64,32 +64,32 @@ def test_environment_change_is_detected_on_reload(monkeypatch):
     from local_runtime.mcp.lifecycle import diff_raw_servers, parse_mcp_servers
 
     raw = {'servers': {'remote': {'url': 'https://example.com/mcp',
-                                 'headers': {'Authorization': '${CAIRNLY_TEST_TOKEN}'}}}}
-    monkeypatch.setenv('CAIRNLY_TEST_TOKEN', 'first')
+                                 'headers': {'Authorization': '${PSH_TEST_TOKEN}'}}}}
+    monkeypatch.setenv('PSH_TEST_TOKEN', 'first')
     first = parse_mcp_servers(raw, source='test')
-    monkeypatch.setenv('CAIRNLY_TEST_TOKEN', 'second')
+    monkeypatch.setenv('PSH_TEST_TOKEN', 'second')
     second = parse_mcp_servers(raw, source='test')
     assert diff_raw_servers(first.raw_by_alias, second.raw_by_alias) == (set(), {'remote'})
 
 
 def test_missing_variable_reports_name_without_secret(monkeypatch, tmp_path):
-    monkeypatch.delenv('CAIRNLY_TEST_MISSING', raising=False)
-    monkeypatch.setenv('CAIRNLY_TEST_TOKEN', 'sensitive-value')
+    monkeypatch.delenv('PSH_TEST_MISSING', raising=False)
+    monkeypatch.setenv('PSH_TEST_TOKEN', 'sensitive-value')
     (tmp_path / '.mcp.json').write_text(json.dumps({'servers': {
         'remote': {'url': 'https://example.com/mcp', 'headers': {
-            'Authorization': '${CAIRNLY_TEST_TOKEN}/${CAIRNLY_TEST_MISSING}'}}
+            'Authorization': '${PSH_TEST_TOKEN}/${PSH_TEST_MISSING}'}}
     }}))
     result, warnings = load_mcp_sources(workspace_mcp_paths(tmp_path))
     assert not result.instances
     assert len(warnings) == 1
-    assert 'CAIRNLY_TEST_MISSING' in warnings[0]
+    assert 'PSH_TEST_MISSING' in warnings[0]
     assert 'sensitive-value' not in warnings[0]
 
 
 def test_expanded_secrets_are_not_in_validation_errors(monkeypatch, tmp_path):
-    monkeypatch.setenv('CAIRNLY_TEST_TOKEN', 'sensitive-value')
+    monkeypatch.setenv('PSH_TEST_TOKEN', 'sensitive-value')
     (tmp_path / '.mcp.json').write_text(json.dumps({'servers': {
-        'broken': {'command': 'python', 'args': '${CAIRNLY_TEST_TOKEN}'}
+        'broken': {'command': 'python', 'args': '${PSH_TEST_TOKEN}'}
     }}))
     result, warnings = load_mcp_sources(workspace_mcp_paths(tmp_path))
     assert not result.instances
@@ -100,20 +100,20 @@ def test_expanded_secrets_are_not_in_validation_errors(monkeypatch, tmp_path):
 def test_empty_defaults_and_single_pass_expansion(monkeypatch):
     from local_runtime.mcp.lifecycle import parse_mcp_servers
 
-    monkeypatch.setenv('CAIRNLY_TEST_EMPTY', '')
-    monkeypatch.setenv('CAIRNLY_TEST_LITERAL', '${CAIRNLY_TEST_UNSET}')
-    monkeypatch.delenv('CAIRNLY_TEST_UNSET', raising=False)
+    monkeypatch.setenv('PSH_TEST_EMPTY', '')
+    monkeypatch.setenv('PSH_TEST_LITERAL', '${PSH_TEST_UNSET}')
+    monkeypatch.delenv('PSH_TEST_UNSET', raising=False)
     result = parse_mcp_servers({'mcpServers': {'local': {
-        'command': 'python', 'args': ['${CAIRNLY_TEST_EMPTY:-fallback}',
-                                     '${CAIRNLY_TEST_UNSET:-}', '${CAIRNLY_TEST_LITERAL}']
+        'command': 'python', 'args': ['${PSH_TEST_EMPTY:-fallback}',
+                                     '${PSH_TEST_UNSET:-}', '${PSH_TEST_LITERAL}']
     }}}, source='test')
-    assert result.instances['local'].client.transport.args == ['fallback', '', '${CAIRNLY_TEST_UNSET}']
+    assert result.instances['local'].client.transport.args == ['fallback', '', '${PSH_TEST_UNSET}']
 
 
 @pytest.mark.parametrize('bad', [42, {'command': 'broken', 'args': 42},
-                                 {'url': '${CAIRNLY_TEST_MISSING}'}, {'url': 'registry://old'}])
+                                 {'url': '${PSH_TEST_MISSING}'}, {'url': 'registry://old'}])
 def test_bad_server_does_not_hide_healthy_neighbor(tmp_path, monkeypatch, bad):
-    monkeypatch.delenv('CAIRNLY_TEST_MISSING', raising=False)
+    monkeypatch.delenv('PSH_TEST_MISSING', raising=False)
     (tmp_path / '.mcp.json').write_text(json.dumps({'mcpServers': {
         'broken': bad, 'healthy': {'url': 'https://example.com/mcp'}
     }}))
@@ -126,9 +126,9 @@ def test_bad_server_does_not_hide_healthy_neighbor(tmp_path, monkeypatch, bad):
 def test_server_url_alias_expands_and_url_takes_precedence(monkeypatch):
     from local_runtime.mcp.lifecycle import parse_mcp_servers
 
-    monkeypatch.setenv('CAIRNLY_TEST_URL', 'https://example.com/mcp')
+    monkeypatch.setenv('PSH_TEST_URL', 'https://example.com/mcp')
     result = parse_mcp_servers({'servers': {
-        'alias': {'serverUrl': '${CAIRNLY_TEST_URL}'},
+        'alias': {'serverUrl': '${PSH_TEST_URL}'},
         'both': {'url': 'https://preferred.com/mcp', 'serverUrl': '${UNUSED_MISSING}'},
     }}, source='test')
     assert result.instances['alias'].client.transport.url == 'https://example.com/mcp'

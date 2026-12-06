@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { OnBeforeSendHeadersListenerDetails, WebContents, WebFrameMain } from 'electron';
-import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'psh-runtime-bindings/node';
 import { authorizeRuntimeAttachmentRequest } from '../src/main/app/runtime-attachment-requests.ts';
 
 const runtimeUrl = 'http://127.0.0.1:54329';
@@ -29,7 +29,7 @@ test('native media requests retain ranges and use only the bound runtime token',
       assert.equal(result.cancel, undefined);
       assert.equal(result.requestHeaders?.Authorization, 'Bearer ssh-token');
       assert.equal(result.requestHeaders?.Range, 'bytes=2-4');
-      assert.ok(result.requestHeaders?.['X-Cairnly-Client-Version']);
+      assert.ok(result.requestHeaders?.['X-psh-Client-Version']);
     }
   } finally {
     configureRuntimeAuthToken(null, runtimeUrl);
@@ -47,7 +47,7 @@ test('Chromium content preflights reach the bound runtime without acquiring cred
       requestHeaders: {
         Origin: 'http://localhost:5173',
         'Access-Control-Request-Method': 'GET',
-        'Access-Control-Request-Headers': 'authorization,x-cairnly-client-name,x-cairnly-client-version',
+        'Access-Control-Request-Headers': 'authorization,x-psh-client-name,x-psh-client-version',
       },
     };
     assert.deepEqual(await authorizeRuntimeAttachmentRequest(

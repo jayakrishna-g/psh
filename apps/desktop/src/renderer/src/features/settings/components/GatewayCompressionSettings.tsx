@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { SettingsRow } from './settings-layout';
@@ -13,7 +13,7 @@ type GatewaySettingsUpdate = { request_compression?: boolean; request_delta?: bo
 type Switchable = 'request_compression' | 'request_delta';
 const path = '/api/gateway/settings';
 
-/** The Runtime's switches for how large Cairnly gateway model requests are uploaded. */
+/** The Runtime's switches for how large psh gateway model requests are uploaded. */
 export function GatewayCompressionSettings({ runtimeUrl, unavailableMessage }: {
   runtimeUrl: string | null;
   unavailableMessage: string;

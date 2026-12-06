@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LOADED_MARKER = '__CAIRNLY_INFRA_ENV_LOADED__';
+const LOADED_MARKER = '__PSH_INFRA_ENV_LOADED__';
 
 function parseEnvValue(raw: string): string {
   const value = raw.trim();
@@ -37,7 +37,7 @@ function applyEnvFile(file: string): void {
 
 function candidateFiles(): string[] {
   const candidates = new Set<string>();
-  if (process.env.CAIRNLY_INFRA_ENV) candidates.add(resolve(process.env.CAIRNLY_INFRA_ENV));
+  if (process.env.PSH_INFRA_ENV) candidates.add(resolve(process.env.PSH_INFRA_ENV));
 
   const starts = [process.cwd(), dirname(fileURLToPath(import.meta.url))];
   for (const start of starts) {

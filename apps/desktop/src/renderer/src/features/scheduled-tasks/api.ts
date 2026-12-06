@@ -6,7 +6,7 @@
 // bare fetch gets. A guard test (desktop-fetch.test.mts) enforces it: only the
 // transport boundary itself may capture native fetch.
 
-import { runtimeJson } from 'cairnly-runtime-bindings/api';
+import { runtimeJson } from 'psh-runtime-bindings/api';
 
 import type {
   ScheduledTask,

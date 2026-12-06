@@ -9,7 +9,7 @@ export function openPromptInExternalEditor(
 	setRawMode?: (value: boolean) => void,
 ): { ok: true; value: string } | { ok: false; error: string } {
 	const editor = process.env.VISUAL || process.env.EDITOR || 'vi';
-	const dir = mkdtempSync(join(tmpdir(), 'cairnly-cli-'));
+	const dir = mkdtempSync(join(tmpdir(), 'psh-cli-'));
 	const filePath = join(dir, 'prompt.md');
 	writeFileSync(filePath, initialValue, 'utf-8');
 

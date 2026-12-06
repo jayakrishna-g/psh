@@ -30,5 +30,5 @@ test('the Chinese font row waits behind Advanced until a search heads for it', (
   assert.equal(render(null).includes('id="setting-font-chinese"'), false, 'Advanced is off on a fresh profile');
   assert.equal(render('font-chinese').includes('id="setting-font-chinese"'), true, 'the search opens Advanced for its row');
   assert.equal(render('font-smoothing').includes('id="setting-font-smoothing"'), true, 'and so does one for font smoothing on macOS');
-  assert.equal(entries.get('cairnly:typography-advanced'), undefined, 'the stored Advanced choice is left alone');
+  assert.equal(entries.get('psh:typography-advanced'), undefined, 'the stored Advanced choice is left alone');
 });

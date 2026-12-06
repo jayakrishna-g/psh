@@ -1,6 +1,6 @@
 # Python Agent SDK
 
-The Python agent SDK is the `cairnly_runtime` package in
+The Python agent SDK is the `psh_runtime` package in
 `apps/runtime`. It starts a private local-runtime worker, registers a
 workspace, runs prompts through the normal runtime chat stack, and exposes both
 Claude-style async message iteration and blocking prompt helpers.
@@ -17,27 +17,27 @@ uv sync --offline
 For local source use, point Python at the runtime package and shared SDK:
 
 ```bash
-export PYTHONPATH="$PWD:$PWD/../../packages/cairnly-sdk${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$PWD:$PWD/../../packages/psh-sdk${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 ## Authenticate
 
-Prefer a Cairnly API key (`cairnly_sk_...`, created on the web client's API Keys page):
+Prefer a psh API key (`psh_sk_...`, created on the web client's API Keys page):
 
 ```bash
-export CAIRNLY_API_KEY="cairnly_sk_..."
-export CAIRNLY_LLM_ID="kimi-k2.6"
+export PSH_API_KEY="psh_sk_..."
+export PSH_LLM_ID="kimi-k2.6"
 ```
 
-The SDK stores `CAIRNLY_API_KEY` as the private worker bearer credential. The
+The SDK stores `PSH_API_KEY` as the private worker bearer credential. The
 gateway validates it directly through Supabase's `validate_api_key` function.
 
 Use explicit service URLs when discovery is not available:
 
 ```bash
 export RUNTIME_SUPABASE_URL=https://<project>.supabase.co
-export RUNTIME_API_GATEWAY_URL=https://cairnly-gateway.example.com
-export RUNTIME_REGISTRY_URL=https://cairnly-registry.example.com
+export RUNTIME_API_GATEWAY_URL=https://psh-gateway.example.com
+export RUNTIME_REGISTRY_URL=https://psh-registry.example.com
 ```
 
 ## Query Helper
@@ -47,11 +47,11 @@ prompt, yields live typed messages, then closes the worker.
 
 ```python
 import asyncio
-from cairnly_runtime import AssistantMessage, EventMessage, ResultMessage, CairnlyAgentOptions, query
+from psh_runtime import AssistantMessage, EventMessage, ResultMessage, PshAgentOptions, query
 
 
 async def main() -> None:
-    options = CairnlyAgentOptions(
+    options = PshAgentOptions(
         workspace=".",
         mode="full_access",
         instructions="Fix the requested issue and summarize the result.",
@@ -81,9 +81,9 @@ when the caller wants SDK-side timeout enforcement.
 ## Reusable Agent
 
 ```python
-from cairnly_runtime import cairnly
+from psh_runtime import psh
 
-with cairnly(workspace=".", mode="edit") as agent:
+with psh(workspace=".", mode="edit") as agent:
     result = agent.prompt("Review the current diff and summarize risks.")
     print(result.text)
     print(result.chat_id)
@@ -92,9 +92,9 @@ with cairnly(workspace=".", mode="edit") as agent:
 Synchronous streaming:
 
 ```python
-from cairnly_runtime import AssistantMessage, ResultMessage, cairnly
+from psh_runtime import AssistantMessage, ResultMessage, psh
 
-with cairnly(workspace=".", mode="edit") as agent:
+with psh(workspace=".", mode="edit") as agent:
     for message in agent.stream_prompt("Fix the smallest failing test."):
         if isinstance(message, AssistantMessage):
             print(message.content[0].text, end="", flush=True)
@@ -106,11 +106,11 @@ Async usage:
 
 ```python
 import asyncio
-from cairnly_runtime import ResultMessage, cairnly
+from psh_runtime import ResultMessage, psh
 
 
 async def main() -> None:
-    async with cairnly(workspace=".", mode="full_access") as agent:
+    async with psh(workspace=".", mode="full_access") as agent:
         result = await agent.aprompt("Fix the failing tests.")
         print(result.text)
         async for message in agent.query("Summarize the changes."):
@@ -124,7 +124,7 @@ asyncio.run(main())
 Structured JSON output:
 
 ```python
-from cairnly_runtime import CairnlyStructuredOutputError, cairnly
+from psh_runtime import PshStructuredOutputError, psh
 
 schema = {
     "type": "object",
@@ -133,17 +133,17 @@ schema = {
 }
 
 try:
-    with cairnly(workspace=".", mode="read") as agent:
+    with psh(workspace=".", mode="read") as agent:
         payload = agent.prompt_json("Summarize the current diff.", schema=schema)
         print(payload["summary"])
-except CairnlyStructuredOutputError as exc:
+except PshStructuredOutputError as exc:
     print(f"Expected JSON but got invalid output: {exc}")
 ```
 
 Hooks:
 
 ```python
-from cairnly_runtime import HookInput, cairnly
+from psh_runtime import HookInput, psh
 
 
 def log_hook(payload: HookInput) -> None:
@@ -153,7 +153,7 @@ def log_hook(payload: HookInput) -> None:
         print("tokens:", payload.result.usage)
 
 
-with cairnly(
+with psh(
     workspace=".",
     mode="full_access",
     hooks={
@@ -174,7 +174,7 @@ synchronous callables; async hook functions are rejected.
 Permission callback:
 
 ```python
-from cairnly_runtime import ToolPermissionDecision, ToolPermissionRequest, cairnly
+from psh_runtime import ToolPermissionDecision, ToolPermissionRequest, psh
 
 
 def decide(request: ToolPermissionRequest) -> ToolPermissionDecision:
@@ -186,7 +186,7 @@ def decide(request: ToolPermissionRequest) -> ToolPermissionDecision:
     )
 
 
-with cairnly(
+with psh(
     workspace=".",
     mode="edit",
     permission_callback=decide,
@@ -204,17 +204,17 @@ supported in SDK mode.
 Session inspection and metadata:
 
 ```python
-from cairnly_runtime import (
+from psh_runtime import (
     get_session_messages,
     list_sessions,
     rename_session,
     tag_session,
-    cairnly,
+    psh,
 )
 
-data_dir = ".cairnly-sdk-data"
+data_dir = ".psh-sdk-data"
 
-with cairnly(workspace=".", mode="edit", data_dir=data_dir) as agent:
+with psh(workspace=".", mode="edit", data_dir=data_dir) as agent:
     result = agent.prompt("Review the current diff.")
 
 sessions = list_sessions(data_dir=data_dir, limit=10)
@@ -232,7 +232,7 @@ directories are deleted when the agent closes.
 Custom tools:
 
 ```python
-from cairnly_runtime import create_sdk_mcp_server, tool, cairnly
+from psh_runtime import create_sdk_mcp_server, tool, psh
 
 
 def lookup_ticket(ticket_id: str) -> dict[str, str]:
@@ -254,7 +254,7 @@ ticket_server = create_sdk_mcp_server(
     tools=[lookup_ticket_tool],
 )
 
-with cairnly(
+with psh(
     workspace=".",
     mode="full_access",
     sdk_mcp_servers=[ticket_server],
@@ -271,17 +271,17 @@ inspection and documentation.
 ## Agent Options
 
 ```python
-agent = cairnly(
+agent = psh(
     workspace=".",
     cwd=".",
     mode="full_access",
     model="kimi-k2.6",
-    api_key="cairnly_sk_...",
+    api_key="psh_sk_...",
     instructions="Do not ask questions; finish autonomously.",
     extra_tool_server_ids=["playwright"],
     disabled_mcp_server_ids=["slow-server"],
-    gateway_url="https://cairnly-gateway.example.com",
-    registry_url="https://cairnly-registry.example.com",
+    gateway_url="https://psh-gateway.example.com",
+    registry_url="https://psh-registry.example.com",
     supabase_url="https://<project>.supabase.co",
     hooks={"Stop": lambda payload: print(payload.result.usage if payload.result else None)},
     permission_callback=decide,
@@ -289,7 +289,7 @@ agent = cairnly(
 )
 ```
 
-The same fields are available through `CairnlyAgentOptions` for `query()`.
+The same fields are available through `PshAgentOptions` for `query()`.
 
 Modes:
 
@@ -318,11 +318,11 @@ payload = await agent.aprompt_json("Return a JSON status object.")
 Session helpers:
 
 ```python
-sessions = list_sessions(data_dir=".cairnly-sdk-data")
-info = get_session_info("chat_abc123", data_dir=".cairnly-sdk-data")
-messages = get_session_messages("chat_abc123", data_dir=".cairnly-sdk-data")
-rename_session("chat_abc123", "Release audit", data_dir=".cairnly-sdk-data")
-tag_session("chat_abc123", "release", data_dir=".cairnly-sdk-data")
+sessions = list_sessions(data_dir=".psh-sdk-data")
+info = get_session_info("chat_abc123", data_dir=".psh-sdk-data")
+messages = get_session_messages("chat_abc123", data_dir=".psh-sdk-data")
+rename_session("chat_abc123", "Release audit", data_dir=".psh-sdk-data")
+tag_session("chat_abc123", "release", data_dir=".psh-sdk-data")
 ```
 
 `PromptResult` contains:
@@ -344,37 +344,37 @@ tag_session("chat_abc123", "release", data_dir=".cairnly-sdk-data")
 
 ## Harbor
 
-Harbor can use the same SDK through `cairnly_runtime.harbor:CairnlyHarborAgent`.
-Set `CAIRNLY_API_KEY` and `CAIRNLY_LLM_ID`, then run Harbor with:
+Harbor can use the same SDK through `psh_runtime.harbor:PshHarborAgent`.
+Set `PSH_API_KEY` and `PSH_LLM_ID`, then run Harbor with:
 
 ```bash
 uv run --offline --no-sync --with harbor harbor run \
   --path /path/to/harbor-task \
-  --agent cairnly_runtime.harbor:CairnlyHarborAgent \
-  --model "$CAIRNLY_LLM_ID" \
+  --agent psh_runtime.harbor:PshHarborAgent \
+  --model "$PSH_LLM_ID" \
   --yes
 ```
 
-The Harbor adapter downloads the task workspace during `setup()`, runs Cairnly
+The Harbor adapter downloads the task workspace during `setup()`, runs psh
 against the local synced workspace in `run()`, and uploads the workspace back
 after the prompt completes.
 
 ## Error Handling
 
-Catch `CairnlyRuntimeError` for all SDK failures, or use specific subclasses:
+Catch `PshRuntimeError` for all SDK failures, or use specific subclasses:
 
 ```python
-from cairnly_runtime import CairnlyPromptError, CairnlyRuntimeError, cairnly
+from psh_runtime import PshPromptError, PshRuntimeError, psh
 
 try:
-    with cairnly(workspace=".") as agent:
+    with psh(workspace=".") as agent:
         result = agent.prompt("Run the benchmark.")
-except CairnlyPromptError as exc:
+except PshPromptError as exc:
     print(f"Prompt failed: {exc}")
-except CairnlyRuntimeError as exc:
+except PshRuntimeError as exc:
     print(f"SDK failed: {exc}")
 ```
 
 SDK runs are non-interactive unless a `permission_callback` is configured.
-Approval requests without a callback raise `CairnlyApprovalError`; elicitation
-requests raise `CairnlyElicitationError`.
+Approval requests without a callback raise `PshApprovalError`; elicitation
+requests raise `PshElicitationError`.

@@ -91,7 +91,7 @@ def _legacy_record_proves_pid_reuse(process: psutil.Process, record: dict) -> bo
         # A timestamp discrepancy alone must not admit a second writer.
         command = process.cmdline()
         if not command or any(
-            "local_runtime" in arg or "cairnly-local-runtime" in arg for arg in command
+            "local_runtime" in arg or "psh-local-runtime" in arg for arg in command
         ):
             return False
         return True

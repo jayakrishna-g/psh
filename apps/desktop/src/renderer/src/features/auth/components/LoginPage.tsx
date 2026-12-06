@@ -38,7 +38,7 @@ import {
 } from '@/features/connectivity/connectivity-state';
 
 /**
- * Full-page "Connect to Cairnly Cloud" screen (the `/login` route). Cairnly Cloud is
+ * Full-page "Connect to psh Cloud" screen (the `/login` route). psh Cloud is
  * optional: nothing navigates here automatically, and the user can always
  * continue without connecting.
  */

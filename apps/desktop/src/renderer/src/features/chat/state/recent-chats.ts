@@ -82,7 +82,7 @@ export const useRecentChatsStore = create<RecentChatsState>()(
       }),
     }),
     {
-      name: 'cairnly:renderer:recent-chats:v1',
+      name: 'psh:renderer:recent-chats:v1',
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ chats: state.chats }),

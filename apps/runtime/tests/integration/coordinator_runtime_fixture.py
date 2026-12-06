@@ -24,8 +24,8 @@ from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolRetu
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from sqlalchemy import select
 
-root = Path(os.environ["CAIRNLY_COORDINATOR_TEST_ROOT"])
-os.environ["CAIRNLY_DATA_DIR"] = str(root / "runtime")
+root = Path(os.environ["PSH_COORDINATOR_TEST_ROOT"])
+os.environ["PSH_DATA_DIR"] = str(root / "runtime")
 # Isolate home-based skill discovery in this test process without changing
 # the user's HOME or adding a production test hook.
 fixture_home = root / "os-home"

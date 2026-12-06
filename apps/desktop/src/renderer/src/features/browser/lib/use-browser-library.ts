@@ -32,7 +32,7 @@ export function useBrowserLibrary() {
     if (!query.data || query.data.legacyHistoryImported) return;
     /* A malformed legacy cache must not stop the browser. */
     settleSync(() => {
-      const raw = localStorage.getItem('cairnly-desktop-browser-history');
+      const raw = localStorage.getItem('psh-desktop-browser-history');
       const entries = raw ? JSON.parse(raw)?.entries : [];
       void getElectronAPI()
         .updateBrowserLibrary({
@@ -41,7 +41,7 @@ export function useBrowserLibrary() {
         })
         .then((data) => {
           client.setQueryData(libraryKey, data);
-          localStorage.removeItem('cairnly-desktop-browser-history');
+          localStorage.removeItem('psh-desktop-browser-history');
         })
         .catch(() => {});
     });

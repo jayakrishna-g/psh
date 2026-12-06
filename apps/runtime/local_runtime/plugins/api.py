@@ -64,8 +64,8 @@ class PluginContext:
         return replace(self, agent=agent)
 
 
-class CairnlyPlugin:
-    """Base for the object a ``cairnly.plugins`` entry point names.
+class PshPlugin:
+    """Base for the object a ``psh.plugins`` entry point names.
 
     Every method has a default, so a plugin overrides only what it adds.
     """

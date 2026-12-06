@@ -1,18 +1,18 @@
-"""A Codex turn as Cairnly's stream events and ``content_parts``.
+"""A Codex turn as psh's stream events and ``content_parts``.
 
 Codex reports a turn as typed items (``item/started`` / ``item/completed``)
-with deltas between them. This maps each onto the Cairnly tool the chat already
+with deltas between them. This maps each onto the psh tool the chat already
 draws, so a Codex chat looks like a native one:
 
 - ``commandExecution`` → ``execute`` (or ``read_file``, ``ls``, ``grep`` when
   Codex says the command only read, listed or searched), with its output;
 - ``fileChange`` → ``edit_file`` / ``write_file`` per file, rebuilt from the
   unified diff so the chat shows the diff;
-- ``dynamicToolCall`` → the Cairnly tool it served, by its own name;
+- ``dynamicToolCall`` → the psh tool it served, by its own name;
 - ``mcpToolCall``, ``webSearch`` and ``imageView`` as cards of their own;
-- Codex's own sub-agents (``subAgentActivity``) as Cairnly's ``subagent`` card,
+- Codex's own sub-agents (``subAgentActivity``) as psh's ``subagent`` card,
   with the child thread's work streamed into it as ``sub_agent_event``s, as
-  Cairnly's own sub-agent's is (``collabAgentToolCall``'s waiting is left out);
+  psh's own sub-agent's is (``collabAgentToolCall``'s waiting is left out);
 - agent messages and reasoning as text and thoughts; the turn's plan as
   ``todo_state``; token usage as ``context_usage``.
 """
@@ -24,7 +24,7 @@ import shlex
 from typing import Any
 
 from local_runtime.acp.projection import TurnProjection
-from local_runtime.acp.tool_display import command_result, cairnly_result
+from local_runtime.acp.tool_display import command_result, psh_result
 
 _SHELLS = {"bash", "sh", "zsh"}
 
@@ -77,7 +77,7 @@ def _added_content(diff: str) -> str:
 
 
 def command_view(item: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """The Cairnly tool a command amounts to: a read, listing or search, else ``execute``."""
+    """The psh tool a command amounts to: a read, listing or search, else ``execute``."""
     command = shell_command(str(item.get("command") or ""))
     actions = item.get("commandActions") or []
     if len(actions) == 1 and isinstance(actions[0], dict):
@@ -187,7 +187,7 @@ class CodexTurnProjection(TurnProjection):
 
     def __init__(self, turn_id: str) -> None:
         super().__init__(turn_id)
-        # Open tool cards by Cairnly card key (an item id, or ``<item>:<n>`` per file).
+        # Open tool cards by psh card key (an item id, or ``<item>:<n>`` per file).
         self._cards: dict[str, dict[str, Any]] = {}
         # Messages and reasoning that streamed deltas (their completion adds nothing).
         self._streamed: set[str] = set()
@@ -237,15 +237,15 @@ class CodexTurnProjection(TurnProjection):
             return []
         call_id = self.call_id(key)
         card["part"]["state"] = "failed" if failed else "completed"
-        # In the wording Cairnly's views read a failure from.
-        output = cairnly_result(card["name"], {}, output, failed=failed)
+        # In the wording psh's views read a failure from.
+        output = psh_result(card["name"], {}, output, failed=failed)
         result = {"type": "tool-result", "toolCallId": call_id, "result": output}
         self._append(result)
         card["result"] = result
         return [{"type": "tool_result", "call_id": call_id, "name": card["name"], "output": output}]
 
     def _cards_for(self, item: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
-        """Each card an item draws: (key, Cairnly tool name, arguments)."""
+        """Each card an item draws: (key, psh tool name, arguments)."""
         kind, item_id = item.get("type"), str(item.get("id"))
         if kind == "commandExecution":
             return [(item_id, *command_view(item))]

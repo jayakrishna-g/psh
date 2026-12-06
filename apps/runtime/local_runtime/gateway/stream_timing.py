@@ -128,7 +128,7 @@ class GatewayStreamTimingTransport(httpx2.AsyncBaseTransport):
             # An async transport's response streams asynchronously.
             cast(httpx2.AsyncByteStream, response.stream),
             request_id=(
-                request.headers.get("x-cairnly-request-id") or request.headers.get("x-request-id")
+                request.headers.get("x-psh-request-id") or request.headers.get("x-request-id")
             ),
             status_code=response.status_code,
             sent_at=sent_at,

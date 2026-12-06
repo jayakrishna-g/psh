@@ -4,16 +4,16 @@ import test from 'node:test';
 import { normalizeComposerPreferences } from '../../src/runtime-api/api.js';
 import { buildNextComposerPreferences } from '../../src/composer/composer-preferences.js';
 
-test('older composer preferences select Cairnly by default', () => {
-  assert.equal(normalizeComposerPreferences(null).harness_id, 'cairnly');
-  assert.equal(normalizeComposerPreferences({ mode: 'edit', llm_id: 'existing' }).harness_id, 'cairnly');
+test('older composer preferences select psh by default', () => {
+  assert.equal(normalizeComposerPreferences(null).harness_id, 'psh');
+  assert.equal(normalizeComposerPreferences({ mode: 'edit', llm_id: 'existing' }).harness_id, 'psh');
 });
 
 test('the harness survives API normalization and later unrelated preference patches', () => {
   const preferences = normalizeComposerPreferences({ harness_id: 'qoder', mode: 'edit' });
   assert.equal(preferences.harness_id, 'qoder');
   assert.equal(buildNextComposerPreferences(preferences, { llm_id: 'retained-model' }).harness_id, 'qoder');
-  assert.equal(buildNextComposerPreferences(preferences, { harness_id: 'cairnly' }).harness_id, 'cairnly');
+  assert.equal(buildNextComposerPreferences(preferences, { harness_id: 'psh' }).harness_id, 'psh');
 });
 
 test('other configured harness identifiers use the same preference contract', () => {

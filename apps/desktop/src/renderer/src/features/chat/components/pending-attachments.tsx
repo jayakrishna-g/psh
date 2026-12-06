@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ScratchpadController, type ScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
-import type { QueuedPrompt } from 'cairnly-runtime-bindings/types';
+import { ScratchpadController, type ScratchRefPart } from 'psh-runtime-bindings/scratchpad';
+import type { QueuedPrompt } from 'psh-runtime-bindings/types';
 import { AttachmentGroup } from '@/ui/attachment';
 import { removeStructuredScratchTokens } from '../scratchpad/reference-rendering';
 import { ScratchpadAttachment } from '../scratchpad/scratchpad-attachment';

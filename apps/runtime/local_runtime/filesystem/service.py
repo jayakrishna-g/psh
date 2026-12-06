@@ -364,7 +364,7 @@ class WorkspaceFilesystem:
             if current_revision != expected_revision and current_revision != next_revision:
                 return {"status": "conflict", "path": path, "currentRevision": current_revision}
             if current_revision != next_revision:
-                fd, temp_name = tempfile.mkstemp(prefix=".cairnly-save-", dir=target.parent)
+                fd, temp_name = tempfile.mkstemp(prefix=".psh-save-", dir=target.parent)
                 try:
                     with os.fdopen(fd, "wb") as handle:
                         os.chmod(temp_name, stat.S_IMODE(info.st_mode))

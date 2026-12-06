@@ -39,7 +39,7 @@ export class AppPowerSaveBlocker {
 }
 
 /**
- * Keep the runtime schedulable only while Cairnly has a window open or the local
+ * Keep the runtime schedulable only while psh has a window open or the local
  * runtime reports active work. A login-started tray host must not keep an idle
  * machine awake forever.
  */

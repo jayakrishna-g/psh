@@ -42,7 +42,7 @@ async def test_config_reconciles_coalesced_notifications(tmp_path, monkeypatch, 
             # narrow the refresh and lose an earlier MCP/permissions change.
             yield {
                 flag: True,
-                "changes": [(Change.modified, str(tmp_path / ".cairnly/skills/SKILL.md"))],
+                "changes": [(Change.modified, str(tmp_path / ".psh/skills/SKILL.md"))],
             }
             await asyncio.Event().wait()
         yield messages()

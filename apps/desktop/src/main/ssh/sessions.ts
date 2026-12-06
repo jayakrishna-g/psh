@@ -1,5 +1,5 @@
 import * as pty from 'node-pty';
-import { variant } from 'cairnly-runtime-bindings/node';
+import { variant } from 'psh-runtime-bindings/node';
 import { resolveSshExecutable } from '../pty/ssh-executable.js';
 import { runtimeToolEnv } from '../runtime/runtime-paths.js';
 import { TerminalSshSessionRegistry } from './terminal-session.js';
