@@ -14,14 +14,51 @@ import os
 # inherit it.
 os.environ.setdefault("CAIO_IMPL", "thread")
 
+import atexit  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-import aiosqlite
-import pytest
-from local_runtime.persistence.sql.engine import init_db, open_db
-from local_runtime.settings import RuntimeSettings
+# Nothing a test does may reach the developer's own home folder: data under
+# ~/.psh, the user's permissions.json, skills, managed worktrees, and the
+# one-time move of older ~/.cairnly* / ~/.zod* data folders. Importing the
+# runtime's settings below already resolves those paths, so the home is
+# replaced here, before any import; `_isolated_home` then gives each test its
+# own. xdist workers each import this file and get their own folder.
+_PSH_ENV = ("PSH_HOME", "PSH_DATA_DIR", "PSH_RUNTIME_HOME")
+_GIT_IDENTITY = "[user]\n\tname = Runtime Test\n\temail = runtime-test@example.invalid\n"
 
-from tests.supabase_fake import SUPABASE_ANON_KEY, SUPABASE_URL, FakeSupabase
+
+def _fake_home(folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    # Repositories that set no identity of their own still need one to commit.
+    (folder / ".gitconfig").write_text(_GIT_IDENTITY, encoding="utf-8")
+    return folder
+
+
+_SESSION_HOME = _fake_home(Path(tempfile.mkdtemp(prefix="psh-test-home-")))
+atexit.register(shutil.rmtree, _SESSION_HOME, ignore_errors=True)
+os.environ["HOME"] = os.environ["USERPROFILE"] = str(_SESSION_HOME)
+for _name in _PSH_ENV:
+    os.environ.pop(_name, None)
+
+import aiosqlite  # noqa: E402
+import pytest  # noqa: E402
+from local_runtime.persistence.sql.engine import init_db, open_db  # noqa: E402
+from local_runtime.settings import RuntimeSettings  # noqa: E402
+
+from tests.supabase_fake import SUPABASE_ANON_KEY, SUPABASE_URL, FakeSupabase  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _isolated_home(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Give each test a fresh, empty home folder, so tests cannot see each other's files."""
+    home = _fake_home(tmp_path_factory.mktemp("home"))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    for name in _PSH_ENV:
+        monkeypatch.delenv(name, raising=False)
+    return home
 
 
 @pytest.fixture(autouse=True)
