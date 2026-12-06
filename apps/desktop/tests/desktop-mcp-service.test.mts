@@ -108,7 +108,7 @@ test('desktop MCP router opens browser tabs in the background through the browse
         return browserSurface({
           browserId: 'browser-opened',
           surfaceId: 'browser-opened',
-          url: 'https://zod.dev',
+          url: 'https://cairnly.dev',
         });
       },
     }),
@@ -116,7 +116,7 @@ test('desktop MCP router opens browser tabs in the background through the browse
 
   const result = await router.call(
     'browser_open_tab',
-    { url: 'https://zod.dev' },
+    { url: 'https://cairnly.dev' },
     { workspaceId: 'workspace-context', chatId: 'chat-context' },
   );
 
@@ -124,7 +124,7 @@ test('desktop MCP router opens browser tabs in the background through the browse
     {
       workspaceId: 'workspace-context',
       chatId: 'chat-context',
-      url: 'https://zod.dev',
+      url: 'https://cairnly.dev',
     },
   ]);
   assert.deepEqual(result, {
@@ -134,7 +134,7 @@ test('desktop MCP router opens browser tabs in the background through the browse
       paneId: 'pane-1',
       workspaceId: 'workspace-1',
       chatId: 'chat-1',
-      url: 'https://zod.dev',
+      url: 'https://cairnly.dev',
       title: null,
       favicon: null,
       loadingState: 'idle',

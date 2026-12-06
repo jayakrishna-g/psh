@@ -34,7 +34,7 @@ function model(initial: string) {
 test('document identity includes workspace and encodes special filename characters', () => {
   assert.equal(
     editorDocumentUri('ws_remote', 'src/hello #?.cpp'),
-    'zod-workspace://ws_remote/src/hello%20%23%3F.cpp',
+    'cairnly-workspace://ws_remote/src/hello%20%23%3F.cpp',
   );
   assert.notEqual(
     editorDocumentUri('ws_a', 'main.py'),

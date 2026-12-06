@@ -73,7 +73,7 @@ export const PetControls = memo(function PetControls({ panel, menuOpen, notifica
     sendingRef.current = false; setSending(false);
   }, [draft, files, onSubmitPrompt, onPromptResult, sendingRef]);
   const chatActive = panel === 'chat' || panel === 'app-shot';
-  return <div className="zodling-quick-controls" data-open={menuOpen || panel !== null || notificationCount > 0}>
+  return <div className="cairnling-quick-controls" data-open={menuOpen || panel !== null || notificationCount > 0}>
     <PetToolbar notificationCount={notificationCount} notificationsOpen={panel === 'notifications'} onOpenChat={openChat}
       onNotifications={toggleNotifications} />
     <RetainedPanel active={chatActive} className="mt-2">

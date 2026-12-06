@@ -81,7 +81,7 @@ Core commands:
   build                Resolve version, sanity-check, generate, then build artifacts
   verify               Verify built artifacts
   verify-runtime-wheels
-                       Resolve zod-local-runtime and all pinned runtime
+                       Resolve cairnly-local-runtime and all pinned runtime
                        constraints with uv pip compile against the configured
                        PyPI index. Optional positional args limit targets.
 
@@ -100,7 +100,7 @@ Common options:
   --platforms mac,win,linux   Desktop target platforms (default: host).
                               win/linux build in the electron-builder Wine
                               Docker image; mac builds natively. Pair with
-                              ZOD_MAC_ARCH / ZOD_WIN_ARCH / ZOD_LINUX_ARCH.
+                              CAIRNLY_MAC_ARCH / CAIRNLY_WIN_ARCH / CAIRNLY_LINUX_ARCH.
   --release-date YYYY-MM-DD
   --hotfix
   --apply / --no-apply-version
@@ -651,18 +651,18 @@ export function isolationCheck(env, options = {}) {
   }
 
   // 4. CLI package name must follow the channel. Stable publishes as
-  //    `zod-cli` (binary `zod`); beta publishes as `zod-cli-beta`
-  //    (binary `zod-beta`); nightly publishes as `zod-cli-nightly`
-  //    (binary `zod-nightly`). A channel mismatch means an `npm publish`
-  //    on beta could end up overwriting `zod-cli@latest`.
+  //    `cairnly-cli` (binary `cairnly`); beta publishes as `cairnly-cli-beta`
+  //    (binary `cairnly-beta`); nightly publishes as `cairnly-cli-nightly`
+  //    (binary `cairnly-nightly`). A channel mismatch means an `npm publish`
+  //    on beta could end up overwriting `cairnly-cli@latest`.
   if (checksTarget('cli')) {
     const cliPackagePath = options.cliPackagePath || join(ROOT, 'apps', 'cli', 'package.json');
     if (!existsSync(cliPackagePath)) {
       issues.push(`cli/package.json is missing at ${cliPackagePath}`);
     } else {
       const cliPkg = JSON.parse(readFileSync(cliPackagePath, 'utf8'));
-      const expectedName = identityChannel === 'nightly' ? 'zod-cli-nightly'
-        : identityChannel === 'beta' ? 'zod-cli-beta' : 'zod-cli';
+      const expectedName = identityChannel === 'nightly' ? 'cairnly-cli-nightly'
+        : identityChannel === 'beta' ? 'cairnly-cli-beta' : 'cairnly-cli';
       if (cliPkg.name !== expectedName) {
         issues.push(`cli/package.json name=${cliPkg.name} but channel=${identityChannel} expects ${expectedName}`);
       }
@@ -680,8 +680,8 @@ export function isolationCheck(env, options = {}) {
       issues.push(`runtime-bindings/package.json is missing at ${runtimeBindingsPackagePath}`);
     } else {
       const runtimeBindingsPkg = JSON.parse(readFileSync(runtimeBindingsPackagePath, 'utf8'));
-      if (runtimeBindingsPkg.name !== 'zod-runtime-bindings') {
-        issues.push(`runtime-bindings/package.json name=${runtimeBindingsPkg.name} but expected zod-runtime-bindings`);
+      if (runtimeBindingsPkg.name !== 'cairnly-runtime-bindings') {
+        issues.push(`runtime-bindings/package.json name=${runtimeBindingsPkg.name} but expected cairnly-runtime-bindings`);
       }
       if (runtimeBindingsPkg.version !== version) {
         issues.push(`runtime-bindings/package.json version=${runtimeBindingsPkg.version} but env.VERSION=${version}`);
@@ -725,8 +725,8 @@ export function isolationCheck(env, options = {}) {
     }
   }
 
-  // 5. runtime-constraints.txt must not install zod-sdk directly. The SDK is
-  //    vendored into zod-local-runtime via Hatchling force-include, and PyApp
+  // 5. runtime-constraints.txt must not install cairnly-sdk directly. The SDK is
+  //    vendored into cairnly-local-runtime via Hatchling force-include, and PyApp
   //    embeds that runtime wheel. Constraints should only carry third-party
   //    runtime dependencies, with no local editable/project entries.
   const explicitConstraintsPath = options.runtimeBindingsConstraintsPath || options.constraintsPath;
@@ -758,8 +758,8 @@ export function isolationCheck(env, options = {}) {
         .split(/\r?\n/)
         .filter((line) => !line.trim().startsWith('#'))
         .join('\n');
-      if (/^zod-sdk==/m.test(requirementLines)) {
-        issues.push(`${constraintCheck.label} must not include zod-sdk because SDK is vendored into zod-local-runtime`);
+      if (/^cairnly-sdk==/m.test(requirementLines)) {
+        issues.push(`${constraintCheck.label} must not include cairnly-sdk because SDK is vendored into cairnly-local-runtime`);
       }
       if (/^-e\s/m.test(requirementLines) || /^\.$/m.test(requirementLines) || /\.\.\//.test(requirementLines)) {
         issues.push(`${constraintCheck.label} must not include local editable/path entries`);
@@ -883,8 +883,8 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   const env = releaseEnv(args.channel);
-  if (args.platforms !== null) env.ZOD_DESKTOP_PLATFORMS = args.platforms;
-  console.log(`[release] version=${env.VERSION} channel=${env.RELEASE_CHANNEL} electronUpdateChannel=${env.ELECTRON_UPDATE_CHANNEL} variant=${env.ZOD_VARIANT}`);
+  if (args.platforms !== null) env.CAIRNLY_DESKTOP_PLATFORMS = args.platforms;
+  console.log(`[release] version=${env.VERSION} channel=${env.RELEASE_CHANNEL} electronUpdateChannel=${env.ELECTRON_UPDATE_CHANNEL} variant=${env.CAIRNLY_VARIANT}`);
 
   if (args.command === 'sanity') {
     await sanity(env);

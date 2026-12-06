@@ -16,8 +16,8 @@ import { useChatStreamStore } from '../../../src/renderer/src/features/chat/stat
 import { useRendererPreferencesStore, DEFAULT_DEFAULTS } from '../../../src/renderer/src/state/preferences-store';
 import { DEFAULT_EXPERIMENTAL_FEATURES } from '../../../src/shared/experimental-features';
 import { createAppIssue, type AppIssueInput } from '../../../src/shared/app-issues';
-import { EMPTY_STREAM_STATE } from 'zod-runtime-bindings/stream-manager';
-import { createEmptyClientViewState, type HostToUiMessage } from 'zod-runtime-bindings/protocol';
+import { EMPTY_STREAM_STATE } from 'cairnly-runtime-bindings/stream-manager';
+import { createEmptyClientViewState, type HostToUiMessage } from 'cairnly-runtime-bindings/protocol';
 import { useActiveChatStore } from '../../../src/renderer/src/state/active-chat-store';
 import { isChatActivityUnread, useUnreadChatsStore } from '../../../src/renderer/src/state/unread-chats-store';
 import { createNotificationBus } from '../../../src/renderer/src/features/notifications/notification-bus';
@@ -49,7 +49,7 @@ let resolveArchive: (() => void) | undefined;
 let holdArchive = false;
 let record = {
   chat_id: chatId, workspace_id: workspaceId, title: 'Space Assistant', status: 'active', is_pinned: false,
-  metadata: { zod_internal_purpose: 'manager' }, extra: {}, model: 'model-a',
+  metadata: { cairnly_internal_purpose: 'manager' }, extra: {}, model: 'model-a',
   composer_preferences: { mode: 'edit', llm_id: 'model-a', extra_tool_server_ids: [], auto_mode: true },
   tool_count: 11, local_tools: [], warnings: [], cwd: '/isolated/manager',
   messages: [{ message_id: 'answer', chat_id: chatId, role: 'assistant', content: 'Coordinator ready.', metadata: {}, variant_count: 1 }],

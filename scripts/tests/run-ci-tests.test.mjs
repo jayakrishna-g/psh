@@ -100,7 +100,7 @@ test('Python wheels install at the lock\'s exact versions', async () => {
     if (lock.includes('https://files.pythonhosted.org/')) {
       const install = chain.steps.find(step => step.args[0] === 'pip');
       assert.ok(install, chain.name);
-      assert.equal(install.args[install.args.indexOf('--index-url') + 1], process.env.ZOD_CI_PYPI_MIRROR ?? 'https://pypi.org/simple/');
+      assert.equal(install.args[install.args.indexOf('--index-url') + 1], process.env.CAIRNLY_CI_PYPI_MIRROR ?? 'https://pypi.org/simple/');
       assert.ok(chain.steps.some(step => step.args[0] === 'export' && step.args.includes('--frozen')), chain.name);
     } else {
       assert.deepEqual(chain.steps.map(step => step.args.slice(0, 3)), [['sync', '--frozen', '--inexact']], chain.name);
@@ -141,16 +141,16 @@ test('subsets set up only what they need and full setup stays opt-in', async () 
 test('the desktop SDK copy runs in the Runtime environment, without hosted services', async () => {
   const { setup, suites } = await list('--only=sdk,proxy-runtime-errors');
   assert.deepEqual(setup.map(chain => chain.name), ['python:runtime']);
-  assert.equal(resolve(suites.sdk.cwd), join(stack, 'packages/zod-sdk'));
+  assert.equal(resolve(suites.sdk.cwd), join(stack, 'packages/cairnly-sdk'));
   assert.deepEqual(suites['proxy-runtime-errors:runtime'].needs, ['runtime']);
   assert.ok(!Object.keys(suites).some(name => /web-client|llm-proxy|marketplace/.test(name)));
 });
 
 test('the shell gate stretches its waits on parallel runs like the Runtime groups', async () => {
   const env = { ...process.env };
-  delete env.ZOD_TEST_TIMEOUT_SCALE;
+  delete env.CAIRNLY_TEST_TIMEOUT_SCALE;
   const shell = async (...args) => JSON.parse((await exec(process.execPath, [ciRunner, '--list', '--only=runtime-shell', ...args],
-    { env })).stdout).suites['runtime-shell'].env.ZOD_TEST_TIMEOUT_SCALE;
+    { env })).stdout).suites['runtime-shell'].env.CAIRNLY_TEST_TIMEOUT_SCALE;
   assert.equal(await shell('--workers=2'), '3');
   assert.equal(await shell('--workers=1', '--jobs=1'), undefined);
 });

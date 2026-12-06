@@ -5,7 +5,7 @@
  * work the reader would look for.
  */
 
-import type { TimelineItem } from 'zod-runtime-bindings/timeline';
+import type { TimelineItem } from 'cairnly-runtime-bindings/timeline';
 import { toolKindOf, type ToolKind } from './tool-kind';
 
 export const WORK_CATEGORIES = [

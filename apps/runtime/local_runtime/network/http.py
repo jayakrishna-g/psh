@@ -27,7 +27,7 @@ every client built by :func:`make_http_client` — and every SDK that accepts an
   ``connectivity_failure_reason`` and logged once, with the host, so a support
   bundle says ``connection_refused`` rather than ``ConnectError``.
 
-The stack is httpx2, ``zod_sdk``'s clients included: the runtime hands them
+The stack is httpx2, ``cairnly_sdk``'s clients included: the runtime hands them
 :func:`make_http_client` or :func:`runtime_transport`.
 
 A reset never cuts a request that is mid-flight. The pool being replaced stays
@@ -407,7 +407,7 @@ def _build_pool_client() -> httpx2.AsyncClient:
     # process-wide cap of 100 active streams. Bound idle sockets, not user turns.
     # Keep idle sockets for a minute, not httpx2's 5 s: an agent step usually
     # follows a tool run of several seconds, and a new connection costs ~0.5 s
-    # of handshakes over the VPN (zod-gateway keeps idle connections >70 s).
+    # of handshakes over the VPN (cairnly-gateway keeps idle connections >70 s).
     return _PoolClient(
         verify=ssl_context(),
         trust_env=True,

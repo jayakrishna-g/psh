@@ -1,7 +1,7 @@
-"""A plan an external agent proposes, shown in Zod's plan card.
+"""A plan an external agent proposes, shown in Cairnly's plan card.
 
 Claude's and Qoder's ExitPlanMode, and Codex's plan in its Plan mode, carry
-the plan as markdown. It is saved as Zod's own ``write_plan`` saves one: in
+the plan as markdown. It is saved as Cairnly's own ``write_plan`` saves one: in
 the chat's plans folder, active and waiting for review, with a ``plan_saved``
 line in the transcript and a ``plan_saved`` event, so the plan pill offers
 Accept (out of Plan mode, "Start working on it") or changes.
@@ -20,7 +20,7 @@ _MAX_NAME_CHARS = 80
 
 # What the agent is told once its plan is shown, in place of leaving Plan mode.
 PLAN_SHOWN = (
-    "Zod showed your plan to the user for review. Stop here and end your turn: "
+    "Cairnly showed your plan to the user for review. Stop here and end your turn: "
     "they will accept it, which takes you out of plan mode, or ask for changes."
 )
 

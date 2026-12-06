@@ -43,7 +43,7 @@ def test_root_manifest_selects_bundled_skills_and_general_template() -> None:
         ("skill", "find-skills"),
         ("skill", "init"),
         ("skill", "author-skill"),
-        ("skill", "zod-report-issue"),
+        ("skill", "cairnly-report-issue"),
         ("skill", "skill-submit"),
         *(("skill", skill_id) for skill_id in ARTIFACT_SKILLS),
         ("workspace_template", "general"),
@@ -58,7 +58,7 @@ def test_root_manifest_selects_bundled_skills_and_general_template() -> None:
         "find-skills",
         "init",
         "author-skill",
-        "zod-report-issue",
+        "cairnly-report-issue",
         "skill-submit",
         *ARTIFACT_SKILLS,
     ]
@@ -127,10 +127,10 @@ def test_bundled_find_skills_matches_catalog_and_uses_marketplace_tools() -> Non
 def test_prepared_bundle_includes_report_helper_with_matching_hashes() -> None:
     prepared = prepare_runtime_bundle(_repo_root() / "data")
     items = {item["id"]: item for item in prepared.manifest["items"]}
-    assert "zod-report-issue" in items
-    item = items["zod-report-issue"]
+    assert "cairnly-report-issue" in items
+    item = items["cairnly-report-issue"]
     assert item["kind"] == "skill"
-    assert item["path"] == "skills/zod-report-issue/payload"
+    assert item["path"] == "skills/cairnly-report-issue/payload"
     assert {entry["path"] for entry in item["files"]} == {
         "SKILL.md",
         "scripts/report_issue.py",
@@ -144,7 +144,7 @@ def test_prepared_bundle_includes_report_helper_with_matching_hashes() -> None:
 def test_runtime_build_finds_repo_sdk_package() -> None:
     runtime_root = _repo_root() / "apps" / "runtime"
 
-    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "zod-sdk" / "zod_sdk"
+    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "cairnly-sdk" / "cairnly_sdk"
 
 
 def test_runtime_bundle_can_select_a_root_skill_payload(tmp_path: Path) -> None:

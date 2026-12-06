@@ -1,4 +1,4 @@
-"""Lossless compression and bounded upload deadlines for the configured Zod gateway."""
+"""Lossless compression and bounded upload deadlines for the configured Cairnly gateway."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import gzip
 import time
 
 import httpx2
-from zod_sdk.compression import GZIP_CAPABILITY_HEADER
+from cairnly_sdk.compression import GZIP_CAPABILITY_HEADER
 
 # Give slow links a finite budget based on the bytes actually transmitted.
 GATEWAY_UPLOAD_BASE_SECONDS = 30.0
@@ -31,7 +31,7 @@ class GatewayGzipPolicy:
     def update(self, payload: object, *, ttl_seconds: float) -> None:
         self._limits = None
         self._expires_at = 0.0
-        capabilities = payload.get("zod_capabilities") if isinstance(payload, dict) else None
+        capabilities = payload.get("cairnly_capabilities") if isinstance(payload, dict) else None
         capability = capabilities.get("request_gzip") if isinstance(capabilities, dict) else None
         if not isinstance(capability, dict):
             return
@@ -60,7 +60,7 @@ class GatewayGzipPolicy:
                 limits[key] = int(amount.strip())
         except ValueError:
             return
-        self.update({"zod_capabilities": {"request_gzip": limits}}, ttl_seconds=300)
+        self.update({"cairnly_capabilities": {"request_gzip": limits}}, ttl_seconds=300)
 
     def limits(self) -> tuple[int, int] | None:
         if not self.enabled or time.monotonic() >= self._expires_at:

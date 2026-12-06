@@ -56,7 +56,7 @@ dates use Marker alongside the shared Message and Message Scroller components.
 
 Tools return `chat_url` references in catalog, transcript, search, and chat
 lifecycle results. Space Assistant is instructed to link each mentioned chat
-by its title, for example `[API review](zod://workspace/ws_…/chat/chat_…)`.
+by its title, for example `[API review](cairnly://workspace/ws_…/chat/chat_…)`.
 Desktop handles these links inside the app, verifies the owned chat's actual
 workspace through `/api/chats/{chat_id}/reference`, and follows normal Space/chat
 navigation. A clicked reference from an owned local conversation can add a
@@ -64,7 +64,7 @@ missing local project to the sidebar using its existing Runtime registration;
 it retains chat IDs, project appearance, custom registration keys, and worker
 settings. It never creates a chat, sends a prompt, restores an archived item,
 or uses another machine to resolve an unknown project. Older `/workspace/…/chat/…`
-references are canonicalized to `zod://` before rendering, so their displayed
+references are canonicalized to `cairnly://` before rendering, so their displayed
 link targets cannot resolve against Desktop's localhost renderer. A closed/hidden source or changed account cannot
 take focus when a pending resolution finishes.
 
@@ -181,7 +181,7 @@ on their own, palette searches match chat titles and IDs rather than scanning
 transcripts. Without FTS5 trigram support, search uses the same literal substring
 semantics, and a search never waits on an index writer to create the FTS tables.
 `GET /api/chats/search` reports readable chats the index has not reached in
-`X-Zod-Index-Pending`; an open palette refreshes briefly while it is nonzero. A
+`X-Cairnly-Index-Pending`; an open palette refreshes briefly while it is nonzero. A
 transcript that cannot be indexed is recorded at its revision, retried once it
 changes, and never reported as pending. The
 previous derived schema is rebuilt automatically. No embeddings, hosted indexing, native
@@ -247,14 +247,14 @@ FTS5 discovery retains its incremental background indexing lifecycle.
 
 ### Private files, memory, and runtime context
 
-The legacy registration key `zod-internal:manager` and root
+The legacy registration key `cairnly-internal:manager` and root
 `<runtime-data>/virtual-workspaces/manager` stay compatible with existing chats
 and segments. That registration may be shared by different authenticated
 accounts in an older Runtime database. It is not a private memory boundary.
 `ManagerService.storage_root(user_id)` validates the active identity and returns
 `<reserved-root>/accounts/<sha256(user_id)[:20]>`, rejecting redirected account
 directories. Own memory lives in `memory/`, day summaries in `day-summaries/`,
-and permission/reviewer state in `.zod/` under that private root.
+and permission/reviewer state in `.cairnly/` under that private root.
 
 The existing memory capability supplies list, search, read, revision-checked
 write, and forget operations. Workspace memory means only this Manager's private
@@ -386,20 +386,20 @@ chosen model and settings unless a reviewed worker-control operation changes the
 
 ### Worker agents
 
-Workers run on Zod unless the user asks for another agent. `manager_list_agents`
-lists Zod and the agents enabled in Settings › Agents (the
+Workers run on Cairnly unless the user asks for another agent. `manager_list_agents`
+lists Cairnly and the agents enabled in Settings › Agents (the
 [ACP harnesses](../flows/desktop-runtime/acp.md)), with whether each is installed
 and whether it runs goals. `manager_create_chat` and `manager_update_chat` take
 `agent=`, set the worker's `harness_id` as the composer's harness picker does
 (`manager/harnesses.py`), and clear the previous agent's own options. The worker
-keeps Space Assistant's Zod model for Zod's sub-agent and a switch back. Another
+keeps Space Assistant's Cairnly model for Cairnly's sub-agent and a switch back. Another
 agent reviews its own actions, so its workers run in **Auto** (the agent's own
 default mode) or **Plan** (the agent's planning mode); Edit and Full Access stay
-Zod modes. A change of agent waits for the worker's turn to end, keeps Plan, and
+Cairnly modes. A change of agent waits for the worker's turn to end, keeps Plan, and
 otherwise starts in Auto; the next turn hands the new agent the conversation.
-Goals need a Zod worker, so `manager_start_goal` refuses another agent's worker
+Goals need a Cairnly worker, so `manager_start_goal` refuses another agent's worker
 before it registers a feedback watch. The catalog reports each worker's `agent`.
-Space Assistant itself always runs on Zod: its preferences are pinned to the `zod`
+Space Assistant itself always runs on Cairnly: its preferences are pinned to the `cairnly`
 harness, and its composer has no harness picker.
 
 Automatic delivery steers a running worker at its next model-request boundary;
@@ -437,7 +437,7 @@ User-scoped archive markers and navigation intent commit together and survive
 restart. Desktop archive/restore uses the same marker, including when Space Assistant
 is disabled. Normal registration of an archived project returns HTTP 409
 `workspace_archived`. Restoring through registration requires `restore_archived: true`;
-Desktop sends it only for explicit opens (Open Folder, `zod <folder>`, clone or import,
+Desktop sends it only for explicit opens (Open Folder, `cairnly <folder>`, clone or import,
 recycle-bin restore, where it also supplies the observed archive revision). A
 background activation of a project archived elsewhere moves it to the recycle bin
 instead. Markers are per user, so Desktop can archive, restore and dispose a shared

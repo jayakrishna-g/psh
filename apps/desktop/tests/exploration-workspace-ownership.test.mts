@@ -5,26 +5,26 @@ import * as os from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
-import * as runtimeApi from 'zod-runtime-bindings/api';
-import * as bindings from 'zod-runtime-bindings/node';
+import * as runtimeApi from 'cairnly-runtime-bindings/api';
+import * as bindings from 'cairnly-runtime-bindings/node';
 
 const require = createRequire(import.meta.url);
 const compiled = await build({
   entryPoints: [new URL('../src/main/ipc/workspace-exploration.ts', import.meta.url).pathname],
   bundle: true, platform: 'node', format: 'cjs', write: false,
-  external: ['electron', 'zod-runtime-bindings/api', 'zod-runtime-bindings/node'],
+  external: ['electron', 'cairnly-runtime-bindings/api', 'cairnly-runtime-bindings/node'],
 });
 
 async function setup(t: test.TestContext) {
-  const root = await mkdtemp(join(os.tmpdir(), 'zod-exploration-owner-'));
+  const root = await mkdtemp(join(os.tmpdir(), 'cairnly-exploration-owner-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   let handler!: (_event: unknown, request: unknown) => Promise<{ workspaceId: string }>;
   const module = { exports: {} as { registerExplorationWorkspaceIpc: (orchestrator: unknown, store: unknown) => void } };
   new Function('require', 'module', 'exports', compiled.outputFiles[0].text)((id: string) => {
     if (id === 'electron') return { ipcMain: { handle: (_channel: string, callback: typeof handler) => { handler = callback; } } };
     if (id === 'node:os') return { ...os, homedir: () => root };
-    if (id === 'zod-runtime-bindings/api') return runtimeApi;
-    if (id === 'zod-runtime-bindings/node') return bindings;
+    if (id === 'cairnly-runtime-bindings/api') return runtimeApi;
+    if (id === 'cairnly-runtime-bindings/node') return bindings;
     return require(id);
   }, module, module.exports);
   const values: Record<string, unknown> = { workspaces: [], recentFolders: [], currentFolder: '/original', pendingOpenWorkspacePath: '/external-pending' };
@@ -56,8 +56,8 @@ async function setup(t: test.TestContext) {
     const body = await request.json();
     requests.push({ url: request.url, body });
     if (request.url.endsWith('/exploration/apply')) {
-      await mkdir(join(body.workspace_root, '.zod'), { recursive: true });
-      await writeFile(join(body.workspace_root, '.zod/skills.json'), JSON.stringify({ skills: [{ runtimeSource: 'yaml', item_id: 'example/skill', display_name: 'Example' }] }));
+      await mkdir(join(body.workspace_root, '.cairnly'), { recursive: true });
+      await writeFile(join(body.workspace_root, '.cairnly/skills.json'), JSON.stringify({ skills: [{ runtimeSource: 'yaml', item_id: 'example/skill', display_name: 'Example' }] }));
     }
     return Response.json({ ok: true, files: [] });
   });
@@ -70,7 +70,7 @@ async function setup(t: test.TestContext) {
 
 test('starter-pack creation registers and installs on its captured Runtime without taking focus', async t => {
   const context = await setup(t);
-  // Also reports template skills that couldn't be installed, or need a newer Zod (none here), for the warning toasts.
+  // Also reports template skills that couldn't be installed, or need a newer Cairnly (none here), for the warning toasts.
   assert.deepEqual(await context.create(), { workspaceId: 'created', unavailableSkills: [], upgradeRequiredSkills: [] });
   assert.equal(context.focused(), 'original');
   assert.equal(context.values.currentFolder, '/original');

@@ -22,7 +22,7 @@ from local_runtime.persistence.sql.session import (
 from local_runtime.persistence.sql.workspace_store import WorkspaceStore
 from local_runtime.settings import RuntimeSettings
 from sqlalchemy import select
-from zod_sdk.chat import ChatService
+from cairnly_sdk.chat import ChatService
 
 
 class _Auth:

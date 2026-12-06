@@ -51,23 +51,23 @@ def main() -> int:
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
     print(f"Shell tests: {platform.platform()}, Python {platform.python_version()}", flush=True)
-    with tempfile.TemporaryDirectory(prefix="zod-shell-tests-") as directory:
+    with tempfile.TemporaryDirectory(prefix="cairnly-shell-tests-") as directory:
         temporary = Path(directory)
         # Inherited Runtime settings are dropped; the test timeout scale is not one.
         env = {
             key: value
             for key, value in os.environ.items()
-            if key == "ZOD_TEST_TIMEOUT_SCALE" or not key.upper().startswith(("ZOD_", "PYAPP"))
+            if key == "CAIRNLY_TEST_TIMEOUT_SCALE" or not key.upper().startswith(("CAIRNLY_", "PYAPP"))
         }
         env.update(
             LOAD_INFRA_ENV="0",
             # scripts/ provides the runtime_test_workers isolation plugin.
-            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "zod-sdk"), str(repo / "scripts")]),
+            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "cairnly-sdk"), str(repo / "scripts")]),
             RUNTIME_TEST_ROOT=str(temporary),
-            ZOD_HOME=str(temporary / "home"),
-            ZOD_DATA_DIR=str(temporary / "data"),
-            ZOD_RUNTIME_HOME=str(temporary / "runtime"),
-            ZOD_LOG_DIR=str(temporary / "logs"),
+            CAIRNLY_HOME=str(temporary / "home"),
+            CAIRNLY_DATA_DIR=str(temporary / "data"),
+            CAIRNLY_RUNTIME_HOME=str(temporary / "runtime"),
+            CAIRNLY_LOG_DIR=str(temporary / "logs"),
         )
         command = [sys.executable, "-m", "pytest", "-vv", "-ra", "--durations=10",
                    "--basetemp", str(temporary / "tests with spaces"), *TESTS]

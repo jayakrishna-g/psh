@@ -1,4 +1,4 @@
-import type { StoreLlm } from 'zod-runtime-bindings/types';
+import type { StoreLlm } from 'cairnly-runtime-bindings/types';
 import { providerMeta } from './provider-meta';
 
 /** Canonical model IDs identify a family; user-editable display labels do not. */

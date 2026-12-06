@@ -36,7 +36,7 @@ type GitPanelProps = {
 
 type GitChangesSection = 'staged' | 'unstaged' | null;
 
-const DIFF_LAYOUT_STORAGE_KEY = 'zod-desktop-diff-layout';
+const DIFF_LAYOUT_STORAGE_KEY = 'cairnly-desktop-diff-layout';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

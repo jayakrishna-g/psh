@@ -1,7 +1,7 @@
 import { app, dialog, ipcMain } from 'electron';
 import log from 'electron-log/main.js';
 import { join } from 'node:path';
-import { variant } from 'zod-runtime-bindings/node';
+import { variant } from 'cairnly-runtime-bindings/node';
 import type Store from 'electron-store';
 import { IPC } from '../../shared/channels.js';
 import {
@@ -89,13 +89,13 @@ export function registerWorkspaceIpc(
 
     const bootstrap = await orchestrator.ensureAppRuntime();
     if (!bootstrap.authenticated) {
-      return { status: 'failed' as const, error: 'The Zod runtime is not ready.' };
+      return { status: 'failed' as const, error: 'The Cairnly runtime is not ready.' };
     }
 
     const workspacePath = pendingOpenWorkspacePath ?? workspace!.workspaceRoot;
     try {
       rememberRecentFolder(store, workspacePath);
-      // A pending `zod <folder>` open is the user's explicit choice; reopening
+      // A pending `cairnly <folder>` open is the user's explicit choice; reopening
       // the last project at startup must not undo an archive made elsewhere.
       const result = await orchestrator.initializeForWorkspace(workspacePath, false, null, {
         restoreArchived: Boolean(pendingOpenWorkspacePath),

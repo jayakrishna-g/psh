@@ -7,7 +7,7 @@ import {
   runtimeLogRoot,
   runtimeRegistryInstancesDir,
   variant,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 import type {
   LaunchLogFile,
   RuntimeManagerElectronLogReadResult,
@@ -93,7 +93,7 @@ export async function listRuntimeInstances(): Promise<RuntimeManagerOverview> {
   await collectNestedRuntimeInstances(instancesRoot, instances, seen);
   await collectLegacyRuntimeInstances(runtimeHome, instances, seen);
   const legacyRuntimeHome = legacyRuntimeInstallRoot({ variant });
-  if (!process.env.ZOD_RUNTIME_HOME && legacyRuntimeHome !== runtimeHome) {
+  if (!process.env.CAIRNLY_RUNTIME_HOME && legacyRuntimeHome !== runtimeHome) {
     await collectLegacyRuntimeInstances(legacyRuntimeHome, instances, seen);
   }
 

@@ -2,7 +2,7 @@
  * T3 Code's theme palettes, copied from pingdotgg/t3code
  * (packages/shared/src/themePalettes.ts @ b5a226e4, MIT, (c) 2026 T3 Tools
  * Inc.). Keep the data verbatim so theme files stay interchangeable with T3
- * Code; Zod-only behaviour lives in the sibling modules.
+ * Code; Cairnly-only behaviour lives in the sibling modules.
  */
 export const BUILT_IN_THEME_IDS = ['t3-chat', 'grove', 'ocean', 'ember', 'iris'] as const;
 

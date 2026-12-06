@@ -1,4 +1,4 @@
-"""What the entries of the Zod data folder are: which category each counts
+"""What the entries of the Cairnly data folder are: which category each counts
 toward, and which runtime builds and log folders are still used. Pure
 functions over a scanned tree (``scan.py``)."""
 
@@ -65,8 +65,8 @@ def is_within(parent: str, path: str) -> bool:
 
 def is_legacy_home_leftover(path: str, legacy_runtime_home: str | None) -> bool:
     """The old runtime folder after a removal renamed it and stopped part-way
-    (``~/.removing-.zod-runtime-<pid>-<time>``): it sits beside where it was,
-    outside every Zod folder, so it is looked for by name."""
+    (``~/.removing-.cairnly-runtime-<pid>-<time>``): it sits beside where it was,
+    outside every Cairnly folder, so it is looked for by name."""
     if not legacy_runtime_home:
         return False
     return same_path(os.path.dirname(path), os.path.dirname(legacy_runtime_home)) and os.path.basename(

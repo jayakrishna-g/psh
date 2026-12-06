@@ -1,5 +1,5 @@
-import { runtimeResponse, isRuntimeError } from 'zod-runtime-bindings/api';
-export { errorMessageFrom } from 'zod-runtime-bindings/api';
+import { runtimeResponse, isRuntimeError } from 'cairnly-runtime-bindings/api';
+export { errorMessageFrom } from 'cairnly-runtime-bindings/api';
 // Tiny wrapper around the local runtime's /api/mr-hub/* endpoints, which
 // proxy to the cloud mr-hub via mesh-signed actor headers.
 
@@ -503,7 +503,7 @@ export interface ExternalCiStep {
 /**
  * A stage of an external pipeline, as the provider itself reports it.
  *
- * A Harness commit status is a single line in GitLab — one `zod-dev-feat`
+ * A Harness commit status is a single line in GitLab — one `cairnly-dev-feat`
  * check — but the run behind it has eleven stages with their own states and
  * their own console logs. This is that breakdown.
  */

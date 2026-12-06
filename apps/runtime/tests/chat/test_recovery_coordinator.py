@@ -156,7 +156,7 @@ async def test_recovery_stream_is_runtime_owned_and_retains_snapshot_without_cli
     from unittest.mock import AsyncMock
 
     from local_runtime.main import RuntimeSocketIOServer
-    from zod_sdk.client.session import InMemoryStreamSessionStore
+    from cairnly_sdk.client.session import InMemoryStreamSessionStore
 
     entered = asyncio.Event()
     release = asyncio.Event()
@@ -203,7 +203,7 @@ async def test_offline_restart_replaces_interrupted_snapshot_with_waiting_checkp
 
     from local_runtime.main import RuntimeSocketIOServer
     from local_runtime.persistence.sql.stream_session_store import SqliteStreamSessionStore
-    from zod_sdk.client.session import StreamSessionState
+    from cairnly_sdk.client.session import StreamSessionState
 
     path = tmp_path / "streams.db"
     streams = await SqliteStreamSessionStore.open(path)

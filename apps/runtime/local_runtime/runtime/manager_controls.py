@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Any
 
 import structlog
 from local_runtime.manager.context import is_background_submission, is_manager_chat_id
-from zod_sdk.client.session import PendingInteractionKind, StreamSessionState, StreamStatus
-from zod_sdk.client.ws_protocol import (
+from cairnly_sdk.client.session import PendingInteractionKind, StreamSessionState, StreamStatus
+from cairnly_sdk.client.ws_protocol import (
     ApprovalDecision,
     ApprovalResponseMessage,
     ElicitationResponseMessage,
@@ -228,7 +228,7 @@ async def answer_managed_elicitation(
     import hashlib
     import json
 
-    from zod_sdk.client.ws_protocol import QuestionDecision
+    from cairnly_sdk.client.ws_protocol import QuestionDecision
 
     if action not in {"accept", "decline", "cancel"}:
         raise ValueError("Unknown question response action.")

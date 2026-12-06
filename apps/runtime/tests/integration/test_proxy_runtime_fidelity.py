@@ -19,14 +19,14 @@ from pydantic_ai import Agent
 from pydantic_ai.providers.openai import OpenAIProvider
 
 # The production llm-proxy lives in the hosted services repository. Point
-# ZOD_LLM_PROXY_DIR at a prepared checkout of it (its .venv synced) to run
-# these cross-service cases; ZOD_LLM_PROXY_PYTHONPATH adds anything else its
-# server needs on sys.path (its own zod_sdk, for one).
-_PROXY_DIR = os.environ.get("ZOD_LLM_PROXY_DIR", "").strip()
-_PROXY_PYTHONPATH = os.environ.get("ZOD_LLM_PROXY_PYTHONPATH", "").strip()
+# CAIRNLY_LLM_PROXY_DIR at a prepared checkout of it (its .venv synced) to run
+# these cross-service cases; CAIRNLY_LLM_PROXY_PYTHONPATH adds anything else its
+# server needs on sys.path (its own cairnly_sdk, for one).
+_PROXY_DIR = os.environ.get("CAIRNLY_LLM_PROXY_DIR", "").strip()
+_PROXY_PYTHONPATH = os.environ.get("CAIRNLY_LLM_PROXY_PYTHONPATH", "").strip()
 pytestmark = pytest.mark.skipif(
     not _PROXY_DIR,
-    reason="needs the hosted llm-proxy (services repository); set ZOD_LLM_PROXY_DIR to run",
+    reason="needs the hosted llm-proxy (services repository); set CAIRNLY_LLM_PROXY_DIR to run",
 )
 
 
@@ -45,10 +45,10 @@ def fidelity_proxy(tmp_path_factory):
     temp = tmp_path_factory.mktemp("proxy-fidelity")
     port_file = temp / "port"
     env = {key: value for key, value in os.environ.items()
-           if not key.startswith(("ZOD_", "RUNTIME_", "POSTHOG_", "OTEL_", "LLM_", "STREAM_"))}
+           if not key.startswith(("CAIRNLY_", "RUNTIME_", "POSTHOG_", "OTEL_", "LLM_", "STREAM_"))}
     env.update(LOAD_INFRA_ENV="0", PYTHONPATH=os.pathsep.join(filter(None, [str(proxy), _PROXY_PYTHONPATH])),
-               LITELLM_LOCAL_MODEL_COST_MAP="True", ZOD_MESH_SECRET="fixture-mesh",
-               ZOD_DATA_DIR=str(temp / "data"))
+               LITELLM_LOCAL_MODEL_COST_MAP="True", CAIRNLY_MESH_SECRET="fixture-mesh",
+               CAIRNLY_DATA_DIR=str(temp / "data"))
     with (temp / "proxy.log").open("w") as log:
         process = subprocess.Popen([str(python), str(proxy / "tests/fidelity_bridge_server.py"), str(port_file)],
                                    cwd=proxy, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -80,7 +80,7 @@ def fidelity_proxy(tmp_path_factory):
 def gzip_policy(enabled):
     policy = GatewayGzipPolicy()
     if enabled:
-        policy.update({"zod_capabilities": {"request_gzip": {
+        policy.update({"cairnly_capabilities": {"request_gzip": {
             "max_encoded_bytes": 16000000, "max_decoded_bytes": 64000000,
         }}}, ttl_seconds=300)
     return policy
@@ -104,7 +104,7 @@ async def test_runtime_transport_receives_every_choice_and_provider_usage(fideli
             chunks = [chunk async for chunk in stream]
     text, finished = {}, {}
     for chunk in chunks:
-        assert not getattr(chunk, "zod_error", None)
+        assert not getattr(chunk, "cairnly_error", None)
         for choice in chunk.choices:
             text[choice.index] = text.get(choice.index, "") + (choice.delta.content or "")
             if choice.finish_reason:

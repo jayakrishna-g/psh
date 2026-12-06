@@ -52,7 +52,7 @@ MAX_INLINE_HTML_TITLE = 120
 MIN_INLINE_HTML_HEIGHT = 24
 MAX_INLINE_HTML_FIT_HEIGHT = 20_000
 
-# The custom properties Desktop sets on the page's :root (zod-runtime-bindings
+# The custom properties Desktop sets on the page's :root (cairnly-runtime-bindings
 # `INLINE_HTML_THEME_TOKENS`; a test keeps the two lists equal).
 INLINE_HTML_THEME_TOKENS: tuple[str, ...] = (
     "--background",
@@ -98,12 +98,12 @@ INLINE_HTML_THEME_TOKENS: tuple[str, ...] = (
 )
 
 # The event a page's window gets after Desktop restyles it, so a canvas chart
-# can redraw (zod-runtime-bindings `INLINE_HTML_THEME_EVENT`; a test keeps the
+# can redraw (cairnly-runtime-bindings `INLINE_HTML_THEME_EVENT`; a test keeps the
 # two equal).
-INLINE_HTML_THEME_EVENT = "zod:theme"
+INLINE_HTML_THEME_EVENT = "cairnly:theme"
 
 # The design kit Desktop adds to inline pages and ```svg blocks
-# (zod-runtime-bindings `DESIGN_KIT_COLOR_CLASSES`, `DESIGN_KIT_IMPORTS`). The
+# (cairnly-runtime-bindings `DESIGN_KIT_COLOR_CLASSES`, `DESIGN_KIT_IMPORTS`). The
 # drawing guide names them; tests keep the guide, these lists and the
 # bindings equal.
 DESIGN_KIT_COLOR_CLASSES: tuple[str, ...] = (
@@ -141,12 +141,12 @@ _THEME_GUIDE = (
     "--border, --input, --ring, --primary, --accent (the brand colour), --destructive, --warning, "
     "--success, --info, --code-background (most have a -foreground; accent, destructive and "
     "warning also have a -surface), --chart-1 to --chart-6, --radius, --font-sans, --font-mono. "
-    "A canvas cannot read them: take colours from zod.color('--chart-1') "
-    "(zod.color(name, 0.2) for a translucent fill) and redraw on the window's "
+    "A canvas cannot read them: take colours from cairnly.color('--chart-1') "
+    "(cairnly.color(name, 0.2) for a translucent fill) and redraw on the window's "
     f"'{INLINE_HTML_THEME_EVENT}' event. The base font, text colour, inputs, buttons "
     '(class="primary" for the main one), sliders and tables are already styled. A module '
     f"script imports {', '.join(DESIGN_KIT_LIBRARIES)} by name. A button may call "
-    "zod.sendPrompt(text) to put a follow-up in the user's message box, only from a click."
+    "cairnly.sendPrompt(text) to put a follow-up in the user's message box, only from a click."
 )
 _PAGE_RULES = (
     f"One self-contained document, at most {MAX_INLINE_HTML_BYTES // 1024} KB: inline <style> and "

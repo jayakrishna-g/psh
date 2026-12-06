@@ -65,15 +65,15 @@ def fault_peer():
 @pytest.fixture
 def daemon(tmp_path, fault_peer):
     peer_url, _ = fault_peer
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("ZOD_RUNTIME_", "PYAPP"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CAIRNLY_RUNTIME_", "PYAPP"))}
     env.update(
         {
             "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-            "ZOD_DATA_DIR": str(tmp_path / "data"),
-            "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-            "ZOD_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
-            "ZOD_LOG_DIR": str(tmp_path / "app-logs"),
-            "ZOD_RUNTIME_CLIENT_UID": "network-e2e",
+            "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+            "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+            "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
+            "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
+            "CAIRNLY_RUNTIME_CLIENT_UID": "network-e2e",
             "LOAD_INFRA_ENV": "0",
             "DEV_MODE": "true",
             # No inherited corporate proxy or credentials participate in this test.
@@ -163,7 +163,7 @@ def test_daemon_survives_outage_split_routes_flapping_and_half_open_peers(daemon
         modes.update(dict.fromkeys(TARGETS, 200))
         assert sample()["effective"]["gateway_reachable"] is True
 
-        # Unreachable Zod services must not erase public Internet facts.
+        # Unreachable Cairnly services must not erase public Internet facts.
         modes.update(gateway="drop", auth="drop")
         for _ in range(3):
             status = sample()

@@ -18,7 +18,7 @@ from pydantic_ai.tools import RunContext
 from pydantic_ai.toolsets import ToolsetTool, WrapperToolset
 
 SUBAGENT_APPROVAL_SERVER_ALIAS = "subagents"
-SUBAGENT_APPROVAL_SCHEMA_KEY = "x-zod-subagent-approval"
+SUBAGENT_APPROVAL_SCHEMA_KEY = "x-cairnly-subagent-approval"
 
 
 def is_subagent_command_approval(request: Any) -> bool:

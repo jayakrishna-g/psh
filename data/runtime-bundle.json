@@ -9,7 +9,7 @@
       "path": "skills/find-skills",
       "metadata": {
         "display_name": "Find Skills",
-        "description": "Find and install skills approved in the Zod Marketplace."
+        "description": "Find and install skills approved in the Cairnly Marketplace."
       }
     },
     {
@@ -19,7 +19,7 @@
       "path": "skills/init",
       "metadata": {
         "display_name": "Initialize Workspace",
-        "description": "Inspect a workspace and create or refresh its .zod/Agents.md guidance."
+        "description": "Inspect a workspace and create or refresh its .cairnly/Agents.md guidance."
       }
     },
     {
@@ -34,12 +34,12 @@
     },
     {
       "kind": "skill",
-      "id": "zod-report-issue",
+      "id": "cairnly-report-issue",
       "version": "2.1.0",
-      "path": "skills/zod-report-issue",
+      "path": "skills/cairnly-report-issue",
       "metadata": {
-        "display_name": "Report Zod Issue",
-        "description": "Report a Zod problem with conversation context and diagnostics."
+        "display_name": "Report Cairnly Issue",
+        "description": "Report a Cairnly problem with conversation context and diagnostics."
       }
     },
     {

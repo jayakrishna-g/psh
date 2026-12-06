@@ -132,7 +132,7 @@ def snapshot_regular_file(
 
             with tempfile.NamedTemporaryFile(
                 mode="wb",
-                prefix="zod-scratchpad-publish-",
+                prefix="cairnly-scratchpad-publish-",
                 delete=False,
             ) as output:
                 snapshot_path = Path(output.name)

@@ -1,8 +1,8 @@
 /**
  * The real MCP servers the local agent runs, grouped by scope — sourced from
  * the config endpoints the runtime pools actually read (`/api/mcp/config/global`
- * for `~/.zod/mcp.json`, `/api/mcp/config?workspace_root=…` for the workspace's
- * `.zod/mcp.json`) plus the runtime-managed defaults. This replaces the
+ * for `~/.cairnly/mcp.json`, `/api/mcp/config?workspace_root=…` for the workspace's
+ * `.cairnly/mcp.json`) plus the runtime-managed defaults. This replaces the
  * composer's old dependency on the marketplace catalog / `/api/store/composer/resolve`,
  * whose non-runtime toggles the local runtime ignores.
  *
@@ -11,7 +11,7 @@
  * server (workspace wins), matching `Workspace.shadowed_global_aliases()`.
  */
 import { useMemo } from 'react';
-import { isRuntimeError } from 'zod-runtime-bindings/api';
+import { isRuntimeError } from 'cairnly-runtime-bindings/api';
 
 import { queryKeys } from '@/lib/query-keys';
 import type { CatalogMcpServer } from '@/features/marketplace/hooks/use-catalog';

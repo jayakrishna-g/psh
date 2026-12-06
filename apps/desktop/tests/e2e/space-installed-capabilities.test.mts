@@ -15,7 +15,7 @@ import tailwindcss from '@tailwindcss/vite';
 const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 test('installed capabilities retain safe Space-owned presentation without authorizing cached actions', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-inventory-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-inventory-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -101,9 +101,9 @@ test('installed capabilities retain safe Space-owned presentation without author
       await read('var inventoryScroll = document.querySelector("[role=tabpanel]").parentElement; inventoryScroll.scrollTop = inventoryScroll.scrollHeight'); await settle();
       assert.ok(await read('(() => { const skill = Array.from(document.querySelectorAll("[role=dialog] span")).find(node => node.textContent === "alice:remote.test:remote-project").getBoundingClientRect(); const viewport = inventoryScroll.getBoundingClientRect(); return skill.top >= viewport.top && skill.bottom <= viewport.bottom; })()'), 'Saved skills remain reachable by scrolling inside the fitted dialog');
       await read('inventoryScroll.scrollTop = 0'); await settle();
-      if (process.env.ZOD_INVENTORY_SCREENSHOT) {
+      if (process.env.CAIRNLY_INVENTORY_SCREENSHOT) {
         await read('document.querySelector("[role=dialog]").getAnimations({ subtree: true }).forEach(a => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); })'); await settle();
-        await fs.writeFile(process.env.ZOD_INVENTORY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_INVENTORY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       win.setContentSize(1000, 900); await settle();
       await read('window.inventoryTest.hold(); window.inventoryTest.remote("http://replacement.test")');

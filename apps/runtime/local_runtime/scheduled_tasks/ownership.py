@@ -9,7 +9,7 @@ from local_runtime.manager.context import is_manager_chat_id
 from local_runtime.schemas.scheduler import ScheduledTaskRow
 
 if TYPE_CHECKING:
-    from zod_sdk.chat import Chat
+    from cairnly_sdk.chat import Chat
 
     from local_runtime.chat.sessions import SessionManager
     from local_runtime.persistence.sql.scheduler_store import SchedulerTaskStore
@@ -32,8 +32,8 @@ async def source_owner(runtime: SessionManager, task: ScheduledTaskRow) -> str |
         workspace = await runtime.workspace_store.get(workspace_id)
         manager = runtime.manager_thread
         if (source.user_id != user_id or source.chat_id != manager.chat_id(user_id)
-                or source.metadata.get("zod_internal_purpose") != "manager"
-                or workspace.workspace_key != "zod-internal:manager"):
+                or source.metadata.get("cairnly_internal_purpose") != "manager"
+                or workspace.workspace_key != "cairnly-internal:manager"):
             raise _ManagerSourceUnavailable()
         await manager._exclusive_workspace(user_id, task.workspace_id, require_feature=False)
     except (KeyError, PermissionError):

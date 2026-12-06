@@ -1,5 +1,5 @@
 // Type shapes mirroring the runtime scheduler models (local_runtime scheduler,
-// see the "Zod Scheduler" TDD). Tasks are scoped to a workspace on this
+// see the "Cairnly Scheduler" TDD). Tasks are scoped to a workspace on this
 // machine; every run executes as a new chat in that workspace.
 
 /** `manual` has no trigger — the task runs only when explicitly triggered. */

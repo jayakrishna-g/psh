@@ -1,11 +1,11 @@
 import process from 'node:process';
 
-import type { AuthUser } from 'zod-runtime-bindings';
-import { variant } from 'zod-runtime-bindings/node';
+import type { AuthUser } from 'cairnly-runtime-bindings';
+import { variant } from 'cairnly-runtime-bindings/node';
 
 import { fetchWhoami, isRuntimeError } from './api.js';
 
-export function notLoggedInMessage(cliCommand = variant.cliCommand || 'zod'): string {
+export function notLoggedInMessage(cliCommand = variant.cliCommand || 'cairnly'): string {
 	return `Not logged in. Run \`${cliCommand} login\` to sign in.`;
 }
 

@@ -6,7 +6,7 @@ const { app, BrowserWindow, session } = require('electron');
 
 const root = process.argv[2];
 const runtimeUrl = process.argv[3];
-app.setName('Zod Execute Handoff Test');
+app.setName('Cairnly Execute Handoff Test');
 app.setPath('userData', join(root, 'profile'));
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
@@ -75,7 +75,7 @@ app.whenReady().then(async () => {
       assert.equal(styles.weight, '400', 'Task descriptions retain normal app typography');
       assert.equal(styles.overflow, false, 'Task details fit the narrow dock');
       assert.ok(styles.outputBackgrounds.every(color => /^rgba\([\d., ]+, 0\)$/.test(color)), 'Command output shares the task surface');
-      if (process.env.ZOD_TASKS_PANEL_SCREENSHOT && surface !== '#888888') {
+      if (process.env.CAIRNLY_TASKS_PANEL_SCREENSHOT && surface !== '#888888') {
         const size = win.getContentSize();
         // Capture the production dock at a normal desktop size. The stacked
         // lifecycle fixtures above it are test scaffolding, not app chrome.
@@ -92,7 +92,7 @@ app.whenReady().then(async () => {
         try {
           win.setContentSize(1080, 744);
           await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-          await writeFile(process.env.ZOD_TASKS_PANEL_SCREENSHOT.replace(/\.png$/, `-${taskId}-${mode}.png`),
+          await writeFile(process.env.CAIRNLY_TASKS_PANEL_SCREENSHOT.replace(/\.png$/, `-${taskId}-${mode}.png`),
             (await win.webContents.capturePage()).toPNG());
         } finally {
           await read(`(() => {
@@ -161,7 +161,7 @@ app.whenReady().then(async () => {
       // does not wake the agent.
       { id: 'cancelled-listen', timeout: 1, automatic: true, stop: true, listen: true },
       { id: 'exit-only', timeout: 1, automatic: true, listen: true, wakes: 1, progress_output: 'ERROR: READY & <finite>' },
-    ].filter(scenario => !process.env.ZOD_EXECUTE_HANDOFF_SCENARIOS || process.env.ZOD_EXECUTE_HANDOFF_SCENARIOS.split(',').includes(scenario.id));
+    ].filter(scenario => !process.env.CAIRNLY_EXECUTE_HANDOFF_SCENARIOS || process.env.CAIRNLY_EXECUTE_HANDOFF_SCENARIOS.split(',').includes(scenario.id));
     assert.ok(scenarios.length > 0, 'At least one requested acceptance scenario must run');
     for (const scenario of scenarios) {
       const chatId = scenario.id;
@@ -211,8 +211,8 @@ app.whenReady().then(async () => {
         assert.match(await read("document.querySelector('#foreground [data-execute-background-control] button').title"),
           /^Moves to background in \d+s$/);
         assert.ok(Date.now() - foregroundStarted >= 28000, 'The countdown appears only near the deadline');
-        if (process.env.ZOD_EXECUTE_CARD_SCREENSHOT) {
-          await writeFile(process.env.ZOD_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-countdown.png'),
+        if (process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT) {
+          await writeFile(process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-countdown.png'),
             (await win.webContents.capturePage()).toPNG());
         }
       }
@@ -222,8 +222,8 @@ app.whenReady().then(async () => {
         const fits = await read(`(() => { const box = ${move}.getBoundingClientRect();
           return box.left >= 0 && box.right <= innerWidth; })()`);
         assert.equal(fits, true, 'Handoff button must fit a narrow chat pane');
-        if (process.env.ZOD_EXECUTE_CARD_SCREENSHOT && chatId === 'manual') {
-          await writeFile(process.env.ZOD_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-control.png'),
+        if (process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT && chatId === 'manual') {
+          await writeFile(process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-control.png'),
             (await win.webContents.capturePage()).toPNG());
         }
         await read(`${move}.click(); ${move}?.click()`);
@@ -239,8 +239,8 @@ app.whenReady().then(async () => {
       await waitFor(`${chip}?.textContent.includes('Running in background')`);
       assert.equal(await read("document.querySelector('#foreground [data-execute-background-control]') === null"), true,
         'Manual and automatic handoff remove the background control');
-      if (process.env.ZOD_EXECUTE_CARD_SCREENSHOT && chatId === 'manual') {
-        await writeFile(process.env.ZOD_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-handed-off.png'),
+      if (process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT && chatId === 'manual') {
+        await writeFile(process.env.CAIRNLY_EXECUTE_CARD_SCREENSHOT.replace(/\.png$/, '-handed-off.png'),
           (await win.webContents.capturePage()).toPNG());
       }
       if (chatId === 'manual') {
@@ -291,7 +291,7 @@ app.whenReady().then(async () => {
         assert.equal(activityButtons.length - entries.length, 1, 'Each running terminal is one chip');
         assert.ok(await read("!!document.querySelector('#task-activity [data-agents-chip-kind=\"terminal\"] [data-glyph-watch]')"),
           'A watched terminal wears the eye');
-        if (process.env.ZOD_AGENTS_STRIP_SCREENSHOT) {
+        if (process.env.CAIRNLY_AGENTS_STRIP_SCREENSHOT) {
           // Hover the chip for its card, as a mouse would.
           await read(`(() => {
             const chip = document.querySelector('#task-activity [data-agents-chip]');
@@ -303,7 +303,7 @@ app.whenReady().then(async () => {
           assert.match(await read("document.querySelector('[data-agents-card-kind=\"terminal\"]').innerText"), /Running/);
           await read("document.querySelector('#task-activity').scrollIntoView({ block: 'center' })");
           await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-          await writeFile(process.env.ZOD_AGENTS_STRIP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await writeFile(process.env.CAIRNLY_AGENTS_STRIP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
           await read(`(() => {
             const chip = document.querySelector('#task-activity [data-agents-chip]');
             const init = { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, relatedTarget: document.body };
@@ -328,13 +328,13 @@ app.whenReady().then(async () => {
           'The collapsed task card shows the PID of the same process after handoff');
         assert.ok(await read("!!document.querySelector('#dock [data-task=\"bg_1\"] [data-task-stop]')"),
           'Running tasks expose Stop without opening their output');
-        if (process.env.ZOD_TASKS_PANEL_SCREENSHOT && scenario.description) {
+        if (process.env.CAIRNLY_TASKS_PANEL_SCREENSHOT && scenario.description) {
           const originalSize = win.getContentSize();
           try {
             win.setContentSize(960, 640);
             await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
             await read("document.querySelector('#dock').scrollIntoView({block: 'start'})");
-            await writeFile(process.env.ZOD_TASKS_PANEL_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+            await writeFile(process.env.CAIRNLY_TASKS_PANEL_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
           } finally {
             win.setContentSize(...originalSize);
             await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -353,9 +353,9 @@ app.whenReady().then(async () => {
         await read("document.querySelector('#dock [data-task=\"bg_1\"] button[aria-expanded]').click()");
         await waitFor("!document.querySelector('#dock [data-task=\"bg_1\"] [data-terminal-output]')");
         if (!scenario.unsubscribe && !scenario.stop) await read("window.executeHandoff.closeTool('tool-tasks')");
-        if (wakes && process.env.ZOD_EXECUTE_MONITOR_SCREENSHOT) {
+        if (wakes && process.env.CAIRNLY_EXECUTE_MONITOR_SCREENSHOT) {
           await read("document.querySelector('#task-activity').scrollIntoView()");
-          await writeFile(process.env.ZOD_EXECUTE_MONITOR_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await writeFile(process.env.CAIRNLY_EXECUTE_MONITOR_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         }
       }
       if (scenario.unsubscribe) {
@@ -430,11 +430,11 @@ app.whenReady().then(async () => {
         const details = await read("document.querySelector('[data-task-wakeup-details]').textContent");
         assert.match(details, /bg_1/);
         assert.match(details, scenario.listen_options?.description ? /Wait for regression results/ : /before-handoff/);
-        if (process.env.ZOD_EXECUTE_WAKEUP_DETAILS_SCREENSHOT) {
+        if (process.env.CAIRNLY_EXECUTE_WAKEUP_DETAILS_SCREENSHOT) {
           await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
           await read("Promise.all(document.querySelector('[data-task-wakeup-details]').getAnimations().map(animation => animation.finished.catch(() => {})))");
           const bounds = await read("(() => { const r = document.querySelector('[data-task-wakeup-details]').getBoundingClientRect(); return {left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:innerWidth, height:innerHeight}; })()");
-          await writeFile(process.env.ZOD_EXECUTE_WAKEUP_DETAILS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await writeFile(process.env.CAIRNLY_EXECUTE_WAKEUP_DETAILS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
           assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1 && bounds.top >= -1 && bounds.bottom <= bounds.height + 1,
             'Wakeup details fit in a narrow viewport: ' + JSON.stringify(bounds));
         }
@@ -451,9 +451,9 @@ app.whenReady().then(async () => {
           assert.equal(await read("!!document.querySelector('#dock [data-task=\"bg_1\"]')"), false,
             'Finished tasks do not crowd the running list');
         }
-        if (process.env.ZOD_EXECUTE_WAKEUP_SCREENSHOT) {
+        if (process.env.CAIRNLY_EXECUTE_WAKEUP_SCREENSHOT) {
           await read("document.querySelector('#dock').scrollIntoView()");
-          await writeFile(process.env.ZOD_EXECUTE_WAKEUP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await writeFile(process.env.CAIRNLY_EXECUTE_WAKEUP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         }
         await openFinishedTasks();
         if (!shouldStop) {

@@ -28,7 +28,7 @@ function managerForStore(project) {
 }
 
 async function project(t) {
-  const root = await mkdtemp(join(tmpdir(), 'zod-workspace-persistence-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-workspace-persistence-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   return { id: 'ws_aaaaaaaaaaaa', kind: 'local', label: 'Preserved project',
     workspaceRoot: root, workspaceKey: `local://${encodeURIComponent(root)}`,

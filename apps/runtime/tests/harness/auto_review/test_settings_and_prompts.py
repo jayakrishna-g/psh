@@ -19,8 +19,8 @@ from local_runtime.harness.auto_review.settings import (
 
 
 def write_config(workspace: Path, data) -> None:
-    (workspace / ".zod").mkdir(parents=True, exist_ok=True)
-    (workspace / ".zod" / "auto-review.json").write_text(
+    (workspace / ".cairnly").mkdir(parents=True, exist_ok=True)
+    (workspace / ".cairnly" / "auto-review.json").write_text(
         data if isinstance(data, str) else json.dumps(data)
     )
 
@@ -69,11 +69,11 @@ def test_no_optimized_prompt_returns_the_seed(tmp_path: Path):
 
 
 def test_optimized_prompt_is_preferred(tmp_path: Path):
-    (tmp_path / ".zod").mkdir()
-    (tmp_path / ".zod" / "auto-review-prompt.json").write_text(
+    (tmp_path / ".cairnly").mkdir()
+    (tmp_path / ".cairnly" / "auto-review-prompt.json").write_text(
         json.dumps({"version": "gepa-light-0", "frame": "evolved frame"})
     )
-    prompt = load_review_prompt([tmp_path / ".zod" / "auto-review-prompt.json"])
+    prompt = load_review_prompt([tmp_path / ".cairnly" / "auto-review-prompt.json"])
     assert prompt.version == "gepa-light-0"
     assert prompt.frame == "evolved frame"
     # Slots the file omitted keep the seed text rather than becoming empty.

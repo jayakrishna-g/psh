@@ -17,8 +17,8 @@ import {
   listWorkspaces,
   REQUIRED_RUNTIME_API_VERSION,
   variant,
-} from 'zod-runtime-bindings/node';
-import { getWorkspace } from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/node';
+import { getWorkspace } from 'cairnly-runtime-bindings/api';
 import {
   listsRemoteFolder,
   reconcileWorkspaceIds,
@@ -297,15 +297,15 @@ function remoteHostFailureMessage(kind: RemoteHostFailureKind, code: string): st
     return 'The remote runtime responded but could not verify the connection.';
   }
   if (code === 'remote_python_unavailable') {
-    return 'Install Python 3.6 or newer on this host, or restore its installed Zod runtime, then reconnect.';
+    return 'Install Python 3.6 or newer on this host, or restore its installed Cairnly runtime, then reconnect.';
   }
   if (code === 'runtime_storage_owned') {
-    return 'Another runtime is using this remote data directory. Zod could not safely take it over.';
+    return 'Another runtime is using this remote data directory. Cairnly could not safely take it over.';
   }
   if (code === 'runtime_stop_failed') return 'The previous remote runtime could not be stopped safely.';
   if (code === 'runtime_upgrade_refused') return 'The remote runtime could not be upgraded safely.';
   if (code === 'runtime_too_old_for_data') {
-    return 'This remote runtime requires a newer Zod version.';
+    return 'This remote runtime requires a newer Cairnly version.';
   }
   if (code === 'not_ready' || code === 'runtime_readiness_unavailable') {
     return 'The remote runtime is still starting.';
@@ -316,7 +316,7 @@ function remoteHostFailureMessage(kind: RemoteHostFailureKind, code: string): st
   if (kind === 'runtime_install') return 'The remote runtime could not be installed.';
   if (kind === 'runtime_authentication') return 'The remote runtime could not authenticate.';
   if (kind === 'runtime_incompatible') {
-    return 'The remote runtime is not compatible with this Zod version.';
+    return 'The remote runtime is not compatible with this Cairnly version.';
   }
   if (kind === 'runtime_startup') {
     return 'The remote runtime could not start.';
@@ -558,7 +558,7 @@ export class SSHService extends EventEmitter {
 
   /**
    * The owner id for remote runtimes (`--user-id`): the desktop's local account
-   * id, so ownership is the same on every machine. It never depends on a Zod
+   * id, so ownership is the same on every machine. It never depends on a Cairnly
    * Cloud sign-in.
    */
   private getBootstrapUserId(): string {
@@ -635,7 +635,7 @@ export class SSHService extends EventEmitter {
     });
 
     // The remote runtime runs under `--user-id <local account id>` and owns its
-    // data as that id; its local profile reports it. A Zod Cloud sign-in is not
+    // data as that id; its local profile reports it. A Cairnly Cloud sign-in is not
     // required, so the cloud identity is not part of this check.
     const remoteProfile = await fetchLocalProfile(runtimeUrl);
     const remoteUserId = typeof remoteProfile?.id === 'string' ? remoteProfile.id.trim() : '';
@@ -1019,7 +1019,7 @@ export class SSHService extends EventEmitter {
     if (!this.isCurrentConnectionOperation(entry, operationGeneration)) {
       throw new Error('SSH connection attempt was superseded.');
     }
-    // Zod Cloud is optional: stage its session on the remote only when the
+    // Cairnly Cloud is optional: stage its session on the remote only when the
     // user is connected. Without it the remote runtime still starts and works
     // with local providers and BYO keys.
     const sessionToken = await this.dependencies.getSessionToken();

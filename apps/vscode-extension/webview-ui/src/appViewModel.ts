@@ -1,4 +1,4 @@
-import type { ChatSummary } from 'zod-runtime-bindings';
+import type { ChatSummary } from 'cairnly-runtime-bindings';
 
 export function topbarTitleForView({
   showHistory,

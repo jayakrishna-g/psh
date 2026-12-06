@@ -1,7 +1,7 @@
 import type {
   RuntimeConnectivityFacts,
   RuntimeConnectivityStatus,
-} from 'zod-runtime-bindings';
+} from 'cairnly-runtime-bindings';
 
 export type DesktopConnectivityFacts = RuntimeConnectivityFacts;
 export type DesktopConnectivityStatus = RuntimeConnectivityStatus;

@@ -10,8 +10,8 @@
  * Pure, with the strings injected, so the wording can be tested without React.
  */
 
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { GoalRoundMetadata, RuntimeEventMetadata } from 'zod-runtime-bindings/types';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { GoalRoundMetadata, RuntimeEventMetadata } from 'cairnly-runtime-bindings/types';
 
 export type GoalTranscriptStrings = {
   continuing: (round: number) => string;

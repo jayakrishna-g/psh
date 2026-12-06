@@ -105,7 +105,7 @@ test('composer keystrokes stay in memory and coalesce into one persisted snapsho
   flushChatUiPersistence();
 
   assert.equal(storage.writes(), 1);
-  const persisted = JSON.parse(storage.getItem('zod:renderer:chat-ui:v1') ?? '{}') as {
+  const persisted = JSON.parse(storage.getItem('cairnly:renderer:chat-ui:v1') ?? '{}') as {
     state?: { composerDrafts?: Record<string, string> };
   };
   assert.equal(
@@ -134,7 +134,7 @@ test('draft lifecycle flushes run before the storage write so debounced drafts a
   }
 
   assert.equal(storage.writes(), 1);
-  const persisted = JSON.parse(storage.getItem('zod:renderer:chat-ui:v1') ?? '{}') as {
+  const persisted = JSON.parse(storage.getItem('cairnly:renderer:chat-ui:v1') ?? '{}') as {
     state?: { composerDrafts?: Record<string, string> };
   };
   assert.equal(
@@ -381,7 +381,7 @@ test('migration normalizes legacy string composer drafts', () => {
 test('hydration strips legacy composer draft metadata', async () => {
   resetStore();
   const key = JSON.stringify(['workspace-1', 'chat-a']);
-  storage.setItem('zod:renderer:chat-ui:v1', JSON.stringify({
+  storage.setItem('cairnly:renderer:chat-ui:v1', JSON.stringify({
     version: 3,
     state: {
       chatDockLayout: null,
@@ -517,7 +517,7 @@ test('migration orders timestamped legacy drafts so cap eviction drops the oldes
   for (let i = MAX_COMPOSER_DRAFTS; i >= 1; i -= 1) {
     legacy[draftKey(i)] = { text: `draft ${i}`, updatedAt: 1_000 + i };
   }
-  storage.setItem('zod:renderer:chat-ui:v1', JSON.stringify({
+  storage.setItem('cairnly:renderer:chat-ui:v1', JSON.stringify({
     version: 3,
     state: { chatDockLayout: null, panes: {}, chatSidePanels: {}, composerDrafts: legacy },
   }));
@@ -540,7 +540,7 @@ test('pane states stay in memory: none is ever persisted', () => {
   store.patchChatSidePanelState('workspace-1', 'chat-a', { activeTool: 'git' });
   flushChatUiPersistence();
 
-  const persisted = JSON.parse(storage.getItem('zod:renderer:chat-ui:v1') ?? '{}') as {
+  const persisted = JSON.parse(storage.getItem('cairnly:renderer:chat-ui:v1') ?? '{}') as {
     state?: Record<string, unknown>;
   };
   assert.equal(persisted.state?.panes, undefined);
@@ -556,7 +556,7 @@ test('pane states stay in memory: none is ever persisted', () => {
 test('hydration drops the pane states earlier versions stored', async () => {
   resetStore();
   const sidePanel = JSON.stringify(['workspace-1', 'chat-a']);
-  storage.setItem('zod:renderer:chat-ui:v1', JSON.stringify({
+  storage.setItem('cairnly:renderer:chat-ui:v1', JSON.stringify({
     version: 4,
     state: {
       chatDockLayout: null,
@@ -573,7 +573,7 @@ test('hydration drops the pane states earlier versions stored', async () => {
   assert.deepEqual(useChatUiStore.getState().getChatSidePanelState('workspace-1', 'chat-a'), { activeTool: 'terminal' });
 
   // An older record's pane-owned side panel still reaches its chat first.
-  storage.setItem('zod:renderer:chat-ui:v1', JSON.stringify({
+  storage.setItem('cairnly:renderer:chat-ui:v1', JSON.stringify({
     version: 3,
     state: {
       chatDockLayout: null,

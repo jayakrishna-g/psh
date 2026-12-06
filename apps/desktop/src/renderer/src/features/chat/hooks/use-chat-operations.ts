@@ -1,5 +1,5 @@
 /**
- * Chat CRUD operations — calls the Zod runtime HTTP API directly from
+ * Chat CRUD operations — calls the Cairnly runtime HTTP API directly from
  * the renderer using the selected workspace's explicit runtime binding.
  *
  * Replaces the IPC → ChatController proxy that used to live in the main process.
@@ -15,10 +15,10 @@ import {
   fetchMessageVariants,
   selectVariant,
   resolveComposerPreferences,
-} from 'zod-runtime-bindings/api';
-import { recordToStructuredMessage } from 'zod-runtime-bindings/structured';
-import type { ChatSummary, ChatRecord, ComposerPreferences } from 'zod-runtime-bindings/types';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+} from 'cairnly-runtime-bindings/api';
+import { recordToStructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { ChatSummary, ChatRecord, ComposerPreferences } from 'cairnly-runtime-bindings/types';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 import {
   useActiveWorkspaceId,
   useRuntimeUrlForWorkspace,

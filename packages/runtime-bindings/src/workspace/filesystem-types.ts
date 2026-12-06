@@ -33,7 +33,7 @@ export type WorkspaceFilePreviewResult = {
     | 'directory'
     | 'missing'
     | WorkspaceFileMediaKind;
-  /** Inline content — only for text + markdown (media bytes come via zod-file://). */
+  /** Inline content — only for text + markdown (media bytes come via cairnly-file://). */
   content?: string;
   /** Content-derived revision for conflict-safe text writes. */
   revision?: string;

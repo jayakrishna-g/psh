@@ -11,16 +11,16 @@ from tests.ssh.environment import SSHEnvironment
 
 @pytest.fixture
 def ssh_inputs(monkeypatch):
-    monkeypatch.setenv("ZOD_RUN_SSH_E2E", "1")
-    monkeypatch.setenv("ZOD_SSH_E2E_TARGET", "fixture@example.invalid")
-    monkeypatch.setenv("ZOD_SSH_E2E_IDENTITY", "/synthetic/identity")
-    monkeypatch.setenv("ZOD_SSH_E2E_REMOTE_PYTHON", "/synthetic/python")
-    monkeypatch.delenv("ZOD_SSH_E2E_PORT", raising=False)
+    monkeypatch.setenv("CAIRNLY_RUN_SSH_E2E", "1")
+    monkeypatch.setenv("CAIRNLY_SSH_E2E_TARGET", "fixture@example.invalid")
+    monkeypatch.setenv("CAIRNLY_SSH_E2E_IDENTITY", "/synthetic/identity")
+    monkeypatch.setenv("CAIRNLY_SSH_E2E_REMOTE_PYTHON", "/synthetic/python")
+    monkeypatch.delenv("CAIRNLY_SSH_E2E_PORT", raising=False)
 
 
 @pytest.mark.parametrize("value", ["0", "65536", "-1", "not-a-port"])
 def test_invalid_port_is_rejected_before_ssh(ssh_inputs, monkeypatch, value):
-    monkeypatch.setenv("ZOD_SSH_E2E_PORT", value)
+    monkeypatch.setenv("CAIRNLY_SSH_E2E_PORT", value)
 
     def unexpected(*args, **kwargs):
         pytest.fail("invalid port must not contact a host")
@@ -33,7 +33,7 @@ def test_invalid_port_is_rejected_before_ssh(ssh_inputs, monkeypatch, value):
 @pytest.mark.parametrize("value,expected", [(None, 22), ("22345", 22345)])
 def test_ssh_uses_default_or_explicit_port(ssh_inputs, monkeypatch, value, expected):
     if value is not None:
-        monkeypatch.setenv("ZOD_SSH_E2E_PORT", value)
+        monkeypatch.setenv("CAIRNLY_SSH_E2E_PORT", value)
 
     class TransportReached(Exception):
         pass
@@ -65,8 +65,8 @@ def test_deployment_carries_current_runtime_sdk_and_resources_not_only_cli(ssh_i
                 "source/local_runtime/auth/facade.py",
                 "source/local_runtime/main.py",
                 "source/local_runtime/llm/provider_presets.json",
-                "source/zod_runtime/__init__.py",
-                "source/zod_sdk/client/ws_protocol.py",
+                "source/cairnly_runtime/__init__.py",
+                "source/cairnly_sdk/client/ws_protocol.py",
                 "source/local_runtime/_bundled_data/manifest.json",
             ):
                 assert required in names, f"SSH acceptance must exercise current source: {required}"

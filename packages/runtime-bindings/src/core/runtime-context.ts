@@ -13,7 +13,7 @@ export type RuntimeProcessContext = {
  * recreating split identity/auth state during mixed-package upgrades.
  */
 const RUNTIME_PROCESS_CONTEXT_KEY = Symbol.for(
-  'dev.zod.runtime-bindings.process-context.v1',
+  'dev.cairnly.runtime-bindings.process-context.v1',
 );
 
 export function runtimeProcessContext(): RuntimeProcessContext {

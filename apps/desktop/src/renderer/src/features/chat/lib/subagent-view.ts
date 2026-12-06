@@ -1,7 +1,7 @@
-import type { ToolCallItem } from 'zod-runtime-bindings/timeline';
-import type { SubAgentTask } from 'zod-runtime-bindings/structured';
-import { formatToolLabel, type ToolLabelLocale } from 'zod-runtime-bindings/tool-labels';
-import { isSubagentToolName } from 'zod-runtime-bindings/sub-agent';
+import type { ToolCallItem } from 'cairnly-runtime-bindings/timeline';
+import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
+import { formatToolLabel, type ToolLabelLocale } from 'cairnly-runtime-bindings/tool-labels';
+import { isSubagentToolName } from 'cairnly-runtime-bindings/sub-agent';
 import { splitPath, toolKindOf, toolPathArg } from '@/features/chat/components/message-bubble/tool-ui/tool-kind';
 
 /**

@@ -21,31 +21,31 @@ const runtimePython = join(runtimeRoot, '.venv', process.platform === 'win32' ? 
 // process boundary and requires the sibling Runtime virtualenv and loopback.
 for (const reload of [false, true]) {
   test(`real CLI adapter preserves ownership, auth and data across lifecycle changes (reload=${reload})`, {
-    skip: process.env.ZOD_RUN_RUNTIME_CLI_E2E !== '1',
+    skip: process.env.CAIRNLY_RUN_RUNTIME_CLI_E2E !== '1',
     // Multiple cold starts and restarts on Windows are correctness checks.
     timeout: budget(process.platform === 'win32' ? 300_000 : 180_000),
   }, async (t) => {
     assert.ok(existsSync(runtimePython), 'Install the sibling Runtime test virtualenv first');
-    const root = mkdtempSync(join(tmpdir(), 'zod-cli-adapter-e2e-'));
+    const root = mkdtempSync(join(tmpdir(), 'cairnly-cli-adapter-e2e-'));
     const scope = 'adapter-e2e-user';
-    const previous = Object.fromEntries(['ZOD_VARIANT', 'ZOD_VARIANT_FILE', 'ZOD_RUNTIME_NO_RELOAD'].map(key => [key, process.env[key]]));
-    process.env.ZOD_VARIANT = 'dev';
-    delete process.env.ZOD_VARIANT_FILE;
-    process.env.ZOD_RUNTIME_NO_RELOAD = reload ? '0' : '1';
+    const previous = Object.fromEntries(['CAIRNLY_VARIANT', 'CAIRNLY_VARIANT_FILE', 'CAIRNLY_RUNTIME_NO_RELOAD'].map(key => [key, process.env[key]]));
+    process.env.CAIRNLY_VARIANT = 'dev';
+    delete process.env.CAIRNLY_VARIANT_FILE;
+    process.env.CAIRNLY_RUNTIME_NO_RELOAD = reload ? '0' : '1';
     const env: NodeJS.ProcessEnv = {
-      ZOD_HOME: join(root, 'data'),
-      ZOD_DATA_DIR: join(root, 'data'),
-      DB_PATH: join(root, 'data', scope, 'zod.db'),
+      CAIRNLY_HOME: join(root, 'data'),
+      CAIRNLY_DATA_DIR: join(root, 'data'),
+      DB_PATH: join(root, 'data', scope, 'cairnly.db'),
       AUTH_PATH: join(root, 'data', scope, 'auth.json'),
-      ZOD_RUNTIME_HOME: join(root, 'runtime'),
-      ZOD_LOG_DIR: join(root, 'app-logs'),
-      ZOD_RUNTIME_LOG_DIR: join(root, 'logs'),
-      ZOD_VARIANT: 'dev',
-      ZOD_VARIANT_FILE: join(stackRoot, 'variant.dev.json'),
+      CAIRNLY_RUNTIME_HOME: join(root, 'runtime'),
+      CAIRNLY_LOG_DIR: join(root, 'app-logs'),
+      CAIRNLY_RUNTIME_LOG_DIR: join(root, 'logs'),
+      CAIRNLY_VARIANT: 'dev',
+      CAIRNLY_VARIANT_FILE: join(stackRoot, 'variant.dev.json'),
       DEV_MODE: 'true',
       ENVIRONMENT: 'development',
       LOAD_INFRA_ENV: '0',
-      PYTHONPATH: `${runtimeRoot}${process.platform === 'win32' ? ';' : ':'}${join(stackRoot, 'packages', 'zod-sdk')}`,
+      PYTHONPATH: `${runtimeRoot}${process.platform === 'win32' ? ';' : ':'}${join(stackRoot, 'packages', 'cairnly-sdk')}`,
       UV_PROJECT_ENVIRONMENT: join(runtimeRoot, '.venv'),
       UV_NO_SYNC: '1',
       UV_OFFLINE: '1',
@@ -65,12 +65,12 @@ for (const reload of [false, true]) {
       expectedRuntimeVariant: 'dev',
       runtimeBinaryEnv: {
         ...env,
-        ZOD_RUNTIME_CLIENT_UID: `adapter-e2e-${name}`,
-        ZOD_RUNTIME_CLIENT_UID_HASH: `adapter-e2e-${name}`,
-        ZOD_RUNTIME_CLIENT_ID: 'desktop-e2e',
-        ZOD_RUNTIME_INSTANCE_ID: `adapter-e2e-${name}`,
-        ZOD_RUNTIME_INSTANCE_DIR: join(root, 'instances', name),
-        ZOD_RUNTIME_LOG_ID: `adapter-e2e-${name}`,
+        CAIRNLY_RUNTIME_CLIENT_UID: `adapter-e2e-${name}`,
+        CAIRNLY_RUNTIME_CLIENT_UID_HASH: `adapter-e2e-${name}`,
+        CAIRNLY_RUNTIME_CLIENT_ID: 'desktop-e2e',
+        CAIRNLY_RUNTIME_INSTANCE_ID: `adapter-e2e-${name}`,
+        CAIRNLY_RUNTIME_INSTANCE_DIR: join(root, 'instances', name),
+        CAIRNLY_RUNTIME_LOG_ID: `adapter-e2e-${name}`,
       },
     }, { onStatusMonitorSpawn: child => {
       monitors.push(child);

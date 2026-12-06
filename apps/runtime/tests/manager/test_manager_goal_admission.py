@@ -23,7 +23,7 @@ from local_runtime.runtime.socket_server import RuntimeSocketIOServer
 from local_runtime.schemas.chat import GoalSetRequest
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.profiles import ModelProfile
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 
 @pytest.fixture

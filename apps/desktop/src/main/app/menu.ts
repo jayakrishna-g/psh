@@ -33,7 +33,7 @@ async function openFolder(path: string): Promise<void> {
 const DIAGNOSTICS_LABELS: Record<DiagnosticsScenario, string> = {
   diagnose: 'Collect Diagnostics…',
   fix: 'Diagnose and Fix…',
-  restart: 'Restart Zod Until It Reaches the Network…',
+  restart: 'Restart Cairnly Until It Reaches the Network…',
 };
 
 async function runDiagnostics(scenario: DiagnosticsScenario): Promise<void> {
@@ -43,7 +43,7 @@ async function runDiagnostics(scenario: DiagnosticsScenario): Promise<void> {
   await dialog.showMessageBox({
     type: 'warning',
     title: 'Diagnostics',
-    message: 'Zod could not open the diagnostics window.',
+    message: 'Cairnly could not open the diagnostics window.',
     detail: result.error ?? 'Unknown error',
     buttons: ['OK'],
   });

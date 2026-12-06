@@ -30,7 +30,7 @@ export function CodexSpritePet({ petKey, motion, direction = 1, paused = false, 
   if (!url || !query.data || query.isError) return <PetStill />;
   const { row, column } = codexPetPlayback(motion, tick, paused || reducedMotion, query.data, direction);
   const { width, height, columns, rows } = query.data.frame;
-  return <span className="zodling-art codex-pet-art" aria-hidden="true">
+  return <span className="cairnling-art codex-pet-art" aria-hidden="true">
     <span className="codex-pet-frame" style={{ width: `${Math.min(100, width / height * 100)}%`,
       height: `${Math.min(100, height / width * 100)}%` }}>
       <img src={url} alt="" draggable={false} onError={() => setUrl(null)}

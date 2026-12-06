@@ -4,12 +4,12 @@ import test, { afterEach } from 'node:test';
 import {
   configureRuntimeAuthToken,
   runtimeAuthTokenForUrl,
-} from 'zod-runtime-bindings/runtime-auth';
+} from 'cairnly-runtime-bindings/runtime-auth';
 import {
   DesktopStreamRegistry,
 } from '../src/renderer/src/lib/desktop-stream-manager.ts';
-import type { ChatStreamManagerOptions } from 'zod-runtime-bindings/stream-manager';
-import { CHAT_OPEN_TURNS } from 'zod-runtime-bindings/api';
+import type { ChatStreamManagerOptions } from 'cairnly-runtime-bindings/stream-manager';
+import { CHAT_OPEN_TURNS } from 'cairnly-runtime-bindings/api';
 
 const RUNTIME_ONE = 'http://127.0.0.1:47101';
 const RUNTIME_TWO = 'http://127.0.0.1:47102';

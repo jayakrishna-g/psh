@@ -27,7 +27,7 @@ def runtime_mcp_toolset(client: Any, **kwargs: Any) -> MCPToolset:
     """
     # Imported on use: pydantic_ai.mcp loads FastMCP's client stack, and the
     # global pool connects in the background, after the daemon is ready.
-    from zod_sdk.mcp.clients import toolset_class
+    from cairnly_sdk.mcp.clients import toolset_class
 
     toolset = toolset_class()(client, **kwargs)
     # A public attribute of fastmcp's Client, read when it connects. Setting it

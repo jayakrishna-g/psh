@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error(
-      '[Zod ErrorBoundary] UI crash caught.\n' +
+      '[Cairnly ErrorBoundary] UI crash caught.\n' +
       `Error: ${error.message}\n` +
       `Stack: ${error.stack ?? 'N/A'}\n` +
       `Component: ${info.componentStack ?? 'N/A'}`,

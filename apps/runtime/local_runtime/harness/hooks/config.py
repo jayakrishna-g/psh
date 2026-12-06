@@ -2,8 +2,8 @@
 
 Two locations, the same pair skills already use:
 
-1. ``~/.zod/hooks.json``            -- global, every workspace
-2. ``<workspace>/.zod/hooks.json``  -- this project
+1. ``~/.cairnly/hooks.json``            -- global, every workspace
+2. ``<workspace>/.cairnly/hooks.json``  -- this project
 
 Both are read and both run, global first, so a project can add to what a
 machine already does rather than having to restate it.
@@ -186,9 +186,9 @@ def hook_config_paths(workspace_root: Path | None, home: Path | None = None) -> 
     """Global first, then project, which is the order they run in."""
 
     base = home or Path.home()
-    paths = [base / ".zod" / HOOKS_FILENAME]
+    paths = [base / ".cairnly" / HOOKS_FILENAME]
     if workspace_root is not None:
-        paths.append(Path(workspace_root) / ".zod" / HOOKS_FILENAME)
+        paths.append(Path(workspace_root) / ".cairnly" / HOOKS_FILENAME)
     return paths
 
 

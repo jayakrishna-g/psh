@@ -1,6 +1,6 @@
 """MCP server configuration CRUD endpoints for the runtime daemon.
 
-Reads and writes .zod/mcp.json for a given workspace root, and the global
+Reads and writes .cairnly/mcp.json for a given workspace root, and the global
 ``<user_data_dir>/mcp.json``. Workspace file changes are picked up by that
 workspace's ``WorkspaceWatchLoop``; global file changes by the process-wide
 ``GlobalMcpService`` watcher, whose refresh fans out to every workspace.
@@ -33,7 +33,7 @@ router = APIRouter(prefix="/api/mcp", tags=["mcp"])
 
 
 def _mcp_config_path(workspace_root: str) -> Path:
-    return Path(workspace_root).expanduser().resolve() / ".zod" / "mcp.json"
+    return Path(workspace_root).expanduser().resolve() / ".cairnly" / "mcp.json"
 
 
 def _global_mcp_config_path() -> Path:
@@ -106,7 +106,7 @@ def _response_for_path(
 
 async def _runtime_mcp_servers(auth: AuthFacadeDep) -> list[dict[str, Any]]:
     return runtime_default_mcp_metadata(
-        authenticated_zod_user=await auth.get_authenticated_user()
+        authenticated_cairnly_user=await auth.get_authenticated_user()
     )
 
 
@@ -147,7 +147,7 @@ async def get_mcp_config(
     auth: AuthFacadeDep,
     workspace_root: str = Query(..., description="Absolute path to the workspace root"),
 ) -> McpConfigResponse:
-    """Read the current .zod/mcp.json for a workspace."""
+    """Read the current .cairnly/mcp.json for a workspace."""
     root = _require_workspace(workspace_root)
     path = _mcp_config_path(root)
     return _response_for_path(
@@ -161,7 +161,7 @@ async def get_mcp_config(
 
 @router.get("/config/global", response_model=McpConfigResponse, operation_id="get_global_mcp_config")
 async def get_global_mcp_config(auth: AuthFacadeDep) -> McpConfigResponse:
-    """Read the current global ~/.zod/mcp.json."""
+    """Read the current global ~/.cairnly/mcp.json."""
     path = _global_mcp_config_path()
     return _response_for_path(
         path=path,
@@ -177,7 +177,7 @@ async def update_mcp_config(
     body: BulkUpdateRequest,
     workspace_root: str = Query(..., description="Absolute path to the workspace root"),
 ) -> McpConfigResponse:
-    """Overwrite .zod/mcp.json with new server definitions."""
+    """Overwrite .cairnly/mcp.json with new server definitions."""
     root = _require_workspace(workspace_root)
     path = _mcp_config_path(root)
     existing = _read_config_path(path)
@@ -198,7 +198,7 @@ async def update_mcp_config(
 
 @router.put("/config/global", response_model=McpConfigResponse, operation_id="update_global_mcp_config")
 async def update_global_mcp_config(auth: AuthFacadeDep, body: BulkUpdateRequest) -> McpConfigResponse:
-    """Overwrite global ~/.zod/mcp.json with new server definitions."""
+    """Overwrite global ~/.cairnly/mcp.json with new server definitions."""
     path = _global_mcp_config_path()
     existing = _read_config_path(path)
     existing["mcpServers"] = {alias: _serialize_entry(entry) for alias, entry in body.mcp_servers.items()}
@@ -219,7 +219,7 @@ async def add_mcp_server(
     body: UpdateMcpServerRequest,
     workspace_root: str = Query(..., description="Absolute path to the workspace root"),
 ) -> McpConfigResponse:
-    """Add or update a single MCP server entry in .zod/mcp.json."""
+    """Add or update a single MCP server entry in .cairnly/mcp.json."""
     root = _require_workspace(workspace_root)
     path = _mcp_config_path(root)
     config = _read_config_path(path)
@@ -249,7 +249,7 @@ async def add_global_mcp_server(
     gateway: GatewayProxyDep,
     body: UpdateMcpServerRequest,
 ) -> McpConfigResponse:
-    """Add or update a single MCP server entry in global ~/.zod/mcp.json."""
+    """Add or update a single MCP server entry in global ~/.cairnly/mcp.json."""
     path = _global_mcp_config_path()
     config = _read_config_path(path)
     mcp_servers = config.setdefault("mcpServers", {})
@@ -275,7 +275,7 @@ def remove_mcp_server(
     alias: str,
     workspace_root: str = Query(..., description="Absolute path to the workspace root"),
 ) -> None:
-    """Remove a single MCP server entry from .zod/mcp.json."""
+    """Remove a single MCP server entry from .cairnly/mcp.json."""
     root = _require_workspace(workspace_root)
     path = _mcp_config_path(root)
     config = _read_config_path(path)
@@ -292,7 +292,7 @@ def remove_mcp_server(
 
 @router.delete("/config/global/servers/{alias}", status_code=204, operation_id="remove_global_mcp_server")
 def remove_global_mcp_server(alias: str) -> None:
-    """Remove a single MCP server entry from global ~/.zod/mcp.json."""
+    """Remove a single MCP server entry from global ~/.cairnly/mcp.json."""
     path = _global_mcp_config_path()
     config = _read_config_path(path)
     mcp_servers = config.get("mcpServers", {})

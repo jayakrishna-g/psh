@@ -15,7 +15,7 @@ For deeper desktop/runtime ownership details, see
 ```
 
 This starts the runtime in attached mode on `http://127.0.0.1:54321` and
-launches Electron as `Zod Dev`, reading hosted-service URLs from `infra.env`
+launches Electron as `Cairnly Dev`, reading hosted-service URLs from `infra.env`
 and `.env.local`. It never starts hosted services.
 
 ## Managed Dev Mode
@@ -33,7 +33,7 @@ export RUNTIME_REGISTRY_URL=https://registry.example.com
 # Sign-in: your Supabase project (or keep these in .env.local).
 export RUNTIME_SUPABASE_URL=http://127.0.0.1:55321
 export RUNTIME_SUPABASE_ANON_KEY=<anon key>
-export ZOD_MESH_SECRET=dev-mesh-secret-CHANGE-ME
+export CAIRNLY_MESH_SECRET=dev-mesh-secret-CHANGE-ME
 
 pnpm dev:runtime
 ```
@@ -43,7 +43,7 @@ Terminal 2:
 ```bash
 # Hosted web-client for desktop "Chat mode" (else it falls back to
 # http://127.0.0.1:3000 and shows "Hosted chat unavailable").
-export WEB_CLIENT_URL=https://zod.example.com
+export WEB_CLIENT_URL=https://cairnly.example.com
 
 pnpm dev:desktop
 ```
@@ -72,7 +72,7 @@ await window.electronAPI.updaterSimulate({ status: 'idle' })
 ```
 
 The simulator handler is unavailable in packaged builds and in development
-unless `ZOD_DEV_UPDATER_SIMULATOR=1` is set.
+unless `CAIRNLY_DEV_UPDATER_SIMULATOR=1` is set.
 
 ## Attached Dev Mode
 
@@ -89,7 +89,7 @@ Terminal 2:
 
 ```bash
 # Hosted web-client for desktop "Chat mode" (see Managed Dev Mode note).
-export WEB_CLIENT_URL=https://zod.example.com
+export WEB_CLIENT_URL=https://cairnly.example.com
 
 pnpm dev:desktop:attached
 ```
@@ -97,9 +97,9 @@ pnpm dev:desktop:attached
 Terminal 3:
 
 ```bash
-ZOD_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- login
-ZOD_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- chat
-ZOD_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- runtime status --json
+CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- login
+CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- chat
+CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- runtime status --json
 ```
 
 ## VS Code Extension

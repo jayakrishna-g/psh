@@ -123,14 +123,14 @@ function cssColor(value: string): string | null {
 	return /^(?:#[0-9a-f]{3,8}|[a-z]+\([0-9a-z.,%/\s-]+\))$/i.test(color) ? color : null;
 }
 
-/** Custom properties a canvas page's chrome reads (`--zod-backdrop`, `--zod-backdrop-fg`, `--zod-stage-shadow`). */
+/** Custom properties a canvas page's chrome reads (`--cairnly-backdrop`, `--cairnly-backdrop-fg`, `--cairnly-stage-shadow`). */
 export function backdropStyle(backdrop: ArtifactBackdrop | undefined): string {
 	const background = backdrop && cssColor(backdrop.background);
 	const foreground = backdrop && cssColor(backdrop.foreground);
 	if (!background || !foreground) return '';
 	// On the host's own surface the canvas needs an edge more than a drop.
-	return `:root { --zod-backdrop: ${background}; --zod-backdrop-fg: ${foreground};
-    --zod-stage-shadow: 0 0 0 1px color-mix(in srgb, ${foreground} 10%, transparent), 0 8px 28px rgb(0 0 0 / 0.14); }`;
+	return `:root { --cairnly-backdrop: ${background}; --cairnly-backdrop-fg: ${foreground};
+    --cairnly-stage-shadow: 0 0 0 1px color-mix(in srgb, ${foreground} 10%, transparent), 0 8px 28px rgb(0 0 0 / 0.14); }`;
 }
 
 type ModulePageOptions = ArtifactPageOptions & {
@@ -169,7 +169,7 @@ export function modulePage({
 		? `compiled.code.replace(/(["'])react\\/jsx-dev-runtime\\1/g, JSON.stringify(URL.createObjectURL(new Blob([${scriptJson(JSX_SOURCE_SHIM)}], { type: 'text/javascript' }))))`
 		: 'compiled.code';
 	return `<!doctype html>
-<html lang="en"${capture ? ' data-zod-capture=""' : ''}>
+<html lang="en"${capture ? ' data-cairnly-capture=""' : ''}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -179,9 +179,9 @@ export function modulePage({
 <style>
   html, body { margin: 0; min-height: 100%; }
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #zod-artifact-error { position: relative; z-index: 2147483647; margin: 16px; padding: 12px 14px; border: 1px solid #fca5a5;
+  #cairnly-artifact-error { position: relative; z-index: 2147483647; margin: 16px; padding: 12px 14px; border: 1px solid #fca5a5;
     border-radius: 8px; background: #fef2f2; color: #991b1b; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
-  #zod-artifact-error strong { display: block; margin-bottom: 6px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  #cairnly-artifact-error strong { display: block; margin-bottom: 6px; font-family: ui-sans-serif, system-ui, sans-serif; }
 ${backdropStyle(backdrop)}
 ${style}
 </style>
@@ -198,10 +198,10 @@ function showError(title, error) {
   failed = true;
   // The message, not the stack: the stack is React's internals and blob URLs.
   reportStatus('error', { title, message: String(error) });
-  let box = document.getElementById('zod-artifact-error');
+  let box = document.getElementById('cairnly-artifact-error');
   if (!box) {
     box = document.createElement('div');
-    box.id = 'zod-artifact-error';
+    box.id = 'cairnly-artifact-error';
     document.body.prepend(box);
   }
   box.textContent = '';

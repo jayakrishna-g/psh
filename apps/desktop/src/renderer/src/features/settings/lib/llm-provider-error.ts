@@ -12,7 +12,7 @@
  * wrong on its side.
  */
 
-import { isRuntimeError, runtimeErrorMessage } from 'zod-runtime-bindings/api';
+import { isRuntimeError, runtimeErrorMessage } from 'cairnly-runtime-bindings/api';
 import type { TFunction } from 'i18next';
 
 /**

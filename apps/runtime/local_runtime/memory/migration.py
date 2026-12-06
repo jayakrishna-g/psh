@@ -17,7 +17,7 @@ logger = structlog.get_logger(__name__)
 
 _LEGACY_ENTRY_NAME = "Legacy workspace memory"
 _LEGACY_ENTRY_SLUG = "legacy_workspace_memory"
-_LEGACY_MIGRATION_MARKER = "<!-- zod-legacy-memory:v1 -->"
+_LEGACY_MIGRATION_MARKER = "<!-- cairnly-legacy-memory:v1 -->"
 _TRUNCATION_NOTICE = (
     "\n\n[Imported legacy memory was truncated for agent access. "
     "The source file retains the complete text.]"
@@ -30,9 +30,9 @@ def migrate_legacy_memory(
     memory_root: Path,
     workspace_id: str,
 ) -> None:
-    """Copy legacy ``<workspace>/.zod/MEMORY.md`` into workspace memory once."""
+    """Copy legacy ``<workspace>/.cairnly/MEMORY.md`` into workspace memory once."""
 
-    legacy = workspace_root / ".zod" / INDEX_NAME
+    legacy = workspace_root / ".cairnly" / INDEX_NAME
     new_index = memory_root / INDEX_NAME
     if not legacy.is_file() or legacy.is_symlink():
         return
@@ -51,7 +51,7 @@ def migrate_legacy_memory(
         if store.read_entry(_LEGACY_ENTRY_SLUG) is None:
             store.write_entry(
                 name=_LEGACY_ENTRY_NAME,
-                description="Imported from the workspace's legacy .zod/MEMORY.md file.",
+                description="Imported from the workspace's legacy .cairnly/MEMORY.md file.",
                 type="reference",
                 body=_bounded_legacy_body(legacy.read_text(encoding="utf-8", errors="replace")),
             )

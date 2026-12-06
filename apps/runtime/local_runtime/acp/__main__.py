@@ -24,7 +24,7 @@ def _emit(event: dict, *, error: bool = False) -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Standalone Zod ACP client (JSON Lines output)")
+    parser = argparse.ArgumentParser(description="Standalone Cairnly ACP client (JSON Lines output)")
     commands = parser.add_subparsers(dest="action", required=True)
     for name in ("probe", "prompt"):
         command = commands.add_parser(name)

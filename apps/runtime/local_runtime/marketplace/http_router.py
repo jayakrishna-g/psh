@@ -258,7 +258,7 @@ async def resolve_composer_preferences(
     auth: AuthFacadeDep,
     body: ComposerPreferences,
 ) -> dict[str, Any]:
-    if body.harness_id != "zod":
+    if body.harness_id != "cairnly":
         return {
             "composer_preferences": body.model_dump(mode="python"),
             "default_llm_id": None,
@@ -301,7 +301,7 @@ async def resolve_composer_preferences(
         authenticated_user = None
     disabled_server_ids = set(body.disabled_mcp_server_ids)
     runtime_defaults = enabled_runtime_default_mcp_metadata(
-        authenticated_zod_user=authenticated_user,
+        authenticated_cairnly_user=authenticated_user,
         disabled_server_ids=disabled_server_ids,
     )
     selected_extra = [

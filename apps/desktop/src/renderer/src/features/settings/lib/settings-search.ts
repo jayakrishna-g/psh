@@ -32,7 +32,7 @@ const item = (
 
 export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   item('account', 'account-profile', 'profile:title', undefined, 'account email profile avatar local'),
-  item('account', 'account-zod-cloud', 'profile:zod_cloud_title', 'profile:zod_cloud_desc', 'zod cloud connect disconnect sign in sign out log in log out account'),
+  item('account', 'account-cairnly-cloud', 'profile:cairnly_cloud_title', 'profile:cairnly_cloud_desc', 'cairnly cloud connect disconnect sign in sign out log in log out account'),
   item('account', 'account-browser-data', 'profile:browser_data', 'profile:import_chrome_cookies_confirm_body', 'chrome cookies import'),
   item('account', 'account-usage', 'profile:usage', 'profile:disclaimer', 'tokens activity heatmap statistics'),
 
@@ -68,7 +68,7 @@ export const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   item('appearance', 'font-chinese', 'font_chinese'),
   item('appearance', 'font-smoothing', 'font_smoothing', undefined, 'antialiasing'),
 
-  item('pet', 'pet-show', 'pet_show', 'pet_show_description', 'zodling mascot'),
+  item('pet', 'pet-show', 'pet_show', 'pet_show_description', 'cairnling mascot'),
   item('pet', 'pet-display', 'pet_display', 'pet_display_description'),
   item('pet', 'pet-shortcut', 'pet_shortcut', 'pet_shortcut_description', 'hotkey keybinding ghost'),
   item('pet', 'pet-animations', 'pet_animations', 'pet_animations_description', 'motion'),

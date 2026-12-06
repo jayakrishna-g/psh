@@ -8,6 +8,7 @@ const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 
 const runtimeDependencies = [
   '@modelcontextprotocol/sdk',
   'async-mutex',
+  'cairnly-runtime-bindings',
   'electron-context-menu',
   'electron-log',
   'electron-store',
@@ -28,7 +29,6 @@ const runtimeDependencies = [
   // Electron main externalizes ws so its optional native accelerators stay optional.
   'ws',
   'zod',
-  'zod-runtime-bindings',
 ];
 
 const rendererOnlyDependencies = [

@@ -1,19 +1,19 @@
 /**
- * `zod-file://` — a privileged custom protocol that streams any workspace
+ * `cairnly-file://` — a privileged custom protocol that streams any workspace
  * file's bytes to the renderer (images, pdf, video, audio; pptx in Phase 2),
  * for local AND SSH workspaces. The handler delegates to `FilesystemService`,
  * reusing the provider's existing sandbox guards, so no path can escape the
  * workspace root. `webSecurity` stays on; `bypassCSP` is false.
  *
- * `registerZodFileScheme()` must run BEFORE `app` is ready;
- * `installZodFileProtocol()` after.
+ * `registerCairnlyFileScheme()` must run BEFORE `app` is ready;
+ * `installCairnlyFileProtocol()` after.
  */
 
 import { protocol } from 'electron';
 import log from 'electron-log/main.js';
 import { Readable } from 'node:stream';
 
-import { parseHttpRange, parseZodFileUrl } from '../../shared/zod-file-url.js';
+import { parseHttpRange, parseCairnlyFileUrl } from '../../shared/cairnly-file-url.js';
 import {
   FsIsDirectoryError,
   FsNotFoundError,
@@ -22,12 +22,12 @@ import {
 } from '../services/filesystem/errors.js';
 import type { FilesystemService } from '../services/filesystem.js';
 
-export const ZOD_FILE_SCHEME = 'zod-file';
+export const CAIRNLY_FILE_SCHEME = 'cairnly-file';
 
-export function registerZodFileScheme(): void {
+export function registerCairnlyFileScheme(): void {
   protocol.registerSchemesAsPrivileged([
     {
-      scheme: ZOD_FILE_SCHEME,
+      scheme: CAIRNLY_FILE_SCHEME,
       privileges: {
         standard: true,
         secure: true,
@@ -39,22 +39,22 @@ export function registerZodFileScheme(): void {
   ]);
 }
 
-export function installZodFileProtocol(
+export function installCairnlyFileProtocol(
   filesystemService: FilesystemService,
 ): void {
   protocol.handle(
-    ZOD_FILE_SCHEME,
-    (request) => handleZodFileRequest(request, filesystemService),
+    CAIRNLY_FILE_SCHEME,
+    (request) => handleCairnlyFileRequest(request, filesystemService),
   );
 }
 
-async function handleZodFileRequest(
+async function handleCairnlyFileRequest(
   request: Request,
   fs: FilesystemService,
 ): Promise<Response> {
   let parsed;
   try {
-    parsed = parseZodFileUrl(request.url);
+    parsed = parseCairnlyFileUrl(request.url);
   } catch {
     return new Response('Bad request', { status: 400 });
   }
@@ -62,7 +62,7 @@ async function handleZodFileRequest(
   // The file viewer only ever builds workspace-scoped URLs. The picker scopes
   // (local-picker / ssh-picker) map to ROOTLESS providers with no sandbox
   // guard, so streaming them would let any renderer content read arbitrary
-  // absolute paths (e.g. zod-file://w/?lp=1&p=/etc/passwd). Refuse them.
+  // absolute paths (e.g. cairnly-file://w/?lp=1&p=/etc/passwd). Refuse them.
   if (parsed.scope.kind !== 'workspace') {
     return new Response('Forbidden', { status: 403 });
   }
@@ -82,7 +82,7 @@ async function handleZodFileRequest(
         headers: { 'Content-Range': `bytes */${error.size}` },
       });
     }
-    log.warn('[zod-file] read failed:', error instanceof Error ? error.message : String(error));
+    log.warn('[cairnly-file] read failed:', error instanceof Error ? error.message : String(error));
     return new Response('Internal error', { status: 500 });
   }
 

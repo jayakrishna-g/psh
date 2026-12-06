@@ -1,11 +1,11 @@
-"""Zod's tools over stdio, for an ACP agent that only speaks stdio MCP.
+"""Cairnly's tools over stdio, for an ACP agent that only speaks stdio MCP.
 
 ACP requires every agent to run stdio MCP servers; HTTP is optional (an agent
 advertises it), and some agents ignore HTTP servers. T3 Code hands such
 agents its MCP server through a stdio bridge; this is ours. The agent starts
-this script as the ``zod`` MCP server; it forwards each JSON-RPC line from
-stdin to the runtime's per-chat endpoint (``ZOD_ACP_MCP_URL``, with the
-grant's bearer token in ``ZOD_ACP_MCP_TOKEN``) and writes each answer back as
+this script as the ``cairnly`` MCP server; it forwards each JSON-RPC line from
+stdin to the runtime's per-chat endpoint (``CAIRNLY_ACP_MCP_URL``, with the
+grant's bearer token in ``CAIRNLY_ACP_MCP_TOKEN``) and writes each answer back as
 one line on stdout.
 
 Stdlib only and run by path (``python -I stdio_relay.py``), so it starts
@@ -62,7 +62,7 @@ def _relay(line: str, url: str, token: str) -> None:
                 {
                     "jsonrpc": "2.0",
                     "id": message_id,
-                    "error": {"code": -32000, "message": f"Zod tools: HTTP {error.code}"},
+                    "error": {"code": -32000, "message": f"Cairnly tools: HTTP {error.code}"},
                 }
             )
     except OSError as error:
@@ -71,7 +71,7 @@ def _relay(line: str, url: str, token: str) -> None:
                 {
                     "jsonrpc": "2.0",
                     "id": message_id,
-                    "error": {"code": -32000, "message": f"Zod tools unreachable: {error}"},
+                    "error": {"code": -32000, "message": f"Cairnly tools unreachable: {error}"},
                 }
             )
         return
@@ -88,10 +88,10 @@ def _relay(line: str, url: str, token: str) -> None:
 
 
 def main() -> int:
-    url = os.environ.get("ZOD_ACP_MCP_URL")
-    token = os.environ.get("ZOD_ACP_MCP_TOKEN")
+    url = os.environ.get("CAIRNLY_ACP_MCP_URL")
+    token = os.environ.get("CAIRNLY_ACP_MCP_TOKEN")
     if not url or not token:
-        sys.stderr.write("ZOD_ACP_MCP_URL and ZOD_ACP_MCP_TOKEN are required\n")
+        sys.stderr.write("CAIRNLY_ACP_MCP_URL and CAIRNLY_ACP_MCP_TOKEN are required\n")
         return 2
     for raw in sys.stdin:
         line = raw.strip()

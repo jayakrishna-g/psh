@@ -84,7 +84,7 @@ def may_generate_title(title: str | None, metadata: Mapping[str, Any] | None) ->
     and SDK callers name theirs or choose not to.
     """
     meta = metadata or {}
-    if meta.get("forked_from_id") or meta.get("zod_internal_purpose") or meta.get("zod_runtime"):
+    if meta.get("forked_from_id") or meta.get("cairnly_internal_purpose") or meta.get("cairnly_runtime"):
         return False
     return title_is_placeholder(title, meta)
 

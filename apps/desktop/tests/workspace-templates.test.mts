@@ -31,13 +31,13 @@ const needsCatalog = {
 };
 
 async function writeMarketplaceSkillsManifest(workspaceRoot: string, templateDirName: string): Promise<void> {
-  await mkdir(join(workspaceRoot, '.zod'), { recursive: true });
+  await mkdir(join(workspaceRoot, '.cairnly'), { recursive: true });
   const manifest = await readFile(join(MARKETPLACE_TEMPLATE_ROOT, templateDirName, 'skills.json'), 'utf8');
-  await writeFile(join(workspaceRoot, '.zod', 'skills.json'), manifest, 'utf8');
+  await writeFile(join(workspaceRoot, '.cairnly', 'skills.json'), manifest, 'utf8');
 }
 
 test('exploration workspace templates are applied through the runtime', async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-'));
   const calls: Array<{ runtimeUrl: string; path: string; options?: { method?: string; body?: unknown } }> = [];
   const result = await writeExplorationWorkspaceTemplate(workspaceRoot, 'presentation', {
     runtimeUrl: 'http://runtime.test',
@@ -45,14 +45,14 @@ test('exploration workspace templates are applied through the runtime', async ()
       calls.push({ runtimeUrl, path, options });
       return {
         ok: true,
-        files: [join(workspaceRoot, '.zod', 'Agents.md')],
+        files: [join(workspaceRoot, '.cairnly', 'Agents.md')],
       };
     },
   });
 
   assert.deepEqual(result, {
     ok: true,
-    files: [join(workspaceRoot, '.zod', 'Agents.md')],
+    files: [join(workspaceRoot, '.cairnly', 'Agents.md')],
   });
   assert.deepEqual(calls, [{
     runtimeUrl: 'http://runtime.test',
@@ -68,7 +68,7 @@ test('exploration workspace templates are applied through the runtime', async ()
 });
 
 test('admin-published template categories pass through the Desktop runtime bridge', async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-admin-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-admin-'));
   const calls: Array<{ path: string; options?: { method?: string; body?: unknown } }> = [];
 
   await writeExplorationWorkspaceTemplate(workspaceRoot, 'data-analysis', {
@@ -105,7 +105,7 @@ function legacyOnlyInstall(recordLegacy: InstallFn): InstallFn {
 }
 
 test('workspace template skills manifest installs referenced marketplace skills into the workspace', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-skills-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-skills-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'AcademicResearch');
 
   const calls: Array<{ runtimeUrl: string; path: string; options: { method?: string; body?: unknown } }> = [];
@@ -176,7 +176,7 @@ test('workspace template skills manifest installs referenced marketplace skills 
 });
 
 test('presentation template installs pptx and pdf support skills', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-presentation-skills-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-presentation-skills-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'Presentation');
 
   const calls: Array<{ runtimeUrl: string; path: string; options: { method?: string; body?: unknown } }> = [];
@@ -213,7 +213,7 @@ test('presentation template installs pptx and pdf support skills', needsCatalog,
 });
 
 test('workspace template skills manifest installs writing skills', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-writing-skills-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-writing-skills-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'Writing');
 
   const calls: Array<{ runtimeUrl: string; path: string; options: { method?: string; body?: unknown } }> = [];
@@ -257,7 +257,7 @@ test('workspace template skills manifest installs writing skills', needsCatalog,
 });
 
 test('data analysis template installs analysis skills', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-data-analysis-skills-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-data-analysis-skills-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'DataAnalysis');
 
   const calls: Array<{ runtimeUrl: string; path: string; options: { method?: string; body?: unknown } }> = [];
@@ -380,7 +380,7 @@ test('workspace template skills manifest keeps explicit install entries as an es
 
 
 test('reviewed template skills install by skill_id, and unavailable ones are reported by name', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-reviewed-skills-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-reviewed-skills-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'Web');
 
   const bodies: Array<Record<string, unknown>> = [];
@@ -393,21 +393,21 @@ test('reviewed template skills install by skill_id, and unavailable ones are rep
       bodies.push(body);
       if (body.skill_id === 'shadcn-ui-ui/shadcn') return { ok: true };
       // Everything else isn't approved and the legacy path is closed (gate flipped).
-      throw Object.assign(new Error('Update Zod'), { code: body.skill_id ? 'skill_not_available' : 'client_upgrade_required' });
+      throw Object.assign(new Error('Update Cairnly'), { code: body.skill_id ? 'skill_not_available' : 'client_upgrade_required' });
     },
   });
 
   assert.equal(result.attempted, 4);
   assert.equal(result.installed, 1);
   // Not approved, then the legacy path asks for a newer client: that reads as
-  // "update Zod", not "not available".
+  // "update Cairnly", not "not available".
   assert.deepEqual(result.unavailable, []);
   assert.deepEqual(result.upgradeRequired.sort(), ['Frontend Design', 'React Best Practices', 'Web Design Guidelines']);
   assert.ok(bodies.some((body) => body.skill_id === 'shadcn-ui-ui/shadcn' && !('source' in body)));
 });
 
-test('template skills report not-available and update-Zod separately, with a long install timeout', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-upgrade-required-'));
+test('template skills report not-available and update-Cairnly separately, with a long install timeout', needsCatalog, async () => {
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-upgrade-required-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'Web');
 
   const timeouts: Array<number | undefined> = [];
@@ -419,7 +419,7 @@ test('template skills report not-available and update-Zod separately, with a lon
       timeouts.push(options?.timeout);
       const body = options?.body as Record<string, unknown>;
       if (body.skill_id === 'shadcn-ui-ui/shadcn') {
-        throw Object.assign(new Error('Update Zod to install skills.'), { code: 'client_upgrade_required' });
+        throw Object.assign(new Error('Update Cairnly to install skills.'), { code: 'client_upgrade_required' });
       }
       throw Object.assign(new Error('not available'), { code: 'skill_not_available' });
     },
@@ -433,7 +433,7 @@ test('template skills report not-available and update-Zod separately, with a lon
 });
 
 test('reviewed install errors other than not-available are not masked by the legacy fallback', needsCatalog, async () => {
-  const workspaceRoot = await mkdtemp(join(tmpdir(), 'zod-template-reviewed-error-'));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), 'cairnly-template-reviewed-error-'));
   await writeMarketplaceSkillsManifest(workspaceRoot, 'Writing');
 
   let legacyCalls = 0;
@@ -452,7 +452,7 @@ test('reviewed install errors other than not-available are not masked by the leg
   assert.deepEqual(result.unavailable, []);
 });
 
-test('starter packs tell the user to update Zod for skills that need a newer client', async () => {
+test('starter packs tell the user to update Cairnly for skills that need a newer client', async () => {
   for (const locale of ['en', 'zh-CN']) {
     const strings = JSON.parse(await readFile(
       new URL(`../../../packages/localization/renderer/${locale}/workspace.json`, import.meta.url),

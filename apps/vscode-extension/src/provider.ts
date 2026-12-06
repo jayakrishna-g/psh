@@ -3,11 +3,11 @@ import * as vscode from 'vscode';
 import {
   createLocalRuntimeCliAdapter,
   RuntimeManager,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 import {
   ChatSocket,
   ResumableSession,
-} from 'zod-runtime-bindings/streaming';
+} from 'cairnly-runtime-bindings/streaming';
 import {
   isRuntimeError,
   parseRuntimeUtilityCommand,
@@ -41,7 +41,7 @@ import {
   type RuntimeUtilityCommand,
   type StructuredMessage,
   type WorkspaceBinding,
-} from 'zod-runtime-bindings';
+} from 'cairnly-runtime-bindings';
 
 import {
   type HostToWebviewMessage,
@@ -52,7 +52,7 @@ import {
   createEmptySidebarState,
 } from '../shared/protocol.js';
 import { WorkspaceChatStore } from './chatStore.js';
-import type { ZodExtensionIds } from './extensionIds.js';
+import type { CairnlyExtensionIds } from './extensionIds.js';
 import { buildQuickPrompt, type QuickPromptKind } from './quickPrompts.js';
 import { resolveRuntimeBootstrapOptions } from './runtimeBootstrap.js';
 import { resolvePreferredWorkspaceFolder } from './workspace.js';
@@ -271,17 +271,17 @@ function renderHtml(
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="${styleUri}" />
-    <title>Zod Local Runtime</title>
+    <title>Cairnly Local Runtime</title>
   </head>
   <body>
     <div id="root"></div>
-    <script nonce="${currentNonce}">globalThis.__ZOD_WEBVIEW_BOOTSTRAP__ = ${scriptJson(bootstrap)};</script>
+    <script nonce="${currentNonce}">globalThis.__CAIRNLY_WEBVIEW_BOOTSTRAP__ = ${scriptJson(bootstrap)};</script>
     <script nonce="${currentNonce}" src="${scriptUri}"></script>
   </body>
 </html>`;
 }
 
-export class ZodSidebarProvider implements vscode.WebviewViewProvider {
+export class CairnlySidebarProvider implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | null = null;
   private readonly chatStore: WorkspaceChatStore;
   private readonly messageBuilder = new MessageBuilder();
@@ -308,7 +308,7 @@ export class ZodSidebarProvider implements vscode.WebviewViewProvider {
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly outputChannel: vscode.LogOutputChannel,
-    private readonly extensionIds: ZodExtensionIds,
+    private readonly extensionIds: CairnlyExtensionIds,
   ) {
     this.chatStore = new WorkspaceChatStore(context.workspaceState);
     const bootstrapOptions = resolveRuntimeBootstrapOptions(
@@ -320,7 +320,7 @@ export class ZodSidebarProvider implements vscode.WebviewViewProvider {
     this.auth = new AuthManager(logFn);
     this.chatOps = new ChatOperations(logFn);
     this.runtime = new RuntimeManager(runtimeCli, logFn);
-    this.log('info', 'ZodSidebarProvider initialized');
+    this.log('info', 'CairnlySidebarProvider initialized');
   }
 
   /* ─── Logging ─── */
@@ -434,8 +434,8 @@ export class ZodSidebarProvider implements vscode.WebviewViewProvider {
     await this.doRefreshRecentChats(runtimeUrl, folder);
   }
 
-  async triggerAskZod(): Promise<void> {
-    await this.focusAndPrefill('askZod');
+  async triggerAskCairnly(): Promise<void> {
+    await this.focusAndPrefill('askCairnly');
   }
 
   async triggerExplainSelection(): Promise<void> {
@@ -816,7 +816,7 @@ export class ZodSidebarProvider implements vscode.WebviewViewProvider {
         ...createEmptySidebarState(),
         runtimeStatus: 'error',
         runtimeError: 'Open a workspace folder to use the local runtime.',
-        lines: [{ id: 'workspace-0', kind: 'status', text: 'Open a workspace folder to use Zod.' }],
+        lines: [{ id: 'workspace-0', kind: 'status', text: 'Open a workspace folder to use Cairnly.' }],
       });
       return;
     }
@@ -951,7 +951,7 @@ export class ZodSidebarProvider implements vscode.WebviewViewProvider {
       if (!this.runtime.isCurrentToken(token)) return;
       // Only an explicit New chat restores a folder removed elsewhere.
       const errorMsg = isRuntimeError(error) && error.status === 409 && error.code === 'workspace_archived'
-        ? 'This folder was removed from Zod. Start a new chat to reopen it.'
+        ? 'This folder was removed from Cairnly. Start a new chat to reopen it.'
         : error instanceof Error ? error.message : String(error);
       this.log('error', `Initialization failed: ${errorMsg}`);
       const errorState: SidebarViewState = {

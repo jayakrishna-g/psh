@@ -44,7 +44,7 @@ async def repository_catalog(
     rows = [
         row
         for row in all_rows
-        if not (getattr(row, "workspace_key", None) or "").startswith("zod-internal:")
+        if not (getattr(row, "workspace_key", None) or "").startswith("cairnly-internal:")
     ]
     missing = []
     if workspace_ids is not None:

@@ -146,7 +146,7 @@ def test_list_is_most_recently_changed_first_filters_by_workspace_and_flags_miss
 def test_share_state_is_recorded_per_artifact(store: ArtifactStore) -> None:
     created = _create(store)
     share = ArtifactShareState(
-        share_id="abc", url="https://zod.example/share/artifact/abc", visibility="public"
+        share_id="abc", url="https://cairnly.example/share/artifact/abc", visibility="public"
     )
 
     store.set_share(created.record.artifact_id, share)

@@ -1,7 +1,7 @@
 """Per-user pooling for the runtime-default MCP servers.
 
 Runtime defaults (``mcp/defaults.py``) carry per-user auth headers (e.g. MR
-Hub's Zod and GitLab tokens), so their connections are keyed by
+Hub's Cairnly and GitLab tokens), so their connections are keyed by
 ``(server_id, user_id)`` in a DEDICATED :class:`McpConnections` — composite
 aliases must never leak into tool listings, tracker events, or the global
 config pool's refresh diffs.
@@ -29,11 +29,11 @@ from local_runtime.mcp.defaults import (
     MR_HUB_SERVER_ID,
     RUNTIME_DEFAULT_MCP_SERVERS,
     RuntimeDefaultMCPServer,
-    ZodAccessTokenFetcher,
-    ZodBearerAuth,
-    authenticated_zod_user_id_from_user,
+    CairnlyAccessTokenFetcher,
+    CairnlyBearerAuth,
+    authenticated_cairnly_user_id_from_user,
     resolve_mr_hub_mcp_url,
-    zod_access_token_from_user,
+    cairnly_access_token_from_user,
 )
 from local_runtime.network.egress import register_egress_reset
 
@@ -69,7 +69,7 @@ def _fingerprint(
         "tool_prefix": server.tool_prefix,
         "timeout": server.timeout,
         "headers": headers or {},
-        # MR Hub injects GitLab/Harness/Zod tokens after build_headers — include
+        # MR Hub injects GitLab/Harness/Cairnly tokens after build_headers — include
         # hashes so connecting a PAT forces a fresh transport.
         "extra": extra or {},
     }
@@ -125,10 +125,10 @@ class DefaultsPoolManager:
     async def acquire(
         self,
         *,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
         disabled_server_ids: set[str] | None = None,
         enabled_server_ids: set[str] | None = None,
-        zod_token_fetcher: ZodAccessTokenFetcher | None = None,
+        cairnly_token_fetcher: CairnlyAccessTokenFetcher | None = None,
     ) -> list[AcquiredDefaultToolset]:
         """Pooled toolsets for every enabled default server. NEVER raises;
         a server that cannot connect is omitted (and retried next build).
@@ -136,15 +136,15 @@ class DefaultsPoolManager:
         ``enabled_server_ids`` opts in servers that ship with
         ``enabled_by_default=False`` (MR Hub). Without it those stay off.
 
-        ``zod_token_fetcher`` (when given) makes MR Hub's remote-gateway bearer
+        ``cairnly_token_fetcher`` (when given) makes MR Hub's remote-gateway bearer
         resolve per request instead of being baked in, so a rotated token
         reaches a live transport without a rebuild or reconnect."""
-        user_id = authenticated_zod_user_id_from_user(authenticated_zod_user)
+        user_id = authenticated_cairnly_user_id_from_user(authenticated_cairnly_user)
         generation = self._generation
         acquired: list[AcquiredDefaultToolset] = []
         for server in self._servers:
             if not server.is_enabled(
-                authenticated_zod_user_id=user_id,
+                authenticated_cairnly_user_id=user_id,
                 disabled_server_ids=disabled_server_ids,
                 enabled_server_ids=enabled_server_ids,
             ):
@@ -152,11 +152,11 @@ class DefaultsPoolManager:
             try:
                 toolset = await self._acquire_one(
                     server,
-                    authenticated_zod_user=authenticated_zod_user,
+                    authenticated_cairnly_user=authenticated_cairnly_user,
                     user_id=user_id,
                     generation=generation,
                     enabled_server_ids=enabled_server_ids,
-                    zod_token_fetcher=zod_token_fetcher,
+                    cairnly_token_fetcher=cairnly_token_fetcher,
                 )
             except Exception as exc:
                 logger.warning(
@@ -184,17 +184,17 @@ class DefaultsPoolManager:
     def _transport_fingerprint(
         self,
         server: RuntimeDefaultMCPServer,
-        authenticated_zod_user: Mapping[str, Any] | None,
-        zod_token_fetcher: ZodAccessTokenFetcher | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
+        cairnly_token_fetcher: CairnlyAccessTokenFetcher | None,
     ) -> tuple[dict[str, str] | None, str]:
         """The transport headers and the fingerprint of what a pooled entry for
         ``server`` is built from.
 
-        MR Hub resolves its URL (local vs gateway) + injects Zod/GitLab/Harness
+        MR Hub resolves its URL (local vs gateway) + injects Cairnly/GitLab/Harness
         tokens inside ``build_toolset`` — fingerprint URL + token hashes so the
         pool reconnects after PAT connect/rotate (headers alone miss them).
         """
-        headers = server.build_headers(authenticated_zod_user=authenticated_zod_user)
+        headers = server.build_headers(authenticated_cairnly_user=authenticated_cairnly_user)
         fingerprint_url = None
         fingerprint_extra: dict[str, Any] | None = None
         if server.server_id == MR_HUB_SERVER_ID:
@@ -213,11 +213,11 @@ class DefaultsPoolManager:
                 "gitlab": gitlab_fp,
                 "harness": harness_fp,
                 # A per-request bearer is not part of the transport, so a
-                # rotated Zod token must not churn the pooled connection.
-                "zod": (
+                # rotated Cairnly token must not churn the pooled connection.
+                "cairnly": (
                     "dynamic"
-                    if zod_token_fetcher is not None
-                    else _token_fingerprint(zod_access_token_from_user(authenticated_zod_user))
+                    if cairnly_token_fetcher is not None
+                    else _token_fingerprint(cairnly_access_token_from_user(authenticated_cairnly_user))
                 ),
             }
         return headers, _fingerprint(
@@ -230,10 +230,10 @@ class DefaultsPoolManager:
     def fingerprints(
         self,
         *,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
         disabled_server_ids: set[str] | None = None,
         enabled_server_ids: set[str] | None = None,
-        zod_token_fetcher: ZodAccessTokenFetcher | None = None,
+        cairnly_token_fetcher: CairnlyAccessTokenFetcher | None = None,
     ) -> dict[str, str]:
         """Fingerprint of the transport each enabled default server would get
         right now, without connecting anything.
@@ -244,14 +244,14 @@ class DefaultsPoolManager:
         credentials — until it is rebuilt. Comparing this value at the start of
         each turn tells it when that happened.
         """
-        user_id = authenticated_zod_user_id_from_user(authenticated_zod_user)
+        user_id = authenticated_cairnly_user_id_from_user(authenticated_cairnly_user)
         return {
             server.server_id: self._transport_fingerprint(
-                server, authenticated_zod_user, zod_token_fetcher
+                server, authenticated_cairnly_user, cairnly_token_fetcher
             )[1]
             for server in self._servers
             if server.is_enabled(
-                authenticated_zod_user_id=user_id,
+                authenticated_cairnly_user_id=user_id,
                 disabled_server_ids=disabled_server_ids,
                 enabled_server_ids=enabled_server_ids,
             )
@@ -261,15 +261,15 @@ class DefaultsPoolManager:
         self,
         server: RuntimeDefaultMCPServer,
         *,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
         user_id: str | None,
         generation: int,
         enabled_server_ids: set[str] | None = None,
-        zod_token_fetcher: ZodAccessTokenFetcher | None = None,
+        cairnly_token_fetcher: CairnlyAccessTokenFetcher | None = None,
     ) -> Any:
         alias = self._alias(server.server_id, user_id)
         headers, fingerprint = self._transport_fingerprint(
-            server, authenticated_zod_user, zod_token_fetcher
+            server, authenticated_cairnly_user, cairnly_token_fetcher
         )
         async with self._lock_for(alias):
             self._check_generation(generation, alias)
@@ -284,13 +284,13 @@ class DefaultsPoolManager:
 
             if server.server_id == MR_HUB_SERVER_ID:
                 # Must use build_toolset (not bare build_server): gateway URL,
-                # Zod Bearer, on-device GitLab/Harness PATs, process_tool_call.
+                # Cairnly Bearer, on-device GitLab/Harness PATs, process_tool_call.
                 instance = server.build_toolset(
-                    authenticated_zod_user=authenticated_zod_user,
+                    authenticated_cairnly_user=authenticated_cairnly_user,
                     enabled_server_ids=enabled_server_ids or {MR_HUB_SERVER_ID},
-                    zod_bearer_auth=(
-                        ZodBearerAuth(user_id=user_id, fetch_token=zod_token_fetcher)
-                        if zod_token_fetcher is not None
+                    cairnly_bearer_auth=(
+                        CairnlyBearerAuth(user_id=user_id, fetch_token=cairnly_token_fetcher)
+                        if cairnly_token_fetcher is not None
                         else None
                     ),
                 )

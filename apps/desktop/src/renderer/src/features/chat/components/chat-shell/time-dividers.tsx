@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 
 /**
  * Quiet time after which the user counts as away. The runtime tells the model

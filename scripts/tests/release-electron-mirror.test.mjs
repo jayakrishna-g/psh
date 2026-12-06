@@ -16,8 +16,8 @@ import { releaseEnv } from '../release.mjs';
 const MANAGED = [
   'ELECTRON_MIRROR',
   'ELECTRON_BUILDER_BINARIES_MIRROR',
-  'ZOD_ELECTRON_MIRROR',
-  'ZOD_ELECTRON_BUILDER_BINARIES_MIRROR',
+  'CAIRNLY_ELECTRON_MIRROR',
+  'CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR',
 ];
 
 /** Run `fn` with only the given mirror vars present in process.env. */
@@ -53,17 +53,17 @@ test('a runner that sets its own mirror keeps it', () => {
   assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://internal.example/builder/');
 });
 
-test('ZOD_-prefixed overrides win over a plain one', () => {
+test('CAIRNLY_-prefixed overrides win over a plain one', () => {
   const env = withEnv(
     {
-      ZOD_ELECTRON_MIRROR: 'https://zod.example/electron/',
+      CAIRNLY_ELECTRON_MIRROR: 'https://cairnly.example/electron/',
       ELECTRON_MIRROR: 'https://internal.example/electron/',
-      ZOD_ELECTRON_BUILDER_BINARIES_MIRROR: 'https://zod.example/builder/',
+      CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR: 'https://cairnly.example/builder/',
       ELECTRON_BUILDER_BINARIES_MIRROR: 'https://internal.example/builder/',
     },
     () => releaseEnv('beta'),
   );
 
-  assert.equal(env.ELECTRON_MIRROR, 'https://zod.example/electron/');
-  assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://zod.example/builder/');
+  assert.equal(env.ELECTRON_MIRROR, 'https://cairnly.example/electron/');
+  assert.equal(env.ELECTRON_BUILDER_BINARIES_MIRROR, 'https://cairnly.example/builder/');
 });

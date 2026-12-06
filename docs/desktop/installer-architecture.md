@@ -5,8 +5,8 @@ This document describes how the desktop stack installs and updates.
 ## Roles
 
 - Desktop install/update is handled by `electron-builder` and `electron-updater`.
-- The release tooling builds `zod-runtime-bindings`, `zod-cli`, `zod-local-runtime`, `zod-sdk`, the Electron update assets and the VSIX. Hosting them is up to the deployment; see [../../RELEASING.md](../../RELEASING.md).
-- `zod-runtime-bindings/node` is the Node-only runtime bootstrap entrypoint used by Desktop main, CLI, and VS Code extension host code.
+- The release tooling builds `cairnly-runtime-bindings`, `cairnly-cli`, `cairnly-local-runtime`, `cairnly-sdk`, the Electron update assets and the VSIX. Hosting them is up to the deployment; see [../../RELEASING.md](../../RELEASING.md).
+- `cairnly-runtime-bindings/node` is the Node-only runtime bootstrap entrypoint used by Desktop main, CLI, and VS Code extension host code.
 - Local runtime startup is Node-owned. Packaged Desktop requires the bundled
   `runtime-bin/` launcher and fails closed if that launcher or its embedded
   distribution cannot be restored.
@@ -64,9 +64,9 @@ download discovery also reads the x86 file. This avoids replacing the legacy
 metadata while allowing new Intel packages to update independently.
 
 Beta is also a separate variant. Stable packages use the `prod` manifest
-(`Zod`, `com.zod`, `~/.zod`, `zod-local-runtime`, `latest`). Beta packages use
-the `beta` manifest (`ZodBeta`, `com.zod.beta`, `~/.zod-beta`,
-`zod-local-runtime-beta`, `beta`). The same manifest is bundled into
+(`Cairnly`, `com.cairnly`, `~/.cairnly`, `cairnly-local-runtime`, `latest`). Beta packages use
+the `beta` manifest (`CairnlyBeta`, `com.cairnly.beta`, `~/.cairnly-beta`,
+`cairnly-local-runtime-beta`, `beta`). The same manifest is bundled into
 runtime-bindings, CLI, VS Code, and the Python runtime before
 release builds, so beta and stable do not share runtime install state or
 runtime data.
@@ -80,13 +80,13 @@ resolves to in both the `.app` and the AppImage.
 
 ```text
 Windows                          macOS / Linux
-zod_doctor_diagnose.cmd          zod_doctor_diagnose.sh + .command   report only
-zod_doctor_fix.cmd               zod_doctor_fix.sh + .command        report, then repair
-zod_doctor_restart.cmd           zod_doctor_restart.sh + .command    restart until online
-zod_doctor_stop.cmd              zod_doctor_stop.sh + .command       stop, no relaunch (folder-only)
-zod_doctor_run.ps1               zod_doctor_run.sh                   shared launcher
+cairnly_doctor_diagnose.cmd          cairnly_doctor_diagnose.sh + .command   report only
+cairnly_doctor_fix.cmd               cairnly_doctor_fix.sh + .command        report, then repair
+cairnly_doctor_restart.cmd           cairnly_doctor_restart.sh + .command    restart until online
+cairnly_doctor_stop.cmd              cairnly_doctor_stop.sh + .command       stop, no relaunch (folder-only)
+cairnly_doctor_run.ps1               cairnly_doctor_run.sh                   shared launcher
 variant.cmd                      variant.env                         written at packaging time
-zod-doctor.ps1 zod-fix.ps1       zod-doctor.sh zod-fix.sh            the checks themselves
+cairnly-doctor.ps1 cairnly-fix.ps1       cairnly-doctor.sh cairnly-fix.sh            the checks themselves
 README.txt                       README.md
 ```
 
@@ -109,7 +109,7 @@ Constraints worth keeping:
   start-up in case packaging dropped it.
 - **The variant is baked in on both sides.** `variant.cmd` and `variant.env` are
   generated per variant because the restart script defaults to beta: without them a
-  prod package would restart ZodBeta. The Windows launcher refuses to run when the
+  prod package would restart CairnlyBeta. The Windows launcher refuses to run when the
   file is missing rather than guessing; the POSIX one assumes prod, prints that it
   did, and makes the restart entry confirm first, because a folder sent by hand has
   no `variant.env` and refusing outright would leave it unusable.
@@ -118,10 +118,10 @@ Constraints worth keeping:
   reads it and adds the two lines that only the installed copy can know: where these
   entries are reachable from, and which variant this copy is. Read rather than
   copied, precisely so the two cannot drift apart.
-- **Sessions are transcribed, never piped.** `zod-doctor.ps1 -Fix` asks for a yes on
+- **Sessions are transcribed, never piped.** `cairnly-doctor.ps1 -Fix` asks for a yes on
   every repair with `Read-Host`, so piping its output would silently turn each
   prompt into a no. Every run writes a session folder —
-  `%TEMP%\zod-doctor-<timestamp>\` on Windows, `${TMPDIR:-/tmp}/zod-doctor-<date>-<time>/`
+  `%TEMP%\cairnly-doctor-<timestamp>\` on Windows, `${TMPDIR:-/tmp}/cairnly-doctor-<date>-<time>/`
   on POSIX — holding `session.log`. The two diagnostic entries also pass the
   output-directory and collect-logs flags, so they add `report.txt`, `logs/`,
   `system/` and a redacted `<folder>.zip` / `<folder>.tar.gz` **beside** the folder.
@@ -137,7 +137,7 @@ Constraints worth keeping:
 - **Sessions are swept, bundles included.** The folders and the archives beside
   them are both removed once they are seven days old, on both platforms. Matching
   only directories used to leave every bundle behind for good.
-- **No elevation.** An elevated Zod is refused the network on the machines this kit
+- **No elevation.** An elevated Cairnly is refused the network on the machines this kit
   exists for, so Windows asks for no UAC, and the POSIX restart refuses to relaunch
   when it finds itself running as root.
 
@@ -149,7 +149,7 @@ ShellExecute path a double click takes — macOS opens the `.command` through
 each `bash <script>`, so a lost executable bit cannot matter. macOS reaches the
 menu through the system menu bar, since it has no custom title bar by default.
 
-`ZOD_DIAGNOSTICS_DIR` points the menu at a payload of its own, and it is the only
+`CAIRNLY_DIAGNOSTICS_DIR` points the menu at a payload of its own, and it is the only
 way to run the entries before packaging: in a development build
 `process.resourcesPath` is Electron's own Resources directory, where nothing was
 ever staged, so without it the menu items are present and refuse. It is read before
@@ -158,16 +158,16 @@ entries elsewhere. Stage the payload for the platform you are on - both generato
 run anywhere - and start the app against it, from `apps/desktop`:
 
 ```powershell
-# Windows: <payload>\zod_doctor_diagnose.cmd and the other two
-node -e "require('./scripts/desktop-diagnostics-payload.cjs').prepareDesktopDiagnosticsPayload({variant:'dev', appName:'Zod Dev'})"
-set ZOD_DIAGNOSTICS_DIR=%CD%\..\.generated\desktop-diagnostics\dev
+# Windows: <payload>\cairnly_doctor_diagnose.cmd and the other two
+node -e "require('./scripts/desktop-diagnostics-payload.cjs').prepareDesktopDiagnosticsPayload({variant:'dev', appName:'Cairnly Dev'})"
+set CAIRNLY_DIAGNOSTICS_DIR=%CD%\..\.generated\desktop-diagnostics\dev
 npm run dev
 ```
 ```sh
-# macOS and Linux: <payload>/zod_doctor_diagnose.sh and .command
+# macOS and Linux: <payload>/cairnly_doctor_diagnose.sh and .command
 cd apps/desktop
 node -e "require('./scripts/desktop-diagnostics-payload.cjs').prepareLinuxDiagnosticsPayload({variant:'dev'})"
-ZOD_DIAGNOSTICS_DIR="$PWD/../.generated/desktop-diagnostics/dev-linux" npm run dev
+CAIRNLY_DIAGNOSTICS_DIR="$PWD/../.generated/desktop-diagnostics/dev-linux" npm run dev
 ```
 
 Use an absolute path: the entry point is started with the payload directory as its
@@ -187,7 +187,7 @@ and `.../diagnostics/linux/` for the per-platform entries and hooks, and
 
 ## Runtime Bootstrap
 
-Runtime startup is client-driven. Desktop, CLI, and VS Code call the shared `zod-runtime-bindings/node` bootstrap API before they supervise the runtime process:
+Runtime startup is client-driven. Desktop, CLI, and VS Code call the shared `cairnly-runtime-bindings/node` bootstrap API before they supervise the runtime process:
 
 ```text
 resolve package runtime-bin -> start runtime binary -> poll /ready
@@ -213,14 +213,14 @@ repair is the only path that resets a failed warmup for another attempt.
 
 Release builds stage the runtime binary into `runtime-bindings/runtime-bin` via
 `npm run build:runtime-binary`. Desktop, CLI, and VS Code resolve local runtime
-bootstrap through `zod-runtime-bindings/node`.
+bootstrap through `cairnly-runtime-bindings/node`.
 
 Service routing, the mesh secret, and the complete
 release variant manifest are embedded in the packaged runtime. The user's IANA
 timezone remains machine-specific and is passed to each runtime process as
 `RUNTIME_USER_TIMEZONE`; no generated `config.json` or runtime `variant.json`
 is required.
-The packaged PyApp image contains the runtime wheel, its vendored `zod_sdk/`,
+The packaged PyApp image contains the runtime wheel, its vendored `cairnly_sdk/`,
 and the pinned minimal runtime constraints. The target machine does not resolve
 the baseline from a package index. The shell-command parser (`safecmd` +
 `shfmt-py`) is part of that baseline: every shell check fails closed without
@@ -231,7 +231,7 @@ After the runtime is ready, its pinned constraint group continue installing
 in the background.
 
 Desktop SSH bootstrap is side-loaded from the packaged app. The desktop
-resolves the remote platform's PyApp launcher through `zod-runtime-bindings`.
+resolves the remote platform's PyApp launcher through `cairnly-runtime-bindings`.
 The packaged `runtime-bin` manifest contains the host launcher and an
 `artifactManifest` pointer; non-host targets are selected from that canonical
 full-platform manifest. The remote reuses a matching versioned launcher when
@@ -243,8 +243,8 @@ variant embedded in the runtime wheel and the client version, so the same flow
 installs the correct launcher for either channel.
 
 Remote installs use the same variant-owned home as local installs:
-`~/.zod/runtime` for stable, `~/.zod-beta/runtime` for beta, and
-`~/.zod-dev/runtime` for development. Runtime data remains under the matching
+`~/.cairnly/runtime` for stable, `~/.cairnly-beta/runtime` for beta, and
+`~/.cairnly-dev/runtime` for development. Runtime data remains under the matching
 variant home and is scoped below it by authenticated user ID.
 
 The staged artifact layout also matches the local packaged runtime contract:
@@ -253,7 +253,7 @@ and `versions/<version>/pyapp/<platform>/pyapp`.
 SSH publishes its shim through one atomic `current-runtime`
 pointer and keeps `current-version` synchronized for local tooling.
 Both local and SSH path construction consume the host-neutral layout contract
-from `zod-runtime-bindings/node`; SSH only joins those segments against the
+from `cairnly-runtime-bindings/node`; SSH only joins those segments against the
 remote `$HOME` with POSIX separators.
 
 Runtime-bindings owns the local runtime-home/toolchain inventory and managed

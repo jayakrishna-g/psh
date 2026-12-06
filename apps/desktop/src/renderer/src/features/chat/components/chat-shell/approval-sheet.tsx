@@ -26,7 +26,7 @@ import {
 import { cn } from '@/lib/utils';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
 import type { DesktopChatTarget, PendingApproval, PendingApprovalCall } from '@/lib/desktop-stream-manager';
-import { formatApprovalRowSummary } from 'zod-runtime-bindings/tool-labels';
+import { formatApprovalRowSummary } from 'cairnly-runtime-bindings/tool-labels';
 import { useToolLabelLocale } from '@/features/chat/hooks/use-tool-label-locale';
 import { ToolDiffView } from '../message-bubble/tool-ui/tool-details';
 import { CodeSurface } from '@/ui/code-surface';
@@ -495,7 +495,7 @@ function takeKeyboardOverComposer(section: HTMLElement): void {
   if (active && active !== document.body) {
     const covered = section.closest('[role="dialog"]')?.parentElement;
     if (!covered?.contains(active) || section.contains(active)) return;
-    if (covered.querySelector('.zod-chat-composer-input')?.textContent?.trim()) return;
+    if (covered.querySelector('.cairnly-chat-composer-input')?.textContent?.trim()) return;
   }
   section.focus({ preventScroll: true });
 }

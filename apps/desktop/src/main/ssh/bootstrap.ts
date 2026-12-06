@@ -1,5 +1,5 @@
 /**
- * Remote Runtime Bootstrap — check, install, and start the Zod runtime
+ * Remote Runtime Bootstrap — check, install, and start the Cairnly runtime
  * on a remote machine via SSH.
  *
  * All commands are executed over SSH using the system `ssh` binary,
@@ -33,7 +33,7 @@ import {
   RUNTIME_BINARY_MANIFEST_NAME,
   variant,
   warmPackagedRuntimeAssets,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 
 import { requiredRuntimeVersion as resolveRequiredRuntimeVersion } from '../config/version.js';
 import { sshCommands } from './sessions.js';
@@ -203,11 +203,11 @@ const PACKAGED_RUNTIME_ROUTING_ENV_KEYS = [
   'SUPABASE_URL',
   'USER_TIMEZONE',
   'WEB_CLIENT_BFF_URL',
-  'ZOD_MESH_SECRET',
-  'ZOD_RUNTIME_CONFIG',
-  'ZOD_USER_TIMEZONE',
-  'ZOD_VARIANT',
-  'ZOD_VARIANT_FILE',
+  'CAIRNLY_MESH_SECRET',
+  'CAIRNLY_RUNTIME_CONFIG',
+  'CAIRNLY_USER_TIMEZONE',
+  'CAIRNLY_VARIANT',
+  'CAIRNLY_VARIANT_FILE',
 ] as const;
 const REMOTE_RUNTIME_DIAGNOSTIC_SOURCES = new Set<RemoteRuntimeDiagnostic['source']>([
   'runtime.log',
@@ -332,12 +332,12 @@ export async function sshExecWithBinaryInput(
   return sshCommands.run(opts, remoteCmd, { input, timeoutMs, maxBufferBytes });
 }
 
-function remoteZodHome(): string {
+function remoteCairnlyHome(): string {
   return path.posix.join('$HOME', runtimeVariantHomeDirectory(variant));
 }
 
 function remoteRuntimeRoot(): string {
-  return path.posix.join(remoteZodHome(), 'runtime');
+  return path.posix.join(remoteCairnlyHome(), 'runtime');
 }
 
 function remoteRuntimeLauncher(): string {
@@ -356,8 +356,8 @@ function remoteVersionLayout(version: string, platformKey: RemotePlatformKey) {
 }
 
 function remoteShellVersionLayout() {
-  const versionToken = '__ZOD_VERSION__';
-  const platformToken = '__ZOD_PLATFORM__';
+  const versionToken = '__CAIRNLY_VERSION__';
+  const platformToken = '__CAIRNLY_PLATFORM__';
   const segments = runtimeVersionLayoutSegments({
     runtimeVersion: versionToken,
     platformKey: platformToken,
@@ -381,7 +381,7 @@ export function buildRuntimeStatusCommand(userId?: string): string {
   return args.join(' ');
 }
 
-export const REMOTE_RUNTIME_NOT_INSTALLED_MARKER = '__ZOD_RUNTIME_NOT_INSTALLED__';
+export const REMOTE_RUNTIME_NOT_INSTALLED_MARKER = '__CAIRNLY_RUNTIME_NOT_INSTALLED__';
 
 export function buildRuntimeStatusProbeCommand(userId?: string): string {
   const launcher = remoteRuntimeLauncher();
@@ -536,24 +536,24 @@ export function buildRemoteVerifyCommand(
 /** The launcher shim content. Reads `current-version` at exec time so the
  *  atomic flip in {@link buildRemoteActivateCommand} switches versions. */
 export function buildRemoteLauncherShim(): string {
-  const zodHome = remoteZodHome();
+  const cairnlyHome = remoteCairnlyHome();
   const layout = remoteShellVersionLayout();
   return [
     '#!/usr/bin/env sh',
     'set -eu',
-    `ZOD_HOME="${zodHome}"`,
-    'ROOT="$ZOD_HOME/runtime"',
+    `CAIRNLY_HOME="${cairnlyHome}"`,
+    'ROOT="$CAIRNLY_HOME/runtime"',
     'IFS=" " read -r VERSION PLATFORM < "$ROOT/current-runtime"',
     `VERSION_ROOT="$ROOT/${layout.versionDir}"`,
     `unset ${PACKAGED_RUNTIME_ROUTING_ENV_KEYS.join(' ')}`,
     `exec env "${PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY}=$VERSION_ROOT/${layout.pyappInstallDir}" \\`,
-    '  ZOD_HOME="$ZOD_HOME" \\',
-    '  ZOD_DATA_DIR="$ZOD_HOME" \\',
-    '  ZOD_RUNTIME_HOME="$ROOT" \\',
-    '  ZOD_LOG_DIR="$ZOD_HOME/logs" \\',
-    '  ZOD_RUNTIME_VERSION="$VERSION" \\',
-    '  ZOD_RUNTIME_PLATFORM_KEY="$PLATFORM" \\',
-    '  ZOD_RUNTIME_LOCATION="remote" \\',
+    '  CAIRNLY_HOME="$CAIRNLY_HOME" \\',
+    '  CAIRNLY_DATA_DIR="$CAIRNLY_HOME" \\',
+    '  CAIRNLY_RUNTIME_HOME="$ROOT" \\',
+    '  CAIRNLY_LOG_DIR="$CAIRNLY_HOME/logs" \\',
+    '  CAIRNLY_RUNTIME_VERSION="$VERSION" \\',
+    '  CAIRNLY_RUNTIME_PLATFORM_KEY="$PLATFORM" \\',
+    '  CAIRNLY_RUNTIME_LOCATION="remote" \\',
     '  UV_CACHE_DIR="$ROOT/cache/uv" \\',
     `  "$VERSION_ROOT/${layout.packagedRuntimeBinaryPath}" "$@"`,
     '',
@@ -577,9 +577,9 @@ export function buildRemoteConfigureCommand(
     // PyApp treats install-dir existence as "installed" — a leftover from a
     // failed prior attempt must go before warm-up, and must not be pre-created.
     `rm -rf "${layout.pyappInstallDir}"`,
-    `cat > "$ROOT/bin/${command}.next" <<'__ZOD_REMOTE_SHIM__'`,
+    `cat > "$ROOT/bin/${command}.next" <<'__CAIRNLY_REMOTE_SHIM__'`,
     buildRemoteLauncherShim().trimEnd(),
-    '__ZOD_REMOTE_SHIM__',
+    '__CAIRNLY_REMOTE_SHIM__',
     `chmod 755 "$ROOT/bin/${command}.next"`,
   ].join('\n');
 }
@@ -593,7 +593,7 @@ export function buildRemoteWarmCommand(
   platformKey: RemotePlatformKey,
   action: 'version' | 'restore' | 'status',
 ): string {
-  const zodHome = remoteZodHome();
+  const cairnlyHome = remoteCairnlyHome();
   const root = remoteRuntimeRoot();
   const layout = remoteVersionLayout(version, platformKey);
   const userTimeZone = runtimeUserTimeZone();
@@ -604,13 +604,13 @@ export function buildRemoteWarmCommand(
       : 'status --json';
   const invocationCommand = [
     `env "${PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY}=${layout.pyappInstallDir}"`,
-    `ZOD_HOME="${zodHome}"`,
-    `ZOD_DATA_DIR="${zodHome}"`,
-    `ZOD_RUNTIME_HOME="${root}"`,
-    `ZOD_LOG_DIR="${zodHome}/logs"`,
-    `ZOD_RUNTIME_VERSION="${version}"`,
-    `ZOD_RUNTIME_PLATFORM_KEY="${platformKey}"`,
-    'ZOD_RUNTIME_LOCATION="remote"',
+    `CAIRNLY_HOME="${cairnlyHome}"`,
+    `CAIRNLY_DATA_DIR="${cairnlyHome}"`,
+    `CAIRNLY_RUNTIME_HOME="${root}"`,
+    `CAIRNLY_LOG_DIR="${cairnlyHome}/logs"`,
+    `CAIRNLY_RUNTIME_VERSION="${version}"`,
+    `CAIRNLY_RUNTIME_PLATFORM_KEY="${platformKey}"`,
+    'CAIRNLY_RUNTIME_LOCATION="remote"',
     ...(userTimeZone ? [`RUNTIME_USER_TIMEZONE=${shellQuote(userTimeZone)}`] : []),
     `UV_CACHE_DIR="${root}/cache/uv"`,
     `"${layout.packagedRuntimeBinaryPath}" ${invocation}`,
@@ -890,13 +890,13 @@ async function resolveRemoteRuntimeArtifactForPlatform(
   platformKey: RemotePlatformKey,
   version: string,
 ): Promise<RemoteRuntimeArtifact> {
-  const override = process.env.ZOD_REMOTE_RUNTIME_BINARY?.trim();
+  const override = process.env.CAIRNLY_REMOTE_RUNTIME_BINARY?.trim();
   if (override) {
     let stat;
     try {
       stat = await fs.promises.stat(override);
     } catch {
-      throw new Error(`ZOD_REMOTE_RUNTIME_BINARY points at a missing file: ${override}`);
+      throw new Error(`CAIRNLY_REMOTE_RUNTIME_BINARY points at a missing file: ${override}`);
     }
     return { localPath: override, sha256: await sha256OfFile(override), size: stat.size };
   }
@@ -1252,7 +1252,7 @@ export async function installRemoteRuntimePybinary(
 /**
  * Ensure a healthy daemon is running on the remote and return its port.
  *
- * Delegates to ``zod-local-runtime remote-up --json`` on the remote
+ * Delegates to ``cairnly-local-runtime remote-up --json`` on the remote
  * (added in 1A.5). One CLI call replaces the prior dance of checking
  * status, conditionally killing an unhealthy daemon, spawning a new
  * one, and polling for healthy.
@@ -1493,7 +1493,7 @@ export async function bootstrapRemoteRuntime(opts: {
         ok: false, error: platformProbe.detail, phase: 'check',
         runtimeFailure: {
           code: 'remote_python_unavailable',
-          message: 'The host needs Python 3.6 or newer, or a working installed Zod runtime.',
+          message: 'The host needs Python 3.6 or newer, or a working installed Cairnly runtime.',
           retryable: false,
         },
       };

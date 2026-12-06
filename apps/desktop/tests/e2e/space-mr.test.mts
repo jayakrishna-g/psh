@@ -14,7 +14,7 @@ import tailwindcss from '@tailwindcss/vite';
 const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 test('MR discovery retains only its Space controls and cache across reconnects and account changes', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-mr-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-mr-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -60,10 +60,10 @@ test('MR discovery retains only its Space controls and cache across reconnects a
         assert.equal(await read('!!document.querySelector("button[aria-label=\\\'Integrations for ' + space + '\\\']")'), true, 'Integration settings remain reachable for the selected machine');
         await read('document.querySelector("button[aria-label=\\\'Integrations for ' + space + '\\\']").click()');
         await wait('!!document.querySelector("[role=menuitem]")');
-        if (process.env.ZOD_MR_INTEGRATIONS_SCREENSHOT && service === 'GitLab') {
+        if (process.env.CAIRNLY_MR_INTEGRATIONS_SCREENSHOT && service === 'GitLab') {
           await settled();
           await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-          await require('node:fs/promises').writeFile(process.env.ZOD_MR_INTEGRATIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_INTEGRATIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         }
         await read('Array.from(document.querySelectorAll("[role=menuitem]")).find(e => e.textContent === ' + JSON.stringify(service) + ').click()');
         await wait('window.mrTest.href() === ' + JSON.stringify('/settings?section=' + section));
@@ -170,7 +170,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       assert.equal(await read('document.querySelector("main").scrollWidth <= document.querySelector("main").clientWidth'), true, 'The page does not overflow horizontally');
       await assertReadableTabs();
       await settled();
-      if (process.env.ZOD_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_MR_SCREENSHOT + '.wide.png', (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_SCREENSHOT + '.wide.png', (await win.webContents.capturePage()).toPNG());
       win.webContents.debugger.attach('1.3');
       await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
       await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -206,7 +206,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
       await settled();
       assert.notEqual(await read('getComputedStyle(document.querySelector("main > div")).backgroundColor'), darkBackground, 'The real Space theme bridge applies the light palette');
-      if (process.env.ZOD_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_MR_SCREENSHOT + '.compact.png', (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_SCREENSHOT + '.compact.png', (await win.webContents.capturePage()).toPNG());
       await read('window.mrTest.theme("dark"); document.querySelector("main").style.width = ""');
       await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: false });
       win.webContents.debugger.detach();
@@ -245,7 +245,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       const beforeOfflineReview = await read('window.mrTest.calls.length');
       await tab('Feedback');
       await wait('document.body.innerText.includes("bob: replacement.test feedback")');
-      assert.equal(await read('Array.from(document.querySelectorAll("button")).filter(e => ["Resolve", "Fix with Zod"].includes(e.textContent.trim())).every(e => e.disabled)'), true, 'Saved feedback cannot authorize mutations');
+      assert.equal(await read('Array.from(document.querySelectorAll("button")).filter(e => ["Resolve", "Fix with Cairnly"].includes(e.textContent.trim())).every(e => e.disabled)'), true, 'Saved feedback cannot authorize mutations');
       await read('Array.from(document.querySelectorAll("button")).find(e => e.textContent.trim() === "Reply").click()');
       assert.equal(await read('document.querySelector("textarea")?.value'), 'Keep this review draft', 'Offline saved reviews still allow access to the user draft');
       assert.equal(await read('Array.from(document.querySelectorAll("button")).find(e => e.textContent.trim() === "Send reply").disabled'), true);
@@ -291,9 +291,9 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       await wait('document.querySelector("[aria-label^=MR][aria-label$=view] [aria-checked=true]")?.textContent === "Actions"');
       assert.equal(await read('Array.from(document.querySelectorAll("button")).some(e => e.textContent.trim() === "Unapprove" && e.getClientRects().length > 0)'), true, 'Warm Space return restores its selected action pane');
       await pane('Review'); await settled();
-      if (process.env.ZOD_MR_SCREENSHOT) {
+      if (process.env.CAIRNLY_MR_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-        await require('node:fs/promises').writeFile(process.env.ZOD_MR_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const checkoutButton = 'Array.from(document.querySelectorAll("[data-mr-pane=actions] button")).find(e => e.textContent.trim() === "Checkout")';
       await pane('Actions');
@@ -338,7 +338,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       assert.equal(await read('window.mrTest.checkoutRemovals.length'), 1, 'Superseded completion does not remove completed work');
       await read(checkoutButton + '.click()');
       await wait('document.body.innerText.includes("/remote/checked-out-mr")');
-      await read('window.staleCheckoutAction = false; window.checkoutObserver = new MutationObserver(records => { for (const record of records) { const buttons = record.type === "attributes" ? [record.target] : Array.from(record.addedNodes).flatMap(node => node.nodeType === 1 ? [node, ...node.querySelectorAll("button")] : []); if (buttons.some(button => button.isConnected && button.tagName === "BUTTON" && button.textContent.trim() === "Fix unresolved with Zod" && (!button.disabled || (record.type === "attributes" && record.oldValue === null)))) window.staleCheckoutAction = true; } }); window.checkoutObserver.observe(document.querySelector("main"), { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"], attributeOldValue: true }); window.mrTest.remote("http://review.test")');
+      await read('window.staleCheckoutAction = false; window.checkoutObserver = new MutationObserver(records => { for (const record of records) { const buttons = record.type === "attributes" ? [record.target] : Array.from(record.addedNodes).flatMap(node => node.nodeType === 1 ? [node, ...node.querySelectorAll("button")] : []); if (buttons.some(button => button.isConnected && button.tagName === "BUTTON" && button.textContent.trim() === "Fix unresolved with Cairnly" && (!button.disabled || (record.type === "attributes" && record.oldValue === null)))) window.staleCheckoutAction = true; } }); window.checkoutObserver.observe(document.querySelector("main"), { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"], attributeOldValue: true }); window.mrTest.remote("http://review.test")');
       await wait(checkoutButton + ' && !' + checkoutButton + '.disabled'); await settled();
       await read('window.checkoutObserver.disconnect()');
       assert.equal(await read('window.staleCheckoutAction'), false, 'A replacement connection cannot briefly enable agent actions using an unverified checkout path');
@@ -349,7 +349,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
       await pane('Actions'); await settled();
       assert.deepEqual(await read('window.mrTest.projects'), [], 'Merely viewing a checkout cannot initialize or activate a project');
       assert.equal(await read('document.body.textContent.includes("Continue chat")'), false, 'An unscoped legacy registry cannot authorize continuing another account chat');
-      const launch = 'Array.from(document.querySelectorAll("[data-mr-pane=actions] button")).find(e => e.textContent.trim() === "Fix unresolved with Zod")';
+      const launch = 'Array.from(document.querySelectorAll("[data-mr-pane=actions] button")).find(e => e.textContent.trim() === "Fix unresolved with Cairnly")';
       const continueButton = 'Array.from(document.querySelectorAll("button")).find(e => e.textContent.trim() === "Continue chat")';
       const chatWrites = 'window.mrTest.writes.filter(url => url.endsWith("/chats"))';
       for (const abandon of ['route', 'space', 'cancel']) {
@@ -686,7 +686,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
         win.setSize(width, 780); await settled();
         if (await read('!!document.querySelector("[aria-label^=MR][aria-label$=view]")')) await pane('Review');
         await settled();
-        if (process.env.ZOD_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_MR_SCREENSHOT + '.inline-' + width + '.png', (await win.webContents.capturePage()).toPNG());
+        if (process.env.CAIRNLY_MR_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_SCREENSHOT + '.inline-' + width + '.png', (await win.webContents.capturePage()).toPNG());
         const composerBounds = await read('(() => { const pane = document.querySelector("[data-mr-pane=review]").getBoundingClientRect(); const body = document.querySelector("#inline-comment-body"); const editor = body.parentElement.closest("div[class*=rounded]"); return Array.from(editor.querySelectorAll("textarea, input:not([aria-hidden=true]), button")).map(e => { const rect = e.getBoundingClientRect(); const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2); return { label: e.id || e.textContent.trim(), width: rect.width, height: rect.height, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, paneLeft: pane.left, paneRight: pane.right, viewportWidth: innerWidth, viewportHeight: innerHeight, reachable: hit === e || e.contains(hit) }; }); })()');
         assert.ok(composerBounds.length >= 7, 'Check text fields, diff side and submission controls');
         composerBounds.forEach(rect => assert.ok(rect.width > 0 && rect.height > 0 && rect.left >= rect.paneLeft && rect.right <= rect.paneRight && rect.right <= rect.viewportWidth && rect.top >= 0 && rect.bottom <= rect.viewportHeight && rect.reachable, 'Inline editor controls remain visible and reachable at width ' + width + ': ' + JSON.stringify(rect)));
@@ -780,7 +780,7 @@ test('MR discovery retains only its Space controls and cache across reconnects a
         await settled();
         const buildBounds = await read('(() => { const retry = ' + pipelineControl('Retry') + '; const panel = retry.closest("[role=tabpanel]"); const message = panel.querySelector("[aria-live]"); const viewport = panel.querySelector("[data-slot=scroll-area-viewport]"); return [retry, message, viewport].map(e => { const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { label: e.getAttribute("aria-label") || e.getAttribute("aria-live") || "pipeline viewport", width: r.width, height: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom, viewportWidth: innerWidth, viewportHeight: innerHeight, reachable: e === hit || e.contains(hit) }; }); })()');
         buildBounds.forEach(rect => assert.ok(rect.width > 0 && rect.height > 0 && rect.left >= 0 && rect.right <= rect.viewportWidth && rect.top >= 0 && rect.bottom <= rect.viewportHeight && rect.reachable, 'Saved pipeline, failure feedback and Retry stay reachable at width ' + width + ': ' + JSON.stringify(rect)));
-        if (process.env.ZOD_MR_BUILD_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_MR_BUILD_SCREENSHOT + '.' + width + '.png', (await win.webContents.capturePage()).toPNG());
+        if (process.env.CAIRNLY_MR_BUILD_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_MR_BUILD_SCREENSHOT + '.' + width + '.png', (await win.webContents.capturePage()).toPNG());
       }
       await read('window.mrTest.failPipeline(false); ' + pipelineControl('Retry') + '.click()');
       await wait('!document.body.innerText.includes("Could not refresh. Showing saved pipeline.") && window.mrTest.pendingMrReads() === 0');

@@ -9,9 +9,9 @@ import test from 'node:test';
 const require = createRequire(import.meta.url);
 test('native Desktop HTTP preserves credentials, redirects, streaming and cancellation contracts', {
   timeout: 45_000,
-  skip: process.env.ZOD_RUN_HTTP_NATIVE_E2E !== '1',
+  skip: process.env.CAIRNLY_RUN_HTTP_NATIVE_E2E !== '1',
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-http-native-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-http-native-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
   const args = [join(import.meta.dirname, 'fixtures/http-egress-native.cjs'), root];

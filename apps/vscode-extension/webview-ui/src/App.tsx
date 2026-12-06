@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 
-import type { ComposerPreferences } from 'zod-runtime-bindings';
+import type { ComposerPreferences } from 'cairnly-runtime-bindings';
 import {
   buildDenyApprovalResponse,
   buildQuestionAnswerResponse,
@@ -33,9 +33,9 @@ import {
   parseApprovalQuestions,
   type ApprovalDecisionWire,
   type QuestionDecisionWire,
-} from 'zod-runtime-bindings/approval';
-import type { PendingApproval, PendingApprovalCall } from 'zod-runtime-bindings/stream-manager';
-import { subAgentTasksArray } from 'zod-runtime-bindings/sub-agent';
+} from 'cairnly-runtime-bindings/approval';
+import type { PendingApproval, PendingApprovalCall } from 'cairnly-runtime-bindings/stream-manager';
+import { subAgentTasksArray } from 'cairnly-runtime-bindings/sub-agent';
 import type { HostToWebviewMessage, WebviewToHostMessage } from '../../shared/protocol';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -1119,7 +1119,7 @@ export function App() {
                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/[0.14]">
                   <User size={20} className="text-primary" />
                 </div>
-                <h2 className="m-0 text-base font-semibold">Sign in to Zod</h2>
+                <h2 className="m-0 text-base font-semibold">Sign in to Cairnly</h2>
                 <p className="m-0 text-muted-foreground leading-relaxed">Sign in to start chatting with your workspace.</p>
                 <Button onClick={() => postMessage({ type: 'login' })} className="rounded-full px-5">
                   Sign in

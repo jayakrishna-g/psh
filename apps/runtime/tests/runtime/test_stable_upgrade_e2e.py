@@ -27,7 +27,7 @@ if os.environ.get('STABLE_AUDIT_ROOT'):
         scope = kwargs.get('scope_user_id')
         data = root/'data'/scope if scope else root/'data'
         s = RuntimeSettings(_env_file=None, dev_mode=False, scope_user_id=scope,
-            default_cwd=root, db_path=data/'zod.db', auth_path=data/'auth.json',
+            default_cwd=root, db_path=data/'cairnly.db', auth_path=data/'auth.json',
             api_gateway_url='http://127.0.0.1:1',registry_url='http://127.0.0.1:1',
             supabase_url='http://127.0.0.1:1',
             internet_probe_url='http://127.0.0.1:1',
@@ -41,7 +41,7 @@ if os.environ.get('STABLE_AUDIT_ROOT'):
 
 
 @pytest.mark.skipif(
-    not os.environ.get("ZOD_TEST_PRELEASE_PYTHON"),
+    not os.environ.get("CAIRNLY_TEST_PRELEASE_PYTHON"),
     reason="requires installed stable 26.903.3 Python",
 )
 @pytest.mark.parametrize("case", ["normal", "missing-record", "stopped", "crashed"])
@@ -50,23 +50,23 @@ def test_installed_stable_handover(tmp_path, case):
     harness = tmp_path / "bootstrap"
     harness.mkdir()
     (harness / "sitecustomize.py").write_text(BOOTSTRAP)
-    oldpython = Path(os.environ["ZOD_TEST_PRELEASE_PYTHON"]).resolve()
+    oldpython = Path(os.environ["CAIRNLY_TEST_PRELEASE_PYTHON"]).resolve()
     newpython = Path(sys.executable)
     variant = json.loads((repo / "variant.prod.json").read_text())
     root = tmp_path
     base = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith(("ZOD_", "RUNTIME_", "PYAPP", "DAEMON_"))
+        if not k.startswith(("CAIRNLY_", "RUNTIME_", "PYAPP", "DAEMON_"))
         and k not in ("PYTHONPATH", "PYTHONHOME")
     }
     base.update(
         STABLE_AUDIT_ROOT=str(root),
-        ZOD_HOME=str(root / "data"),
-        ZOD_DATA_DIR=str(root / "data"),
-        ZOD_RUNTIME_HOME=str(root / "runtime"),
-        ZOD_LOG_DIR=str(root / "logs"),
-        ZOD_VARIANT_FILE=str(repo / "variant.prod.json"),
+        CAIRNLY_HOME=str(root / "data"),
+        CAIRNLY_DATA_DIR=str(root / "data"),
+        CAIRNLY_RUNTIME_HOME=str(root / "runtime"),
+        CAIRNLY_LOG_DIR=str(root / "logs"),
+        CAIRNLY_VARIANT_FILE=str(repo / "variant.prod.json"),
         LOAD_INFRA_ENV="0",
         DEV_MODE="false",
         PYTHONDONTWRITEBYTECODE="1",
@@ -75,7 +75,7 @@ def test_installed_stable_handover(tmp_path, case):
 
     def env(version, current=False):
         e = base.copy()
-        e["ZOD_RUNTIME_VERSION"] = version
+        e["CAIRNLY_RUNTIME_VERSION"] = version
         opts = {
             "variant": variant,
             "clientName": "desktop",
@@ -96,12 +96,12 @@ def test_installed_stable_handover(tmp_path, case):
         if current:
             e["STABLE_AUDIT_CURRENT"] = "1"
             e["PYTHONPATH"] += (
-                os.pathsep + str(repo / "apps/runtime") + os.pathsep + str(repo / "packages/zod-sdk")
+                os.pathsep + str(repo / "apps/runtime") + os.pathsep + str(repo / "packages/cairnly-sdk")
             )
         return e
 
     oldenv, newenv = env("26.903.3"), env("26.910.0", True)
-    lock = Path(oldenv["ZOD_RUNTIME_INSTANCE_DIR"]) / "runtime.lock"
+    lock = Path(oldenv["CAIRNLY_RUNTIME_INSTANCE_DIR"]) / "runtime.lock"
     old = None
     current = None
     summary = {"case": case, "root": str(root)}
@@ -179,7 +179,7 @@ def test_installed_stable_handover(tmp_path, case):
         before = transcript.read_bytes()
         import sqlite3
 
-        with sqlite3.connect(root / "data/zod.db") as d:
+        with sqlite3.connect(root / "data/cairnly.db") as d:
             summary["old_db_revision"] = d.execute("select * from alembic_version").fetchall()
         if case == "missing-record":
             lock.unlink()
@@ -200,7 +200,7 @@ def test_installed_stable_handover(tmp_path, case):
             current = payload
             summary["transcript_identical"] = transcript.read_bytes() == before
             summary["new_has_storage_owner"] = (root / "data/.runtime-owner.lock.json").exists()
-            with sqlite3.connect(root / "data/zod.db") as d:
+            with sqlite3.connect(root / "data/cairnly.db") as d:
                 summary["new_db_revision"] = d.execute("select * from alembic_version").fetchall()
                 summary["db_integrity"] = d.execute("pragma quick_check").fetchall()
             with httpx.Client(

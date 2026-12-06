@@ -29,5 +29,5 @@ class RuntimeBearerAuth(httpx2.Auth):
         await response.aread()
         # Ask Supabase whether the session is still valid (refreshing the
         # access token if it is due) so provider/feature 401s stay scoped,
-        # while a definitively invalid Zod session is cleared by AuthFacade.
+        # while a definitively invalid Cairnly session is cleared by AuthFacade.
         await self._auth.refresh_authenticated_user(force=True)

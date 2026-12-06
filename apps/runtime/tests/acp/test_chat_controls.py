@@ -1,4 +1,4 @@
-"""External-agent chat controls: permissions, Plan mode, Zod's sub-agent, launch guidance."""
+"""External-agent chat controls: permissions, Plan mode, Cairnly's sub-agent, launch guidance."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from local_runtime.acp import AcpHarnessConfig
 from local_runtime.harness.tools.approval import resolve_approval
 from local_runtime.schemas.common import ComposerPreferences
 from tests.acp.test_chat_flow import bound_session, reply, run
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
 
 
 @pytest.mark.asyncio
@@ -21,14 +21,14 @@ async def test_an_agent_with_a_system_prompt_flag_is_launched_with_the_guidance(
     manager, create, _ = served_bridge
     chat = await create("prompted")
     launched = reply(await run(manager, chat.chat_id, "system-prompt"))
-    assert launched.startswith("You are running inside Zod")
+    assert launched.startswith("You are running inside Cairnly")
     assert "- release-notes:" not in launched
     # The prompt carries the user's words only.
     assert reply(await run(manager, chat.chat_id, "hello")) == "Echo: hello"
     session = bound_session(await manager.store.get_chat_by_id(chat.chat_id), "prompted")
 
     # Changed guidance restarts the agent, which loads the bound session.
-    skill = tmp_path / "project" / ".zod" / "skills" / "release-notes"
+    skill = tmp_path / "project" / ".cairnly" / "skills" / "release-notes"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: release-notes\ndescription: Use it.\n---\nSteps.\n")
     await manager.chat_agents.close(chat.chat_id)
@@ -57,23 +57,23 @@ async def test_a_qodercli_command_takes_the_guidance_as_a_system_prompt(tmp_path
 
 
 @pytest.mark.asyncio
-async def test_an_agent_delegates_to_zods_subagent_on_zods_model(served_bridge, monkeypatch):
+async def test_an_agent_delegates_to_cairnlys_subagent_on_cairnlys_model(served_bridge, monkeypatch):
     from types import SimpleNamespace
 
-    from local_runtime.acp.zod_subagent import ZodSubAgent
+    from local_runtime.acp.cairnly_subagent import CairnlySubAgent
     from pydantic_ai.messages import ModelResponse, TextPart
     from pydantic_ai.models.function import FunctionModel
 
     manager, create, _ = served_bridge
     asked: list[str] = []
 
-    def zod_model(messages, info):
+    def cairnly_model(messages, info):
         asked.append(messages[0].parts[-1].content)
         return ModelResponse(parts=[TextPart("The config lives in settings.toml.")])
 
     async def built(self):
-        # The chat's Zod runtime, without a provider: what the child runs on.
-        self._model = FunctionModel(zod_model)
+        # The chat's Cairnly runtime, without a provider: what the child runs on.
+        self._model = FunctionModel(cairnly_model)
         self._backend = SimpleNamespace(root_dir="/project")
         self._permissions = None
         self._capabilities = []
@@ -81,16 +81,16 @@ async def test_an_agent_delegates_to_zods_subagent_on_zods_model(served_bridge, 
         self._context_window = None
         self._compact_threshold = 0.8
 
-    monkeypatch.setattr(ZodSubAgent, "_ensure_built", built)
+    monkeypatch.setattr(CairnlySubAgent, "_ensure_built", built)
     chat = await create()
     request = {
         "tool": "subagent",
         "arguments": {"description": "Find the config", "prompt": "Where is the config?"},
     }
-    events = await run(manager, chat.chat_id, "zod-card " + json.dumps(request))
+    events = await run(manager, chat.chat_id, "cairnly-card " + json.dumps(request))
     assert reply(events) == "The config lives in settings.toml."
     assert "Where is the config?" in asked[0]
-    # The agent's card is drawn as Zod's subagent call, and the child reports into it.
+    # The agent's card is drawn as Cairnly's subagent call, and the child reports into it.
     card = [event for event in events if event["type"] == "tool_call"][-1]
     assert card["name"] == "subagent"
     activity = [event for event in events if event["type"] == "sub_agent_event"]
@@ -99,11 +99,11 @@ async def test_an_agent_delegates_to_zods_subagent_on_zods_model(served_bridge, 
 
 
 @pytest.mark.asyncio
-async def test_a_zod_subagent_past_its_time_is_stopped_and_says_so(served_bridge, monkeypatch):
+async def test_a_cairnly_subagent_past_its_time_is_stopped_and_says_so(served_bridge, monkeypatch):
     from types import SimpleNamespace
 
     import local_runtime.acp.external_tools as acp_external
-    from local_runtime.acp.zod_subagent import ZodSubAgent
+    from local_runtime.acp.cairnly_subagent import CairnlySubAgent
     from pydantic_ai.models.function import FunctionModel
 
     manager, create, _ = served_bridge
@@ -121,13 +121,13 @@ async def test_a_zod_subagent_past_its_time_is_stopped_and_says_so(served_bridge
         self._permissions, self._capabilities, self._harness_mode = None, [], "edit"
         self._context_window, self._compact_threshold = None, 0.8
 
-    monkeypatch.setattr(ZodSubAgent, "_ensure_built", built)
+    monkeypatch.setattr(CairnlySubAgent, "_ensure_built", built)
     monkeypatch.setattr(acp_external, "SUBAGENT_TIME_LIMIT_SECONDS", 1)
     chat = await create()
     request = {"tool": "subagent", "arguments": {"description": "Slow", "prompt": "Take forever."}}
-    answer = reply(await run(manager, chat.chat_id, "zod-card " + json.dumps(request)))
+    answer = reply(await run(manager, chat.chat_id, "cairnly-card " + json.dumps(request)))
     # The agent gets an answer inside its own tool timeout, and the child is stopped.
-    assert answer.startswith("Stopped: Zod's sub-agent did not finish within")
+    assert answer.startswith("Stopped: Cairnly's sub-agent did not finish within")
     await asyncio.wait_for(stopped.wait(), 5)
 
 
@@ -187,13 +187,13 @@ async def test_a_command_allowed_for_the_chat_is_not_asked_again(world):
 
 
 @pytest.mark.asyncio
-async def test_zods_plan_mode_is_the_agents_plan_mode_until_the_agent_leaves_it(world):
+async def test_cairnlys_plan_mode_is_the_agents_plan_mode_until_the_agent_leaves_it(world):
     manager, create, _ = world
     config = manager.harnesses._configs["qoder"]
     manager.harnesses._configs["qoder"] = config.model_copy(update={"env": {"ACP_TEST_MODES": "1"}})
     chat = await create()
     assert reply(await run(manager, chat.chat_id, "mode")) == "default"
-    # Zod's Plan mode, picked in the composer: the agent plans on the next turn.
+    # Cairnly's Plan mode, picked in the composer: the agent plans on the next turn.
     await manager.chat_repository.update_chat(
         chat.chat_id,
         composer_preferences=ComposerPreferences(

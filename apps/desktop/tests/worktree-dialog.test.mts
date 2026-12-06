@@ -24,24 +24,24 @@ test('workspace names produce compact Git-safe branch suggestions', () => {
 
 test('worktrees are named after their project with a random word, never the prompt', () => {
   const first = () => 0;
-  assert.equal(suggestWorktreeName('Zod', [], first), `zod-${WORKTREE_NAME_WORDS[0]}`);
+  assert.equal(suggestWorktreeName('Cairnly', [], first), `cairnly-${WORKTREE_NAME_WORDS[0]}`);
   assert.equal(suggestWorktreeName('General 2', [], first), `general-2-${WORKTREE_NAME_WORDS[0]}`);
   // Names already in use are skipped, case-insensitively, then numbered.
-  assert.equal(suggestWorktreeName('zod', [`Zod-${WORKTREE_NAME_WORDS[0]}`], first), `zod-${WORKTREE_NAME_WORDS[1]}`);
-  const everyWord = WORKTREE_NAME_WORDS.map((word) => `zod-${word}`);
-  assert.equal(suggestWorktreeName('zod', everyWord, first), `zod-${WORKTREE_NAME_WORDS[0]}-2`);
+  assert.equal(suggestWorktreeName('cairnly', [`Cairnly-${WORKTREE_NAME_WORDS[0]}`], first), `cairnly-${WORKTREE_NAME_WORDS[1]}`);
+  const everyWord = WORKTREE_NAME_WORDS.map((word) => `cairnly-${word}`);
+  assert.equal(suggestWorktreeName('cairnly', everyWord, first), `cairnly-${WORKTREE_NAME_WORDS[0]}-2`);
   assert.equal(new Set(WORKTREE_NAME_WORDS).size, WORKTREE_NAME_WORDS.length, 'no duplicate words');
 
-  const request = worktreeRequestForProject('zod', [], () => 0.5);
-  assert.match(request.workspaceName, /^zod-[a-z]+$/);
+  const request = worktreeRequestForProject('cairnly', [], () => 0.5);
+  assert.match(request.workspaceName, /^cairnly-[a-z]+$/);
   assert.equal(request.branchName, request.workspaceName);
 });
 
 test('a worktree of a worktree is still named after the main project', () => {
-  const labels = new Map([['ws_main', 'zod']]);
+  const labels = new Map([['ws_main', 'cairnly']]);
   const labelOf = (id: string) => labels.get(id);
-  assert.equal(mainProjectName({ label: 'zod' }, labelOf), 'zod');
-  assert.equal(mainProjectName({ label: 'zod-otter', worktree: { sourceWorkspaceId: 'ws_main', sourceWorkspaceRoot: '/src/zod' } }, labelOf), 'zod');
+  assert.equal(mainProjectName({ label: 'cairnly' }, labelOf), 'cairnly');
+  assert.equal(mainProjectName({ label: 'cairnly-otter', worktree: { sourceWorkspaceId: 'ws_main', sourceWorkspaceRoot: '/src/cairnly' } }, labelOf), 'cairnly');
   // Its project isn't open here: the main checkout's folder name.
   assert.equal(mainProjectName({ label: 'ab-lynx', worktree: { sourceWorkspaceId: 'ws_gone', sourceWorkspaceRoot: '/src/ab/' } }, labelOf), 'ab');
   assert.equal(mainProjectName({ label: 'ab-lynx', worktree: { sourceWorkspaceId: null } }, labelOf), 'ab-lynx');

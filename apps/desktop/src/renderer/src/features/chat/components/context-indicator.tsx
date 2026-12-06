@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 import { useVisibleOverlay } from '@/ui/overlay-visibility';
-import type { ChatContextBreakdown } from 'zod-runtime-bindings/api';
+import type { ChatContextBreakdown } from 'cairnly-runtime-bindings/api';
 import { buildContextBreakdownView } from '../lib/context-breakdown';
 import { ContextBreakdownPanel } from './context-breakdown-panel';
 

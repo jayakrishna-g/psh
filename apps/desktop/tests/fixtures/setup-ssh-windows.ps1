@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$Root = Join-Path $env:TEMP 'zod-ssh-session-tests-20260919'
+$Root = Join-Path $env:TEMP 'cairnly-ssh-session-tests-20260919'
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 $Version = '22.18.0'
 $Name = "node-v$Version-win-x64.zip"

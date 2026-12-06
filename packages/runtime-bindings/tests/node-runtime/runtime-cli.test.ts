@@ -28,7 +28,7 @@ function deferred<T>() {
 }
 
 test('resolveLocalRuntimeCliCommand uses the packaged runtime command by default', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-cli-empty-package-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-cli-empty-package-'));
   try {
     const command = resolveLocalRuntimeCliCommand({
       runtimeBinaryPackageRoot: root,
@@ -49,7 +49,7 @@ test('resolveLocalRuntimeCliCommand uses the packaged runtime command by default
 });
 
 test('resolveLocalRuntimeCliCommand uses a package-local runtime binary when it exists', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-cli-package-bin-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-cli-package-bin-'));
   try {
     const binaryPath = packagedRuntimeBinaryPath({
       packageRoot: root,
@@ -77,12 +77,12 @@ test('resolveLocalRuntimeCliCommand uses a package-local runtime binary when it 
 
 test('resolveLocalRuntimeCliCommand honors the runtime binary env override', () => {
   const command = resolveLocalRuntimeCliCommand({
-    runtimeBinaryEnv: { [RUNTIME_BINARY_ENV_VAR]: '/opt/zod/runtime' },
+    runtimeBinaryEnv: { [RUNTIME_BINARY_ENV_VAR]: '/opt/cairnly/runtime' },
   });
 
   assert.deepEqual(command, {
     mode: 'packaged',
-    command: '/opt/zod/runtime',
+    command: '/opt/cairnly/runtime',
     argsPrefix: [],
     cwd: undefined,
     scopeUserId: undefined,
@@ -164,8 +164,8 @@ test('createLocalRuntimeCliAdapter invoke delegates to the resolved runtime comm
       devSourceRun: true,
       repoRuntimeDir: '/tmp/local-runtime',
       runtimeBinaryEnv: {
-        ZOD_RUNTIME_VERSION: '1.2.3',
-        ZOD_RUNTIME_INSTANCE: 'desktop',
+        CAIRNLY_RUNTIME_VERSION: '1.2.3',
+        CAIRNLY_RUNTIME_INSTANCE: 'desktop',
       },
     },
     {
@@ -197,8 +197,8 @@ test('createLocalRuntimeCliAdapter invoke delegates to the resolved runtime comm
   ]);
   assert.equal(seen[0].env.PYTHONUNBUFFERED, '1');
   assert.equal(seen[0].env.OBJC_DISABLE_INITIALIZE_FORK_SAFETY, 'YES');
-  assert.equal(seen[0].env.ZOD_RUNTIME_VERSION, '1.2.3');
-  assert.equal(seen[0].env.ZOD_RUNTIME_INSTANCE, 'desktop');
+  assert.equal(seen[0].env.CAIRNLY_RUNTIME_VERSION, '1.2.3');
+  assert.equal(seen[0].env.CAIRNLY_RUNTIME_INSTANCE, 'desktop');
 });
 
 test('createLocalRuntimeCliAdapter invoke does not block on long-running packaged commands', async () => {
@@ -227,15 +227,15 @@ test('createLocalRuntimeCliAdapter invoke does not block on long-running package
 
 test('source runtime launch defaults to dev variant mesh settings', async () => {
   const previous = {
-    ZOD_VARIANT: process.env.ZOD_VARIANT,
-    ZOD_VARIANT_FILE: process.env.ZOD_VARIANT_FILE,
-    ZOD_MESH_SECRET: process.env.ZOD_MESH_SECRET,
+    CAIRNLY_VARIANT: process.env.CAIRNLY_VARIANT,
+    CAIRNLY_VARIANT_FILE: process.env.CAIRNLY_VARIANT_FILE,
+    CAIRNLY_MESH_SECRET: process.env.CAIRNLY_MESH_SECRET,
   };
   const seen: Array<{ env: NodeJS.ProcessEnv }> = [];
   try {
-    delete process.env.ZOD_VARIANT;
-    delete process.env.ZOD_VARIANT_FILE;
-    delete process.env.ZOD_MESH_SECRET;
+    delete process.env.CAIRNLY_VARIANT;
+    delete process.env.CAIRNLY_VARIANT_FILE;
+    delete process.env.CAIRNLY_MESH_SECRET;
 
     const adapter = createLocalRuntimeCliAdapter(
       {
@@ -256,8 +256,8 @@ test('source runtime launch defaults to dev variant mesh settings', async () => 
 
     await adapter.invoke(['status']);
 
-    assert.equal(seen[0].env.ZOD_VARIANT, 'dev');
-    assert.equal(seen[0].env.ZOD_MESH_SECRET, 'dev-mesh-secret-CHANGE-ME');
+    assert.equal(seen[0].env.CAIRNLY_VARIANT, 'dev');
+    assert.equal(seen[0].env.CAIRNLY_MESH_SECRET, 'dev-mesh-secret-CHANGE-ME');
   } finally {
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key];
@@ -281,10 +281,10 @@ test('packaged runtime launch strips ambient routing overrides', async () => {
     RUNTIME_REGISTRY_URL: process.env.RUNTIME_REGISTRY_URL,
     RUNTIME_WEB_CLIENT_BFF_URL: process.env.RUNTIME_WEB_CLIENT_BFF_URL,
     WEB_CLIENT_BFF_URL: process.env.WEB_CLIENT_BFF_URL,
-    ZOD_MESH_SECRET: process.env.ZOD_MESH_SECRET,
-    ZOD_USER_TIMEZONE: process.env.ZOD_USER_TIMEZONE,
-    ZOD_VARIANT: process.env.ZOD_VARIANT,
-    ZOD_VARIANT_FILE: process.env.ZOD_VARIANT_FILE,
+    CAIRNLY_MESH_SECRET: process.env.CAIRNLY_MESH_SECRET,
+    CAIRNLY_USER_TIMEZONE: process.env.CAIRNLY_USER_TIMEZONE,
+    CAIRNLY_VARIANT: process.env.CAIRNLY_VARIANT,
+    CAIRNLY_VARIANT_FILE: process.env.CAIRNLY_VARIANT_FILE,
   };
   const seen: Array<{ env: NodeJS.ProcessEnv }> = [];
   try {
@@ -301,20 +301,20 @@ test('packaged runtime launch strips ambient routing overrides', async () => {
     process.env.RUNTIME_REGISTRY_URL = 'http://127.0.0.1:8001';
     process.env.RUNTIME_WEB_CLIENT_BFF_URL = 'http://127.0.0.1:3000';
     process.env.WEB_CLIENT_BFF_URL = 'http://127.0.0.1:3000';
-    process.env.ZOD_MESH_SECRET = 'stale-ambient-mesh-secret';
-    process.env.ZOD_USER_TIMEZONE = 'Etc/UTC';
-    process.env.ZOD_VARIANT = 'dev';
-    process.env.ZOD_VARIANT_FILE = '/tmp/stale-variant.json';
+    process.env.CAIRNLY_MESH_SECRET = 'stale-ambient-mesh-secret';
+    process.env.CAIRNLY_USER_TIMEZONE = 'Etc/UTC';
+    process.env.CAIRNLY_VARIANT = 'dev';
+    process.env.CAIRNLY_VARIANT_FILE = '/tmp/stale-variant.json';
 
     const adapter = createLocalRuntimeCliAdapter(
       {
-        runtimeBinary: '/tmp/zod-local-runtime',
+        runtimeBinary: '/tmp/cairnly-local-runtime',
         runtimeBinaryEnv: {
           RUNTIME_API_GATEWAY_URL: 'https://explicit-gateway.invalid',
-          ZOD_MESH_SECRET: 'explicit-stale-mesh-secret',
-          ZOD_USER_TIMEZONE: 'Europe/London',
-          ZOD_VARIANT: 'beta',
-          ZOD_VARIANT_FILE: '/tmp/explicit-stale-variant.json',
+          CAIRNLY_MESH_SECRET: 'explicit-stale-mesh-secret',
+          CAIRNLY_USER_TIMEZONE: 'Europe/London',
+          CAIRNLY_VARIANT: 'beta',
+          CAIRNLY_VARIANT_FILE: '/tmp/explicit-stale-variant.json',
           RUNTIME_USER_TIMEZONE: 'Asia/Shanghai',
         },
       },
@@ -342,10 +342,10 @@ test('packaged runtime launch strips ambient routing overrides', async () => {
     assert.equal(seen[0].env.RUNTIME_REGISTRY_URL, undefined);
     assert.equal(seen[0].env.RUNTIME_WEB_CLIENT_BFF_URL, undefined);
     assert.equal(seen[0].env.WEB_CLIENT_BFF_URL, undefined);
-    assert.equal(seen[0].env.ZOD_MESH_SECRET, undefined);
-    assert.equal(seen[0].env.ZOD_USER_TIMEZONE, undefined);
-    assert.equal(seen[0].env.ZOD_VARIANT, undefined);
-    assert.equal(seen[0].env.ZOD_VARIANT_FILE, undefined);
+    assert.equal(seen[0].env.CAIRNLY_MESH_SECRET, undefined);
+    assert.equal(seen[0].env.CAIRNLY_USER_TIMEZONE, undefined);
+    assert.equal(seen[0].env.CAIRNLY_VARIANT, undefined);
+    assert.equal(seen[0].env.CAIRNLY_VARIANT_FILE, undefined);
     assert.equal(seen[0].env.RUNTIME_USER_TIMEZONE, 'Asia/Shanghai');
     assert.equal(seen[0].env.PIP_CONSTRAINT, constraintsFile);
     assert.equal(seen[0].env.UV_CONSTRAINT, constraintsFile);
@@ -431,25 +431,25 @@ test('managed lifecycle delegates one transition to the CLI and never probes HTT
 });
 
 test('source mode asks the CLI to own reload startup with the source environment', async () => {
-  const priorVariant = process.env.ZOD_VARIANT;
-  const priorFile = process.env.ZOD_VARIANT_FILE;
-  const priorReload = process.env.ZOD_RUNTIME_NO_RELOAD;
+  const priorVariant = process.env.CAIRNLY_VARIANT;
+  const priorFile = process.env.CAIRNLY_VARIANT_FILE;
+  const priorReload = process.env.CAIRNLY_RUNTIME_NO_RELOAD;
   try {
-    process.env.ZOD_VARIANT = 'dev';
-    delete process.env.ZOD_VARIANT_FILE;
-    delete process.env.ZOD_RUNTIME_NO_RELOAD;
+    process.env.CAIRNLY_VARIANT = 'dev';
+    delete process.env.CAIRNLY_VARIANT_FILE;
+    delete process.env.CAIRNLY_RUNTIME_NO_RELOAD;
     const adapter = createLocalRuntimeCliAdapter({ devSourceRun: true, repoRuntimeDir: '/runtime/source' }, {
       runSync: (command, args, options) => {
         assert.equal(command, 'uv');
         assert.deepEqual(args, ['run', 'python', '-m', 'local_runtime', 'ensure', '--json', '--allow-pending', '--reload']);
         assert.equal(options.cwd, '/runtime/source');
-        assert.equal(options.env.ZOD_VARIANT, 'dev');
+        assert.equal(options.env.CAIRNLY_VARIANT, 'dev');
         return cliResult(readyEndpoint);
       },
     });
     await adapter.ensureReady();
   } finally {
-    for (const [key, value] of Object.entries({ ZOD_VARIANT: priorVariant, ZOD_VARIANT_FILE: priorFile, ZOD_RUNTIME_NO_RELOAD: priorReload })) {
+    for (const [key, value] of Object.entries({ CAIRNLY_VARIANT: priorVariant, CAIRNLY_VARIANT_FILE: priorFile, CAIRNLY_RUNTIME_NO_RELOAD: priorReload })) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
@@ -512,26 +512,26 @@ test('status invokes the CLI directly without warming, restoring or caching a pr
 });
 
 test('a shared adapter picks up Desktop MCP metadata published after construction', async () => {
-  const keys = ['ZOD_DESKTOP_MCP_URL', 'ZOD_DESKTOP_MCP_TOKEN'] as const;
+  const keys = ['CAIRNLY_DESKTOP_MCP_URL', 'CAIRNLY_DESKTOP_MCP_TOKEN'] as const;
   const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   const seen: NodeJS.ProcessEnv[] = [];
   try {
     for (const key of keys) delete process.env[key];
     const adapter = createLocalRuntimeCliAdapter({
-      devSourceRun: true, runtimeBinaryEnv: { ZOD_RUNTIME_INSTANCE_ID: 'fixed-instance' },
+      devSourceRun: true, runtimeBinaryEnv: { CAIRNLY_RUNTIME_INSTANCE_ID: 'fixed-instance' },
     }, { runSync: (_command, _args, options) => {
       seen.push(options.env);
       return cliResult(readyEndpoint);
     } });
-    process.env.ZOD_DESKTOP_MCP_URL = 'http://127.0.0.1:7412/mcp';
-    process.env.ZOD_DESKTOP_MCP_TOKEN = 'test-host-token';
+    process.env.CAIRNLY_DESKTOP_MCP_URL = 'http://127.0.0.1:7412/mcp';
+    process.env.CAIRNLY_DESKTOP_MCP_TOKEN = 'test-host-token';
     await adapter.ensureReady();
-    assert.equal(seen[0].ZOD_DESKTOP_MCP_URL, process.env.ZOD_DESKTOP_MCP_URL);
-    assert.equal(seen[0].ZOD_DESKTOP_MCP_TOKEN, 'test-host-token');
-    assert.equal(seen[0].ZOD_RUNTIME_INSTANCE_ID, 'fixed-instance');
+    assert.equal(seen[0].CAIRNLY_DESKTOP_MCP_URL, process.env.CAIRNLY_DESKTOP_MCP_URL);
+    assert.equal(seen[0].CAIRNLY_DESKTOP_MCP_TOKEN, 'test-host-token');
+    assert.equal(seen[0].CAIRNLY_RUNTIME_INSTANCE_ID, 'fixed-instance');
     for (const key of keys) delete process.env[key];
     await adapter.status();
-    assert.equal(seen[1].ZOD_DESKTOP_MCP_TOKEN, undefined);
+    assert.equal(seen[1].CAIRNLY_DESKTOP_MCP_TOKEN, undefined);
   } finally {
     for (const key of keys) {
       if (previous[key] === undefined) delete process.env[key]; else process.env[key] = previous[key];
@@ -807,7 +807,7 @@ test('fetchRuntimeActivity uses the authenticated activity endpoint', async () =
     const activity = await fetchRuntimeActivity(runtimeUrl, fetchImpl);
     assert.equal(requestedUrl, 'http://127.0.0.1:7123/api/runtime/activity');
     assert.equal(requestedHeaders.get('Authorization'), 'Bearer activity-token');
-    assert.ok(requestedHeaders.get('X-Zod-Client-Name'));
+    assert.ok(requestedHeaders.get('X-Cairnly-Client-Name'));
     assert.equal(activity?.active, false);
   } finally {
     configureRuntimeAuthToken(null, runtimeUrl);

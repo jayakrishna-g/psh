@@ -13,23 +13,23 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'C4 degenerate repetition' {
 
-    It 'delivers repeated text without corrupting it' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario degenerate_repetition
+    It 'delivers repeated text without corrupting it' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario degenerate_repetition
 
         $result.raised | Should -BeFalse
         $result.text.Length | Should -BeGreaterThan 100 -Because 'the repetition must arrive intact'
     }
 
-    It 'does not mistake repetition for tool activity' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario degenerate_repetition
+    It 'does not mistake repetition for tool activity' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario degenerate_repetition
 
-        (Get-ZodToolCallCount -Result $result) | Should -Be 0
+        (Get-CairnlyToolCallCount -Result $result) | Should -Be 0
         $result.ledger.executions | Should -Be 0
     }
 }

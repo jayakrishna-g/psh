@@ -10,7 +10,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { XIcon } from 'lucide-react';
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';

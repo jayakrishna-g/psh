@@ -58,7 +58,7 @@ test('ControlMaster socket paths fit the macOS Unix socket limit', {
   });
   const expandedPath = `${pattern.replace('%C', 'f'.repeat(40))}.${'x'.repeat(20)}`;
 
-  assert.match(controlPathDir(), /^\/tmp\/zod-ssh-[a-z0-9]+$/);
+  assert.match(controlPathDir(), /^\/tmp\/cairnly-ssh-[a-z0-9]+$/);
   assert.ok(
     Buffer.byteLength(expandedPath) <= 103,
     `expanded ControlPath is too long: ${expandedPath}`,

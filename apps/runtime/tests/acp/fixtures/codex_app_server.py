@@ -1,4 +1,4 @@
-"""A stand-in for ``codex app-server``: the slice of its JSON-RPC protocol Zod uses.
+"""A stand-in for ``codex app-server``: the slice of its JSON-RPC protocol Cairnly uses.
 
 Messages are the real protocol's shapes (``codex app-server
 generate-json-schema --experimental``). Threads persist in ``CODEX_FAKE_HOME``
@@ -116,7 +116,7 @@ class Fake:
     async def answer(self, method: str, params: dict[str, Any]) -> Any:
         if method == "initialize":
             assert params["capabilities"]["experimentalApi"] is True
-            return {"userAgent": "zod/9.9.9 (Fake)", "codexHome": str(HOME)}
+            return {"userAgent": "cairnly/9.9.9 (Fake)", "codexHome": str(HOME)}
         if method == "model/list":
             return {"data": MODELS, "nextCursor": None}
         if method == "account/login/start":
@@ -238,7 +238,7 @@ class Fake:
     async def run_turn(self, params: dict[str, Any], turn: str) -> None:
         thread = params["threadId"]
         prompt = "".join(item.get("text", "") for item in params["input"] if item["type"] == "text")
-        # Zod's handover wraps the user's words; the command is what they typed.
+        # Cairnly's handover wraps the user's words; the command is what they typed.
         if "<user_request>" in prompt:
             prompt = prompt.split("<user_request>", 1)[1].split("</user_request>", 1)[0]
         prompt = prompt.strip()
@@ -448,11 +448,11 @@ class Fake:
                 {
                     **run,
                     "status": "completed",
-                    "aggregatedOutput": "# Zod Context\n",
+                    "aggregatedOutput": "# Cairnly Context\n",
                     "exitCode": 0,
                 },
             )
-            self.reply(child, "child-turn", "# Zod Context")
+            self.reply(child, "child-turn", "# Cairnly Context")
             self.notify(
                 "turn/completed",
                 {"threadId": child, "turn": {"id": "child-turn", "status": "completed"}},
@@ -460,7 +460,7 @@ class Fake:
             done = {**started, "id": "subagent-completed", "kind": "completed"}
             self.item("item/started", thread, turn, done)
             self.item("item/completed", thread, turn, done)
-            self.reply(thread, turn, "The sub-agent reported: # Zod Context")
+            self.reply(thread, turn, "The sub-agent reported: # Cairnly Context")
         elif prompt == "history":
             self.reply(thread, turn, json.dumps(earlier))
         elif prompt == "wait":

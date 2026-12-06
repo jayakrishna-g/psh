@@ -1,5 +1,5 @@
 {
-  "$comment": "Zod desktop localization - marketplace namespace (zh-CN)",
+  "$comment": "Cairnly desktop localization - marketplace namespace (zh-CN)",
   "title": "应用市场",
   "discover": "发现",
   "refresh": "刷新",
@@ -11,7 +11,7 @@
   "catalog_space_offline": "连接到 {{name}} 以加载其应用市场目录。",
   "catalog_connect_before_install": "连接此空间后即可安装。",
   "catalog_refresh_before_install": "请先刷新此空间的目录再安装。",
-  "customize_zod": "自定义智达",
+  "customize_cairnly": "自定义智达",
   "tagline": "来自 skills.sh 的技能，来自官方 MCP Registry 的 MCP 服务器",
   "filter_skills": "技能",
   "filter_mcp": "MCP",

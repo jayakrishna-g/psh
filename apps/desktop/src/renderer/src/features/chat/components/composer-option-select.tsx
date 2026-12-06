@@ -17,7 +17,7 @@ export type ComposerOption = {
 /**
  * A composer picker drawn like the mode picker: icon and name on the trigger,
  * and each option's icon, name and one-line description in the list. The
- * harness, Zod's approval modes and an external harness's own modes all use
+ * harness, Cairnly's approval modes and an external harness's own modes all use
  * it, so the row reads as one set of controls.
  */
 export function ComposerOptionSelect({ value, options, onChange, ariaLabel, heading, disabled, title, size = 'default' }: {
@@ -38,7 +38,7 @@ export function ComposerOptionSelect({ value, options, onChange, ariaLabel, head
   const SelectedIcon = selected.icon;
   return (
     <Select value={value} onValueChange={next => onChange(next as string)} disabled={disabled}>
-      <SelectTrigger aria-label={ariaLabel} title={title} className={cn("zod-chat-composer-control h-7 w-auto max-w-60 shrink-0 gap-2 rounded-md border-transparent bg-transparent py-0 pl-2 pr-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground shadow-none hover:bg-hover hover:text-foreground dark:hover:text-foreground focus:ring-0 data-popup-open:bg-pressed data-popup-open:text-foreground dark:data-popup-open:text-foreground [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:shrink-0", size === 'compact' && 'h-5 min-h-5 gap-1 px-1.5 sm:h-5 sm:min-h-5')}>
+      <SelectTrigger aria-label={ariaLabel} title={title} className={cn("cairnly-chat-composer-control h-7 w-auto max-w-60 shrink-0 gap-2 rounded-md border-transparent bg-transparent py-0 pl-2 pr-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground shadow-none hover:bg-hover hover:text-foreground dark:hover:text-foreground focus:ring-0 data-popup-open:bg-pressed data-popup-open:text-foreground dark:data-popup-open:text-foreground [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:shrink-0", size === 'compact' && 'h-5 min-h-5 gap-1 px-1.5 sm:h-5 sm:min-h-5')}>
         <div className="flex min-w-0 items-center gap-1.5 leading-4">
           {selected.mark ?? <SelectedIcon className="size-3.5 shrink-0" aria-hidden />}
           <span className="inline-flex max-w-32 items-center truncate leading-4" data-composer-mode-label>{selected.label}</span>

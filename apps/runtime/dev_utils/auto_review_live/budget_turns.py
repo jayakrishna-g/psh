@@ -23,8 +23,8 @@ BLOCK = '{"verdict":"block","reason":"not requested","category":"unrequested"}'
 
 
 async def main() -> None:
-    ws = Path(tempfile.mkdtemp(prefix="zod-turns-"))
-    (ws / ".zod").mkdir()
+    ws = Path(tempfile.mkdtemp(prefix="cairnly-turns-"))
+    (ws / ".cairnly").mkdir()
     Path("/tmp/fake_llm_script.json").write_text(json.dumps({
         "agent_steps": [], "stage1": "REVIEW", "stage2": BLOCK, "final_text": "stopped"}))
 
@@ -73,7 +73,7 @@ async def main() -> None:
     a2 = await turn("third one", [{"tool": "execute", "args": {"command": "touch T2A"}}])
 
     await sio.disconnect()
-    log = ws / ".zod" / "auto-review-log.jsonl"
+    log = ws / ".cairnly" / "auto-review-log.jsonl"
     print()
     if log.exists():
         rows = [json.loads(line) for line in log.read_text().splitlines() if line.strip()]

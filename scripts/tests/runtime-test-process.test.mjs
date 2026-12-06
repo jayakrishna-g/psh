@@ -6,7 +6,7 @@ import test from 'node:test';
 import { runTestProcess } from '../runtime-test-process.mjs';
 
 async function fixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'zod-test-runner-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-test-runner-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   return { command: process.execPath, cwd: root, env: process.env,
     logPath: join(root, 'output.log'), timeoutMs: 10_000, output: false };

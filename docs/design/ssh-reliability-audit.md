@@ -134,7 +134,7 @@ node --import tsx --test tests/e2e/ssh-dialog.test.mts
 
 Live opt-in variables and commands are documented in
 `apps/runtime/tests/ssh/README.md`. The retained-session stress test uses
-`ZOD_RUN_SSH_LIVE=1` and `SSH_TEST_HOSTS`; omit `runtimeLockPath` to avoid accessing
+`CAIRNLY_RUN_SSH_LIVE=1` and `SSH_TEST_HOSTS`; omit `runtimeLockPath` to avoid accessing
 an installed Runtime. Do not reuse real account tokens or production data roots.
 
 ## Remaining acceptance limits

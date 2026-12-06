@@ -13,11 +13,11 @@ import { Button } from '@/ui/button';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Badge } from '@/ui/badge';
 import { Separator } from '@/ui/separator';
-import { createChat, listWorkspaces } from 'zod-runtime-bindings/api';
+import { createChat, listWorkspaces } from 'cairnly-runtime-bindings/api';
 import type {
   ChatRecord,
   ComposerPreferences,
-} from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/types';
 import { getElectronAPI } from '@/lib/rpc';
 import {
   resolveDefaultLlmId,
@@ -232,7 +232,7 @@ export function MrAgentLauncher({
         // Never activate a different runtime or copy another machine's tokens.
         const chat = await withTimeout(createChat(lease.owner.runtimeUrl, attached.workspaceId, {
           title: `MR !${mr.iid}: ${mr.title}`, composerPreferences: prefs,
-          clientContext: { host_client: 'desktop', client_name: 'Zod Desktop', platform: navigator.platform, shell: null },
+          clientContext: { host_client: 'desktop', client_name: 'Cairnly Desktop', platform: navigator.platform, shell: null },
         }), 'Creating MR chat', 30_000);
         if (!isCurrent()) return null;
         const record = { workspaceId: attached.workspaceId, chatId: chat.chat_id, checkoutPath, hostId };
@@ -276,7 +276,7 @@ export function MrAgentLauncher({
       ? ('review' as const)
       : ('address-review' as const);
   const primaryLabel =
-    perspective === 'reviewer' ? 'Review & comment' : 'Fix unresolved with Zod';
+    perspective === 'reviewer' ? 'Review & comment' : 'Fix unresolved with Cairnly';
   const suggestedActionIds =
     perspective === 'reviewer'
       ? (['summarize', 'risk-check', 'fix'] as const)

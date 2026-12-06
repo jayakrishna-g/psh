@@ -45,8 +45,8 @@ from local_runtime.persistence.sql.session import (
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from tests.chat.goal_parts import GoalSessionParts
-from zod_sdk.chat.content_parts import ToolCallPart as SdkToolCallPart
-from zod_sdk.chat.content_parts import ToolResultPart
+from cairnly_sdk.chat.content_parts import ToolCallPart as SdkToolCallPart
+from cairnly_sdk.chat.content_parts import ToolResultPart
 
 
 class _FakeChatStore:

@@ -14,12 +14,12 @@ from acp.schema import RequestPermissionResponse
 from local_runtime.acp import AcpClient, AcpHarnessConfig
 
 FIXTURES = Path(__file__).parent / "fixtures"
-TS_SDK = os.environ.get("ZOD_ACP_TS_SDK")
-QODER = os.environ.get("ZOD_ACP_QODER_BIN")
+TS_SDK = os.environ.get("CAIRNLY_ACP_TS_SDK")
+QODER = os.environ.get("CAIRNLY_ACP_QODER_BIN")
 
 
 @pytest.mark.skipif(
-    not TS_SDK or not shutil.which("node"), reason="Set ZOD_ACP_TS_SDK to the SDK JS entrypoint"
+    not TS_SDK or not shutil.which("node"), reason="Set CAIRNLY_ACP_TS_SDK to the SDK JS entrypoint"
 )
 @pytest.mark.parametrize("choice", [None, "ts-allow", "ts-deny"])
 @pytest.mark.asyncio
@@ -62,7 +62,7 @@ async def test_python_client_interoperates_with_the_typescript_sdk(
     assert updates[2].update.content.text == "TS: cross SDK"
 
 
-@pytest.mark.skipif(not QODER, reason="Set ZOD_ACP_QODER_BIN to an installed Qoder executable")
+@pytest.mark.skipif(not QODER, reason="Set CAIRNLY_ACP_QODER_BIN to an installed Qoder executable")
 @pytest.mark.parametrize("action", ["probe", "prompt"])
 def test_qoder_protocol_and_authentication_boundary(tmp_path: Path, action: str) -> None:
     command = [

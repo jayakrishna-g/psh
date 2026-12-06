@@ -27,15 +27,15 @@ const BASE_OPTIONS = {
 } as const;
 const RUNTIME_BINDINGS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-type EnvSnapshot = Partial<Record<'ZOD_HOME' | 'ZOD_RUNTIME_HOME' | 'ZOD_LOG_DIR' | 'ZOD_RUNTIME_LOG_DIR' | 'ZOD_RUNTIME_URL', string>>;
+type EnvSnapshot = Partial<Record<'CAIRNLY_HOME' | 'CAIRNLY_RUNTIME_HOME' | 'CAIRNLY_LOG_DIR' | 'CAIRNLY_RUNTIME_LOG_DIR' | 'CAIRNLY_RUNTIME_URL', string>>;
 
 function captureEnv(): EnvSnapshot {
   return {
-    ZOD_HOME: process.env.ZOD_HOME,
-    ZOD_RUNTIME_HOME: process.env.ZOD_RUNTIME_HOME,
-    ZOD_LOG_DIR: process.env.ZOD_LOG_DIR,
-    ZOD_RUNTIME_LOG_DIR: process.env.ZOD_RUNTIME_LOG_DIR,
-    ZOD_RUNTIME_URL: process.env.ZOD_RUNTIME_URL,
+    CAIRNLY_HOME: process.env.CAIRNLY_HOME,
+    CAIRNLY_RUNTIME_HOME: process.env.CAIRNLY_RUNTIME_HOME,
+    CAIRNLY_LOG_DIR: process.env.CAIRNLY_LOG_DIR,
+    CAIRNLY_RUNTIME_LOG_DIR: process.env.CAIRNLY_RUNTIME_LOG_DIR,
+    CAIRNLY_RUNTIME_URL: process.env.CAIRNLY_RUNTIME_URL,
   };
 }
 
@@ -47,12 +47,12 @@ function restoreEnv(snapshot: EnvSnapshot): void {
   }
 }
 
-function setZodHome(root: string): void {
-  process.env.ZOD_HOME = root;
-  delete process.env.ZOD_RUNTIME_HOME;
-  delete process.env.ZOD_LOG_DIR;
-  delete process.env.ZOD_RUNTIME_LOG_DIR;
-  delete process.env.ZOD_RUNTIME_URL;
+function setCairnlyHome(root: string): void {
+  process.env.CAIRNLY_HOME = root;
+  delete process.env.CAIRNLY_RUNTIME_HOME;
+  delete process.env.CAIRNLY_LOG_DIR;
+  delete process.env.CAIRNLY_RUNTIME_LOG_DIR;
+  delete process.env.CAIRNLY_RUNTIME_URL;
 }
 
 function status(overrides: Partial<RuntimeCliStatus> = {}): RuntimeCliStatus {
@@ -136,10 +136,10 @@ test('bundled prereqs lock matches release prereqs lock', () => {
 });
 
 test('ensureRuntime uses bundled prereqs lock when client does not provide one', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-bundled-lock-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-bundled-lock-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const { runtimeCli } = adapter();
     let seenUvVersion: string | null = null;
     const backgroundSettled = deferred<ToolchainInstallResult>();
@@ -173,10 +173,10 @@ test('ensureRuntime uses bundled prereqs lock when client does not provide one',
 });
 
 test('ensureRuntime logs prereq phase transitions without byte tick spam', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-log-throttle-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-log-throttle-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const { runtimeCli } = adapter();
     const backgroundSettled = deferred<ToolchainInstallResult>();
 
@@ -237,10 +237,10 @@ test('ensureRuntime logs prereq phase transitions without byte tick spam', async
 });
 
 test('ensureRuntime runs stale cleanup before prereqs and forwards concurrency', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-order-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-order-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const runtimeHome = runtimeInstallRoot();
     mkdirSync(runtimeHome, { recursive: true });
     writeFileSync(join(runtimeHome, 'garbage'), 'stale');
@@ -310,10 +310,10 @@ test('ensureRuntime runs stale cleanup before prereqs and forwards concurrency',
 });
 
 test('ensureRuntime returns runtime readiness while prereqs continue in the background', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-parallel-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-parallel-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const order: string[] = [];
     let runtimeStarted!: () => void;
     const runtimeStartedPromise = new Promise<void>((resolve) => { runtimeStarted = resolve; });
@@ -372,10 +372,10 @@ test('ensureRuntime returns runtime readiness while prereqs continue in the back
 });
 
 test('ensureRuntime lazy mode reaches ready before lazy dependency installs finish', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-lazy-background-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-lazy-background-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const lazyStarted = deferred<void>();
     const lazyCanFinish = deferred<void>();
     const lazySettled = deferred<void>();
@@ -422,10 +422,10 @@ test('ensureRuntime lazy mode reaches ready before lazy dependency installs fini
 });
 
 test('ensureRuntime keeps every optional lazy install online for an offline baseline image', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-offline-image-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-offline-image-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const lazySettled = deferred<void>();
     const settledGroups: string[] = [];
     const constraintsPaths: string[] = [];
@@ -468,10 +468,10 @@ test('ensureRuntime keeps every optional lazy install online for an offline base
 });
 
 test('ensureRuntime full dependency mode blocks until lazy dependency groups are installed', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-lazy-full-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-lazy-full-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const lazyStarted = deferred<void>();
     const lazyCanFinish = deferred<void>();
     const order: string[] = [];
@@ -522,10 +522,10 @@ test('ensureRuntime full dependency mode blocks until lazy dependency groups are
 });
 
 test('ensureRuntime starts background prereqs on the healthy runtime hot path', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-hot-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-hot-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const runtimeHome = runtimeInstallRoot();
     mkdirSync(runtimeHome, { recursive: true });
     writeFileSync(join(runtimeHome, 'garbage'), 'left-alone');
@@ -578,11 +578,11 @@ test('ensureRuntime starts background prereqs on the healthy runtime hot path', 
 });
 
 test('ensureRuntime defaults prereqs off for an attached runtime URL', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-attached-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-attached-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
-    process.env.ZOD_RUNTIME_URL = 'http://127.0.0.1:6123';
+    setCairnlyHome(root);
+    process.env.CAIRNLY_RUNTIME_URL = 'http://127.0.0.1:6123';
     const events: RuntimeEnsureEvent[] = [];
     const { runtimeCli, calls } = adapter(status({
       running: true,
@@ -619,10 +619,10 @@ test('ensureRuntime defaults prereqs off for an attached runtime URL', async () 
 });
 
 test('ensureRuntime keeps retrying background prereqs until they succeed', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-fail-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-fail-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const events: RuntimeEnsureEvent[] = [];
     const { runtimeCli, calls } = adapter();
     const backgroundSettled = deferred<ToolchainInstallResult>();
@@ -695,10 +695,10 @@ test('ensureRuntime keeps retrying background prereqs until they succeed', async
 });
 
 test('ensureRuntime prereqs disabled still starts runtime', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-disabled-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-disabled-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const { runtimeCli, calls } = adapter();
     const result = await ensureRuntime({
       ...BASE_OPTIONS,
@@ -716,11 +716,11 @@ test('ensureRuntime prereqs disabled still starts runtime', async () => {
 });
 
 test('ensureRuntime packaged-required missing runtime fails closed', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-packaged-missing-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'zod-ensure-runtime-empty-package-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-packaged-missing-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-ensure-runtime-empty-package-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     await assert.rejects(
       () => ensureRuntime({
         ...BASE_OPTIONS,
@@ -729,7 +729,7 @@ test('ensureRuntime packaged-required missing runtime fails closed', async () =>
         runtimeBinaryResourceRoot: null,
         prereqs: { mode: 'disabled' },
       }),
-      /Reinstall Zod Desktop to restore the packaged runtime/,
+      /Reinstall Cairnly Desktop to restore the packaged runtime/,
     );
   } finally {
     restoreEnv(previous);
@@ -739,21 +739,21 @@ test('ensureRuntime packaged-required missing runtime fails closed', async () =>
 });
 
 test('ensurePackagedRuntimeBinaryResourceRoot downloads the manifest-only binary from its public URL', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-rt-bin-dl-home-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'zod-rt-bin-dl-pkg-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-dl-home-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-dl-pkg-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const bytes = Buffer.from('downloaded-runtime-binary');
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     const hostKey = runtimePlatformKey();
-    const entryPath = `${hostKey}/zod-local-runtime`;
+    const entryPath = `${hostKey}/cairnly-local-runtime`;
     mkdirSync(join(packageRoot, 'runtime-bin'), { recursive: true });
     writeFileSync(join(packageRoot, 'runtime-bin', 'manifest.json'), JSON.stringify({
       schemaVersion: 1,
       runtimeVersion: '1.2.3',
       platforms: {
-        [hostKey]: { path: entryPath, url: 'https://vault.example/zod-local-runtime', sha256, size: bytes.length },
+        [hostKey]: { path: entryPath, url: 'https://vault.example/cairnly-local-runtime', sha256, size: bytes.length },
       },
     }));
     let fetched = '';
@@ -770,7 +770,7 @@ test('ensurePackagedRuntimeBinaryResourceRoot downloads the manifest-only binary
       fetchImpl,
     });
 
-    assert.equal(fetched, 'https://vault.example/zod-local-runtime');
+    assert.equal(fetched, 'https://vault.example/cairnly-local-runtime');
     assert.ok(cacheRoot, 'expected a staged cache root');
     const staged = join(cacheRoot as string, 'runtime-bin', entryPath);
     assert.equal(existsSync(staged), true);
@@ -785,17 +785,17 @@ test('ensurePackagedRuntimeBinaryResourceRoot downloads the manifest-only binary
 });
 
 test('ensurePackagedRuntimeBinaryResourceRoot follows and mirrors the canonical manifest', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-rt-bin-canonical-home-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'zod-rt-bin-canonical-pkg-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-canonical-home-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-canonical-pkg-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     const bytes = Buffer.from('canonical-runtime-binary');
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     const hostKey = runtimePlatformKey();
-    const entryPath = `${hostKey}/zod-local-runtime`;
-    const manifestUrl = 'https://vault.example/zod/1.2.3/runtime-bin/manifest.json';
-    const binaryUrl = `https://vault.example/zod/1.2.3/runtime-bin/${entryPath}`;
+    const entryPath = `${hostKey}/cairnly-local-runtime`;
+    const manifestUrl = 'https://vault.example/cairnly/1.2.3/runtime-bin/manifest.json';
+    const binaryUrl = `https://vault.example/cairnly/1.2.3/runtime-bin/${entryPath}`;
     mkdirSync(join(packageRoot, 'runtime-bin'), { recursive: true });
     writeFileSync(join(packageRoot, 'runtime-bin', 'manifest.json'), JSON.stringify({
       schemaVersion: 1,
@@ -849,11 +849,11 @@ test('ensurePackagedRuntimeBinaryResourceRoot follows and mirrors the canonical 
 });
 
 test('ensurePackagedRuntimeBinaryResourceRoot is a no-op when the manifest has no download URL', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-rt-bin-nourl-home-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'zod-rt-bin-nourl-pkg-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-nourl-home-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-rt-bin-nourl-pkg-'));
   const previous = captureEnv();
   try {
-    setZodHome(root);
+    setCairnlyHome(root);
     let fetched = false;
     const fetchImpl = (async () => {
       fetched = true;

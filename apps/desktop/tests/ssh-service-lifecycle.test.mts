@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { RuntimeError } from 'zod-runtime-bindings/node';
+import { RuntimeError } from 'cairnly-runtime-bindings/node';
 
 import {
   buildRemoteWorkspaceKey,
@@ -641,7 +641,7 @@ test('host registry publishes uptime metadata and starts a new log for explicit 
   const workspace = remoteWorkspace('ws_connection_log', '/workspace/logged');
   const store = createStore([workspace]);
   const tunnels = new FakeTunnelManager();
-  const logDirectory = await mkdtemp(join(tmpdir(), 'zod-ssh-service-log-'));
+  const logDirectory = await mkdtemp(join(tmpdir(), 'cairnly-ssh-service-log-'));
   const service = new SSHService(
     store as never,
     tunnels as never,
@@ -1222,7 +1222,7 @@ test('terminal remote runtime failures stop after one attempt and append runtime
   const workspace = remoteWorkspace('ws_runtime_fail', '/workspace/project');
   const store = createStore([workspace]);
   const tunnels = new FakeTunnelManager();
-  const logDirectory = await mkdtemp(join(tmpdir(), 'zod-ssh-runtime-failure-log-'));
+  const logDirectory = await mkdtemp(join(tmpdir(), 'cairnly-ssh-runtime-failure-log-'));
   let bootstrapCalls = 0;
   const states: SSHHostStateChanged[] = [];
   const service = new SSHService(
@@ -1299,7 +1299,7 @@ test('terminal remote runtime failures stop after one attempt and append runtime
 });
 
 for (const [code, message] of [
-  ['runtime_storage_owned', 'Another runtime is using this remote data directory. Zod could not safely take it over.'],
+  ['runtime_storage_owned', 'Another runtime is using this remote data directory. Cairnly could not safely take it over.'],
   ['runtime_stop_failed', 'The previous remote runtime could not be stopped safely.'],
   ['runtime_upgrade_refused', 'The remote runtime could not be upgraded safely.'],
 ]) {
@@ -1509,7 +1509,7 @@ for (const scenario of [
     const workspace = remoteWorkspace('ws_cccccccccccc', '/workspace/project');
     const store = createStore([workspace]);
     const tunnels = new FakeTunnelManager();
-    const logDirectory = await mkdtemp(join(tmpdir(), 'zod-runtime-validation-'));
+    const logDirectory = await mkdtemp(join(tmpdir(), 'cairnly-runtime-validation-'));
     const authUpdates: Array<string | null> = [];
     let validationCalls = 0;
     const service = new SSHService(store as never, tunnels as never,
@@ -1651,13 +1651,13 @@ test('an incompatible remote runtime fails once without connection retries', asy
     kind: 'runtime_incompatible',
     code: 'runtime_api_incompatible',
     phase: 'start',
-    message: 'The remote runtime is not compatible with this Zod version.',
+    message: 'The remote runtime is not compatible with this Cairnly version.',
     retryable: false,
   });
   await service.shutdownConnections();
 });
 
-test('SSH connects without a Zod Cloud session and skips cloud auth staging', async (t) => {
+test('SSH connects without a Cairnly Cloud session and skips cloud auth staging', async (t) => {
   const workspace = remoteWorkspace('ws_eeeeeeeeeeee', '/workspace/project');
   const store = createStore([workspace]);
   store.values.authenticatedUserId = 'ada';
@@ -1684,7 +1684,7 @@ test('SSH connects without a Zod Cloud session and skips cloud auth staging', as
         assertRemoteRuntimeValidation({ compatible: true, remoteUserId: 'ada', expectedUserId });
       },
       configureRuntimeTransportAuth: () => {},
-      retrySleep: async () => assert.fail('a connect without Zod Cloud must not back off'),
+      retrySleep: async () => assert.fail('a connect without Cairnly Cloud must not back off'),
       retryBaseDelayMs: 0,
       quietRetryDelayMs: () => 1,
     },
@@ -1699,7 +1699,7 @@ test('SSH connects without a Zod Cloud session and skips cloud auth staging', as
   assert.equal(service.listHosts()[0]?.connected, true);
 
   await service.restageSessionToken();
-  assert.equal(stageCalls, 0, 'cloud auth is never staged while Zod Cloud is not connected');
+  assert.equal(stageCalls, 0, 'cloud auth is never staged while Cairnly Cloud is not connected');
 });
 
 test('a remote runtime owned by another local profile is rejected', () => {
@@ -1994,7 +1994,7 @@ test('restaging is skipped without a local session token or a connected host', a
 test('a failed restage is logged for that host and does not throw', async (t) => {
   const store = createStore([]);
   const tunnels = new FakeTunnelManager();
-  const logDirectory = await mkdtemp(join(tmpdir(), 'zod-ssh-restage-log-'));
+  const logDirectory = await mkdtemp(join(tmpdir(), 'cairnly-ssh-restage-log-'));
   const service = new SSHService(store as never, tunnels as never, createWorkspaceManager(store) as never, {
     bootstrapRemoteRuntime: async () => (
       { ok: true, platform: 'linux', shell: '/bin/bash', runtimePort: 8000, runtimeTransportToken: 'transport' }

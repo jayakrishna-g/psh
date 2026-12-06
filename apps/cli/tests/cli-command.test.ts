@@ -25,8 +25,8 @@ test('parseEntryCommand opens a workspace from a path or explicit open command',
 		kind: 'open',
 		path: '../project',
 	});
-	assert.throws(() => parseEntryCommand(['open']), /Usage: zod open/);
-	assert.throws(() => parseEntryCommand(['open', 'one', 'two']), /Usage: zod open/);
+	assert.throws(() => parseEntryCommand(['open']), /Usage: cairnly open/);
+	assert.throws(() => parseEntryCommand(['open', 'one', 'two']), /Usage: cairnly open/);
 });
 
 test('parseEntryCommand parses headless run flags and prompt text', () => {
@@ -114,7 +114,7 @@ test('parseEntryCommand treats default and legacy auto modes as Ask Permission',
 });
 
 test('parseEntryCommand rejects invalid flags and missing prompts', () => {
-	assert.throws(() => parseEntryCommand(['run']), /Usage: zod run/);
+	assert.throws(() => parseEntryCommand(['run']), /Usage: cairnly run/);
 	assert.throws(() => parseEntryCommand(['run', '--scope', 'team', 'hello']), /Invalid --scope value/);
 	assert.throws(() => parseEntryCommand(['run', '--unknown', 'hello']), /Unknown flag/);
 	assert.throws(() => parseEntryCommand(['run', '--agent', 'chat', 'hello']), /Unknown flag/);
@@ -135,7 +135,7 @@ test('parseEntryCommand parses runtime status flags', () => {
 });
 
 test('parseEntryCommand rejects unsupported runtime flags', () => {
-	assert.throws(() => parseEntryCommand(['runtime']), /Usage: zod runtime/);
-	assert.throws(() => parseEntryCommand(['runtime', 'doctor']), /Usage: zod runtime/);
+	assert.throws(() => parseEntryCommand(['runtime']), /Usage: cairnly runtime/);
+	assert.throws(() => parseEntryCommand(['runtime', 'doctor']), /Usage: cairnly runtime/);
 	assert.throws(() => parseEntryCommand(['runtime', 'start', '--json']), /does not accept --json/);
 });

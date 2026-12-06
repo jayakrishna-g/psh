@@ -5,7 +5,7 @@
  * localized verb comes in through `label` from `formatToolLabel`.
  */
 
-import type { FormattedToolLabel, ToolDiffStat } from 'zod-runtime-bindings/tool-labels';
+import type { FormattedToolLabel, ToolDiffStat } from 'cairnly-runtime-bindings/tool-labels';
 import { toolCallDiff } from './line-diff';
 import {
   commandExitCode,

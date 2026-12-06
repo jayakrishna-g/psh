@@ -5,7 +5,7 @@ import { CommitDiff } from "../../../src/renderer/src/features/git/components/Co
 import {
   RuntimeGitClient,
   type GitGraphCommit,
-} from "zod-runtime-bindings/git";
+} from "cairnly-runtime-bindings/git";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

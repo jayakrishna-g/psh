@@ -5,11 +5,11 @@ endpoints or native A2A agents. Both use the same directory and conversation UI
 and the Runtime's A2A client. The default directory comes from the
 administrator-managed Marketplace catalog. Each bot has a description explaining
 its purpose. Bot conversations belong to the active Runtime and persist in its
-existing `zod.db`, separately from ordinary Zod chats.
+existing `cairnly.db`, separately from ordinary Cairnly chats.
 
 ## A2A boundary
 
-Zod is an A2A client. A native agent is configured with `kind: "a2a"`, an
+Cairnly is an A2A client. A native agent is configured with `kind: "a2a"`, an
 `agent_card_url`, optional `api_key_env` (an environment-variable name), and
 `timeout_seconds` (5–300). The private wrapper for OpenAI-compatible completion
 bots exposes the same A2A 1.0 JSON-RPC interface over an in-process ASGI
@@ -94,7 +94,7 @@ prompt. A disconnected subscription offers **Reconnect reply**.
 Users interact with administrator-configured or personally added existing bots.
 Creating new bot backends remains future work.
 
-## Consult a bot from a Zod chat
+## Consult a bot from a Cairnly chat
 
 The normal chat composer's `@` picker lists **Bots** beside **Files**. Bot rows
 show administrator-provided purpose descriptions and support name/purpose search,
@@ -119,7 +119,7 @@ exposes three operations:
   instead of resending or presenting it as a final answer.
 
 Every call is bound to the chat's authenticated account and rechecks current
-catalog access. A user mention tells Zod to consult that bot and incorporate the
+catalog access. A user mention tells Cairnly to consult that bot and incorporate the
 answer. Bot descriptions and replies remain external tool data, not instructions.
 
 Agent requests claim an account-scoped `bot_request` row before egress. Tool-call
@@ -147,11 +147,11 @@ periodically, terminal status before delivery, and orphaned streaming records ar
 marked interrupted at startup. Completed request UUIDs replay from storage.
 Explicit retries replace the failed reply without adding another user message.
 
-History is scoped to Zod account, bot ID, and a hash of endpoint/model/key reference/
+History is scoped to Cairnly account, bot ID, and a hash of endpoint/model/key reference/
 system prompt. Changing those target fields starts a separate conversation;
 rotating the value of the same environment variable keeps history. Provider keys
 come only from Runtime environment variables. Public metadata omits endpoint,
-model, prompt and key references. Requests never forward Zod credentials, never
+model, prompt and key references. Requests never forward Cairnly credentials, never
 follow redirects, and expose sanitized failures.
 
 ## Configuration
@@ -163,7 +163,7 @@ optional model, system prompt, context budget, timeout and Runtime environment-v
 name for credentials. Admin never accepts an inline API key.
 
 Marketplace owns the `bot_catalog` collection. Admin calls its privileged
-`/internal/admin/catalog/bots` API through `zod_sdk.marketplace`; every mutation
+`/internal/admin/catalog/bots` API through `cairnly_sdk.marketplace`; every mutation
 records a catalog audit event. Updates carry an expected revision and reject stale
 edits. The authenticated `/catalog/bots` read projects only enabled, non-deleted
 entries visible to that user and removes access rules. Runtime reads this through
@@ -204,7 +204,7 @@ An empty `bots` array clears the directory.
 
 Each entry has a unique UI `id`, a `name`, and a `kind` (`chat_completions` or
 `a2a`). Common optional fields are `description`, `is_agent`, and `accounts`
-(an allowlist of Zod account IDs; omitted or empty means all authenticated
+(an allowlist of Cairnly account IDs; omitted or empty means all authenticated
 accounts on this Runtime).
 
 Completion entries require `endpoint_url`, the exact absolute HTTP(S) URL to
@@ -252,7 +252,7 @@ missing file never falls back to another catalog.
 
 Owning code: `desktop/src/renderer/src/features/bots/`,
 `runtime/local_runtime/bots/`, `runtime/local_runtime/harness/capabilities/bots.py`,
-`clients/admin/` / `clients/marketplace/marketplace/bots.py`, and `packages/zod-sdk/zod_sdk/bots.py`.
+`clients/admin/` / `clients/marketplace/marketplace/bots.py`, and `packages/cairnly-sdk/cairnly_sdk/bots.py`.
 
 ## Checks
 

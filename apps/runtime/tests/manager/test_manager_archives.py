@@ -141,7 +141,7 @@ async def test_background_work_blocks_archive_without_changing_visibility(runtim
 
 async def test_archive_rechecks_new_chat_queue_after_quiesce(runtime, tmp_path, tmp_session_factory, monkeypatch):
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     service = runtime.manager_thread
     workspace = await project(runtime, tmp_path)

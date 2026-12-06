@@ -1,4 +1,4 @@
-# Releasing The Zod Desktop Stack
+# Releasing The Cairnly Desktop Stack
 
 The release tooling in this directory builds and verifies every client from one
 checkout. It does not upload anything: distribution (package registries, file
@@ -9,11 +9,11 @@ What a build produces:
 - `desktop/release/`: Desktop installers and Electron update metadata from
   `electron-builder`.
 - `runtime-bindings`, `cli` and `vscode` packages (npm tarballs / `.vsix`).
-- `zod-local-runtime` and `zod-sdk` wheels, plus the PyApp runtime launchers
+- `cairnly-local-runtime` and `cairnly-sdk` wheels, plus the PyApp runtime launchers
   staged into `runtime-bindings/runtime-bin`.
 
-Beta CLI builds use a separate npm package name (`zod-cli-beta`, binary
-`zod-beta`) so stable and beta binaries can live on the same PATH.
+Beta CLI builds use a separate npm package name (`cairnly-cli-beta`, binary
+`cairnly-beta`) so stable and beta binaries can live on the same PATH.
 
 ## Compatibility note for the Runtime stability release
 
@@ -108,9 +108,9 @@ Python package metadata and constraints use the PEP 440 spelling, so the
 matching Python beta is pinned as `26.515.0b1`.
 
 Beta is a separate runtime/app variant, not just a different updater feed. A
-stable build generates the `prod` manifest (`Zod`, `com.zod`, `~/.zod`,
-`~/.zod-runtime`, `latest`). A beta build generates the `beta` manifest
-(`ZodBeta`, `com.zod.beta`, `~/.zod-beta`, `~/.zod-runtime-beta`, `beta`).
+stable build generates the `prod` manifest (`Cairnly`, `com.cairnly`, `~/.cairnly`,
+`~/.cairnly-runtime`, `latest`). A beta build generates the `beta` manifest
+(`CairnlyBeta`, `com.cairnly.beta`, `~/.cairnly-beta`, `~/.cairnly-runtime-beta`, `beta`).
 That manifest is copied into runtime-bindings, CLI, VS Code and the Python
 runtime before build, so beta clients install and use the beta runtime and do
 not share the stable data directory.
@@ -143,25 +143,25 @@ variables:
 
 | Variable | Default |
 |---|---|
-| `RUNTIME_API_GATEWAY_URL` / `ZOD_API_GATEWAY_URL` | `http://localhost:8000` |
-| `RUNTIME_REGISTRY_URL` / `ZOD_REGISTRY_URL` | `http://localhost:8001` |
-| `WEB_CLIENT_URL` / `ZOD_WEB_CLIENT_URL` | `http://localhost:3000` |
+| `RUNTIME_API_GATEWAY_URL` / `CAIRNLY_API_GATEWAY_URL` | `http://localhost:8000` |
+| `RUNTIME_REGISTRY_URL` / `CAIRNLY_REGISTRY_URL` | `http://localhost:8001` |
+| `WEB_CLIENT_URL` / `CAIRNLY_WEB_CLIENT_URL` | `http://localhost:3000` |
 
-The dev variant (`ZOD_VARIANT=dev`) reads the `ZOD_DEV_` prefixed forms
-instead (`ZOD_DEV_API_GATEWAY_URL`, ...).
+The dev variant (`CAIRNLY_VARIANT=dev`) reads the `CAIRNLY_DEV_` prefixed forms
+instead (`CAIRNLY_DEV_API_GATEWAY_URL`, ...).
 
 Python package indexes:
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `PYPI_INDEX_URL` / `ZOD_PYPI_INDEX_URL` | Primary index for runtime builds and wheel verification | `https://pypi.org/simple` |
-| `ZOD_PYPI_EXTRA_INDEX_URL` / `PYPI_EXTRA_INDEX_URL` / `UV_EXTRA_INDEX_URL` | Lowest-priority fallback index | unset |
-| `ZOD_RUNTIME_PYPI_INDEX_URL` | Index baked into runtime-bindings for first-run installs | unset (runtime default) |
+| `PYPI_INDEX_URL` / `CAIRNLY_PYPI_INDEX_URL` | Primary index for runtime builds and wheel verification | `https://pypi.org/simple` |
+| `CAIRNLY_PYPI_EXTRA_INDEX_URL` / `PYPI_EXTRA_INDEX_URL` / `UV_EXTRA_INDEX_URL` | Lowest-priority fallback index | unset |
+| `CAIRNLY_RUNTIME_PYPI_INDEX_URL` | Index baked into runtime-bindings for first-run installs | unset (runtime default) |
 | `ARTIFACT_BASE_URL` | Base URL baked into clients for managed binary downloads | unset |
-| `ZOD_RUNTIME_BINARY_BASE_URL` | When set, adds download URLs to the runtime-binary manifest | unset |
+| `CAIRNLY_RUNTIME_BINARY_BASE_URL` | When set, adds download URLs to the runtime-binary manifest | unset |
 
-Electron download mirrors are only set when `ZOD_ELECTRON_MIRROR` /
-`ZOD_ELECTRON_BUILDER_BINARIES_MIRROR` are present; otherwise electron-builder
+Electron download mirrors are only set when `CAIRNLY_ELECTRON_MIRROR` /
+`CAIRNLY_ELECTRON_BUILDER_BINARIES_MIRROR` are present; otherwise electron-builder
 uses its own defaults.
 
 macOS/Windows signing uses the standard electron-builder variables.
@@ -170,9 +170,9 @@ macOS/Windows signing uses the standard electron-builder variables.
 Packaged desktop clients and the runtime wheel embed the runtime edge-service
 URLs above plus `WEB_CLIENT_BFF_URL`, and the sign-in project from
 `RUNTIME_SUPABASE_URL` and `RUNTIME_SUPABASE_ANON_KEY` (aliases `SUPABASE_URL`
-/ `SUPABASE_ANON_KEY`). The runtime wheel also embeds `ZOD_MESH_SECRET`. The
+/ `SUPABASE_ANON_KEY`). The runtime wheel also embeds `CAIRNLY_MESH_SECRET`. The
 Supabase values have no default: a build without them fails the baked-env check
-unless `ZOD_ALLOW_DEFAULT_RELEASE_ENV=1` is set, and a runtime built without
+unless `CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV=1` is set, and a runtime built without
 them cannot sign anyone in.
 
 The Supabase anon key is a public client key and ships in every artifact, like
@@ -180,8 +180,8 @@ the mesh secret, which is extractable from shipped artifacts and is not a
 confidentiality boundary. Never set the service-role key as either variable.
 
 Packaged desktop clients no longer embed an encrypted secret-bundle pointer
-(`ZOD_DESKTOP_SECRETS_KEY` is ignored); it only carried the private update
-feed's token. Runtime bootstrap must not pass `ZOD_PUBLIC_SECRETS_*` to the
+(`CAIRNLY_DESKTOP_SECRETS_KEY` is ignored); it only carried the private update
+feed's token. Runtime bootstrap must not pass `CAIRNLY_PUBLIC_SECRETS_*` to the
 runtime process.
 
 ## Distributing builds
@@ -196,15 +196,15 @@ always configures the `github` publish provider (electron-builder only writes
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ZOD_UPDATE_GITHUB_OWNER` | `OWNER` (placeholder) | Repository owner. Set it before shipping. |
-| `ZOD_UPDATE_GITHUB_REPO` | `zod` | Stable channel repository. |
-| `ZOD_UPDATE_GITHUB_REPO_BETA` | `<repo>-beta` | Beta channel repository. |
-| `ZOD_UPDATE_GITHUB_REPO_NIGHTLY` | `<repo>-nightly` | Nightly channel repository. |
+| `CAIRNLY_UPDATE_GITHUB_OWNER` | `OWNER` (placeholder) | Repository owner. Set it before shipping. |
+| `CAIRNLY_UPDATE_GITHUB_REPO` | `cairnly` | Stable channel repository. |
+| `CAIRNLY_UPDATE_GITHUB_REPO_BETA` | `<repo>-beta` | Beta channel repository. |
+| `CAIRNLY_UPDATE_GITHUB_REPO_NIGHTLY` | `<repo>-nightly` | Nightly channel repository. |
 
-`ZOD_GITHUB_RELEASE_OWNER` and `ZOD_GITHUB_RELEASE_REPO` are accepted as older
-spellings. Each channel is a separate app (Zod, ZodBeta, Zod Nightly), so each
+`CAIRNLY_GITHUB_RELEASE_OWNER` and `CAIRNLY_GITHUB_RELEASE_REPO` are accepted as older
+spellings. Each channel is a separate app (Cairnly, CairnlyBeta, Cairnly Nightly), so each
 has its own repository: within one repository electron-updater would offer a
-beta install the stable `Zod` bundle. Stable and nightly publish ordinary
+beta install the stable `Cairnly` bundle. Stable and nightly publish ordinary
 releases; beta publishes prereleases. On macOS the GitHub feed's
 `<channel>-mac.yml` lists both the arm64 and the x64 files.
 
@@ -214,14 +214,14 @@ To upload, set `GH_TOKEN` and run electron-builder from `apps/desktop/`:
 npx electron-builder --config electron-builder.config.cjs --publish always
 ```
 
-The Zod Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
+The Cairnly Cloud gateway feed (`<gateway>/v1/store/desktop-updates/<track>`) is
 opt-in: set `DESKTOP_UPDATE_GATEWAY_URL`. Intel Mac packages then add
 `?arch=x64`, so the gateway can answer `latest-mac.yml` requests with
 `latest-mac-x86.yml`.
 
 ## Shared JS Package Rule
 
-`zod-runtime-bindings` is shared by Desktop, CLI and VS Code. Any change to it
+`cairnly-runtime-bindings` is shared by Desktop, CLI and VS Code. Any change to it
 requires rebuilding every client:
 
 ```text
@@ -241,7 +241,7 @@ Release builds stage the packaged Python runtime into
 `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`) into the shared
 `runtime-bin`, then asserts the merged `manifest.json` lists every target with
 its launcher present. Scope it with
-`ZOD_RUNTIME_BINARY_PLATFORMS=linux-x64,linux-arm64`.
+`CAIRNLY_RUNTIME_BINARY_PLATFORMS=linux-x64,linux-arm64`.
 
 The matrix is produced from a single macOS host via `cargo-zigbuild`: Apple
 targets link natively and Linux/Windows are cross-linked through zig. Install
@@ -252,10 +252,10 @@ the Cargo registry and `.generated/runtime-pyapp/pyapp-source/target` to keep
 cross builds fast. See [docs/runtime-pyapp.md](docs/runtime-pyapp.md).
 
 The launcher embeds the configured primary index and, when set, the fallback
-index. Release builds the `zod-local-runtime` wheel first; it vendors the
-matching `zod_sdk/` package, and the launcher embeds that wheel, so first run
+index. Release builds the `cairnly-local-runtime` wheel first; it vendors the
+matching `cairnly_sdk/` package, and the launcher embeds that wheel, so first run
 resolves only third-party dependencies. Pinned direct wheels such as
-`shfmt-py` and `zod-ripgrep` come from `tool.uv.sources`;
+`shfmt-py` and `cairnly-ripgrep` come from `tool.uv.sources`;
 `scripts/build-ripgrep-wheels.py` builds the ripgrep wheels from the official
 release binaries. Windows ARM64 is not supported.
 
@@ -265,7 +265,7 @@ To check that every pinned runtime dependency has a wheel for every target, run:
 npm run release:verify-runtime-wheels
 ```
 
-It resolves `zod-local-runtime==<VERSION>` plus the pinned constraints with
+It resolves `cairnly-local-runtime==<VERSION>` plus the pinned constraints with
 `uv pip compile --only-binary :all:` for each target. A failure names the
 platform wheel that is missing from the configured indexes.
 
@@ -287,9 +287,9 @@ runtime launcher/version and run the shared bootstrap when the runtime is
 missing or incompatible.
 
 Runtime installs use the variant in the path and launcher name: stable uses
-`zod-local-runtime` under the stable runtime home, beta uses
-`zod-local-runtime-beta` under the beta runtime home. Installs are constrained
-by the generated `runtime-constraints.txt`, which must not include `zod-sdk`.
+`cairnly-local-runtime` under the stable runtime home, beta uses
+`cairnly-local-runtime-beta` under the beta runtime home. Installs are constrained
+by the generated `runtime-constraints.txt`, which must not include `cairnly-sdk`.
 Because FastMCP 3.3 split the importable package into `fastmcp-slim`, the
 minimal and full constraints must pin `fastmcp>=3.3` and `fastmcp-slim` at the
 same version. Builds fail before packaging if this breaks. Constraints resolve
@@ -306,21 +306,21 @@ update poll. These are pinned by `scripts/tests/release.test.mjs`:
 |---|---|---|---|
 | Desktop auto-updater metadata | ARM64 `latest-mac.yml`; Intel `latest-mac-x86.yml`; other `latest*.yml` | ARM64 `beta-mac.yml`; Intel `beta-mac-x86.yml`; other `beta*.yml` | each Mac architecture is snapshotted separately; Intel apps opt into the x86 feed |
 | `autoUpdater.allowPrerelease` | `false` | `true` | second line of defense if a beta `latest.yml` leaked onto the feed |
-| npm package name | `zod-cli` | `zod-cli-beta` | beta is a separate package |
-| PyPI `zod-local-runtime` version | `<stable>` (e.g. `26.515.0`) | `<base>b<N>` (e.g. `26.515.0b1`) | bootstrap pins exact `==<version>`; the PEP 440 prerelease form keeps resolvers from auto-promoting |
-| `zod-sdk` | vendored into the runtime wheel | vendored into the runtime wheel | PyApp embeds the exact runtime wheel |
+| npm package name | `cairnly-cli` | `cairnly-cli-beta` | beta is a separate package |
+| PyPI `cairnly-local-runtime` version | `<stable>` (e.g. `26.515.0`) | `<base>b<N>` (e.g. `26.515.0b1`) | bootstrap pins exact `==<version>`; the PEP 440 prerelease form keeps resolvers from auto-promoting |
+| `cairnly-sdk` | vendored into the runtime wheel | vendored into the runtime wheel | PyApp embeds the exact runtime wheel |
 | Bundled `runtime-constraints.txt` | pinned stable | pinned beta | `extraResources` per build |
-| Runtime variant (inside wheel/PyApp) | `prod` | `beta` | `ZOD_VARIANT_FILE` selects the manifest at wheel-build time; packaged startup ignores ambient variant env |
+| Runtime variant (inside wheel/PyApp) | `prod` | `beta` | `CAIRNLY_VARIANT_FILE` selects the manifest at wheel-build time; packaged startup ignores ambient variant env |
 
 The load-bearing pieces:
 
-- **The runtime wheel must vendor `zod_sdk/`**, and runtime install
-  dependencies must not include `zod-sdk`.
+- **The runtime wheel must vendor `cairnly_sdk/`**, and runtime install
+  dependencies must not include `cairnly-sdk`.
 - **`uv tool install` always passes an exact package pin**
-  (`zod-local-runtime==<version>`). Neither the Node bootstrap nor the SSH
+  (`cairnly-local-runtime==<version>`). Neither the Node bootstrap nor the SSH
   installer may add `--prerelease=allow` / `--pre`.
 - **The packaged runtime variant is immutable after the wheel build.**
-  Packaged launchers strip ambient `ZOD_VARIANT_FILE` and `ZOD_VARIANT`.
+  Packaged launchers strip ambient `CAIRNLY_VARIANT_FILE` and `CAIRNLY_VARIANT`.
 - **`ELECTRON_GENERATE_ALL_CHANNELS=0` is forced** in `releaseEnv` so a beta
   build never emits `latest.yml`.
 - **`verify()` rejects generated cross-channel metadata** after build.

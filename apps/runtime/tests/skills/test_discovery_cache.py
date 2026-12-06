@@ -264,7 +264,7 @@ def test_initialize_and_reload_never_overlap(tmp_path: Path, monkeypatch: pytest
 
     monkeypatch.setattr(capabilities_module, "build_skills_toolset", slow_build)
     registry = CapabilityRegistry(workspace_root=tmp_path, user_data_dir=tmp_path / "data")
-    (tmp_path / ".zod" / "skills").mkdir(parents=True)
+    (tmp_path / ".cairnly" / "skills").mkdir(parents=True)
 
     threads = [threading.Thread(target=registry.initialize), threading.Thread(target=registry.reload)]
     for thread in threads:
@@ -284,7 +284,7 @@ def test_an_older_build_never_replaces_a_newer_published_one(
         lambda directories, **kwargs: SimpleNamespace(directories=list(directories)),
     )
     registry = CapabilityRegistry(workspace_root=tmp_path, user_data_dir=tmp_path / "data")
-    (tmp_path / ".zod" / "skills").mkdir(parents=True)
+    (tmp_path / ".cairnly" / "skills").mkdir(parents=True)
     older = registry.prepare()
     (tmp_path / ".agents" / "skills").mkdir(parents=True)  # a folder only the newer build saw
     newer = registry.prepare(refresh=True)
@@ -360,8 +360,8 @@ async def test_list_skills_falls_back_to_the_workspace_folder_when_its_toolset_i
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     workspace_root = tmp_path / "repo"
-    _write_skill(workspace_root / ".zod" / "skills", "deploy", "Deploy it.")
-    monkeypatch.setattr(skills_route, "_workspace_skill_dirs", lambda root: [root / ".zod" / "skills"])
+    _write_skill(workspace_root / ".cairnly" / "skills", "deploy", "Deploy it.")
+    monkeypatch.setattr(skills_route, "_workspace_skill_dirs", lambda root: [root / ".cairnly" / "skills"])
     unbuilt = SimpleNamespace(
         workspace_root=workspace_root, capabilities=SimpleNamespace(skills_toolset=None),
     )
@@ -378,8 +378,8 @@ async def test_list_skills_reads_an_inactive_workspace_from_the_store(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     workspace_root = tmp_path / "repo"
-    _write_skill(workspace_root / ".zod" / "skills", "deploy", "Deploy it.")
-    monkeypatch.setattr(skills_route, "_workspace_skill_dirs", lambda root: [root / ".zod" / "skills"])
+    _write_skill(workspace_root / ".cairnly" / "skills", "deploy", "Deploy it.")
+    monkeypatch.setattr(skills_route, "_workspace_skill_dirs", lambda root: [root / ".cairnly" / "skills"])
 
     class _Registry:
         async def get(self, _workspace_id: str):

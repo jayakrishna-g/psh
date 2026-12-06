@@ -20,7 +20,7 @@ from sqlalchemy import select
 
 
 async def _recovery(tmp_path: Path) -> tuple[ChatHistoryRecovery, object, object, Path]:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     engine, session_factory = await init_db(db_path, dev_mode=True)
     async with session_factory() as session:
         session.add(
@@ -203,7 +203,7 @@ async def test_recover_backfills_chat_and_segment_indexes_after_backup(tmp_path:
     assert result.skipped_chat_count == 0
     assert result.backup_created is True
     assert result.status.in_sync is True
-    assert list(db_path.parent.glob("zod.db.pre-chat-recovery-*.bak"))
+    assert list(db_path.parent.glob("cairnly.db.pre-chat-recovery-*.bak"))
 
     async with session_factory() as session:
         chat = (
@@ -342,7 +342,7 @@ async def test_recover_skips_malformed_complete_jsonl_without_partial_writes(
     assert result.skipped_chats[0].chat_id == "chat-file"
     assert result.skipped_chats[0].reason == "invalid_segment"
     assert result.backup_created is False
-    assert not list(db_path.parent.glob("zod.db.pre-chat-recovery-*.bak"))
+    assert not list(db_path.parent.glob("cairnly.db.pre-chat-recovery-*.bak"))
     async with session_factory() as session:
         assert (
             await session.execute(select(ChatModel).where(ChatModel.id == "chat-file"))

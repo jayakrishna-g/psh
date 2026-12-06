@@ -11,7 +11,7 @@ built-in CLI command or an automatic startup task.
 - `find-skills` discovers skills in the open ecosystem. Its pinned upstream
   source and license remain in the payload.
 - `init` inspects the opened workspace and creates or refreshes
-  `.zod/Agents.md`, preserving existing instructions and unrelated changes.
+  `.cairnly/Agents.md`, preserving existing instructions and unrelated changes.
 - `author-skill` turns a repeated workflow into a valid, discoverable skill
   in the workspace or, when requested, the runtime's global skills directory.
 - `skill-submit` checks a skill folder against the Marketplace's rules, packs
@@ -33,29 +33,29 @@ tracked payload tree under the runtime.
 ## Workspace initialization
 
 `init` reads existing guidance, focused documentation, manifests, command
-definitions, and representative source files. It writes only `.zod/Agents.md`
+definitions, and representative source files. It writes only `.cairnly/Agents.md`
 and its parent directory by default. The output covers the observed purpose,
 navigation, architecture, commands, and conventions; it distinguishes commands
 found in files from checks actually run. Empty and non-code folders get only
 guidance justified by their contents. Repeated initialization updates missing
 or stale guidance instead of appending another copy.
 
-Runtime loads root `AGENTS.md`, `.zod/Agents.md`, and root `CLAUDE.md` together
+Runtime loads root `AGENTS.md`, `.cairnly/Agents.md`, and root `CLAUDE.md` together
 and watches them for changes. The skill preserves complementary existing
 guidance. It does not create MCP, permissions, prompts, or subagent defaults.
 
 This follows the repository-analysis approach documented for
 [Copilot initialization](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#project-initialization-for-copilot)
 and [Claude initialization](https://code.claude.com/docs/en/memory#project-instructions),
-using Zod's existing instruction path and refresh mechanism.
+using Cairnly's existing instruction path and refresh mechanism.
 
 ## Skill authoring destinations
 
-Project skills default to `.zod/skills/<name>/SKILL.md`. Personal skills use
+Project skills default to `.cairnly/skills/<name>/SKILL.md`. Personal skills use
 `<runtime data directory>/skills/<name>/SKILL.md`, with any user-scoped data
 directory supplied to the workspace taking precedence. Workspace authoring uses
 the existing Workspace root context. For global authoring, establish the active
-runtime's configured destination rather than assuming `~/.zod`, especially for
+runtime's configured destination rather than assuming `~/.cairnly`, especially for
 beta/dev variants, custom data roots, and SSH runtimes. Cross-agent
 `.agents/skills` destinations require that intent from the user.
 
@@ -94,7 +94,7 @@ and not an AIF skill). Its helper, `scripts/prepare_submission.py`, then:
 - **checks and packs** (no `submit`): the same rules the Marketplace enforces,
   with each problem stated; the zip goes to the user's Downloads. Nothing
   leaves the computer, so this step runs without approval.
-- **submits** (`submit` with the user's `note`): reads the signed-in Zod
+- **submits** (`submit` with the user's `note`): reads the signed-in Cairnly
   session from the runtime (`GET /api/auth/session-token`, never printed) and
   posts the zip, or the public GitHub / company GitLab link, to the web
   client's `/api/marketplace/submissions` as that user. It returns the

@@ -1,13 +1,13 @@
 # Workspace prompt files
 
-Reusable prompts live in `.zod/prompts/<name>.prompt.md`. Start a chat message
+Reusable prompts live in `.cairnly/prompts/<name>.prompt.md`. Start a chat message
 with `/name` to run one, optionally followed by extra instructions. Desktop
 shows workspace prompts in the `/` picker and refreshes discovery whenever it
 opens. The runtime reads the current file at submission, so edits and deletions
 take effect without restarting. Typed slash invocations also work through other
 runtime clients.
 
-For example, `.zod/prompts/review.prompt.md`:
+For example, `.cairnly/prompts/review.prompt.md`:
 
 ```markdown
 ---

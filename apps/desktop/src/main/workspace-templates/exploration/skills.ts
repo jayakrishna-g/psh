@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { runtimeJson } from 'zod-runtime-bindings/node';
+import { runtimeJson } from 'cairnly-runtime-bindings/node';
 
-export const WORKSPACE_TEMPLATE_SKILLS_MANIFEST_PATH = '.zod/skills.json';
+export const WORKSPACE_TEMPLATE_SKILLS_MANIFEST_PATH = '.cairnly/skills.json';
 
 export type WorkspaceTemplateSkillRuntimeSource = 'yaml' | 'aif' | 'community';
 
@@ -27,7 +27,7 @@ export type WorkspaceTemplateSkillInstallResult = {
   }>;
   /** Display names of skills the Marketplace doesn't offer (not approved, delisted). */
   unavailable: string[];
-  /** Display names of skills this Zod is too old to install (``client_upgrade_required``). */
+  /** Display names of skills this Cairnly is too old to install (``client_upgrade_required``). */
   upgradeRequired: string[];
 };
 
@@ -334,7 +334,7 @@ export async function installWorkspaceTemplateSkills({
     failures,
     unavailable: namesWithCode('skill_not_available'),
     // The skill is offered, but only to newer clients: the user should update
-    // Zod, not read it as missing.
+    // Cairnly, not read it as missing.
     upgradeRequired: namesWithCode('client_upgrade_required'),
   };
 }

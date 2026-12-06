@@ -3,11 +3,11 @@ import test from 'node:test';
 
 import { getSharedHighlighter, resolveTheme } from '@pierre/diffs';
 import {
-  ZOD_PIERRE_DARK_THEME,
-  ZOD_PIERRE_LIGHT_THEME,
+  CAIRNLY_PIERRE_DARK_THEME,
+  CAIRNLY_PIERRE_LIGHT_THEME,
 } from '../src/renderer/src/features/git/lib/diff-rendering.ts';
 
-for (const themeName of [ZOD_PIERRE_DARK_THEME, ZOD_PIERRE_LIGHT_THEME]) {
+for (const themeName of [CAIRNLY_PIERRE_DARK_THEME, CAIRNLY_PIERRE_LIGHT_THEME]) {
   test(`resolves the statically bundled ${themeName} theme`, async () => {
     const theme = await resolveTheme(themeName);
 

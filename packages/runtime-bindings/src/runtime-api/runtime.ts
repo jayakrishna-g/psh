@@ -154,9 +154,9 @@ export async function fetchRuntimeActivity(
     const response = await fetchImpl(`${url.replace(/\/+$/, '')}/api/runtime/activity`, {
       signal,
       headers: {
-        'X-Zod-Client-Name': identity.name,
-        'X-Zod-Client-Version': identity.version,
-        'X-Zod-Client-Variant': identity.variant,
+        'X-Cairnly-Client-Name': identity.name,
+        'X-Cairnly-Client-Version': identity.version,
+        'X-Cairnly-Client-Variant': identity.variant,
         ...runtimeAuthHeaders(url),
       },
     });

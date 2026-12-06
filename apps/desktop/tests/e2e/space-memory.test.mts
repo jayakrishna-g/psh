@@ -137,7 +137,7 @@ async function checkMemoryUI(win: BrowserWindow, nativeRequire: NodeRequire) {
 }
 
 test('Memory retains its note while nested workbench visibility gates requests', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-memory-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-memory-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');

@@ -65,7 +65,7 @@ def hidden_folder(name: str) -> bool:
     Dot-folders hold what is not installed: tools park deleted skills in
     ``.trash`` (``~/.agents/skills/.trash/<id>/<skill>``), and ``.git`` and
     caches hold copies. The library's globs enter them, so a deleted skill was
-    still offered. A root that is itself hidden (``~/.zod/skills``) is searched
+    still offered. A root that is itself hidden (``~/.cairnly/skills``) is searched
     as usual; only folders below it are skipped.
     """
     return name.startswith(".")

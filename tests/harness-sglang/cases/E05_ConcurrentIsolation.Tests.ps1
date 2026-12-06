@@ -16,20 +16,20 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'E5 concurrent agent isolation' {
 
-    It 'keeps two concurrent tenants from seeing each other' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode concurrent -Scenario two_tenants
+    It 'keeps two concurrent tenants from seeing each other' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode concurrent -Scenario two_tenants
 
         $result.contaminated | Should -BeFalse -Because 'a canary crossing tenants is a correctness and isolation failure'
     }
 
-    It 'returns each tenant its own arguments' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode concurrent -Scenario two_tenants
+    It 'returns each tenant its own arguments' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode concurrent -Scenario two_tenants
 
         @($result.results).Count | Should -Be 2
         foreach ($item in @($result.results)) {
@@ -38,8 +38,8 @@ Describe 'E5 concurrent agent isolation' {
         }
     }
 
-    It 'runs both tenants concurrently rather than serializing them' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode concurrent -Scenario two_tenants
+    It 'runs both tenants concurrently rather than serializing them' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode concurrent -Scenario two_tenants
 
         foreach ($item in @($result.results)) {
             $item.request_count | Should -Be 1 -Because 'each tenant makes exactly one request'

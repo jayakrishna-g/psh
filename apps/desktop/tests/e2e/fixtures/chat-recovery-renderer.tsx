@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider, useRouterState } from '@tanstack/react-router';
-import { createEmptyClientViewState } from 'zod-runtime-bindings/protocol';
+import { createEmptyClientViewState } from 'cairnly-runtime-bindings/protocol';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import chat from '../../../../../packages/localization/renderer/en/chat.json';
@@ -395,7 +395,7 @@ window.fetch = async (input, init) => {
     }];
   } else if (path === '/api/execution-harnesses') {
     body = [
-      { id: 'zod', label: 'Zod', kind: 'native', available: true, reason: null },
+      { id: 'cairnly', label: 'Cairnly', kind: 'native', available: true, reason: null },
       { id: 'qoder', label: 'Qoder', kind: 'acp', available: !location.hash.includes('unavailable'), reason: location.hash.includes('unavailable') ? 'Not installed on this Space' : null, icon: 'https://cdn.agentclientprotocol.com/registry/v1/latest/qoder.svg' },
     ];
   } else if (gitlabSettingsMode && request.method === 'DELETE' && /^\/api\/mr-hub\/(gitlab|harness)\/token$/.test(path)) {

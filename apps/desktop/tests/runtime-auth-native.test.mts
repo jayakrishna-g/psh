@@ -15,9 +15,9 @@ const runtimeRoot = resolve(desktopRoot, '../runtime');
 
 test('native renderer authenticates after browser login and runtime restart', {
   timeout: 180_000,
-  skip: process.env.ZOD_RUN_DESKTOP_AUTH_E2E !== '1' ? 'set ZOD_RUN_DESKTOP_AUTH_E2E=1 for native Electron and Runtime' : false,
+  skip: process.env.CAIRNLY_RUN_DESKTOP_AUTH_E2E !== '1' ? 'set CAIRNLY_RUN_DESKTOP_AUTH_E2E=1 for native Electron and Runtime' : false,
 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-native-auth-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-native-auth-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, 'renderer.js'), await buildRuntimeAuthRenderer());
   await writeFile(join(root, 'index.html'), '<!doctype html><script src="renderer.js"></script>');
@@ -27,7 +27,7 @@ test('native renderer authenticates after browser login and runtime restart', {
   await runRuntimeSmoke({
     command: join(runtimeRoot, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
     args: ['-m', 'local_runtime'],
-    env: { ...process.env, PYTHONPATH: [runtimeRoot, resolve(desktopRoot, '../../packages/zod-sdk')].join(delimiter) },
+    env: { ...process.env, PYTHONPATH: [runtimeRoot, resolve(desktopRoot, '../../packages/cairnly-sdk')].join(delimiter) },
     verifyClient: async (endpoint: { phase: string }) => {
       const env = { ...process.env };
       delete env.ELECTRON_RUN_AS_NODE;

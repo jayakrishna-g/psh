@@ -70,7 +70,7 @@ async function main() {
   await wait(async () => (await read("document.getElementById('onboarding-startup')?.innerText ?? ''")).includes('Checking and updating your local data'),
     'onboarding must describe the runtime activity');
   assert.ok((await read('document.body.innerText')).includes('taking longer than expected'));
-  if (process.env.ZOD_STARTUP_EVIDENCE_DIR) writeFileSync(join(process.env.ZOD_STARTUP_EVIDENCE_DIR, config.scenario + '-onboarding.png'),
+  if (process.env.CAIRNLY_STARTUP_EVIDENCE_DIR) writeFileSync(join(process.env.CAIRNLY_STARTUP_EVIDENCE_DIR, config.scenario + '-onboarding.png'),
     (await win.webContents.capturePage()).toPNG());
   await read('renderer.showLogin()');
   await wait(async () => await read("!document.getElementById('onboarding-startup') && document.body.innerText.includes('Checking and updating your local data')"),
@@ -80,7 +80,7 @@ async function main() {
   const pending = await adapter.status();
   const pid = pending.pid;
   assert.ok(pid);
-  if (process.env.ZOD_STARTUP_EVIDENCE_DIR) writeFileSync(join(process.env.ZOD_STARTUP_EVIDENCE_DIR, config.scenario + '-waiting.png'),
+  if (process.env.CAIRNLY_STARTUP_EVIDENCE_DIR) writeFileSync(join(process.env.CAIRNLY_STARTUP_EVIDENCE_DIR, config.scenario + '-waiting.png'),
     (await win.webContents.capturePage()).toPNG());
   if (config.scenario === 'stop-pending') {
     orchestrator.cancelRuntimeStartup();

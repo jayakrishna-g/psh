@@ -469,7 +469,7 @@ def _next_openai_models_page_request(
     return None
 
 
-class ZodGatewayLlmClient:
+class CairnlyGatewayLlmClient:
     """Gateway-backed provider adapter for runtime-managed Fuayo models."""
 
     def __init__(

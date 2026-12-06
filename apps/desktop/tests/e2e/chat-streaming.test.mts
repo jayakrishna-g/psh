@@ -13,7 +13,7 @@ const desktop = new URL('../../', import.meta.url);
 let root: string;
 
 test.before(async () => {
-  root = await mkdtemp(join(tmpdir(), 'zod-chat-streaming-'));
+  root = await mkdtemp(join(tmpdir(), 'cairnly-chat-streaming-'));
   await build({
     configFile: false, root: fileURLToPath(desktop), logLevel: 'error',
     resolve: { alias: {
@@ -95,7 +95,7 @@ for (const settings of [
   await page.evaluate(() => {
     (window as any).firstGroup = document.querySelector('[data-tool-group]');
     (window as any).firstTool = document.querySelectorAll('[data-tool-row="read"]')[1];
-    (window as any).firstParagraph = document.querySelector('.zod-markdown p');
+    (window as any).firstParagraph = document.querySelector('.cairnly-markdown p');
   });
   await event(page, { type: 'tool_call_args_delta', call_id: 'read', arguments: '"src/renderer/chat.tsx"}' });
   await event(page, { type: 'tool_result', call_id: 'read', name: 'read_file', output: 'First file contents' });
@@ -126,7 +126,7 @@ for (const settings of [
   assert.equal(await page.evaluate(() => (window as any).streamingFixture.completedLayouts()), 1);
 
   assert.equal(await page.evaluate(() => (window as any).firstGroup === document.querySelector('[data-tool-group]')), true, 'Completion keeps the existing activity DOM');
-  assert.equal(await page.evaluate(() => (window as any).firstParagraph === document.querySelector('.zod-markdown p')), true, 'Earlier text does not remount');
+  assert.equal(await page.evaluate(() => (window as any).firstParagraph === document.querySelector('.cairnly-markdown p')), true, 'Earlier text does not remount');
   assert.equal(await readRow.getAttribute('aria-expanded'), 'true');
   assert.equal(await command.getAttribute('aria-expanded'), 'true', 'Opened terminals remain open at completion');
   assert.equal(await reasoning.getAttribute('aria-expanded'), 'true', 'Reasoning also retains its disclosure across a durable commit');

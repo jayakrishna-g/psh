@@ -1,14 +1,14 @@
 {
-  "name": "zod-desktop-client",
+  "name": "cairnly-desktop-client",
   "version": "26.703.0-beta.626060526",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",
-  "homepage": "https://github.com/zod-app/zod",
+  "homepage": "https://github.com/cairnly-app/cairnly",
   "scripts": {
-    "generate:zodling": "node scripts/generate-zodling.mjs",
-    "preview:zodling": "vite --config scripts/zodling-preview/vite.config.ts",
-    "test:zodling:ui": "playwright test --config scripts/zodling-preview/playwright.config.ts",
+    "generate:cairnling": "node scripts/generate-cairnling.mjs",
+    "preview:cairnling": "vite --config scripts/cairnling-preview/vite.config.ts",
+    "test:cairnling:ui": "playwright test --config scripts/cairnling-preview/playwright.config.ts",
     "dev": "electron-vite dev",
     "build": "pnpm run build:electron",
     "build:electron": "electron-vite build && pnpm run verify:renderer-themes && pnpm run verify:react-compiler",
@@ -31,8 +31,8 @@
     "package:win": "pnpm run build:electron && electron-builder --config electron-builder.config.cjs --win",
     "package:win:remote": "bash ../../scripts/build-win-remote.sh",
     "package:linux": "pnpm run build:electron && electron-builder --config electron-builder.config.cjs --linux",
-    "package:stable": "node ../../scripts/release-cli.mjs generate --channel=stable && ZOD_VARIANT_FILE=../../variant.prod.json ELECTRON_UPDATE_CHANNEL=latest pnpm run package",
-    "package:beta": "node ../../scripts/release-cli.mjs generate --channel=beta && ZOD_VARIANT_FILE=../../variant.beta.json ELECTRON_UPDATE_CHANNEL=beta pnpm run package",
+    "package:stable": "node ../../scripts/release-cli.mjs generate --channel=stable && CAIRNLY_VARIANT_FILE=../../variant.prod.json ELECTRON_UPDATE_CHANNEL=latest pnpm run package",
+    "package:beta": "node ../../scripts/release-cli.mjs generate --channel=beta && CAIRNLY_VARIANT_FILE=../../variant.beta.json ELECTRON_UPDATE_CHANNEL=beta pnpm run package",
     "release": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
     "release:stable": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
     "release:beta": "node ../../scripts/release-cli.mjs build --only=desktop --channel=beta",
@@ -58,7 +58,7 @@
     "which": "^6.0.1",
     "ws": "^8.20.0",
     "zod": "catalog:",
-    "zod-runtime-bindings": "workspace:*"
+    "cairnly-runtime-bindings": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

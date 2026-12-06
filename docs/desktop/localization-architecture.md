@@ -32,7 +32,7 @@ Language preference is renderer-owned UI preference state.
 | --- | --- | --- |
 | Translation resources | `packages/localization/renderer/*/*.json` | Source of translated strings. |
 | i18n runtime | `desktop/src/renderer/src/lib/i18n.ts` | Initializes i18next and loads resources. |
-| Language preference | `desktop/src/renderer/src/state/preferences-store.ts` | Zustand persist under `zod:renderer:preferences:v1`. |
+| Language preference | `desktop/src/renderer/src/state/preferences-store.ts` | Zustand persist under `cairnly:renderer:preferences:v1`. |
 | Settings UI | `desktop/src/renderer/src/features/settings/components/SettingsPage.tsx` | Updates the Zustand preference and calls `changeAppLanguage`. |
 | Main process | None | No locale IPC or Electron-store field is needed for renderer language switching. |
 
@@ -138,7 +138,7 @@ export type UiLanguagePreference = 'auto' | 'en' | 'zh-CN';
 ```
 
 `auto` is the default. It means "follow the current browser/system language".
-The persisted preference lives inside `zod:renderer:preferences:v1` through
+The persisted preference lives inside `cairnly:renderer:preferences:v1` through
 Zustand's `persist` middleware. The store version that introduced language
 preference is version `6`.
 
@@ -230,7 +230,7 @@ t('waiting_for', { name: agentName });
 - Use `_plural` keys for English plural variants when i18next pluralization
   needs them.
 - Use `{{name}}` interpolation variables.
-- Translate `Zod` as `智达` in Chinese UI copy. Keep model names such as `Kimi`,
+- Translate `Cairnly` as `智达` in Chinese UI copy. Keep model names such as `Kimi`,
   editor names, CSS classes, internal IDs, and protocol constants unchanged.
 - Do not localize AI system prompts unless there is a separate product decision
   to do so.
@@ -270,7 +270,7 @@ the active desktop renderer structure described here.
 If CLI or runtime localization is added later:
 
 - keep it separate from the desktop renderer i18next setup;
-- use `ZOD_LANG` as an explicit integration boundary where needed;
+- use `CAIRNLY_LANG` as an explicit integration boundary where needed;
 - do not let CLI/runtime preferences redefine the renderer's Zustand-owned
   language preference.
 

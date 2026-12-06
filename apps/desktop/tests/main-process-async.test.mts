@@ -65,7 +65,7 @@ test('Electron main limits synchronous filesystem calls to startup contracts', a
 test('SSH timeout yields to Electron main and reports timeout instead of partial stdout', {
   skip: process.platform === 'win32',
 }, async () => {
-  const binDir = await mkdtemp(join(tmpdir(), 'zod-fake-ssh-'));
+  const binDir = await mkdtemp(join(tmpdir(), 'cairnly-fake-ssh-'));
   const sshPath = join(binDir, 'ssh');
   const previousPath = process.env.PATH;
   await writeFile(sshPath, `#!/usr/bin/env node

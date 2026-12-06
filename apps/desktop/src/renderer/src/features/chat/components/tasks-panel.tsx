@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, ChevronRightIcon, RadioIcon, SquareIcon } from 'lucide-react';
-import { isActiveTask, type ChatTask } from 'zod-runtime-bindings/structured';
+import { isActiveTask, type ChatTask } from 'cairnly-runtime-bindings/structured';
 import { useTasks } from '../hooks/use-stream-state';
 import { useToolLabelLocale } from '../hooks/use-tool-label-locale';
-import { formatToolLabel } from 'zod-runtime-bindings/tool-labels';
+import { formatToolLabel } from 'cairnly-runtime-bindings/tool-labels';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
 import { Button } from '@/ui/button';

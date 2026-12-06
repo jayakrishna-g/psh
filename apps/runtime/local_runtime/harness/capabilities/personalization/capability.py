@@ -13,8 +13,8 @@ from pydantic_ai.messages import ModelMessage, ModelRequest
 from pydantic_ai.tools import RunContext
 
 _BLOCK_HEADING = "User preferences:\n\n"
-_BLOCK_START = "<!-- zod-internal:generated-personalization:v1:begin -->"
-_BLOCK_END = "<!-- zod-internal:generated-personalization:v1:end -->"
+_BLOCK_START = "<!-- cairnly-internal:generated-personalization:v1:begin -->"
+_BLOCK_END = "<!-- cairnly-internal:generated-personalization:v1:end -->"
 
 _TONE_INSTRUCTIONS: dict[CustomizationTone, str | None] = {
     "default": None,

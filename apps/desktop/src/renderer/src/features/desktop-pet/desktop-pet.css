@@ -1,4 +1,4 @@
-.zodling-stage {
+.cairnling-stage {
   position: absolute;
   inset: 12px 12px 72px;
   z-index: 20;
@@ -6,30 +6,30 @@
   overflow: hidden;
   contain: layout;
 }
-.zodling-stage[data-floating="true"] {
+.cairnling-stage[data-floating="true"] {
   inset: 4px;
   overflow: visible;
 }
-.zodling-stage[data-floating="true"] .zodling-actor {
+.cairnling-stage[data-floating="true"] .cairnling-actor {
   left: 50%;
   margin-left: -44px;
   top: 4px;
 }
-.zodling-actor {
+.cairnling-actor {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: none;
 }
-.zodling-conversation {
+.cairnling-conversation {
   position: absolute;
   inset: 172px 8px 8px;
   pointer-events: auto;
 }
-.zodling-stage[data-mascot-visible="false"] .zodling-conversation {
+.cairnling-stage[data-mascot-visible="false"] .cairnling-conversation {
   top: 8px;
 }
-.zodling-pet {
+.cairnling-pet {
   display: block;
   width: 100%;
   height: 100%;
@@ -43,27 +43,27 @@
   border-radius: 22px;
   -webkit-app-region: no-drag;
 }
-.zodling-pet:active {
+.cairnling-pet:active {
   cursor: grabbing;
 }
-.zodling-pet:focus-visible {
+.cairnling-pet:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-.zodling-facing,
-.zodling-art {
+.cairnling-facing,
+.cairnling-art {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.zodling-eye-gaze {
+.cairnling-eye-gaze {
   transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .codex-pet-art { display: flex; align-items: center; justify-content: center; }
 .codex-pet-frame { position: relative; display: block; width: 92.3077%; height: 100%; overflow: hidden; }
 .codex-pet-frame img { position: absolute; max-width: none; image-rendering: pixelated; pointer-events: none; }
-.zodling-menu-trigger {
+.cairnling-menu-trigger {
   position: absolute;
   top: 0;
   right: 0;
@@ -71,22 +71,22 @@
   opacity: 0;
   -webkit-app-region: no-drag;
 }
-.zodling-actor:hover .zodling-menu-trigger,
-.zodling-actor:focus-within .zodling-menu-trigger,
-.zodling-menu-trigger[data-popup-open] {
+.cairnling-actor:hover .cairnling-menu-trigger,
+.cairnling-actor:focus-within .cairnling-menu-trigger,
+.cairnling-menu-trigger[data-popup-open] {
   opacity: 1;
 }
 @media (hover: none) {
-  .zodling-menu-trigger {
+  .cairnling-menu-trigger {
     opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zodling-eye-gaze {
+  .cairnling-eye-gaze {
     transform: none !important;
     transition: none;
   }
-  .zodling-menu-trigger {
+  .cairnling-menu-trigger {
     transition: none;
   }
 }
@@ -94,7 +94,7 @@
 /* The hit area bridges pet and toolbar, so moving down never dismisses it.
    Its pill and panels follow the app theme, on the shared floating surface
    (MENU_SURFACE_CLASS) their components apply. */
-.zodling-quick-controls {
+.cairnling-quick-controls {
   position: absolute;
   top: 100%;
   left: 50%;
@@ -105,10 +105,10 @@
   visibility: hidden;
   -webkit-app-region: no-drag;
 }
-.zodling-actor:hover .zodling-quick-controls,
-.zodling-actor:focus-within .zodling-quick-controls,
-.zodling-quick-controls[data-open="true"] { visibility: visible; }
-.zodling-hover-bar {
+.cairnling-actor:hover .cairnling-quick-controls,
+.cairnling-actor:focus-within .cairnling-quick-controls,
+.cairnling-quick-controls[data-open="true"] { visibility: visible; }
+.cairnling-hover-bar {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -116,28 +116,28 @@
   width: max-content;
   margin-inline: auto;
 }
-.zodling-notifications { width: min(396px, calc(100vw - 24px)); margin-top: 8px; }
-.zodling-notification-list { max-height: max(80px, calc(100vh - 218px)); }
-.zodling-hover-bar > [data-orientation="vertical"] { height: 22px; }
-.zodling-hover-bar button { border-radius: 50%; }
-.zodling-quick-form { width: min(496px, calc(100vw - 24px)); }
-.zodling-quick-controls .zodling-composer {
+.cairnling-notifications { width: min(396px, calc(100vw - 24px)); margin-top: 8px; }
+.cairnling-notification-list { max-height: max(80px, calc(100vh - 218px)); }
+.cairnling-hover-bar > [data-orientation="vertical"] { height: 22px; }
+.cairnling-hover-bar button { border-radius: 50%; }
+.cairnling-quick-form { width: min(496px, calc(100vw - 24px)); }
+.cairnling-quick-controls .cairnling-composer {
   min-height: 52px;
 }
-.zodling-composer [data-slot="input-group-control"] {
+.cairnling-composer [data-slot="input-group-control"] {
   flex: 1;
   min-height: 42px;
   padding: 10px 4px;
   line-height: 22px;
 }
-.zodling-composer [data-slot="input-group-addon"] { gap: 4px; padding-inline: 6px; }
-.zodling-send-error {
+.cairnling-composer [data-slot="input-group-addon"] { gap: 4px; padding-inline: 6px; }
+.cairnling-send-error {
   margin: 0;
   padding: 5px 12px;
   font-size: 0.6875rem;
   line-height: 1rem;
 }
-.zodling-unread {
+.cairnling-unread {
   position: absolute;
   top: 0;
   right: -3px;
@@ -147,5 +147,5 @@
   pointer-events: auto;
   cursor: pointer;
 }
-.zodling-unread:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-@media (hover: none) { .zodling-quick-controls { visibility: visible; } }
+.cairnling-unread:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (hover: none) { .cairnling-quick-controls { visibility: visible; } }

@@ -4,7 +4,7 @@ const { readFileSync, mkdirSync, writeFileSync } = require('node:fs');
 const { app, BrowserWindow, session } = require('electron');
 const root = process.argv[2];
 const scenario = process.argv[3];
-app.setName('Zod Reconnect E2E');
+app.setName('Cairnly Reconnect E2E');
 app.setPath('userData', join(root, 'electron-profile'));
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.disableHardwareAcceleration();
@@ -34,16 +34,16 @@ app.whenReady().then(async () => {
   win.webContents.on('console-message', ({ level, message }) => { if (level === 'error') consoleErrors.push(message); });
   const read = (source) => win.webContents.executeJavaScript(source, true);
   const captureSubagent = async (name) => {
-    if (!process.env.ZOD_E2E_SCREENSHOT_DIR) return;
-    mkdirSync(process.env.ZOD_E2E_SCREENSHOT_DIR, { recursive: true });
+    if (!process.env.CAIRNLY_E2E_SCREENSHOT_DIR) return;
+    mkdirSync(process.env.CAIRNLY_E2E_SCREENSHOT_DIR, { recursive: true });
     // DOM updates can precede the composited frame in this hidden window.
     await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     const image = await win.webContents.capturePage();
-    writeFileSync(join(process.env.ZOD_E2E_SCREENSHOT_DIR, `${scenario}-${name}.png`), image.toPNG());
+    writeFileSync(join(process.env.CAIRNLY_E2E_SCREENSHOT_DIR, `${scenario}-${name}.png`), image.toPNG());
   };
   const applySubagentStyles = async () => {
-    if (!process.env.ZOD_E2E_CSS_PATH) return;
-    await win.webContents.insertCSS(readFileSync(process.env.ZOD_E2E_CSS_PATH, 'utf8'));
+    if (!process.env.CAIRNLY_E2E_CSS_PATH) return;
+    await win.webContents.insertCSS(readFileSync(process.env.CAIRNLY_E2E_CSS_PATH, 'utf8'));
     await win.webContents.insertCSS('html,body,#root{height:100%;margin:0} #root{display:flex;flex-direction:column} [data-subagent-tasks]{flex:1;min-height:0;height:auto}');
   };
   const waitFor = async (source, message, timeoutMs = 10_000) => {
@@ -59,8 +59,8 @@ app.whenReady().then(async () => {
     await waitFor(`Boolean(${editable})`, 'composer must be editable');
     await read(`${editable}.focus()`);
     await win.webContents.insertText(text);
-    await waitFor('!document.querySelector(".zod-chat-composer-send").disabled', 'send must become enabled');
-    await read('document.querySelector(".zod-chat-composer-send").click()');
+    await waitFor('!document.querySelector(".cairnly-chat-composer-send").disabled', 'send must become enabled');
+    await read('document.querySelector(".cairnly-chat-composer-send").click()');
   };
   const waitForRuntimeIdle = async () => {
     const deadline = Date.now() + 10_000;
@@ -141,8 +141,8 @@ app.whenReady().then(async () => {
       assert.ok(await read('window.reconnectHarness.state().error'), 'failed admission must be explained');
       await control('reconnect');
       // Retry the actual retained draft through the production button.
-      await waitFor('!document.querySelector(".zod-chat-composer-send").disabled', 'retry must be enabled');
-      await read('document.querySelector(".zod-chat-composer-send").click()');
+      await waitFor('!document.querySelector(".cairnly-chat-composer-send").disabled', 'retry must be enabled');
+      await read('document.querySelector(".cairnly-chat-composer-send").click()');
     }
     await waitFor('JSON.stringify(window.reconnectHarness.state().messages).includes("Partial response.")', 'model progress must reach rendered state');
     if (scenario === 'server-disconnect') {

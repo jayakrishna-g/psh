@@ -1,10 +1,10 @@
 {
   "variant": "prod",
-  "appName": "Zod",
-  "appId": "com.zod",
-  "dataDir": "zod",
-  "runtimeCommand": "zod-local-runtime",
-  "cliCommand": "zod",
-  "cliPackageName": "zod-cli",
+  "appName": "Cairnly",
+  "appId": "com.cairnly",
+  "dataDir": "cairnly",
+  "runtimeCommand": "cairnly-local-runtime",
+  "cliCommand": "cairnly",
+  "cliPackageName": "cairnly-cli",
   "electronUpdateChannel": "latest"
 }

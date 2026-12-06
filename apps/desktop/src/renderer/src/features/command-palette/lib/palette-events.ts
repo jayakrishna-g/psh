@@ -1,4 +1,4 @@
-export const COMMAND_PALETTE_OPEN_EVENT = 'zod-command-palette:open';
+export const COMMAND_PALETTE_OPEN_EVENT = 'cairnly-command-palette:open';
 
 export type CommandPaletteOpenRequest = {
   query?: string;

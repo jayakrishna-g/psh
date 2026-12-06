@@ -30,14 +30,14 @@ const LOG_LEVELS = ['error', 'warn', 'info', 'verbose', 'debug', 'silly'] as con
 export type DesktopLogLevel = (typeof LOG_LEVELS)[number];
 
 /**
- * `info` in a packaged app, `debug` in development. `ZOD_DESKTOP_LOG_LEVEL`
+ * `info` in a packaged app, `debug` in development. `CAIRNLY_DESKTOP_LOG_LEVEL`
  * overrides either, e.g. `debug` while reproducing a bug in an installed build.
  */
 export function desktopLogLevel(
   env: Record<string, string | undefined>,
   isPackaged: boolean,
 ): DesktopLogLevel {
-  const requested = env.ZOD_DESKTOP_LOG_LEVEL?.trim().toLowerCase();
+  const requested = env.CAIRNLY_DESKTOP_LOG_LEVEL?.trim().toLowerCase();
   if (requested && (LOG_LEVELS as readonly string[]).includes(requested)) {
     return requested as DesktopLogLevel;
   }

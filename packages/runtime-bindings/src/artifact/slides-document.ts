@@ -5,8 +5,8 @@
  * speaker notes (`export const notes = [...]`, same order) and full-screen
  * presenting. Web technology all the way down: no PowerPoint involved.
  *
- * The current slide sits in a `data-zod-slide` wrapper (its number) and the
- * controls are `data-zod-chrome`, so element annotations know the slide and
+ * The current slide sits in a `data-cairnly-slide` wrapper (its number) and the
+ * controls are `data-cairnly-chrome`, so element annotations know the slide and
  * never pick the deck's own buttons.
  *
  * A capture page (the agent's render check) draws one slide at full size, or
@@ -47,19 +47,19 @@ ${CAPTURE_CANVAS_SCRIPT}
 // Presented to people: the stage, the controls, the notes, on the host's backdrop when it
 // gives one; the controls take its text colour. Full screen is always a black room.
 const DECK_STYLE = `${FIXED_STAGE_STYLE}
-  body { background: var(--zod-backdrop, #0b0d12); color: var(--zod-backdrop-fg, #e5e7eb); }
-  .zod-deck { display: flex; flex-direction: column; height: 100%; }
-  .zod-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; font: 12px ui-sans-serif, system-ui, sans-serif; }
-  .zod-bar button { all: unset; cursor: pointer; padding: 4px 9px; border-radius: 6px; color: inherit; }
-  .zod-bar button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-  .zod-bar button:disabled { opacity: 0.35; cursor: default; background: none; }
-  .zod-bar .zod-count { min-width: 64px; text-align: center; color: color-mix(in srgb, currentColor 60%, transparent); font-variant-numeric: tabular-nums; }
-  .zod-bar .zod-spacer { flex: 1; }
-  .zod-notes { margin: 0 12px 4px; padding: 8px 12px; max-height: 22%; overflow: auto; border-radius: 8px;
+  body { background: var(--cairnly-backdrop, #0b0d12); color: var(--cairnly-backdrop-fg, #e5e7eb); }
+  .cairnly-deck { display: flex; flex-direction: column; height: 100%; }
+  .cairnly-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; font: 12px ui-sans-serif, system-ui, sans-serif; }
+  .cairnly-bar button { all: unset; cursor: pointer; padding: 4px 9px; border-radius: 6px; color: inherit; }
+  .cairnly-bar button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .cairnly-bar button:disabled { opacity: 0.35; cursor: default; background: none; }
+  .cairnly-bar .cairnly-count { min-width: 64px; text-align: center; color: color-mix(in srgb, currentColor 60%, transparent); font-variant-numeric: tabular-nums; }
+  .cairnly-bar .cairnly-spacer { flex: 1; }
+  .cairnly-notes { margin: 0 12px 4px; padding: 8px 12px; max-height: 22%; overflow: auto; border-radius: 8px;
     background: color-mix(in srgb, currentColor 6%, transparent); font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; white-space: pre-wrap; }
   html:fullscreen, html:fullscreen body { background: #000; }
-  html:fullscreen .zod-bar, html:fullscreen .zod-notes { display: none; }
-  html:fullscreen .zod-stage { padding: 0; }`;
+  html:fullscreen .cairnly-bar, html:fullscreen .cairnly-notes { display: none; }
+  html:fullscreen .cairnly-stage { padding: 0; }`;
 const DECK_MOUNT = `${FIXED_STAGE_SCRIPT}
 ${SLIDES}
   const notes = Array.isArray(module.notes) ? module.notes : [];
@@ -85,16 +85,16 @@ ${SLIDES}
     }, [last]);
     const Slide = slides[index];
     const note = notes[index];
-    return h('div', { className: 'zod-deck' },
+    return h('div', { className: 'cairnly-deck' },
       h(Stage, { width: ${SLIDE_WIDTH}, height: ${SLIDE_HEIGHT} },
-        h('div', { 'data-zod-slide': index + 1, style: { display: 'contents' } },
+        h('div', { 'data-cairnly-slide': index + 1, style: { display: 'contents' } },
           h(Boundary, { key: index, label: 'Slide ' + (index + 1) + ' crashed' }, typeof Slide === 'function' ? h(Slide) : Slide))),
-      showNotes && note ? h('div', { className: 'zod-notes', 'data-zod-chrome': '' }, String(note)) : null,
-      h('div', { className: 'zod-bar', 'data-zod-chrome': '' },
+      showNotes && note ? h('div', { className: 'cairnly-notes', 'data-cairnly-chrome': '' }, String(note)) : null,
+      h('div', { className: 'cairnly-bar', 'data-cairnly-chrome': '' },
         h('button', { onClick: () => go(index - 1), disabled: index === 0, title: 'Previous (←)' }, '‹ Prev'),
-        h('span', { className: 'zod-count' }, (index + 1) + ' / ' + slides.length),
+        h('span', { className: 'cairnly-count' }, (index + 1) + ' / ' + slides.length),
         h('button', { onClick: () => go(index + 1), disabled: index === last, title: 'Next (→)' }, 'Next ›'),
-        h('span', { className: 'zod-spacer' }),
+        h('span', { className: 'cairnly-spacer' }),
         notes.length ? h('button', { onClick: () => setShowNotes((v) => !v) }, showNotes ? 'Hide notes' : 'Notes') : null,
         h('button', { onClick: toggleFullscreen, title: 'Present (F)' }, 'Present')));
   }

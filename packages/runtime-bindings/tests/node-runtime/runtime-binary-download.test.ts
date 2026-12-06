@@ -15,11 +15,11 @@ function okFetch(bytes: Buffer): typeof fetch {
 }
 
 test('downloadRuntimeBinary installs the binary when sha256 (and size) match', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-rt-dl-ok-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-rt-dl-ok-'));
   try {
-    const dest = join(dir, 'nested', 'zod-local-runtime');
+    const dest = join(dir, 'nested', 'cairnly-local-runtime');
     await downloadRuntimeBinary({
-      url: 'https://vault.example/zod-local-runtime',
+      url: 'https://vault.example/cairnly-local-runtime',
       sha256: SHA,
       size: BYTES.length,
       destPath: dest,
@@ -34,11 +34,11 @@ test('downloadRuntimeBinary installs the binary when sha256 (and size) match', a
 });
 
 test('downloadRuntimeBinary requests artifact bytes instead of a browser HTML page', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-rt-dl-browser-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-rt-dl-browser-'));
   try {
     const dest = join(dir, 'runtime');
     const fetchImpl = (async (_input, init) => {
-      const machineClient = new Headers(init?.headers).get('user-agent')?.startsWith('Zod-Runtime-Downloader/');
+      const machineClient = new Headers(init?.headers).get('user-agent')?.startsWith('Cairnly-Runtime-Downloader/');
       return new Response(machineClient ? BYTES : '<html><title>JFrog</title></html>');
     }) as typeof fetch;
     await downloadRuntimeBinary({
@@ -52,9 +52,9 @@ test('downloadRuntimeBinary requests artifact bytes instead of a browser HTML pa
 });
 
 test('downloadRuntimeBinary rejects a sha256 mismatch and leaves no file', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-rt-dl-sha-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-rt-dl-sha-'));
   try {
-    const dest = join(dir, 'zod-local-runtime');
+    const dest = join(dir, 'cairnly-local-runtime');
     await assert.rejects(
       () => downloadRuntimeBinary({
         url: 'https://vault.example/x',
@@ -72,9 +72,9 @@ test('downloadRuntimeBinary rejects a sha256 mismatch and leaves no file', async
 });
 
 test('downloadRuntimeBinary rejects a size mismatch', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-rt-dl-size-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-rt-dl-size-'));
   try {
-    const dest = join(dir, 'zod-local-runtime');
+    const dest = join(dir, 'cairnly-local-runtime');
     await assert.rejects(
       () => downloadRuntimeBinary({
         url: 'https://vault.example/x',
@@ -92,9 +92,9 @@ test('downloadRuntimeBinary rejects a size mismatch', async () => {
 });
 
 test('downloadRuntimeBinary throws on an HTTP failure', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-rt-dl-http-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-rt-dl-http-'));
   try {
-    const dest = join(dir, 'zod-local-runtime');
+    const dest = join(dir, 'cairnly-local-runtime');
     const failFetch = (async () =>
       new Response('nope', { status: 404, statusText: 'Not Found' })) as unknown as typeof fetch;
     await assert.rejects(

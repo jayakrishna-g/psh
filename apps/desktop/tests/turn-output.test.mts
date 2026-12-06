@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EMPTY_STREAM_STATE, type ChatStreamState } from 'zod-runtime-bindings/stream-manager';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { ChatSummary } from 'zod-runtime-bindings/types';
+import { EMPTY_STREAM_STATE, type ChatStreamState } from 'cairnly-runtime-bindings/stream-manager';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { ChatSummary } from 'cairnly-runtime-bindings/types';
 import {
   DEFAULT_CHARS_PER_TOKEN,
   UNCALIBRATED,

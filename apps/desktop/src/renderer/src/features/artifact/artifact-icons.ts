@@ -1,4 +1,4 @@
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import type { ArtifactCategory } from './artifact-kinds';
 

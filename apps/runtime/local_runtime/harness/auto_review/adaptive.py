@@ -6,7 +6,7 @@ the same action must not be auto-approved again. That is what makes the loop
 adaptive rather than merely automatic.
 
 The correction is written as an ordinary permission rule, into the same
-``.zod/permissions.json`` the user already edits, because:
+``.cairnly/permissions.json`` the user already edits, because:
 
 * it survives restarts and is visible where they would look for it
 * it applies to *all* modes, not only auto — an action they called out stays
@@ -82,5 +82,5 @@ def record_countermand(
         True,
         pattern,
         tool_name,
-        f"Zod will ask before running `{pattern}` again.",
+        f"Cairnly will ask before running `{pattern}` again.",
     )

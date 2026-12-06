@@ -49,7 +49,7 @@ def load_prompts(workspace_root: Path | None) -> list[PromptFile]:
     if workspace_root is None:
         return []
     root = Path(workspace_root).resolve()
-    directory = root / ".zod" / "prompts"
+    directory = root / ".cairnly" / "prompts"
     result: list[PromptFile] = []
     seen: set[str] = set()
     try:

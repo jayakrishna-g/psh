@@ -1,5 +1,5 @@
 /** Workspace-relative file identity, shared by Explorer, Search and editor docks. */
-export const WORKSPACE_FILE_DRAG_TYPE = 'application/x-zod-workspace-file';
+export const WORKSPACE_FILE_DRAG_TYPE = 'application/x-cairnly-workspace-file';
 export type WorkspaceFileDrag = { workspaceId: string; paths: string[] };
 
 export function readWorkspaceFileDrag(

@@ -134,7 +134,7 @@ async def seeded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterat
         await session.commit()
 
     data_root = tmp_path / "data"
-    monkeypatch.setenv("ZOD_DATA_DIR", str(data_root))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(data_root))
     message_store = MessageStore(data_root=data_root, sessionmaker=session_factory)
     meta_store = ChatMetaStore(data_root)
     await message_store.init_chat(workspace_id="ws1", chat_id="chat1")

@@ -31,16 +31,16 @@ test('interface text size is a px size from 12 to 20, 16 by default, scaling the
 
   fonts.saveTextSize(40);
   assert.equal(fonts.getSavedTextSize(), 20, 'clamped to the range');
-  stored.set('zod-desktop-text-size', 'nonsense');
+  stored.set('cairnly-desktop-text-size', 'nonsense');
   assert.equal(fonts.getSavedTextSize(), 16);
 });
 
 test('the earlier presets keep the size they meant', () => {
   for (const [preset, px] of [['compact', 15], ['default', 16], ['comfortable', 17]] as const) {
-    stored.set('zod-desktop-text-size', preset);
+    stored.set('cairnly-desktop-text-size', preset);
     assert.equal(fonts.getSavedTextSize(), px, preset);
   }
-  stored.set('zod-desktop-text-size', 'toString');
+  stored.set('cairnly-desktop-text-size', 'toString');
   assert.equal(fonts.getSavedTextSize(), 16, 'only the real presets');
 });
 
@@ -50,7 +50,7 @@ test('font smoothing is on by default; off hands text back to the system', () =>
   fonts.saveFontSmoothing(false);
   assert.equal(root.dataset.fontSmoothing, 'off');
   assert.equal(fonts.getSavedFontSmoothing(), false);
-  assert.equal(fonts.isFontStorageKey('zod-desktop-font-smoothing'), true, 'other windows follow the change');
+  assert.equal(fonts.isFontStorageKey('cairnly-desktop-font-smoothing'), true, 'other windows follow the change');
   fonts.saveFontSmoothing(true);
   assert.equal(root.dataset.fontSmoothing, undefined);
 });

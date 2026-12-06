@@ -28,7 +28,7 @@ import {
 import type { OnboardingStepComponentProps } from '../types';
 
 /**
- * Optional "Connect to Zod Cloud" step. Zod works without an account; the
+ * Optional "Connect to Cairnly Cloud" step. Cairnly works without an account; the
  * cloud only adds hosted models, sharing, feedback and the store.
  */
 export function LoginStep({ items }: OnboardingStepComponentProps) {

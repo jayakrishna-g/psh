@@ -15,7 +15,7 @@ from pydantic_ai.messages import ModelResponse, TextPart
 
 
 async def seed(root: Path, chats: dict[str, str], *, user="user", workspace_root="/project"):
-    engine = await create_engine(root / "zod.db")
+    engine = await create_engine(root / "cairnly.db")
     try:
         await init_tables(engine)
         async with create_session_factory(engine)() as session:
@@ -44,8 +44,8 @@ async def seed(root: Path, chats: dict[str, str], *, user="user", workspace_root
 @asynccontextmanager
 async def connections(tmp_path):
     async with (
-        aiosqlite.connect(tmp_path / "source/zod.db") as source,
-        aiosqlite.connect(tmp_path / "target/zod.db") as target,
+        aiosqlite.connect(tmp_path / "source/cairnly.db") as source,
+        aiosqlite.connect(tmp_path / "target/cairnly.db") as target,
     ):
         source.row_factory = aiosqlite.Row
         await target.execute("PRAGMA foreign_keys=ON")
@@ -180,7 +180,7 @@ async def test_migrated_compaction_reopens_with_matching_agent_and_ui_history(tm
     source, target = tmp_path / "source", tmp_path / "target"
     await seed(source, {})
     await seed(target, {})
-    engine = await create_engine(source / "zod.db")
+    engine = await create_engine(source / "cairnly.db")
     try:
         factory = create_session_factory(engine)
         async with factory() as session:
@@ -219,12 +219,12 @@ async def test_migrated_compaction_reopens_with_matching_agent_and_ui_history(tm
         await migrator.migrate_user(db, "user")
 
     await rebuild_database_from_chat_files(
-        data_root=target, db_path=target / "zod.db", owner_user_id="user",
+        data_root=target, db_path=target / "cairnly.db", owner_user_id="user",
         workspaces=[RecoveryWorkspace(workspace_id="ws", workspace_root="/project")],
         confirmed=True,
     )
 
-    engine = await create_engine(target / "zod.db")
+    engine = await create_engine(target / "cairnly.db")
     try:
         reopened = MessageStore(data_root=target, sessionmaker=create_session_factory(engine))
         agent = await reopened.read_agent_history(workspace_id="ws", chat_id="chat")

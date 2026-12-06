@@ -6,7 +6,7 @@
  * cookies, storage or reach into the app), cannot open popups, dialogs or
  * forms, and the sandbox page's CSP lets it load from the artifact CDNs and
  * nothing else. The page goes in with the bootstrap from
- * `zod-runtime-bindings/inline-html`, which themes it, adds the design kit,
+ * `cairnly-runtime-bindings/inline-html`, which themes it, adds the design kit,
  * reports its height, turns link clicks into requests this component routes
  * like chat links, and lets a button put a follow-up in the composer.
  *
@@ -37,7 +37,7 @@ import {
   readInlineHtmlLink,
   readInlineHtmlPrompt,
   readInlineHtmlSize,
-} from 'zod-runtime-bindings/inline-html';
+} from 'cairnly-runtime-bindings/inline-html';
 
 import { cn } from '@/lib/utils';
 import { fillComposer } from '@/chat-dock/dock-actions';
@@ -54,8 +54,8 @@ function movePage(parent: HTMLElement, node: HTMLElement): void {
   else parent.appendChild(node);
 }
 
-const READY = 'zod-artifact-sandbox:ready';
-const RENDER = 'zod-artifact-sandbox:render';
+const READY = 'cairnly-artifact-sandbox:ready';
+const RENDER = 'cairnly-artifact-sandbox:render';
 
 
 type InlineHtmlFrameProps = { callId: string; title: string; html: string; reservedHeight?: number };

@@ -17,7 +17,7 @@ class _Store:
 
 
 def test_gitlab_status_exposes_the_configured_instance(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZOD_MR_HUB_TRANSPORT", raising=False)
+    monkeypatch.delenv("CAIRNLY_MR_HUB_TRANSPORT", raising=False)
     monkeypatch.setattr(mr_hub, "get_gitlab_pat_store", lambda: _Store())
     monkeypatch.setattr(mr_hub, "resolve_gitlab_url", lambda: "https://gitlab.example/")
 
@@ -44,7 +44,7 @@ def test_gitlab_status_reports_the_transport_that_is_actually_serving(
     reports is the transport in force, never the string that was asked for.
     """
 
-    monkeypatch.setenv("ZOD_MR_HUB_TRANSPORT", setting)
+    monkeypatch.setenv("CAIRNLY_MR_HUB_TRANSPORT", setting)
     monkeypatch.setattr(mr_hub, "get_gitlab_pat_store", lambda: _Store())
     monkeypatch.setattr(mr_hub, "resolve_gitlab_url", lambda: "https://gitlab.example/")
 

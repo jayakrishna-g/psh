@@ -10,7 +10,7 @@
  * `parseArtifactStatus`.
  */
 
-export const ARTIFACT_STATUS_MESSAGE = 'zod-artifact:status';
+export const ARTIFACT_STATUS_MESSAGE = 'cairnly-artifact:status';
 
 export type ArtifactStatus =
 	| { state: 'rendered' }

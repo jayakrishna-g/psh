@@ -128,7 +128,7 @@ export class RuntimeRepositoriesClient {
   }
 
 
-  /** A worktree Zod made, by its path: what removing it would lose. */
+  /** A worktree Cairnly made, by its path: what removing it would lose. */
   async managedWorktreeStatus(path: string): Promise<import('./git-types.js').RuntimeManagedWorktreeStatus> {
     const response = await runtimeResponse(this.runtimeUrl, '/api/git/managed-worktrees/status', {
       method: 'POST', json: { path }, timeout: 120_000, retry: 0,
@@ -137,7 +137,7 @@ export class RuntimeRepositoriesClient {
   }
 
   /**
-   * Removes a worktree Zod made; its branch stays. `force` also removes
+   * Removes a worktree Cairnly made; its branch stays. `force` also removes
    * changes and ignored files, which are lost; `stopAgents` stops agents
    * working in projects there (without it, the runtime refuses while they work).
    */

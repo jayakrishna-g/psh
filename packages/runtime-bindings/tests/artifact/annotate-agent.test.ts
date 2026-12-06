@@ -33,21 +33,21 @@ test('annotatable module pages compile JSX in dev mode, stamp source lines and c
 		const annotatable = build('export default [() => <p/>];', 'A', { annotatable: true });
 
 		assert.match(plain, /production: true,/);
-		assert.doesNotMatch(plain, /zod-artifact-annotate/, 'pages for Zod web carry no agent');
+		assert.doesNotMatch(plain, /cairnly-artifact-annotate/, 'pages for Cairnly web carry no agent');
 		assert.match(annotatable, /production: false,/);
 		assert.match(annotatable, /compiled\.code\.replace\(\/\(\["'\]\)react\\\/jsx-dev-runtime\\1\/g/);
-		assert.match(annotatable, /'data-zod-src': String\(source\.lineNumber\)/);
-		assert.match(annotatable, /<script data-zod-annotate>/);
+		assert.match(annotatable, /'data-cairnly-src': String\(source\.lineNumber\)/);
+		assert.match(annotatable, /<script data-cairnly-annotate>/);
 		assert.match(annotatable, /var REQUIRE_SOURCE = true;/, 'module pages only pick what the artifact wrote');
-		assert.ok(annotatable.indexOf('<script data-zod-annotate>') < annotatable.lastIndexOf('</body>'));
+		assert.ok(annotatable.indexOf('<script data-cairnly-annotate>') < annotatable.lastIndexOf('</body>'));
 	}
 });
 
 test('decks mark the current slide and their own controls for the agent', () => {
 	const html = slidesArtifactDocument(COMPONENT);
-	assert.match(html, /'data-zod-slide': index \+ 1, style: \{ display: 'contents' \}/);
-	assert.match(html, /className: 'zod-bar', 'data-zod-chrome': ''/);
-	assert.match(html, /className: 'zod-notes', 'data-zod-chrome': ''/);
+	assert.match(html, /'data-cairnly-slide': index \+ 1, style: \{ display: 'contents' \}/);
+	assert.match(html, /className: 'cairnly-bar', 'data-cairnly-chrome': ''/);
+	assert.match(html, /className: 'cairnly-notes', 'data-cairnly-chrome': ''/);
 });
 
 test('HTML artifacts get the agent before their closing body, or at the end', () => {
@@ -55,7 +55,7 @@ test('HTML artifacts get the agent before their closing body, or at the end', ()
 	const withAgent = withAnnotateAgent(page);
 	assert.match(withAgent, /var REQUIRE_SOURCE = false;/);
 	assert.ok(withAgent.endsWith('</script>\n</body></html>'), 'injected before the last </body>');
-	assert.ok(withAnnotateAgent('<p>fragment</p>').startsWith('<p>fragment</p>\n<script data-zod-annotate>'));
+	assert.ok(withAnnotateAgent('<p>fragment</p>').startsWith('<p>fragment</p>\n<script data-cairnly-annotate>'));
 });
 
 test('picks from the sandbox are validated and bounded', () => {

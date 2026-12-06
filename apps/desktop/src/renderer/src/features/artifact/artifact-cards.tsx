@@ -18,7 +18,7 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronRightIcon } from 'lucide-react';
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import { openArtifactInPane } from '@/chat-dock/dock-actions';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';

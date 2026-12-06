@@ -34,7 +34,7 @@ URLs; this prevents Chromium from forwarding credentials or replaying a sensitiv
 body at another destination. Anonymous artifact redirects remain supported.
 Machine requests omit browser-session cookies unless a caller explicitly selects
 `credentials: include`. Runtime binaries and managed prerequisite manifests and
-archives use `Zod-Runtime-Downloader/1` so JFrog returns artifact bytes, not its UI.
+archives use `Cairnly-Runtime-Downloader/1` so JFrog returns artifact bytes, not its UI.
 
 The raw Ky policy has no automatic retries, no extra timeout and no automatic
 status exception; existing download retries, deadlines and error handling remain
@@ -47,7 +47,7 @@ inherit the registered default rather than each remembering to inject it.
 | Callers | HTTP path |
 | --- | --- |
 | Gateway probes/proxy, model discovery, GitLab/MR Hub, skills/templates, chat auth operations | `make_http_client` |
-| GitLab/MR Hub when `ZOD_MR_HUB_TRANSPORT=glab` | Not HTTP at all: `glab api` as a child process, outside this policy. See [mr-hub-glab-transport.md](mr-hub-glab-transport.md) |
+| GitLab/MR Hub when `CAIRNLY_MR_HUB_TRANSPORT=glab` | Not HTTP at all: `glab api` as a child process, outside this policy. See [mr-hub-glab-transport.md](mr-hub-glab-transport.md) |
 | Provider LLM calls and marketplace SDK | Shared `runtime_transport`, underneath their existing wrappers |
 | Session SDK start/exchange/validate/revoke; registry discovery SDK | Injected `make_http_client` factory; hosted SDK defaults stay compatible |
 | Custom global/workspace MCP HTTP and SSE servers | Runtime adapter owns an outer client for each connection; reconnect creates a new client on the shared transport |
@@ -70,10 +70,10 @@ connections remain bounded at 20. Long-lived LLM/MCP streams must not consume a
 
 Idle sockets stay pooled for 60 seconds (`RUNTIME_KEEPALIVE_EXPIRY_SECONDS`),
 not httpx2's default 5 s. An agent step usually follows a tool run of several
-seconds, and a new connection to zod-gateway costs about 0.5 s of TCP and TLS
-round trips over the VPN; zod-gateway keeps idle connections for over 70 s.
+seconds, and a new connection to cairnly-gateway costs about 0.5 s of TCP and TLS
+round trips over the VPN; cairnly-gateway keeps idle connections for over 70 s.
 
-Streamed model responses go through `zod_sdk.http_reuse.drain_on_close` in
+Streamed model responses go through `cairnly_sdk.http_reuse.drain_on_close` in
 `make_llm_http_client`. The OpenAI SDK stops reading at `data: [DONE]` and
 closes the response before the end of the chunked body, so HTTPX had to close
 the socket: every model request opened a new connection, whatever the pause.
@@ -284,7 +284,7 @@ includes `test-runtime-request-recovery`, covering real agent/tool/persistence,
 OpenAI streaming transport, a broken loopback TCP stream, SDK snapshots and shared
 client streaming reducers. No native Electron test prerequisite is added.
 
-Durable model recovery applies to platform-managed Zod gateway models and
+Durable model recovery applies to platform-managed Cairnly gateway models and
 custom providers resolved to the OpenAI-compatible adapter. Anthropic and Gemini
 adapters retain their existing HTTP retry behavior. Recovery probes the actual
 provider endpoint, independently of gateway/VPN health. Custom recovery stores a
@@ -315,8 +315,8 @@ remain excluded from automatic fallback regardless of this setting.
 ### Model routing and privacy mode
 
 Model names do not select privacy mode. With incognito off, the registry resolves
-user-configured providers first and otherwise uses Zod Gateway. With incognito
-on, it requires an enabled incognito catalog entry, runs it through Zod Gateway,
+user-configured providers first and otherwise uses Cairnly Gateway. With incognito
+on, it requires an enabled incognito catalog entry, runs it through Cairnly Gateway,
 and never falls back to the normal catalog. Context limits, input capabilities,
 and automatic fallback eligibility use the same mode-specific catalog; incognito
 fallback slots must still pass the incognito catalog eligibility check.
@@ -353,8 +353,8 @@ and error reporting so they do not masquerade as network failures.
 
 ## Gateway request gzip
 
-The Zod gateway adapter learns `zod_capabilities.request_gzip` from a successful
-`/llm/v1/models` refresh and renews it from `X-Zod-Request-Gzip` on chat-completion
+The Cairnly gateway adapter learns `cairnly_capabilities.request_gzip` from a successful
+`/llm/v1/models` refresh and renews it from `X-Cairnly-Request-Gzip` on chat-completion
 responses. The header is `max_encoded_bytes=<bytes>; max_decoded_bytes=<bytes>`
 when enabled, or `disabled` otherwise. Supported limits last at most five minutes;
 regular completion responses renew them without UI polling or extra catalog
@@ -391,7 +391,7 @@ one compressed body and reuses it for transport attempts; node recovery prepares
 its next invocation from the durable uncompressed checkpoint. Attempt reservation,
 Stop, recovery and HTTP/SSE error handling remain in the existing layers. A gzip
 error never adds an uncompressed resend. The proxy and the share BFF (chat and
-artifact uploads) use `zod_sdk.compression.gunzip_bounded` to validate one
+artifact uploads) use `cairnly_sdk.compression.gunzip_bounded` to validate one
 complete gzip member before parsing. Malformed/truncated/trailing input produces
 400 and expansion beyond the caller's bound produces 413. The proxy adds decoding
 only to the registered completion route, preserving that behavior under router
@@ -428,21 +428,21 @@ or native Windows/Linux behavior.
 A tool step re-sends the whole transcript, though only the last few messages are
 new: on 1,750 consecutive steps from real chats the new messages were a median
 0.7 KB gzipped against an 88 KB gzipped body. When the gateway advertises
-`zod_capabilities.request_delta`, the Runtime sends a large chat-completion body
+`cairnly_capabilities.request_delta`, the Runtime sends a large chat-completion body
 as an envelope against a body the gateway already stored. Upstream providers
 still receive the full request; only the Runtime→gateway leg changes. History
 stays owned by the Runtime, which keeps rewriting it (compaction, dropping
 thinking, stripping images), so the gateway never holds a conversation, only
 recent request bodies.
 
-Wire format (`zod_sdk.request_delta`, shared by both sides):
+Wire format (`cairnly_sdk.request_delta`, shared by both sides):
 
 - Which bodies the proxy keeps is versioned apart from the envelope. A cache
   `v2` proxy keeps every large body of a signed-in user as its conversation's
-  base, unasked; with `v1` (proxies before that) `X-Zod-Request-Delta: base` on
+  base, unasked; with `v1` (proxies before that) `X-Cairnly-Request-Delta: base` on
   a full body asks it to keep that body. A `v2` proxy accepts it as a declaration
   that the client can use a base confirmation; it does not change cache eligibility.
-  `X-Zod-Conversation: <opaque id>` names the conversation a body belongs to;
+  `X-Cairnly-Conversation: <opaque id>` names the conversation a body belongs to;
   a request without it (other callers, Runtimes before 2026-10-25) is parsed
   and its first non-system message does (`conversation_slot`). A cache-v2
   Runtime always sends it, so the proxy never parses its bodies to find the
@@ -450,8 +450,8 @@ Wire format (`zod_sdk.request_delta`, shared by both sides):
   not a random nonce, linkable within a chat and never a metrics label.
   Both body description and slot derivation run off the
   Runtime event loop.
-- `X-Zod-Request-Delta: v1` marks an envelope:
-  `{"zod_delta": {"base", "keep": [start, end], "sha256", "keys", "messages"}, ...}`.
+- `X-Cairnly-Request-Delta: v1` marks an envelope:
+  `{"cairnly_delta": {"base", "keep": [start, end], "sha256", "keys", "messages"}, ...}`.
   The full messages are `messages[:start] + base.messages[start:end] + messages[start:]`;
   `start` is 1 only when just the system message changed. Top-level fields that
   equal the base's (tools, model) are omitted; changed ones (each turn's
@@ -463,7 +463,7 @@ Wire format (`zod_sdk.request_delta`, shared by both sides):
   when that serialization reproduces its body byte for byte, and the proxy
   rejects a rebuild whose sha256 differs, so the provider sees exactly the
   bytes a full request would have carried.
-- A 2xx response carries `X-Zod-Request-Delta-Base: <sha256>` once the proxy
+- A 2xx response carries `X-Cairnly-Request-Delta-Base: <sha256>` once the proxy
   stored the (decoded or rebuilt) body. Only confirmed bodies become bases.
 
 Runtime (`gateway/request_delta.py`, `GatewayDeltaTransport`) wraps the gzip
@@ -472,14 +472,14 @@ the configured gateway's `/llm/v1/chat/completions` of at least 32 KiB and
 keeps digests, not bodies. With cache `v2` it sends no `base`, remembers each
 conversation's latest confirmed body (up to 64 conversations) and builds an
 envelope only on that one. Eligible requests explicitly declare
-`X-Zod-Request-Delta-Cache: v2` only while selecting bases per conversation.
+`X-Cairnly-Request-Delta-Cache: v2` only while selecting bases per conversation.
 When support is unknown or the latest catalog/response comes from a v1 proxy,
 they omit it and select from the legacy working set. A v2 proxy then stores
 that request with legacy retention, even though its response advertises v2.
 This selects retention policy; caching remains automatic. A prepared v2
 request that lands on an old replica still recovers with one full-body resend.
-A chat's own requests carry `X-Zod-Conversation`
-(a hash of the chat id, Zod gateway models only), so chats that open alike
+A chat's own requests carry `X-Cairnly-Conversation`
+(a hash of the chat id, Cairnly gateway models only), so chats that open alike
 stay apart; subagents and side calls (titles, suggestions) are named by the
 transport, under cache `v2` only, after a hash of their first non-system
 message. With `v1` it asks for every full body, keeps up to
@@ -500,7 +500,7 @@ gzipped as before, when the envelope:
 - gets 409 `delta_base_missing` (Redis eviction, restart, TTL): that base is
   dropped. A 409 `delta_invalid` also clears all bases and stops deltas for five
   minutes;
-- gets 400/422 without the `X-Zod-Request-Delta` header, which every replica
+- gets 400/422 without the `X-Cairnly-Request-Delta` header, which every replica
   with delta support sends on this route: a replica from before deltas during a
   rollout. The missing header already cleared the learned support;
 - runs out of retries on transient failures (503s, connection errors), so a
@@ -511,7 +511,7 @@ raised early. No envelope is sent for a replay-unsafe request or when fewer than
 two attempts remain.
 
 Support is learned like gzip's, from a catalog refresh or the
-`X-Zod-Request-Delta` response header (`v1; ttl_seconds=<s>; max_bases=<n>` or
+`X-Cairnly-Request-Delta` response header (`v1; ttl_seconds=<s>; max_bases=<n>` or
 `disabled`), but it lasts the advertised TTL, as the bases do. Each turn's
 prompt path re-reads the catalog, so a turn after an idle pause relearns support
 anyway. A gap inside a turn (a long tool run, an approval, a background wait)
@@ -538,7 +538,7 @@ route on `/v1/chat/completions` only: gzip is decoded first, then the envelope
 is rebuilt before FastAPI parses the body, so admission, validation, tracing
 and provider calls are unchanged. A chat completion of at least 32 KiB
 (decoded or rebuilt) from a signed-in user is kept when its client can build
-on it: the request declares `X-Zod-Request-Delta-Cache: v2` (kept without
+on it: the request declares `X-Cairnly-Request-Delta-Cache: v2` (kept without
 asking), or it is a v1 client's `base` request or envelope. Requests with
 neither (Desktops from before deltas, other callers, a Runtime with deltas
 switched off) and service callers store nothing. Bases live in Redis (the llm
@@ -616,8 +616,8 @@ same recoverable missing-base response, recorded as `invalid_base` rather than
 a Redis connection error.
 
 Capability: the catalog's `request_delta` is `{"version": 1, "ttl_seconds",
-"max_bases", "cache": "v2"}`, and responses carry `X-Zod-Request-Delta-Cache: v2`
-beside an unchanged `X-Zod-Request-Delta: v1; ttl_seconds=…; max_bases=…`,
+"max_bases", "cache": "v2"}`, and responses carry `X-Cairnly-Request-Delta-Cache: v2`
+beside an unchanged `X-Cairnly-Request-Delta: v1; ttl_seconds=…; max_bases=…`,
 because v1 Runtimes reject any field they do not know. `max_bases` (default 4,
 8 deployed) is now only how many recent bases a v1 Runtime remembers. Deploy
 the proxy first; after it, check the v1 409 rate. v1 Runtimes keep the same
@@ -745,7 +745,7 @@ route ignores the header and fails an envelope with 422, never calling a
 provider; the Runtime then resends the full body once (see above), so a mixed
 rollout costs one extra request, not a failed turn.
 
-Tests: `packages/zod-sdk/tests/test_request_delta_codec.py` (byte-identical rebuilds, malformed and
+Tests: `packages/cairnly-sdk/tests/test_request_delta_codec.py` (byte-identical rebuilds, malformed and
 mismatched envelopes), `clients/llm-proxy/tests/test_request_delta.py` (provider
 input identical to a full request, per-user isolation, TTL sliding and expiry,
 conversation slots, the per-user byte budget, parallel conversations, kill

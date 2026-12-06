@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { SkillInfo } from 'zod-runtime-bindings/types';
-import { runtimeJson } from 'zod-runtime-bindings/api';
+import type { SkillInfo } from 'cairnly-runtime-bindings/types';
+import { runtimeJson } from 'cairnly-runtime-bindings/api';
 import { queryKeys } from '@/lib/query-keys';
 import { spaceCachedInfiniteQueryOptions, spaceCachedQueryOptions } from '@/lib/space-query-cache';
 import { useSpaceCachedInfiniteQuery, useSpaceCachedQuery } from '@/lib/use-space-cached-query';

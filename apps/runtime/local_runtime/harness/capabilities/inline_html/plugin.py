@@ -7,11 +7,11 @@ from typing import Any
 
 from local_runtime.harness.capabilities.artifact.render import DesktopArtifactRenderer
 from local_runtime.harness.capabilities.inline_html.capability import InlineHtmlCapability
-from local_runtime.plugins.api import PluginContext, ZodPlugin
+from local_runtime.plugins.api import PluginContext, CairnlyPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class InlineHtmlPlugin(ZodPlugin):
+class InlineHtmlPlugin(CairnlyPlugin):
     name = "inline_html"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

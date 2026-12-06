@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { ComposerPreferences } from 'zod-runtime-bindings/types';
+import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
 import { useMrChatContext } from '../hooks/use-mr-chat-context';
 import { pendingMrAction } from '../lib/mr-chat-session';
 import { runMrChatAction } from '../lib/mr-chat-dispatcher';

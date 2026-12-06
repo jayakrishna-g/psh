@@ -170,7 +170,7 @@ test('SSH connection requests do not retain credentials from obsolete password p
 });
 
 test('SSH config discovery filters unsafe aliases before invoking ssh', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-ssh-config-security-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-ssh-config-security-'));
   const configPath = join(root, 'config');
   try {
     await writeFile(configPath, [

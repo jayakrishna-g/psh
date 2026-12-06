@@ -109,7 +109,7 @@ function ThemeJsonEditor({ id, value, onChange }: { id: string; value: string; o
 
 type ImportableThemeFile = { name: string; size: number; text: () => Promise<string> };
 
-/** A Zod theme file or a VS Code colour theme, whichever this is. */
+/** A Cairnly theme file or a VS Code colour theme, whichever this is. */
 function parseAnyThemeFile(value: unknown): ThemeDefinition {
   return isVsCodeThemeFile(value) ? parseVsCodeThemeFile(value) : parseThemeFile(value);
 }

@@ -30,9 +30,9 @@ export type RuntimeInitResult = {
   /** The local profile (`GET /api/profile`): the identity that owns local data.
    *  Null only when the request failed. */
   profile: LocalProfile | null;
-  /** The connected Zod Cloud account, or null when not connected. */
+  /** The connected Cairnly Cloud account, or null when not connected. */
   user: AuthUser | null;
-  /** False when this build has no Zod Cloud sign-in configured. */
+  /** False when this build has no Cairnly Cloud sign-in configured. */
   cloudConfigured: boolean;
   /** True when the cloud account request rejected (network error), false when
    *  it fulfilled (401 → null, 503 → not configured, or 200 → user). */

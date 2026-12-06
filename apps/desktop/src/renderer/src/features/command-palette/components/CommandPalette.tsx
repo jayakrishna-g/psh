@@ -126,7 +126,7 @@ const GROUP_ICONS = {
   View: PanelsTopLeft,
   Editor: FileCode2,
 };
-const HISTORY_KEY = 'zod:renderer:command-history:v1';
+const HISTORY_KEY = 'cairnly:renderer:command-history:v1';
 /** Quick Access leads with a few chats; the chats mode lists them all. */
 const QUICK_ACCESS_CHATS = 5;
 const CHAT_ROUTE_ID = '/_app/workspace/$workspaceId/chat/$chatId';
@@ -410,7 +410,7 @@ export function CommandPalette() {
       searchPaletteFiles(
         fileIndex.data?.paths ?? [],
         fileQuery.search,
-        recentItems(`zod:renderer:recent-files:${workspaceId}`),
+        recentItems(`cairnly:renderer:recent-files:${workspaceId}`),
         parsed.mode === 'all' ? 12 : 40,
       ),
     [fileIndex.data, fileQuery.search, parsed.mode, workspaceId],
@@ -448,7 +448,7 @@ export function CommandPalette() {
         notify.danger(t('palette_need_conversation'));
         return;
       }
-      remember(`zod:renderer:recent-files:${workspaceId}`, path);
+      remember(`cairnly:renderer:recent-files:${workspaceId}`, path);
     });
   const setMode = (prefix: string) => {
     setQuery(prefix);
@@ -552,7 +552,7 @@ export function CommandPalette() {
                 {parsed.mode !== 'chats' && (
                   <span className="truncate text-xs text-muted-foreground">
                     {fileIndex.data?.root.split(/[\\/]/).at(-1) ??
-                      (workspaceId ? t('palette_workspace') : 'Zod')}
+                      (workspaceId ? t('palette_workspace') : 'Cairnly')}
                   </span>
                 )}
               </div>

@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import aiosqlite
-from zod_sdk.client.session import (
+from cairnly_sdk.client.session import (
     InMemoryStreamSessionStore,
     PendingInteractionKind,
     StreamSessionState,
@@ -21,7 +21,7 @@ from zod_sdk.client.session import (
 class SqliteStreamSessionStore:
     """Persist the latest per-chat stream projection in a dedicated database.
 
-    This database is deliberately separate from ``zod.db``: stream snapshots
+    This database is deliberately separate from ``cairnly.db``: stream snapshots
     are bounded, replaceable transport state, while chat history is durable
     JSONL data indexed by the main database.
     """

@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger(__name__)
 
-ENTRY_POINT_GROUP = "zod.plugins"
+ENTRY_POINT_GROUP = "cairnly.plugins"
 _NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
 _START_TIMEOUT_SECONDS = 30.0
 _STOP_TIMEOUT_SECONDS = 10.0
@@ -59,7 +59,7 @@ class _Plugin:
     builtin: bool = False
 
     def call(self, method: str, *args: Any) -> Any:
-        """Call an optional method; a plugin need not derive from ZodPlugin."""
+        """Call an optional method; a plugin need not derive from CairnlyPlugin."""
         function = getattr(self.target, method, None)
         return function(*args) if function is not None else None
 

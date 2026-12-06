@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { GitForkIcon, SearchIcon } from 'lucide-react';
 
 import type { SpaceSummary } from '@shared/space-types';
-import { RuntimeRepositoriesClient } from 'zod-runtime-bindings/git';
+import { RuntimeRepositoriesClient } from 'cairnly-runtime-bindings/git';
 import {
   fetchGitlabProjects,
   fetchGitlabRawToken,

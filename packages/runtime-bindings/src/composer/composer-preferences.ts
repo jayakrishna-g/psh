@@ -3,7 +3,7 @@ import { isBuiltInRuntimeModeId, normalizeRuntimeModeId } from './composer-modes
 import type { ComposerPreferences, StoreMcpServer } from '../core/types.js';
 
 export const DEFAULT_COMPOSER_PREFERENCES: ComposerPreferences = {
-  harness_id: 'zod',
+  harness_id: 'cairnly',
   mode: null,
   llm_id: null,
   incognito: false,

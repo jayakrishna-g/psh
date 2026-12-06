@@ -1,6 +1,6 @@
 """What a native adapter provides, so the harness registry can offer it.
 
-A native adapter is an external agent Zod speaks in the agent's own protocol
+A native adapter is an external agent Cairnly speaks in the agent's own protocol
 instead of ACP (Codex's app-server, say). Each one lives in its own package
 under :mod:`local_runtime.acp.native` and implements :class:`NativeAdapter`:
 
@@ -46,7 +46,7 @@ class NativeLocation:
 
 
 class NativeAdapter:
-    """One agent Zod speaks natively. Subclasses fill in the class attributes."""
+    """One agent Cairnly speaks natively. Subclasses fill in the class attributes."""
 
     # The harness id chats store (``composer_preferences.harness_id``).
     id: ClassVar[str]

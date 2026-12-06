@@ -6,7 +6,7 @@ from .registry_base import (
     DEFAULT_CONTEXT_WINDOW,
     GENERIC_REASONING_LEVELS,
     SYSTEM_PROVIDER_IDS,
-    ZOD_GATEWAY_PROVIDER_ID,
+    CAIRNLY_GATEWAY_PROVIDER_ID,
     LlmRegistryError,
 )
 from .registry_catalog import (
@@ -34,7 +34,7 @@ class LlmRegistry(LlmRegistryProviders, LlmRegistryModels, LlmRegistryCatalog):
 
 __all__ = [
     "LlmRegistry",
-    "ZOD_GATEWAY_PROVIDER_ID",
+    "CAIRNLY_GATEWAY_PROVIDER_ID",
     "SYSTEM_PROVIDER_IDS",
     "DEFAULT_CONTEXT_WINDOW",
     "GENERIC_REASONING_LEVELS",

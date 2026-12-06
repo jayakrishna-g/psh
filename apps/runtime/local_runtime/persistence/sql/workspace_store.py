@@ -18,7 +18,7 @@ from local_runtime.persistence.sql.models import ChatModel, WorkspaceAliasModel,
 from local_runtime.persistence.sql.results import affected_rows
 from local_runtime.schemas.workspace import WorkspaceRow
 
-INTERNAL_WORKSPACE_KEY_PREFIX = "zod-internal:"
+INTERNAL_WORKSPACE_KEY_PREFIX = "cairnly-internal:"
 
 
 def _utcnow() -> str:

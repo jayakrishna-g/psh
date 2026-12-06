@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 from local_runtime.acp.external import ExternalChatAgent
 from local_runtime.acp.options import HarnessCommand, HarnessOption, pending_changes

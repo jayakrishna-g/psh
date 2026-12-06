@@ -22,7 +22,7 @@ def packaged_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[str,
     runtime_bin = os.path.dirname(sys.executable)
     user_bin = tmp_path / "user-bin"
     user_bin.mkdir()
-    name = "zod-probe-python.exe" if sys.platform == "win32" else "zod-probe-python"
+    name = "cairnly-probe-python.exe" if sys.platform == "win32" else "cairnly-probe-python"
     user_python = user_bin / name
     user_python.write_text("", encoding="utf-8")
     user_python.chmod(0o755)
@@ -40,14 +40,14 @@ def _stdio_server(entry: dict) -> StdioTransport:
 
 def test_packaged_stdio_server_gets_the_user_path(packaged_path) -> None:
     runtime_bin, user_python = packaged_path
-    server = _stdio_server({"command": "zod-probe-python", "args": ["server.py"]})
+    server = _stdio_server({"command": "cairnly-probe-python", "args": ["server.py"]})
 
     assert runtime_bin not in server.env["PATH"].split(os.pathsep)
     assert Path(server.command) == user_python
 
 
 def test_explicit_config_path_wins(packaged_path) -> None:
-    server = _stdio_server({"command": "zod-probe-python", "args": [], "env": {"PATH": "/explicit/bin"}})
+    server = _stdio_server({"command": "cairnly-probe-python", "args": [], "env": {"PATH": "/explicit/bin"}})
     assert server.env["PATH"] == "/explicit/bin"
 
 
@@ -59,6 +59,6 @@ def test_absolute_command_is_left_alone(packaged_path) -> None:
 
 def test_source_checkout_leaves_stdio_servers_untouched(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PYAPP", raising=False)
-    server = _stdio_server({"command": "zod-probe-python", "args": []})
-    assert server.command == "zod-probe-python"
+    server = _stdio_server({"command": "cairnly-probe-python", "args": []})
+    assert server.command == "cairnly-probe-python"
     assert server.env is None

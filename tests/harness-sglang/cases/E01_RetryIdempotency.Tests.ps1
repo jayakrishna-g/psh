@@ -21,14 +21,14 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'E1 retry idempotency' {
 
-    It 'shows exactly one execution for a reset after the call was emitted' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_after_two_frames
+    It 'shows exactly one execution for a reset after the call was emitted' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_after_two_frames
 
         # One turn, one emitted call, one side effect. A transport-level replay
         # would show two.
@@ -36,22 +36,22 @@ Describe 'E1 retry idempotency' {
         $result.ledger.executions | Should -Be 1 -Because 'the side effect happens once'
     }
 
-    It 'never replays one logical call within a turn' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_after_two_frames
+    It 'never replays one logical call within a turn' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_after_two_frames
 
         @($result.ledger.colliding_call_ids).Count | Should -Be 0 -Because 'a repeated id inside one turn is a DSER violation'
         @($result.ledger.duplicate_args_hashes).Count | Should -Be 0
     }
 
-    It 'executes no tool when the connection dies before any frame' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_before_any_frame
+    It 'executes no tool when the connection dies before any frame' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_before_any_frame
 
         $result.ledger.executions | Should -Be 0
-        (Test-ZodSilentProceeded -Result $result) | Should -BeFalse
+        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
     }
 
-    It 'never lets a transport-level retry replay a partially consumed stream' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode transport -Scenario stream_reset_no_replay
+    It 'never lets a transport-level retry replay a partially consumed stream' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode transport -Scenario stream_reset_no_replay
 
         # The transport retries only before a response is handed to the streaming
         # implementation, so a mid-stream reset is surfaced rather than silently

@@ -290,7 +290,7 @@ class AcpClient:
                 result = await self._connection.initialize(
                     protocol_version=PROTOCOL_VERSION,
                     client_capabilities=self.client_capabilities,
-                    client_info=Implementation(name="zod", version="acp-spike"),
+                    client_info=Implementation(name="cairnly", version="acp-spike"),
                 )
             if result.protocol_version != PROTOCOL_VERSION:
                 raise RuntimeError(f"Unsupported ACP protocol version: {result.protocol_version}")

@@ -17,27 +17,27 @@ import {
   type ToolchainProvider,
 } from '../../src/node-runtime/toolchain/index.js';
 
-test('runtime toolchain paths default under ZOD_HOME/runtime', () => {
-  const previousHome = process.env.ZOD_HOME;
-  const previousRuntimeHome = process.env.ZOD_RUNTIME_HOME;
-  const root = mkdtempSync(join(tmpdir(), 'zod-toolchain-home-'));
+test('runtime toolchain paths default under CAIRNLY_HOME/runtime', () => {
+  const previousHome = process.env.CAIRNLY_HOME;
+  const previousRuntimeHome = process.env.CAIRNLY_RUNTIME_HOME;
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-toolchain-home-'));
   try {
-    process.env.ZOD_HOME = root;
-    delete process.env.ZOD_RUNTIME_HOME;
+    process.env.CAIRNLY_HOME = root;
+    delete process.env.CAIRNLY_RUNTIME_HOME;
 
     const paths = runtimeToolchainPaths();
 
-    assert.equal(paths.zodHome, root);
+    assert.equal(paths.cairnlyHome, root);
     assert.equal(paths.runtimeHome, join(root, 'runtime'));
     assert.equal(paths.inventoryPath, join(root, 'runtime', 'toolchain', 'inventory.json'));
     assert.equal(paths.versionsDir, join(root, 'runtime', 'toolchain', 'versions'));
     assert.equal(paths.libDir, join(root, 'runtime', 'toolchain', 'lib'));
     assert.equal(paths.cacheDir, join(root, 'runtime', 'cache', 'downloads'));
   } finally {
-    if (previousHome === undefined) delete process.env.ZOD_HOME;
-    else process.env.ZOD_HOME = previousHome;
-    if (previousRuntimeHome === undefined) delete process.env.ZOD_RUNTIME_HOME;
-    else process.env.ZOD_RUNTIME_HOME = previousRuntimeHome;
+    if (previousHome === undefined) delete process.env.CAIRNLY_HOME;
+    else process.env.CAIRNLY_HOME = previousHome;
+    if (previousRuntimeHome === undefined) delete process.env.CAIRNLY_RUNTIME_HOME;
+    else process.env.CAIRNLY_RUNTIME_HOME = previousRuntimeHome;
     rmSync(root, { recursive: true, force: true });
   }
 });
@@ -48,7 +48,7 @@ test('managed tool lock parser ignores non-tool entries and builds providers', (
     python: { version: '3.13.0' },
     node: { version: '24.15.0' },
     git: { version: '2.51.0' },
-    'zod-local-runtime': { version: 'must-not-be-a-prereq' },
+    'cairnly-local-runtime': { version: 'must-not-be-a-prereq' },
     $schema: 'ignored',
   });
 
@@ -75,7 +75,7 @@ test('installManagedToolchain requires pins for requested optional tools', async
 });
 
 test('ToolchainInstallOrchestrator honors bounded concurrency', async () => {
-  const runtimeHome = mkdtempSync(join(tmpdir(), 'zod-toolchain-concurrency-'));
+  const runtimeHome = mkdtempSync(join(tmpdir(), 'cairnly-toolchain-concurrency-'));
   let active = 0;
   let maxActive = 0;
   const providers: ToolchainProvider[] = ['uv', 'node', 'git', 'python'].map((name, index) => ({
@@ -110,7 +110,7 @@ test('ToolchainInstallOrchestrator honors bounded concurrency', async () => {
 });
 
 test('ToolchainInstallOrchestrator fails when command lib rebuild fails after successful providers', async () => {
-  const runtimeHome = mkdtempSync(join(tmpdir(), 'zod-toolchain-lib-failure-'));
+  const runtimeHome = mkdtempSync(join(tmpdir(), 'cairnly-toolchain-lib-failure-'));
   const providers: ToolchainProvider[] = [{
     name: 'uv',
     version: '1.0.0',
@@ -144,7 +144,7 @@ test('ToolchainInstallOrchestrator fails when command lib rebuild fails after su
 });
 
 test('ArtifactDownloader installs from manifest and updates inventory', async () => {
-  const runtimeHome = mkdtempSync(join(tmpdir(), 'zod-toolchain-download-'));
+  const runtimeHome = mkdtempSync(join(tmpdir(), 'cairnly-toolchain-download-'));
   const artifact = Buffer.from('fake uv archive bytes');
   const sha256 = createHash('sha256').update(artifact).digest('hex');
   const phases: string[] = [];
@@ -155,7 +155,7 @@ test('ArtifactDownloader installs from manifest and updates inventory', async ()
     seenUrls.push(url);
     // JFrog serves its browser UI for browser-identified downloads, with 200.
     // Both the manifest and archive must carry the machine download identity.
-    if (new Headers(init?.headers).get('user-agent') !== 'Zod-Runtime-Downloader/1') {
+    if (new Headers(init?.headers).get('user-agent') !== 'Cairnly-Runtime-Downloader/1') {
       return new Response('<html><title>JFrog</title></html>', { status: 200 });
     }
     if (url.endsWith('/manifests/v3/uv/1.0.0.json')) {
@@ -179,7 +179,7 @@ test('ArtifactDownloader installs from manifest and updates inventory', async ()
 
   try {
     const downloader = new ArtifactDownloader({
-      baseUrl: 'https://artifacts.example/zod',
+      baseUrl: 'https://artifacts.example/cairnly',
       runtimeHome,
       target: 'darwin-arm64',
       fetch: fetchImpl,
@@ -205,7 +205,7 @@ test('ArtifactDownloader installs from manifest and updates inventory', async ()
     seenUrls.length = 0;
     const unchanged = await downloader.ensure({ name: 'uv', version: '1.0.0' });
     assert.deepEqual(unchanged, { status: 'unchanged', version: '1.0.0' });
-    assert.deepEqual(seenUrls, ['https://artifacts.example/zod/manifests/v3/uv/1.0.0.json']);
+    assert.deepEqual(seenUrls, ['https://artifacts.example/cairnly/manifests/v3/uv/1.0.0.json']);
   } finally {
     rmSync(runtimeHome, { recursive: true, force: true });
   }

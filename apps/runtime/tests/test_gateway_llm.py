@@ -86,7 +86,7 @@ def _registry(runtime_settings, gateway: _Gateway) -> LlmRegistry:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("llm_id", ["kimi-k2.6", "zod-coding"])
+@pytest.mark.parametrize("llm_id", ["kimi-k2.6", "cairnly-coding"])
 async def test_gateway_selected_llm_resolves_through_registry_adapter(runtime_settings, llm_id) -> None:
     catalog = _catalog(supports_multiple_system_messages=False)
     catalog["data"][0]["id"] = llm_id
@@ -210,10 +210,10 @@ async def test_explicit_incognito_models_build_through_the_gateway(
         model = await registry.build_model("private-kimi", incognito=True)
         assert model is sentinel
         assert seen == {
-            "provider_id": "zod_gateway",
+            "provider_id": "cairnly_gateway",
             "model_name": "private-kimi",
             "context_length": 256_000,
-            "strategy": "zod_gateway",
+            "strategy": "cairnly_gateway",
             "supports_multiple_system_messages": False,
         }
         assert await registry.get_context_window("private-kimi", incognito=True) == 256_000
@@ -229,9 +229,9 @@ async def test_explicit_incognito_models_build_through_the_gateway(
             await registry.get_context_window("unknown-model", incognito=True)
         models = await registry.list_models(incognito=True)
         assert {model["llm_id"]: model["provider_id"] for model in models} == {
-            "private-kimi": "zod_gateway",
-            "private-glm": "zod_gateway",
-            "mimo-v2": "zod_gateway",
+            "private-kimi": "cairnly_gateway",
+            "private-glm": "cairnly_gateway",
+            "mimo-v2": "cairnly_gateway",
         }
         assert registry._http_clients == {}
     finally:
@@ -245,7 +245,7 @@ async def test_gateway_catalog_cache_is_shared_across_registry_paths(runtime_set
     try:
         models = await registry.list_models()
         providers = await registry.list_providers()
-        discovery = await registry.discover_models("zod_gateway")
+        discovery = await registry.discover_models("cairnly_gateway")
         context_window = await registry.get_context_window("kimi-k2.6")
 
         assert models[0]["context_length"] == 200_000
@@ -370,9 +370,9 @@ async def test_model_id_does_not_select_privacy_mode(
     from unittest.mock import AsyncMock
 
     catalog = _catalog(context_length=123_456, supports_image_input=True)
-    catalog["data"][0]["id"] = "zod-coding"
+    catalog["data"][0]["id"] = "cairnly-coding"
     registry = _registry(runtime_settings, _Gateway([catalog]))
-    direct = {"id": "zod-coding", "llm_id": "zod-coding", "model_name": "direct-model", "display_name": "Direct",
+    direct = {"id": "cairnly-coding", "llm_id": "cairnly-coding", "model_name": "direct-model", "display_name": "Direct",
               "context_length": 654_321, "supports_image_input": False}
     lookup = AsyncMock(return_value=direct if in_incognito_catalog else None)
     monkeypatch.setattr(registry, "_find_incognito_model", lookup)
@@ -387,19 +387,19 @@ async def test_model_id_does_not_select_privacy_mode(
     try:
         if incognito and not in_incognito_catalog:
             with pytest.raises(llm_registry_module.LlmRegistryError, match="not enabled"):
-                await registry.build_model("zod-coding", incognito=True)
-            assert not await registry.is_available_fallback("zod-coding", incognito=True)
+                await registry.build_model("cairnly-coding", incognito=True)
+            assert not await registry.is_available_fallback("cairnly-coding", incognito=True)
             assert not seen
             return
-        await registry.build_model("zod-coding", incognito=incognito)
-        assert seen == ["zod_gateway"]
-        assert await registry.get_context_window("zod-coding", incognito=incognito) == (
+        await registry.build_model("cairnly-coding", incognito=incognito)
+        assert seen == ["cairnly_gateway"]
+        assert await registry.get_context_window("cairnly-coding", incognito=incognito) == (
             654_321 if incognito else 123_456
         )
-        assert await registry.get_input_capabilities("zod-coding", incognito=incognito) == (
+        assert await registry.get_input_capabilities("cairnly-coding", incognito=incognito) == (
             (False, False) if incognito else (True, False)
         )
-        assert await registry.is_available_fallback("zod-coding", incognito=incognito)
+        assert await registry.is_available_fallback("cairnly-coding", incognito=incognito)
         if not incognito:
             lookup.assert_not_awaited()
     finally:
@@ -419,7 +419,7 @@ async def test_catalog_compression_wiring_disables_on_old_or_unavailable_server(
     import local_runtime.llm.retry_transport as transport_module
 
     catalog = _catalog()
-    catalog["zod_capabilities"] = {
+    catalog["cairnly_capabilities"] = {
         "request_gzip": {
             "max_encoded_bytes": 16000000,
             "max_decoded_bytes": 64000000,
@@ -454,7 +454,7 @@ async def test_catalog_compression_wiring_disables_on_old_or_unavailable_server(
         await client.post(endpoint, content=body, headers={"Content-Type": "application/json"})
         assert [r.headers.get("content-encoding") for r in bodies] == [None, "gzip", None]
         # Full bodies ask to be kept with or without known support; old servers ignore it.
-        assert [r.headers.get("x-zod-request-delta") for r in bodies] == ["base"] * 3
+        assert [r.headers.get("x-cairnly-request-delta") for r in bodies] == ["base"] * 3
         assert gzip.decompress(bodies[1].content) == bodies[0].content == bodies[2].content == body
     finally:
         await registry.aclose()
@@ -471,10 +471,10 @@ async def test_gateway_settings_api_switches_compression_and_deltas_separately(r
     registry = _registry(runtime_settings, _Gateway([]))
     gzip_policy = registry._gateway_request_compression
     delta_policy = registry._gateway_request_delta
-    gzip_policy.update({"zod_capabilities": {"request_gzip": {
+    gzip_policy.update({"cairnly_capabilities": {"request_gzip": {
         "max_encoded_bytes": 1024, "max_decoded_bytes": 2048,
     }}}, ttl_seconds=300)
-    delta_policy.update({"zod_capabilities": {"request_delta": {
+    delta_policy.update({"cairnly_capabilities": {"request_delta": {
         "version": 1, "ttl_seconds": 300, "max_bases": 4,
     }}})
     app = FastAPI()
@@ -546,7 +546,7 @@ async def test_without_a_configured_gateway_only_your_own_providers_are_listed(r
     try:
         providers = await registry.list_providers(incognito=incognito)
 
-        assert [p.id for p in providers if p.id == "zod_gateway"] == []
+        assert [p.id for p in providers if p.id == "cairnly_gateway"] == []
         assert gateway.calls == []
     finally:
         await registry.aclose()

@@ -95,7 +95,7 @@ export class RuntimeFilesystemClient {
         body,
         headers: {
           'Content-Type': 'application/octet-stream',
-          'X-Zod-File-Revision': expectedRevision,
+          'X-Cairnly-File-Revision': expectedRevision,
         },
       },
     );

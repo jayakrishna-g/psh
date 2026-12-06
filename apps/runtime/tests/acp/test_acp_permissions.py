@@ -32,7 +32,7 @@ def test_what_allowing_for_the_chat_covers(tmp_path: Path):
     assert scope({"kind": "fetch", "raw_input": {"url": "https://docs.example.com/x"}}) == (
         "fetch:docs.example.com"
     )
-    assert scope({"kind": "other"}, bridged="create_artifact") == "zod:create_artifact"
+    assert scope({"kind": "other"}, bridged="create_artifact") == "cairnly:create_artifact"
     assert (
         scope({"kind": "other", "field_meta": {"claudeCode": {"toolName": "Task"}}}) == "tool:Task"
     )

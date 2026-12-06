@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 import {
   AWAY_MS,
   buildTimeDividers,

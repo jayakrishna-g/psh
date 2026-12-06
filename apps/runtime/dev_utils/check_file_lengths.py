@@ -18,7 +18,7 @@ from pathlib import Path
 LIMIT = 1000
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "file_length_baseline.json"
-CHECKED = ("local_runtime", "zod_runtime", "dev_utils", "tests")
+CHECKED = ("local_runtime", "cairnly_runtime", "dev_utils", "tests")
 
 
 def line_count(path: Path) -> int:

@@ -171,7 +171,7 @@ class CompletionA2AAdapter:
                             "message": error.message,
                             "data": [
                                 {
-                                    "@type": "type.zod/bot-error",
+                                    "@type": "type.cairnly/bot-error",
                                     "status": error.status,
                                     "code": error.code,
                                     "message": error.message,

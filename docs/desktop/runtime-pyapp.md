@@ -1,13 +1,13 @@
 # Runtime PyApp Launcher
 
-`zod-runtime-bindings` ships a per-platform PyApp single-file launcher as the
+`cairnly-runtime-bindings` ships a per-platform PyApp single-file launcher as the
 runtime launcher/bootstrap wrapper. It is built and staged by the release
 pipeline. This document records how it is built, its platform/SSH scope, and the
 validation contract.
 
 ## Goal
 
-PyApp makes `zod-runtime-bindings` responsible for local and SSH runtime
+PyApp makes `cairnly-runtime-bindings` responsible for local and SSH runtime
 availability across macOS, Linux, and Windows. Managed Python and package
 indexes are build-time inputs; the resulting per-platform launcher is the
 offline runtime distribution unit.
@@ -20,8 +20,8 @@ machine.
 
 The build keeps these release invariants intact:
 
-- The embedded wheel is exactly `zod-local-runtime==<runtime-version>` and
-  vendors the matching `zod_sdk/` package.
+- The embedded wheel is exactly `cairnly-local-runtime==<runtime-version>` and
+  vendors the matching `cairnly_sdk/` package.
 - The completed image contains only the generated minimal runtime constraints;
   build assembly remains wheel-only.
 - PyApp runs with `PYAPP_FULL_ISOLATION` and `PYAPP_SKIP_INSTALL`, with no
@@ -36,7 +36,7 @@ The build keeps these release invariants intact:
   the background only after the offline baseline runtime is ready. The
   shell-command parser (`safecmd` + `shfmt-py`) is a core dependency in the
   baseline image, so shell checks work offline and on SSH remotes. So is
-  `zod-ripgrep`, the `rg` the console grep tool runs.
+  `cairnly-ripgrep`, the `rg` the console grep tool runs.
 
 ## Platform Scope
 
@@ -120,40 +120,40 @@ npm run build:runtime-binary -- \
 For each built artifact:
 
 ```sh
-EXE=.generated/runtime-pyapp/<platform>-<arch>/<platform>-<arch>/zod-local-runtime
+EXE=.generated/runtime-pyapp/<platform>-<arch>/<platform>-<arch>/cairnly-local-runtime
 INSTALL_ROOT="$(mktemp -d)"
-INSTALL_DIR="$INSTALL_ROOT/zod-local-runtime-install"
+INSTALL_DIR="$INSTALL_ROOT/cairnly-local-runtime-install"
 DATA_DIR="$(mktemp -d)"
 HOME_DIR="$(mktemp -d)"
 
 env \
 HOME="$HOME_DIR" \
-'PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME='"$INSTALL_DIR" \
-ZOD_DATA_DIR="$DATA_DIR" \
+'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME='"$INSTALL_DIR" \
+CAIRNLY_DATA_DIR="$DATA_DIR" \
 "$EXE" --version
 
 env \
 HOME="$HOME_DIR" \
-'PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME='"$INSTALL_DIR" \
-ZOD_DATA_DIR="$DATA_DIR" \
+'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME='"$INSTALL_DIR" \
+CAIRNLY_DATA_DIR="$DATA_DIR" \
 "$EXE" serve --print-port-and-detach
 
 env \
 HOME="$HOME_DIR" \
-'PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME='"$INSTALL_DIR" \
-ZOD_DATA_DIR="$DATA_DIR" \
+'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME='"$INSTALL_DIR" \
+CAIRNLY_DATA_DIR="$DATA_DIR" \
 "$EXE" status --json
 
 env \
 HOME="$HOME_DIR" \
-'PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME='"$INSTALL_DIR" \
-ZOD_DATA_DIR="$DATA_DIR" \
+'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME='"$INSTALL_DIR" \
+CAIRNLY_DATA_DIR="$DATA_DIR" \
 "$EXE" stop
 ```
 
 PyApp's install-dir override uses the literal uppercased project name. For
-`zod-local-runtime`, that means the environment variable contains hyphens:
-`PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME`. JS callers should pass this through the
+`cairnly-local-runtime`, that means the environment variable contains hyphens:
+`PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME`. JS callers should pass this through the
 `env` object passed to `spawn`; shell callers need `env 'KEY=value'`.
 The override must point at a path that does not exist yet. PyApp uses directory
 existence as its initialized-install check.
@@ -244,7 +244,7 @@ the private index did not contain the pinned transitive dependency set.
 The build selected the prebuilt-environment route. It combines
 `runtime-constraints-minimal.txt` and the current runtime wheel, installs them
 into managed Python with target platform resolution, writes
-`zod-runtime-image.json`, and embeds the flattened archive. The runtime-bin
+`cairnly-runtime-image.json`, and embeds the flattened archive. The runtime-bin
 manifest records the image hash, source-distribution hash, constraints hash,
 offline flag, and an empty bundled-optional-groups list.
 
@@ -256,12 +256,12 @@ Before the image is sealed, the build also does the following (all in
   mirrored host Python when `uv` has none). The stdlib's bytecode is
   unchecked-hash. Site-packages' is checked-hash, because packages installed
   later (`self pip`, lazy installs) leave the shipped bytecode in place and an
-  unchecked pyc would keep running the old code. `zod-runtime-image.json`
+  unchecked pyc would keep running the old code. `cairnly-runtime-image.json`
   records this as `bytecode`, and the archive as `packageArchive`; both are
   informational (nothing reads them at run time, so they are not a guard).
 - **Windows package archive.** On win32 only, zip-safe pure-Python packages move
-  into `Lib/site-packages/zod-packages.zip` (stored, with directory entries and
-  the `.py` sources, no ZIP64) behind a `zod-packages.pth`. Defender scans every
+  into `Lib/site-packages/cairnly-packages.zip` (stored, with directory entries and
+  the `.py` sources, no ZIP64) behind a `cairnly-packages.pth`. Defender scans every
   `.pyc` open and every file the launcher writes, so fewer files unpack and
   import faster. A package stays on disk when it has native files or data it may
   read through `__file__`, uses an import hook, is a namespace package, is named
@@ -269,7 +269,7 @@ Before the image is sealed, the build also does the following (all in
   located through `__file__`/`__path__` (`listdir`, `scandir`, `iterdir`,
   `glob`, `walk`, `open`, `read_text`; code under an `if __name__ == "__main__"`
   guard is ignored), or is one of the runtime's own packages
-  (`local_runtime`, `zod_runtime`, `zod_sdk`), or `safecmd`, whose `bashxtract.py` the runtime loads by file path. The build log names every held
+  (`local_runtime`, `cairnly_runtime`, `cairnly_sdk`), or `safecmd`, whose `bashxtract.py` the runtime loads by file path. The build log names every held
   package and why. Docs and unreferenced JSON/YAML files do not hold a package
   back.
 - **Archive self-check.** The archived files are moved aside, and for each
@@ -298,10 +298,10 @@ Before the image is sealed, the build also does the following (all in
   uninstall` of an archived distribution deletes its metadata but its code stays
   importable from the archive. Installing a newer version later shadows the
   archived copy (the archive is last on `sys.path`), and uninstalling that newer
-  copy brings the bundled version back. No Zod flow uninstalls runtime packages;
+  copy brings the bundled version back. No Cairnly flow uninstalls runtime packages;
   `self pip` and the lazy dependency groups only install pinned versions.
 - **Tracebacks.** Bytecode in the archive names its file as
-  `site-packages/zod-packages.zip/<package>/<module>.py`, relative to the
+  `site-packages/cairnly-packages.zip/<package>/<module>.py`, relative to the
   interpreter's `Lib/` like the stripped paths of files on disk (zipimport never
   restores the real path). Source lines still show, because the archive keeps the `.py` files.
 - **Windows trim.** `tcl/`, `Lib/tkinter`, `idlelib`, `turtledemo` and the Tk
@@ -347,7 +347,7 @@ Follow-up cross-toolchain smoke from an Apple Silicon Mac:
   source checkout copied from the Cargo cache.
 - Target: `x86_64-unknown-linux-gnu`.
 - Result: build succeeded in about `5m` under amd64 emulation.
-- Artifact: `.generated/runtime-pyapp/linux-x64/linux-x64/zod-local-runtime`.
+- Artifact: `.generated/runtime-pyapp/linux-x64/linux-x64/cairnly-local-runtime`.
 - Artifact type: `ELF 64-bit LSB pie executable, x86-64`.
 - Artifact size: about `3.8M`.
 - Smoke: running the artifact in an amd64 Linux container printed
@@ -362,8 +362,8 @@ Follow-up cross-toolchain smoke from an Apple Silicon Mac:
   rustup-installed `x86_64-pc-windows-gnu` target and MinGW.
 - Target: `x86_64-pc-windows-gnu`.
 - Result: build succeeded in about `4m` after toolchain setup.
-- Artifact: `.generated/runtime-pyapp/win32-x64/win32-x64/zod-local-runtime.exe`.
-- Desktop copy: `~/Desktop/zod-local-runtime-pyapp-win-x64.exe`.
+- Artifact: `.generated/runtime-pyapp/win32-x64/win32-x64/cairnly-local-runtime.exe`.
+- Desktop copy: `~/Desktop/cairnly-local-runtime-pyapp-win-x64.exe`.
 - Artifact type: `PE32+ executable (console) x86-64`.
 - Artifact size: about `3.7M`.
 - Smoke environment: Parallels Desktop Windows 11 ARM64 VM, running the x64
@@ -406,18 +406,18 @@ Validation run after rebasing `feature/switch-to-runtime-binary` on top of
 - Linux launcher: native `linux/arm64` Docker build with `rust:1-bookworm`
   succeeded and produced an `ELF 64-bit LSB pie executable, ARM aarch64`.
 - Packed local artifacts:
-  `zod-runtime-bindings-26.605.0-beta.5.tgz`,
-  `zod-cli-beta-26.605.0-beta.5.tgz`, and
-  `zod-local-client-core-26.605.0-beta.5.tgz` in
-  `/tmp/zod-pyapp-pack-current-aoluyY`.
+  `cairnly-runtime-bindings-26.605.0-beta.5.tgz`,
+  `cairnly-cli-beta-26.605.0-beta.5.tgz`, and
+  `cairnly-local-client-core-26.605.0-beta.5.tgz` in
+  `/tmp/cairnly-pyapp-pack-current-aoluyY`.
 - macOS CLI install: installing the local CLI and runtime-bindings tarballs
-  worked; `zod-beta version` printed `26.605.0-beta.5`; runtime-bindings
+  worked; `cairnly-beta version` printed `26.605.0-beta.5`; runtime-bindings
   resolved the packaged `darwin-arm64` PyApp launcher; `runtime start
   --user-id pyapp-smoke` completed; `runtime status --json` reported
   `running: true`, `healthy: true`, and version `26.605.0-beta.5`; `runtime
   stop` succeeded.
 - Linux arm64 CLI install: installing the same tarballs inside a
-  `node:22-bookworm` container running as `linux/arm64` worked; `zod-beta
+  `node:22-bookworm` container running as `linux/arm64` worked; `cairnly-beta
   version` printed `26.605.0-beta.5`; runtime-bindings resolved the packaged
   `linux-arm64` PyApp launcher; `runtime start --user-id pyapp-smoke`
   completed; `runtime status --json` reported `running: true`, `healthy: true`,
@@ -453,7 +453,7 @@ node scripts/release-cli.mjs verify-runtime-wheels --channel=beta linux-arm64
 ```
 
 The command is read-only. It runs `uv pip compile --only-binary :all:` for the
-selected targets using `zod-local-runtime==<VERSION>` plus the generated
+selected targets using `cairnly-local-runtime==<VERSION>` plus the generated
 constraints. A failure means a pinned package or platform wheel must be promoted
 into the managed index path.
 
@@ -494,7 +494,7 @@ To make this compile and validate in CI:
   inventory archives and uv inventory archives for every target.
 - Keep `PYAPP_PIP_EXTRA_ARGS` pointed at the configured primary index
   (`PYPI_INDEX_URL`, default `https://pypi.org/simple`) first and the optional
-  fallback (`ZOD_PYPI_EXTRA_INDEX_URL`) second. For firewalled validation,
+  fallback (`CAIRNLY_PYPI_EXTRA_INDEX_URL`) second. For firewalled validation,
   point both at managed indexes. If the
   managed index path cannot resolve the pinned set, promote the missing wheels
   rather than adding PyPI/GitHub fallbacks to the user-machine install path.
@@ -503,7 +503,7 @@ To make this compile and validate in CI:
   `manylinux2014_x86_64`, `manylinux2014_aarch64`, `macosx_10_9_x86_64`,
   `macosx_11_0_arm64`, and `win_amd64`. `win32-arm64` is not part of the
   Desktop/runtime executable matrix in this phase.
-- `zod-ripgrep` is pinned the same way, for the same five targets. Its wheels
+- `cairnly-ripgrep` is pinned the same way, for the same five targets. Its wheels
   hold the official BurntSushi/ripgrep release binaries (static musl builds on
   Linux) and are built, checksum-verified, by
   `scripts/build-ripgrep-wheels.py`; the wheel host must carry its `15.2.0`
@@ -511,16 +511,16 @@ To make this compile and validate in CI:
 - Add `npm run release:verify-runtime-wheels` to CI before no-public PyApp
   validation. It runs `uv pip compile --only-binary :all:` for the
   supported target matrix against `PYPI_INDEX_URL` plus
-  `ZOD_PYPI_EXTRA_INDEX_URL`, using
-  `zod-local-runtime==<VERSION>` plus the generated runtime constraints.
+  `CAIRNLY_PYPI_EXTRA_INDEX_URL`, using
+  `cairnly-local-runtime==<VERSION>` plus the generated runtime constraints.
 - Run package-level gates: release tests, workspace builds, `npm pack`, local
-  install of `zod-cli-beta` plus `zod-runtime-bindings`, resolver checks, and a
+  install of `cairnly-cli-beta` plus `cairnly-runtime-bindings`, resolver checks, and a
   cold first-run runtime probe per target.
 
 Latest local validation from rebuilt managed-prereq PyApp launchers:
 
-- macOS arm64 CLI cold start from packed `zod-runtime-bindings` and
-  `zod-cli-beta`: runtime healthy in `79s`, then stopped cleanly.
+- macOS arm64 CLI cold start from packed `cairnly-runtime-bindings` and
+  `cairnly-cli-beta`: runtime healthy in `79s`, then stopped cleanly.
 - Ubuntu 24.04 arm64 Docker CLI cold start from the same tarballs: runtime
   healthy in `108s`, then stopped cleanly.
 
@@ -537,7 +537,7 @@ For SSH, `runtime-bindings` must be able to:
 6. Start the daemon and return the same `remote-up` readiness payload.
 
 POSIX remotes are provisioned this way today: `desktop/src/main/ssh/bootstrap.ts`
-detects the remote platform and asks `zod-runtime-bindings/node` to resolve the
+detects the remote platform and asks `cairnly-runtime-bindings/node` to resolve the
 launcher. The packaged manifest supplies the host launcher and points to the
 canonical full-platform manifest; non-host launchers are verified and cached
 locally with that canonical manifest before being streamed over SSH stdin.
@@ -548,15 +548,15 @@ a separate PowerShell path because the launcher, path separators, and
 process-detach behavior differ.
 
 The remote runtime root follows the same variant-owned layout as local:
-`~/.zod/runtime`, `~/.zod-beta/runtime`, or `~/.zod-dev/runtime`. The launcher
-also exports the corresponding `ZOD_HOME`, `ZOD_DATA_DIR`, `ZOD_RUNTIME_HOME`,
-and `ZOD_LOG_DIR` values so daemon state, scoped data, and logs resolve through
+`~/.cairnly/runtime`, `~/.cairnly-beta/runtime`, or `~/.cairnly-dev/runtime`. The launcher
+also exports the corresponding `CAIRNLY_HOME`, `CAIRNLY_DATA_DIR`, `CAIRNLY_RUNTIME_HOME`,
+and `CAIRNLY_LOG_DIR` values so daemon state, scoped data, and logs resolve through
 the same path contract on local and SSH machines. The remote artifact, PyApp
 environment, config, and variant manifest use the same version/platform paths
 as local under `runtime/versions/<version>/`; SSH adds a single atomic
 `current-runtime` pointer for publishing the active version and platform.
 Those paths come from the same host-neutral layout helper exported by
-`zod-runtime-bindings/node`; the desktop SSH layer only applies remote POSIX
+`cairnly-runtime-bindings/node`; the desktop SSH layer only applies remote POSIX
 joining and owns transport and activation commands.
 
 For VS Code-like SSH behavior, the user-facing flow should be:

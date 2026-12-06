@@ -1,4 +1,4 @@
-import type { RuntimeGitClient } from 'zod-runtime-bindings/git';
+import type { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 import { LegacyGitMetadataMigration } from '../services/git/legacy-metadata.js';
 /**
  * Workspace lifecycle — runtime bootstrap plus desktop-owned workspace records.
@@ -40,8 +40,8 @@ import {
   runtimeSetupEventFromBootstrap,
   type RuntimeBootstrapOptions,
   type RuntimeEnsureEvent,
-} from 'zod-runtime-bindings/node';
-import { deleteWorkspace, getWorkspace, isRuntimeError, listWorkspaces, runtimeJson } from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/node';
+import { deleteWorkspace, getWorkspace, isRuntimeError, listWorkspaces, runtimeJson } from 'cairnly-runtime-bindings/api';
 import { RuntimeLogBuffer, type RuntimeLogEntry } from '../lib/log-buffer.js';
 import { purgeRemovedLocalWorkspace, restoreRemovedLocalWorkspace } from './removed-workspaces.js';
 import {
@@ -124,10 +124,10 @@ function resolveBootstrapOptions(
     };
   }
 
-  // Dev: an explicit runtime binary (ZOD_RUNTIME_BINARY) wins, so you can
+  // Dev: an explicit runtime binary (CAIRNLY_RUNTIME_BINARY) wins, so you can
   // dev-test the packaged PyApp launcher without installing it system-wide.
   // Pin its first-run install to the per-channel dir, mirroring packaged mode.
-  const explicitBinary = process.env.ZOD_RUNTIME_BINARY?.trim();
+  const explicitBinary = process.env.CAIRNLY_RUNTIME_BINARY?.trim();
   if (explicitBinary) {
     return {
       runtimeBinary: explicitBinary,
@@ -221,7 +221,7 @@ function buildLocalBinding(workspace: StoredLocalWorkspace): WorkspaceBinding {
     workspaceKey: workspace.workspaceKey,
     workspaceSource: 'local',
     hostClient: 'desktop',
-    clientName: 'Zod Desktop',
+    clientName: 'Cairnly Desktop',
     platform: process.platform,
     shell: localAgentShell(),
     skillsPaths: [],
@@ -246,7 +246,7 @@ function buildRemoteBinding(
     remotePort: workspace.port,
     remotePath: workspace.remoteRoot,
     hostClient: 'desktop',
-    clientName: 'Zod Desktop',
+    clientName: 'Cairnly Desktop',
     platform: environment.platform,
     shell: environment.shell,
   });
@@ -312,7 +312,7 @@ export class WorkspaceManager {
     markProjectlessWorkspaceRecord({
       get: (key) => this.store.get(key),
       set: (key, value) => this.store.set(key, value as never),
-    }, join(runtimeHomePaths().zodHome, PROJECTLESS_WORKSPACE_FOLDER));
+    }, join(runtimeHomePaths().cairnlyHome, PROJECTLESS_WORKSPACE_FOLDER));
 
     this.logBuffer = new RuntimeLogBuffer();
     this.logTail = new RuntimeLogTail();
@@ -333,10 +333,10 @@ export class WorkspaceManager {
       for (const listener of this.runtimeSetupListeners) listener(progress);
     };
 
-    // Dev attach mode: when ZOD_RUNTIME_URL is set, skip spawn entirely and
+    // Dev attach mode: when CAIRNLY_RUNTIME_URL is set, skip spawn entirely and
     // point at an externally-managed runtime (e.g. `uv run python -m
     // local_runtime --reload` in another terminal).
-    const attachedUrl = process.env.ZOD_RUNTIME_URL?.trim();
+    const attachedUrl = process.env.CAIRNLY_RUNTIME_URL?.trim();
     const runtimeCli = attachedUrl
       ? createAttachedRuntimeCliAdapter(attachedUrl)
       : createLocalRuntimeCliAdapter(this.bootstrapOptions);
@@ -410,7 +410,7 @@ export class WorkspaceManager {
     onSetupEvent?: (event: RuntimeEnsureEvent) => void,
     options: { force?: boolean } = {},
   ): Promise<InitResult> {
-    const attachedRuntimeUrl = process.env.ZOD_RUNTIME_URL?.trim();
+    const attachedRuntimeUrl = process.env.CAIRNLY_RUNTIME_URL?.trim();
     if (onSetupEvent) this.runtimeSetupListeners.add(onSetupEvent);
     try {
       const setup = await ensureRuntimeBinding({
@@ -808,7 +808,7 @@ export class WorkspaceManager {
       workspaceKey,
       workspaceSource: 'local',
       hostClient: 'desktop',
-      clientName: 'Zod Desktop',
+      clientName: 'Cairnly Desktop',
       platform: process.platform,
       shell: localAgentShell(),
       skillsPaths: [],
@@ -936,7 +936,7 @@ export class WorkspaceManager {
       remotePort: config.port,
       remotePath: remoteRoot,
       hostClient: 'desktop',
-      clientName: 'Zod Desktop',
+      clientName: 'Cairnly Desktop',
       platform: options.environment.platform,
       shell: options.environment.shell,
     });

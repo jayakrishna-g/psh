@@ -18,10 +18,10 @@
     "docs/flows/desktop-runtime/ssh-upgrade-validation.md": "679e07ea14ef355bc4d1ed1cd038fab0658fff7b37f623f16633c287ce0def5d"
   },
   "logs": {
-    "/private/tmp/zod-mr575-ship-ssh-upgrade-red.log": "be18c2ce8c49b4e7d690f43d304ad2477d57b693a7daba4f77a3b5eb5109b7f7",
-    "/private/tmp/zod-mr575-ship-ssh-final.log": "dec1afb933bb2dce2e83f8888138f3161e5f4c7098244a7aca54b56cb1241aad",
-    "/private/tmp/zod-mr575-ship-ssh-lifecycle-e2e.log": "6f824fa94f294ad43aab26a1d115d5f4f48b16850c49b595d48de189b5a6c033",
-    "/private/tmp/zod-ssh-upgrade-native.log": "9d7e55e1ac1ff9ce3cc5ce877d4105ae3c82b033ba7e7c135e5954d9f139e2b4"
+    "/private/tmp/cairnly-mr575-ship-ssh-upgrade-red.log": "be18c2ce8c49b4e7d690f43d304ad2477d57b693a7daba4f77a3b5eb5109b7f7",
+    "/private/tmp/cairnly-mr575-ship-ssh-final.log": "dec1afb933bb2dce2e83f8888138f3161e5f4c7098244a7aca54b56cb1241aad",
+    "/private/tmp/cairnly-mr575-ship-ssh-lifecycle-e2e.log": "6f824fa94f294ad43aab26a1d115d5f4f48b16850c49b595d48de189b5a6c033",
+    "/private/tmp/cairnly-ssh-upgrade-native.log": "9d7e55e1ac1ff9ce3cc5ce877d4105ae3c82b033ba7e7c135e5954d9f139e2b4"
   },
   "native_runtime_sources": {
     "cli.py": "f1b344246ad327c421f69764f29d3f5b68c15317f5e7b3bcd08e327b8f3179c5",

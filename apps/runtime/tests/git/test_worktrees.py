@@ -167,7 +167,7 @@ def test_managed_paths_are_deterministic_host_local_and_separate_same_named_repo
     first = trees.managed_path(name)
     assert first == trees.managed_path(name)
     assert first.name == "My workspace- one"
-    assert first.parent.parent == trees.home / ".zod-workspaces" / "worktrees"
+    assert first.parent.parent == trees.home / ".cairnly-workspaces" / "worktrees"
     second_repo = tmp_path / "another" / trees.repo.root.name
     second_repo.parent.mkdir()
     run_git(tmp_path, ["init", "--", str(second_repo)])
@@ -192,7 +192,7 @@ def test_worktree_identity_survives_pointer_metadata_change_but_not_recreation(t
     trees.unlock(created["path"], created["creationId"])
     target = GitRepository(created["path"])
     original = worktree_id(target)
-    assert (target.git_dir / "zod-worktree-id").read_text() == original
+    assert (target.git_dir / "cairnly-worktree-id").read_text() == original
     pointer = target.root / ".git"
     pointer.chmod(pointer.stat().st_mode ^ 0o100)
     assert worktree_id(target) == original
@@ -208,7 +208,7 @@ def test_worktree_marker_line_endings_preserve_checkout_identity(trees, ending):
     created = trees.create_workspace_tree({"workspaceName": "Line endings", "branchName": "line-endings"})
     repo = GitRepository(created["path"])
     original = worktree_id(repo)
-    (repo.git_dir / "zod-worktree-id").write_bytes(original.encode("ascii") + ending)
+    (repo.git_dir / "cairnly-worktree-id").write_bytes(original.encode("ascii") + ending)
     assert worktree_id(repo) == original
 
 
@@ -246,13 +246,13 @@ def test_worktree_listing_parses_porcelain_without_nul_separators(trees):
     sample = (
         "worktree /repo\nHEAD 1111111111111111111111111111111111111111\nbranch refs/heads/main\n\n"
         "worktree /repo-feature\nHEAD 2222222222222222222222222222222222222222\ndetached\n"
-        "locked zod-worktree-create:reason\nprunable gitdir file points to non-existent location\n\n"
+        "locked cairnly-worktree-create:reason\nprunable gitdir file points to non-existent location\n\n"
     )
     trees.repo.run = lambda args, **kwargs: ("", 129) if "-z" in args else (sample, 0)
     main, linked = trees.list()
     assert main["branch"] == "main" and not main["detached"] and not main["locked"]
     assert linked["detached"] and linked["locked"] and linked["prunable"]
-    assert linked["lockReason"] == "zod-worktree-create:reason"
+    assert linked["lockReason"] == "cairnly-worktree-create:reason"
     assert linked["pruneReason"].startswith("gitdir file")
 
 

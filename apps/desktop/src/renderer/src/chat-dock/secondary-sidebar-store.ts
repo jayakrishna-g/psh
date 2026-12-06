@@ -20,7 +20,7 @@ export const useSecondarySidebarStore = create<SecondarySidebarState>()(
       setOpen: (open) => set((current) => (current.open === open ? current : { open })),
     }),
     {
-      name: 'zod:renderer:secondary-sidebar:v1',
+      name: 'cairnly:renderer:secondary-sidebar:v1',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ open: state.open }),
     },

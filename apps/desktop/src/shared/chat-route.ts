@@ -17,7 +17,7 @@ export type ChatNavigationReference = {
   workspace_archived: boolean; archive_updated_at: string | null; is_manager: boolean;
   created_at: string; updated_at: string;
   appearance?: import('./workspace-appearance.js').WorkspaceAppearance | null;
-  worktree?: import('zod-runtime-bindings/git').LegacyWorktreeDescriptor | null;
+  worktree?: import('cairnly-runtime-bindings/git').LegacyWorktreeDescriptor | null;
 };
 
 const CHAT_LINK_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -25,11 +25,11 @@ const CHAT_LINK_ID = /^[A-Za-z0-9_-]{1,128}$/;
 /** Stable identifiers only: a chat link never contains a Runtime URL or project path. */
 export function buildChatDeepLink(workspaceId: string, chatId: string): string {
   if (!CHAT_LINK_ID.test(workspaceId) || !CHAT_LINK_ID.test(chatId)) throw new Error('Invalid chat identity.');
-  return `zod://workspace/${workspaceId}/chat/${chatId}`;
+  return `cairnly://workspace/${workspaceId}/chat/${chatId}`;
 }
 
 export function parseChatDeepLink(href: string): ChatLinkTarget | null {
-  const match = /^zod:\/\/workspace\/([A-Za-z0-9_-]{1,128})\/chat\/([A-Za-z0-9_-]{1,128})$/.exec(href);
+  const match = /^cairnly:\/\/workspace\/([A-Za-z0-9_-]{1,128})\/chat\/([A-Za-z0-9_-]{1,128})$/.exec(href);
   return match ? { workspaceId: match[1]!, chatId: match[2]! } : null;
 }
 

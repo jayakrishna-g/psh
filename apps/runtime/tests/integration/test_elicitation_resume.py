@@ -12,8 +12,8 @@ from local_runtime.persistence.chat.history_codec import load_for_ui
 from pydantic_ai import Agent, DeferredToolRequests
 from pydantic_ai.messages import ToolCallPart, ToolReturnPart
 from pydantic_ai.models.test import TestModel
-from zod_sdk.elicitation import ElicitationRequest, ElicitationResponse
-from zod_sdk.mcp import elicitation as sdk_elicitation
+from cairnly_sdk.elicitation import ElicitationRequest, ElicitationResponse
+from cairnly_sdk.mcp import elicitation as sdk_elicitation
 
 from tests.integration.conftest import SeededStore, build_seeded_manager
 from tests.integration.llm_mock import ScriptedLLM, text_step, tool_step

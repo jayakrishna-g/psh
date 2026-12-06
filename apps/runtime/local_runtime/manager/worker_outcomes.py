@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from zod_sdk.client.session import StreamSessionState, StreamStatus
+from cairnly_sdk.client.session import StreamSessionState, StreamStatus
 
 from local_runtime.manager.transcripts import checked_transcript_files
 

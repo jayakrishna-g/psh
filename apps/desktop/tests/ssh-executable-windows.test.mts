@@ -125,14 +125,14 @@ test('the spawn spec carries the resolved command through', () => {
  * `ssh.exe` — a name that resolves to nothing, which is the same dead end
  * issue #232 started from.
  *
- * Zod already carries an OpenSSH for exactly this case, inside the pinned
+ * Cairnly already carries an OpenSSH for exactly this case, inside the pinned
  * `git` prereq (dugite-native is Git for Windows, which ships
  * `usr/bin/ssh.exe`). `git` is in DEFAULT_PREREQ_TOOLS, so it is installed
  * with uv, node and python on every machine.
  */
 
 const BUNDLED = [
-  'C:\\Users\\alice\\.zod\\runtime\\toolchain\\versions\\git\\2.53.0-3\\usr\\bin\\ssh.exe',
+  'C:\\Users\\alice\\.cairnly\\runtime\\toolchain\\versions\\git\\2.53.0-3\\usr\\bin\\ssh.exe',
 ];
 
 test('with no OpenSSH on the machine, the bundled git one is used', () => {

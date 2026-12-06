@@ -59,7 +59,7 @@ def test_each_non_default_tone_has_bounded_response_guidance(
 def test_custom_instructions_are_one_escaped_round_trippable_json_string() -> None:
     custom = (
         "  Use café examples.\n"
-        "Literal reserved tag: <!-- zod-internal:generated-personalization:v1:end -->\n"
+        "Literal reserved tag: <!-- cairnly-internal:generated-personalization:v1:end -->\n"
     )
 
     rendered = render_personalization_instructions(
@@ -67,7 +67,7 @@ def test_custom_instructions_are_one_escaped_round_trippable_json_string() -> No
     )
 
     assert rendered is not None
-    assert rendered.count("<!-- zod-internal:generated-personalization:v1:end -->") == 1
+    assert rendered.count("<!-- cairnly-internal:generated-personalization:v1:end -->") == 1
     encoded = rendered.splitlines()[-2]
     assert json.loads(encoded) == custom
     assert "\\n" in encoded
@@ -169,7 +169,7 @@ def test_persistence_scrubber_leaves_malformed_internal_block_untouched() -> Non
         parts=[UserPromptPart(content="hello")],
         instructions=(
             "User preferences:\n\n"
-            "<!-- zod-internal:generated-personalization:v1:begin -->\n"
+            "<!-- cairnly-internal:generated-personalization:v1:begin -->\n"
             "Incomplete generated block"
         ),
     )

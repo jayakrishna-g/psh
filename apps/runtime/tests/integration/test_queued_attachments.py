@@ -8,8 +8,8 @@ import pytest
 from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from local_runtime.scratchpad.schema import ScratchType
-from zod_sdk.client.session import state_to_snapshot
-from zod_sdk.client.ws_protocol import PromptMessage, StreamSnapshotMessage
+from cairnly_sdk.client.session import state_to_snapshot
+from cairnly_sdk.client.ws_protocol import PromptMessage, StreamSnapshotMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,

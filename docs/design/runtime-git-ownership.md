@@ -95,7 +95,7 @@ credential-bearing redirects are refused and normal Git hooks are retained.
 
 MR checkouts share the same clone and worktree primitives. New caches are qualified
 by repository identity; opaque checkout IDs identify the actual worktree incarnation.
-Discovery recognizes previous Electron userData and `~/.zod/mr-checkouts` locations.
+Discovery recognizes previous Electron userData and `~/.cairnly/mr-checkouts` locations.
 Refresh fast-forwards safely, preserves local commits and refuses divergent,
 dirty, locked or actively-used worktrees. Reopening after a metadata failure can
 be retried without deleting history. MR chat association uses the verified path

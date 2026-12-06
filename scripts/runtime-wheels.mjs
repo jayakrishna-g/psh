@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Read-only runtime dependency resolution gate. It proves the managed Python
-// indexes can resolve zod-local-runtime plus the pinned runtime constraints for
+// indexes can resolve cairnly-local-runtime plus the pinned runtime constraints for
 // each supported target; it does not prepare, mirror, or publish a wheelhouse.
 
 import { spawnSync } from 'node:child_process';
@@ -52,15 +52,15 @@ function writeRuntimeWheelRequirements(env, args = {}) {
   if (!env.VERSION) {
     throw new Error('runtime wheel commands require env.VERSION');
   }
-  const tempDir = mkdtempSync(join(tmpdir(), 'zod-runtime-wheels-'));
+  const tempDir = mkdtempSync(join(tmpdir(), 'cairnly-runtime-wheels-'));
   const requirementsPath = join(tempDir, 'runtime-requirements.txt');
   const constraints = readFileSync(constraintsPath, 'utf8')
     .split(/\r?\n/)
-    .filter((line) => !/^zod-local-runtime==/i.test(line.trim()));
+    .filter((line) => !/^cairnly-local-runtime==/i.test(line.trim()));
   writeFileSync(
     requirementsPath,
     [
-      `zod-local-runtime==${toPep440Version(env.VERSION)}`,
+      `cairnly-local-runtime==${toPep440Version(env.VERSION)}`,
       ...constraints,
       '',
     ].join('\n'),
@@ -69,7 +69,7 @@ function writeRuntimeWheelRequirements(env, args = {}) {
 }
 
 function runtimeWheelManagedIndexUrl(env, commandName) {
-  const indexUrl = env.ZOD_PYPI_INDEX_URL || env.PYPI_INDEX_URL || DEFAULT_PYPI_INDEX_URL;
+  const indexUrl = env.CAIRNLY_PYPI_INDEX_URL || env.PYPI_INDEX_URL || DEFAULT_PYPI_INDEX_URL;
   if (!indexUrl) {
     throw new Error(`PYPI_INDEX_URL is required for ${commandName}`);
   }
@@ -119,7 +119,7 @@ function isPublicPypiUrl(value) {
 function runtimeWheelExtraIndexUrl(env, args = {}) {
   const candidates = [
     args.extraIndexUrl,
-    env.ZOD_PYPI_EXTRA_INDEX_URL,
+    env.CAIRNLY_PYPI_EXTRA_INDEX_URL,
     env.PYPI_EXTRA_INDEX_URL,
     env.UV_EXTRA_INDEX_URL,
   ];

@@ -13,23 +13,23 @@ const runtime = resolve(desktop, '../runtime');
 for (const scenario of ['late-ready', 'initialization-error', 'stop-pending']) {
   test(`native Desktop startup: ${scenario}`, {
     timeout: 120_000,
-    skip: process.env.ZOD_RUN_STARTUP_E2E !== '1' || process.platform === 'win32',
+    skip: process.env.CAIRNLY_RUN_STARTUP_E2E !== '1' || process.platform === 'win32',
   }, async (t) => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-startup-native-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-startup-native-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const python = join(runtime, '.venv/bin/python');
     const fixture = join(runtime, 'tests/runtime/_daemon_control_process.py');
     const launcher = join(root, 'runtime-cli');
     await writeFile(launcher, `#!${python}\nimport runpy\nrunpy.run_path(${JSON.stringify(fixture)}, run_name="__main__")\n`, { mode: 0o700 });
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ZOD_|RUNTIME_|PYAPP_)/.test(key)));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CAIRNLY_|RUNTIME_|PYAPP_)/.test(key)));
     delete env.ELECTRON_RUN_AS_NODE;
     Object.assign(env, {
-      PYTHONPATH: [runtime, resolve(desktop, '../../packages/zod-sdk')].join(delimiter),
+      PYTHONPATH: [runtime, resolve(desktop, '../../packages/cairnly-sdk')].join(delimiter),
       LOAD_INFRA_ENV: '0', DEV_MODE: 'true',
       DAEMON_CONTROL_TEST_ROOT: root, DAEMON_TEST_INIT_GATE: join(root, 'init-gate'),
       DAEMON_TEST_FAIL_INIT: scenario === 'initialization-error' ? '1' : '0',
-      ZOD_DATA_DIR: join(root, 'data'), ZOD_RUNTIME_HOME: join(root, 'runtime'),
-      ZOD_RUNTIME_LOG_DIR: join(root, 'logs'), ZOD_LOG_DIR: join(root, 'app-logs'),
+      CAIRNLY_DATA_DIR: join(root, 'data'), CAIRNLY_RUNTIME_HOME: join(root, 'runtime'),
+      CAIRNLY_RUNTIME_LOG_DIR: join(root, 'logs'), CAIRNLY_LOG_DIR: join(root, 'app-logs'),
     });
     await writeFile(join(root, 'config.json'), JSON.stringify({ launcher, env, scenario }));
     await build({ entryPoints: [join(desktop, 'src/preload/index.ts')], outfile: join(root, 'preload.cjs'),
@@ -45,8 +45,8 @@ for (const scenario of ['late-ready', 'initialization-error', 'stop-pending']) {
       import { RuntimeStep } from './src/renderer/src/features/onboarding/steps/RuntimeStep';
       import { LoginPage } from './src/renderer/src/features/auth/components/LoginPage';
       import { HostStateProvider, getHostStateSnapshot } from './src/renderer/src/providers/host-state-provider';
-      import { runtimeJson } from 'zod-runtime-bindings/api';
-      export { configureRuntimeClientIdentity } from 'zod-runtime-bindings/client-identity';
+      import { runtimeJson } from 'cairnly-runtime-bindings/api';
+      export { configureRuntimeClientIdentity } from 'cairnly-runtime-bindings/client-identity';
       export const snapshot = getHostStateSnapshot;
       export const workspaces = (url) => runtimeJson(url, '/api/workspaces');
       let root;
@@ -69,8 +69,8 @@ for (const scenario of ['late-ready', 'initialization-error', 'stop-pending']) {
     ` }, outfile: join(root, 'renderer.js'), bundle: true, platform: 'browser', format: 'iife', globalName: 'renderer',
       tsconfig: join(desktop, 'tsconfig.json'), define: { 'process.env.NODE_ENV': '"test"', 'import.meta.env': '{}' }, logLevel: 'silent' });
     await writeFile(join(root, 'index.html'), '<!doctype html><meta charset="utf-8"><div id="root"></div><script src="renderer.js"></script>');
-    const evidence = process.env.ZOD_STARTUP_EVIDENCE_DIR;
-    if (evidence) { await mkdir(evidence, { recursive: true }); env.ZOD_STARTUP_EVIDENCE_DIR = evidence; }
+    const evidence = process.env.CAIRNLY_STARTUP_EVIDENCE_DIR;
+    if (evidence) { await mkdir(evidence, { recursive: true }); env.CAIRNLY_STARTUP_EVIDENCE_DIR = evidence; }
     const child = spawn(require('electron'), [join(import.meta.dirname, 'fixtures/runtime-startup-native.cjs'), root],
       { cwd: desktop, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const deadline = setTimeout(() => child.kill('SIGKILL'), 100_000);

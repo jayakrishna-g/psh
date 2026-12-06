@@ -7,7 +7,7 @@ import test from 'node:test';
 import { verifyPierreThemeBundle } from '../verify-pierre-theme-bundle.mjs';
 
 function withAssets(testBody) {
-  const root = mkdtempSync(join(tmpdir(), 'zod-pierre-themes-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-pierre-themes-'));
   const assets = join(root, 'assets');
   mkdirSync(assets);
   try {

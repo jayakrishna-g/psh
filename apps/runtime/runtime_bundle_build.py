@@ -43,13 +43,13 @@ def find_sdk_package_root(project_root: Path) -> Path:
     """Locate the SDK package in the repo or its source-distribution copy."""
 
     candidates = (
-        project_root.resolve().parents[1] / "packages" / "zod-sdk" / "zod_sdk",
-        project_root.resolve() / "runtime_bundle_source" / "sdk" / "zod_sdk",
+        project_root.resolve().parents[1] / "packages" / "cairnly-sdk" / "cairnly_sdk",
+        project_root.resolve() / "runtime_bundle_source" / "sdk" / "cairnly_sdk",
     )
     for candidate in candidates:
         if (candidate / "__init__.py").is_file():
             return candidate
-    raise ValueError("Unable to locate packages/zod-sdk/zod_sdk for the runtime package")
+    raise ValueError("Unable to locate packages/cairnly-sdk/cairnly_sdk for the runtime package")
 
 
 def prepare_runtime_bundle(data_root: Path) -> PreparedRuntimeBundle:

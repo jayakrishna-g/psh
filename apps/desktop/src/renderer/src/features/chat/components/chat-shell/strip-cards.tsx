@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Eye, Square } from 'lucide-react';
-import { isActiveTask, type ChatTask } from 'zod-runtime-bindings/structured';
+import { isActiveTask, type ChatTask } from 'cairnly-runtime-bindings/structured';
 import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import { openTaskInPane } from '@/chat-dock/dock-actions';

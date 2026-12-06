@@ -14,7 +14,7 @@ from local_runtime.llm.presets import provider_preset
 from local_runtime.llm.retry_transport import make_llm_http_client
 from local_runtime.llm.schemas import LlmModelConfig, LlmProviderConfig
 from local_runtime.main import RuntimeSocketIOServer
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_turn_e2e import _build_turn_agent
 

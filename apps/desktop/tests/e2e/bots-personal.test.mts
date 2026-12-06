@@ -20,7 +20,7 @@ test(
   "Personal bots: add, retry validation, reload, remove, and retire the dialog on account change",
   { timeout: 300_000 },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "zod-personal-bots-ui-"));
+    const root = await mkdtemp(join(tmpdir(), "cairnly-personal-bots-ui-"));
     await build({
       configFile: false,
       root: desktop,
@@ -214,15 +214,15 @@ test(
         .violations.length,
       0,
     );
-    if (process.env.ZOD_BOTS_UI_ARTIFACT_DIR) {
+    if (process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR) {
       await page.screenshot({
         animations: "disabled",
-        path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, "add-bot-dark.png"),
+        path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, "add-bot-dark.png"),
       });
       await page.evaluate(() => window.botsTest.setDark(false));
       await page.screenshot({
         animations: "disabled",
-        path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, "add-bot-light.png"),
+        path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, "add-bot-light.png"),
       });
       await page.evaluate(() => window.botsTest.setDark(true));
     }
@@ -313,10 +313,10 @@ test(
     await page.evaluate(() => window.botsTest.setSidebarOpen(true));
     await page.setViewportSize({ width: 1280, height: 800 });
     assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations, []);
-    if (process.env.ZOD_BOTS_UI_ARTIFACT_DIR) {
+    if (process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR) {
       await page.screenshot({
         animations: "disabled",
-        path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, "directory-dark.png"),
+        path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, "directory-dark.png"),
       });
       await page.evaluate(() => window.botsTest.setDark(false));
       assert.deepEqual(
@@ -325,7 +325,7 @@ test(
       );
       await page.screenshot({
         animations: "disabled",
-        path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, "directory-light.png"),
+        path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, "directory-light.png"),
       });
       await page.evaluate(() => window.botsTest.setDark(true));
     }

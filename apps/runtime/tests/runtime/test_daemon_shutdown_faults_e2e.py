@@ -21,17 +21,17 @@ def test_cli_stops_cancellation_resistant_shutdown_before_reusing_storage(tmp_pa
     env = {
         key: value
         for key, value in os.environ.items()
-        if not (key.startswith("ZOD_RUNTIME_") or key.startswith("PYAPP"))
+        if not (key.startswith("CAIRNLY_RUNTIME_") or key.startswith("PYAPP"))
     }
     env.update(
         {
             "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
             "DAEMON_TEST_STUCK_SHUTDOWN": subsystem,
-            "ZOD_DATA_DIR": str(tmp_path / "data"),
-            "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-            "ZOD_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
-            "ZOD_LOG_DIR": str(tmp_path / "app-logs"),
-            "ZOD_RUNTIME_CLIENT_UID": "shutdown-fault",
+            "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+            "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+            "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
+            "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
+            "CAIRNLY_RUNTIME_CLIENT_UID": "shutdown-fault",
             "LOAD_INFRA_ENV": "0",
             "DEV_MODE": "true",
             "PYTHONUNBUFFERED": "1",
@@ -73,12 +73,12 @@ def test_cli_stops_cancellation_resistant_shutdown_before_reusing_storage(tmp_pa
         assert old_process.is_running() and old_process.create_time() == old_started
         root = tmp_path / "data/control-user"
         with pytest.raises(StorageOwnedError):
-            with StorageOwner(data_root=root, database=root / "zod.db"):
+            with StorageOwner(data_root=root, database=root / "cairnly.db"):
                 pytest.fail("a stuck writer released its storage lease before exiting")
         assert collect(stopping, timeout=budget(20)) == {"ok": True}
         assert time.monotonic() - started < budget(25)
         assert not old_process.is_running() or old_process.status() == psutil.STATUS_ZOMBIE
-        with StorageOwner(data_root=root, database=root / "zod.db"):
+        with StorageOwner(data_root=root, database=root / "cairnly.db"):
             pass
 
         env.pop("DAEMON_TEST_STUCK_SHUTDOWN")

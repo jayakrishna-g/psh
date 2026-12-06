@@ -29,7 +29,7 @@ class AcceptPlanRequest(BaseModel):
     auto_mode: bool = False
     # The agent that carries the plan out; the chat's own when omitted.
     harness_id: str | None = None
-    # The model for Zod's harness: a chat that ran only external agents has none.
+    # The model for Cairnly's harness: a chat that ran only external agents has none.
     llm_id: str | None = None
 
 

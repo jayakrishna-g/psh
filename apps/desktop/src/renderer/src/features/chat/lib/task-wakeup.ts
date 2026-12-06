@@ -1,5 +1,5 @@
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { RuntimeEventMetadata } from 'zod-runtime-bindings/types';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { RuntimeEventMetadata } from 'cairnly-runtime-bindings/types';
 
 export function isTaskNotification(message: Pick<StructuredMessage, 'role' | 'metadata'>): boolean {
   const event = message.metadata?.runtime_event as RuntimeEventMetadata | undefined;

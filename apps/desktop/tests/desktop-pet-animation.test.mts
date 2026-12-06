@@ -14,7 +14,7 @@ const asset = (name: string) =>
     ),
   );
 const segments = asset("segments");
-const animation = asset("zodling");
+const animation = asset("cairnling");
 const layer = (name: string) => {
   const result = animation.layers.find((item: any) => item.nm === name);
   assert.ok(result, `Missing drawable ${name}`);
@@ -29,7 +29,7 @@ const opacity = (name: string, pose: string) =>
 
 test("typing gaze targets only the eye fills, preserving the rig's blinking transforms", () => {
   const targets = animation.layers.flatMap((item: any) =>
-    (item.shapes ?? []).filter((shape: any) => shape.cl === "zodling-eye-gaze").map(() => item.nm),
+    (item.shapes ?? []).filter((shape: any) => shape.cl === "cairnling-eye-gaze").map(() => item.nm),
   );
   assert.deepEqual(new Set(targets), new Set(["left-eye-oval", "right-eye-oval"]));
   assert.equal(targets.length, 2);

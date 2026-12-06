@@ -4,7 +4,7 @@ import { markIssueReported } from '../../issues/reported-error.js';
 import {
   RuntimeFilesystemClient,
   isRuntimeError,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 import type {
   WorkspaceFileCreateFolderRequest,
   WorkspaceFileIndexRequest,
@@ -15,7 +15,7 @@ import type {
   WorkspaceFileWriteRequest,
   WorkspaceFileLaunchTarget,
 } from '../../../shared/fs-types.js';
-import type { ByteRangeSpec } from '../../../shared/zod-file-url.js';
+import type { ByteRangeSpec } from '../../../shared/cairnly-file-url.js';
 import {
   FsNotFoundError,
   FsOutsideRootError,

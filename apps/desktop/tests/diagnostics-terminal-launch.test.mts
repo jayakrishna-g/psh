@@ -20,7 +20,7 @@ const rejectionWindowMs = 250;
 
 test('a command that is not installed is a failure, not a success', async () => {
   const attempt = await spawnTerminal(
-    { command: 'zod-does-not-exist-xyz', args: ['--nope'] },
+    { command: 'cairnly-does-not-exist-xyz', args: ['--nope'] },
     { cwd, rejectionWindowMs },
   );
 
@@ -57,7 +57,7 @@ test('the fallback list advances past a terminal that is missing to one that wor
   // was never tried.
   const result = await launchInFirstTerminal(
     [
-      { command: 'zod-does-not-exist-xyz', args: [] },
+      { command: 'cairnly-does-not-exist-xyz', args: [] },
       { command: 'false', args: [] },
       { command: 'sleep', args: ['2'] },
     ],
@@ -68,14 +68,14 @@ test('the fallback list advances past a terminal that is missing to one that wor
   assert.equal(result.command, 'sleep');
   // Both earlier attempts are kept, so a log line can say which terminals were tried.
   assert.equal(result.errors.length, 2);
-  assert.match(result.errors[0], /zod-does-not-exist-xyz.*ENOENT/);
+  assert.match(result.errors[0], /cairnly-does-not-exist-xyz.*ENOENT/);
   assert.match(result.errors[1], /false.*exited with code 1/);
 });
 
 test('a list where no terminal starts reports every attempt and no success', async () => {
   const result = await launchInFirstTerminal(
     [
-      { command: 'zod-does-not-exist-xyz', args: [] },
+      { command: 'cairnly-does-not-exist-xyz', args: [] },
       { command: 'false', args: [] },
     ],
     { cwd, rejectionWindowMs },

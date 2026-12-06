@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any, cast
 import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from zod_sdk.chat import Chat, ChatService
+from cairnly_sdk.chat import Chat, ChatService
 
 from local_runtime.auth.facade import AuthFacade
 from local_runtime.chat.goal.store import METADATA_KEY as GOAL_METADATA_KEY
@@ -52,7 +52,7 @@ from local_runtime.scratchpad.service import ScratchpadService
 from local_runtime.settings import RuntimeSettings
 
 if TYPE_CHECKING:
-    from zod_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
+    from cairnly_sdk.core.composer import ComposerPreferences as SdkComposerPreferences
 
 logger = structlog.get_logger(__name__)
 
@@ -127,7 +127,7 @@ class ChatRepository:
         # Callers may override client metadata explicitly, but clients that only
         # know a workspace id inherit the context captured at registration.
         workspace = await self._workspace_store.get_required(workspace_id)
-        if workspace.workspace_key == "zod-internal:manager":
+        if workspace.workspace_key == "cairnly-internal:manager":
             raise PermissionError("Internal Manager workspace cannot host ordinary worker chats")
 
         effective_user_id, _ = await self._auth.effective_identity(
@@ -384,13 +384,13 @@ class ChatRepository:
         if composer_preferences is not None:
             normalized = normalize_composer_preferences(composer_preferences)
             current = await self._chat_service.get_chat(chat_id, effective_user_id)
-            if current.metadata.get("zod_internal_purpose") == "manager":
+            if current.metadata.get("cairnly_internal_purpose") == "manager":
                 if normalized.mode not in {None, "plan", "edit"}:
                     raise ValueError("Manager workers use plan or edit mode")
-                # Space Assistant runs on Zod: its tools are the runtime's own.
+                # Space Assistant runs on Cairnly: its tools are the runtime's own.
                 normalized = normalized.model_copy(update={
                     "mode": "edit", "auto_mode": True, "extra_tool_server_ids": [],
-                    "enabled_runtime_default_mcp_server_ids": [], "harness_id": "zod", "harness_options": {},
+                    "enabled_runtime_default_mcp_server_ids": [], "harness_id": "cairnly", "harness_options": {},
                 })
         return await self._chat_service.update_chat(
             chat_id,
@@ -443,7 +443,7 @@ class ChatRepository:
             user_id=user_id, user_email=user_email
         )
         source = await self._chat_service.get_chat(chat_id, effective_user_id)
-        if source.metadata.get("zod_internal_purpose") == "manager":
+        if source.metadata.get("cairnly_internal_purpose") == "manager":
             raise PermissionError("Space Assistant cannot be forked into an execution chat")
         workspace_id = await self._workspace_id_for(chat_id)
         async with self._workspace_lifecycle_lock(workspace_id):
@@ -511,7 +511,7 @@ class ChatRepository:
             user_id=user_id, user_email=user_email
         )
         chat = await self._chat_service.get_chat(chat_id, effective_user_id)
-        if chat.metadata.get("zod_internal_purpose") == "manager":
+        if chat.metadata.get("cairnly_internal_purpose") == "manager":
             raise PermissionError("Disable the Space Assistant experiment to stop its supervisor")
         try:
             workspace_id = await self._workspace_id_for(chat_id)

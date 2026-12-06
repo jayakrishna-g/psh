@@ -15,21 +15,21 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'A10 OpenAI-compatibility drift' {
 
-    It 'parses a stream that omits the object envelope field' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario compat_drift_no_object_field
+    It 'parses a stream that omits the object envelope field' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario compat_drift_no_object_field
 
         $result.raised | Should -BeFalse -Because 'an optional envelope field must not break the adapter'
-        (Get-ZodToolCallCount -Result $result) | Should -Be 1
+        (Get-CairnlyToolCallCount -Result $result) | Should -Be 1
     }
 
-    It 'still accepts the arguments from a drifted frame' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario compat_drift_no_object_field
+    It 'still accepts the arguments from a drifted frame' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario compat_drift_no_object_field
 
         $result.tool_calls[0].args_valid_json | Should -BeTrue
         $result.tool_calls[0].schema_ok | Should -BeTrue

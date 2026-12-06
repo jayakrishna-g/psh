@@ -8,7 +8,7 @@ test('unavailable Runtime activity hides exact counts and does not claim zero wa
   await expect(page.getByRole('status', { name: '1 active task', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Toggle Runtime availability', exact: true }).click();
   await expect(page.getByRole('status', { name: '1 active task', exact: true })).toHaveCount(0);
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'Notifications', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Notifications', exact: true }).getByRole('status')).toHaveText('Agent activity unavailable');
   await expect(page.getByText('No tasks need your input.', { exact: true })).toHaveCount(0);
@@ -19,7 +19,7 @@ test('unavailable Runtime activity hides exact counts and does not claim zero wa
 
 test('a Pet-only input request appears in the bell with No project and opens that task', async ({ page }) => {
   await page.getByRole('button', { name: 'Set Pet input request', exact: true }).click();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: '1 tasks need attention', exact: true }).click();
   const task = page.getByRole('button', { name: 'Choose a folder for Pet No project' });
   await expect(task).toBeVisible();
@@ -27,18 +27,18 @@ test('a Pet-only input request appears in the bell with No project and opens tha
   await task.click();
   await expect(page.getByTestId('opened-task')).toHaveText('pet-input');
   await page.getByRole('button', { name: 'Resolve Pet input request', exact: true }).click();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'Notifications', exact: true }).click();
   await expect(task).toHaveCount(0);
 });
 
 test('switching panels preserves the compact input and notification DOM with explicit focus restoration', async ({ page }) => {
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   const toolbar = page.getByRole('group', { name: 'Pet actions' });
   const newChat = toolbar.getByRole('button', { name: 'New chat', exact: true });
   const bell = toolbar.getByRole('button', { name: 'Notifications', exact: true });
   await newChat.click();
-  const artwork = page.locator('.zodling-pet .zodling-art svg');
+  const artwork = page.locator('.cairnling-pet .cairnling-art svg');
   await expect(artwork).toBeVisible();
   await artwork.evaluate((node) => node.setAttribute('data-original-animation', 'true'));
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
@@ -72,7 +72,7 @@ test('switching panels preserves the compact input and notification DOM with exp
 });
 
 test('a panel switch from main closes the quick chat\'s attachment menu', async ({ page }) => {
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('group', { name: 'Pet actions' }).getByRole('button', { name: 'New chat', exact: true }).click();
   await page.getByRole('button', { name: 'Add attachments', exact: true }).click();
   await expect(page.getByRole('menuitem', { name: 'Upload files', exact: true })).toBeVisible();
@@ -83,7 +83,7 @@ test('a panel switch from main closes the quick chat\'s attachment menu', async 
 });
 
 test('a hidden conversation does not render for compact-panel switches or typing', async ({ page }) => {
-  test.skip(Boolean(process.env.ZODLING_TEST_PRODUCTION), 'React disables Profiler callbacks in production builds.');
+  test.skip(Boolean(process.env.CAIRNLING_TEST_PRODUCTION), 'React disables Profiler callbacks in production builds.');
   await page.getByRole('button', { name: 'Invoke Pet shortcut', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Conversation draft', exact: true })).toBeVisible();
   const newChat = page.getByRole('button', { name: 'New chat', exact: true });
@@ -109,13 +109,13 @@ test('the same conversation content survives switching Pet panels and hiding the
   await page.getByRole('button', { name: 'Notifications', exact: true }).click();
   await expect(draft).toBeHidden();
   await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
-  await page.locator('.zodling-pet').click();
+  await page.locator('.cairnling-pet').click();
   await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
   await page.getByRole('button', { name: 'Invoke Pet shortcut' }).click();
   await expect(draft).toHaveValue('Keep this unsent draft');
   await expect(draft).toBeVisible();
   await page.getByRole('button', { name: 'Toggle mascot' }).click();
-  await expect(page.locator('.zodling-pet')).toBeHidden();
+  await expect(page.locator('.cairnling-pet')).toBeHidden();
   await expect(draft).toBeVisible();
   await expect(draft).toHaveValue('Keep this unsent draft');
 });
@@ -123,7 +123,7 @@ test('the same conversation content survives switching Pet panels and hiding the
 test('new chat opens only compact input; submit hands its text to the Pet panel', async ({ page }) => {
   const toolbar = page.getByRole('group', { name: 'Pet actions' });
   await expect(toolbar).toBeHidden();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button', { name: 'New chat' }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…' });
@@ -134,7 +134,7 @@ test('new chat opens only compact input; submit hands its text to the Pet panel'
   await expect(input).toHaveCount(0);
   await toolbar.getByRole('button', { name: 'New chat' }).click();
   await expect(input).toHaveValue('Can you help with this?');
-  expect((await new AxeBuilder({ page }).include('.zodling-stage').analyze()).violations).toEqual([]);
+  expect((await new AxeBuilder({ page }).include('.cairnling-stage').analyze()).violations).toEqual([]);
   await input.press('Enter');
   await expect(page.getByTestId('submitted-text')).toHaveText('Can you help with this?');
   await expect(page.getByTestId('ghost-invocations')).toHaveText('1');
@@ -142,7 +142,7 @@ test('new chat opens only compact input; submit hands its text to the Pet panel'
 });
 
 test('new-chat input keeps the actions toolbar above it and preserves its draft when switching panels', async ({ page }) => {
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   const toolbar = page.getByRole('group', { name: 'Pet actions' });
   const newChat = toolbar.getByRole('button', { name: 'New chat', exact: true });
   const bell = toolbar.getByRole('button', { name: 'Notifications', exact: true });
@@ -168,7 +168,7 @@ test('new-chat input keeps the actions toolbar above it and preserves its draft 
 
 test('the toolbar and multiline composer fit the compact window with attachments and a send error', async ({ page }) => {
   await page.getByRole('button', { name: 'Toggle submit failure' }).click();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…' });
   await input.fill('Review these files\nKeep the draft\nCheck the context\nLine four\nLine five');
@@ -178,8 +178,8 @@ test('the toolbar and multiline composer fit the compact window with attachments
   await input.press('Enter');
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Pet actions' })).toBeVisible();
-  const bounds = await page.locator('.zodling-quick-form').boundingBox();
-  const host = await page.getByTestId('zodling-stage').boundingBox();
+  const bounds = await page.locator('.cairnling-quick-form').boundingBox();
+  const host = await page.getByTestId('cairnling-stage').boundingBox();
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(host!.y + host!.height);
   await expect(page.getByRole('button', { name: 'Send and open in Pet', exact: true })).toBeEnabled();
 });
@@ -199,14 +199,14 @@ test('bell shows only task and workspace rows without section counts, and opens 
   await expect(panel.getByRole('button', { name: /Ship the tray update/ })).toHaveText(/^Ship the tray update\s*No project$/);
   await expect(panel.locator('time')).toHaveCount(0);
   await expect(page.getByTestId('native-menu')).toHaveText('null');
-  expect((await new AxeBuilder({ page }).include('.zodling-stage').analyze()).violations).toEqual([]);
+  expect((await new AxeBuilder({ page }).include('.cairnling-stage').analyze()).violations).toEqual([]);
   await page.screenshot({ path: test.info().outputPath('pet-notifications.png'), clip: { x: 0, y: 0, width: 420, height: 520 } });
   await panel.getByRole('button', { name: /Verify the runtime/ }).click();
   await expect(page.getByTestId('opened-task')).toHaveText('input');
 });
 
 test('compact input stages attachments and exposes the standard screenshot picker before opening a chat', async ({ page }) => {
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await page.getByRole('button', { name: 'Add attachments' }).click();
   await expect(page.getByRole('menuitem', { name: 'Upload files' })).toBeVisible();
@@ -235,7 +235,7 @@ test('the shared screenshot picker stages its capture in compact input without c
     };
   });
   await page.reload();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await page.getByRole('button', { name: 'Capture an app window', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Capture an app window', exact: true });
@@ -271,7 +271,7 @@ test('the shared Pet picker keeps an unsent draft while task activity rerenders'
     };
   });
   await page.reload();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
   await input.fill('Explain the selected window');
@@ -279,7 +279,7 @@ test('the shared Pet picker keeps an unsent draft while task activity rerenders'
   const picker = page.getByRole('dialog', { name: 'Capture an app window', exact: true });
   await picker.getByRole('button', { name: /Shared picker window/ }).click();
   await page.getByRole('button', { name: 'Start Pet task', exact: true, includeHidden: true }).dispatchEvent('click');
-  await expect(page.locator('.zodling-actor')).toHaveAttribute('data-motion', 'working');
+  await expect(page.locator('.cairnling-actor')).toHaveAttribute('data-motion', 'working');
   expect(await page.evaluate(() => (window as any).petPickerOpens)).toBe(1);
   await page.evaluate(() => (window as any).completePetCapture());
   await expect(page.getByText('selected-window.png', { exact: true })).toBeVisible();
@@ -301,7 +301,7 @@ test('dismissing the shared Pet picker ignores a late capture and keeps its draf
     };
   });
   await page.reload();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
   await input.fill('Keep this question');
@@ -317,7 +317,7 @@ test('dismissing the shared Pet picker ignores a late capture and keeps its draf
 });
 
 test('too many attachments show a limit error without discarding the accepted draft', async ({ page }) => {
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await page.getByRole('textbox').fill('Keep my context');
   const file = { name: 'context.txt', mimeType: 'text/plain', buffer: Buffer.from('Pet test') };
@@ -331,7 +331,7 @@ test('too many attachments show a limit error without discarding the accepted dr
 
 test('failed compact handoff keeps the draft and allows an explicit retry', async ({ page }) => {
   await page.getByRole('button', { name: 'Toggle submit failure' }).click();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox');
   await input.fill('Keep my question');
@@ -346,7 +346,7 @@ test('failed compact handoff keeps the draft and allows an explicit retry', asyn
 
 test('a cancelled prompt handoff cannot reopen the dismissed input', async ({ page }) => {
   await page.getByRole('button', { name: 'Delay submit', exact: true }).click();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…' });
   await input.fill('Keep this cancelled draft');
@@ -355,13 +355,13 @@ test('a cancelled prompt handoff cannot reopen the dismissed input', async ({ pa
   await page.getByRole('button', { name: 'Dismiss pending chat', exact: true }).click();
   await expect(input).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Conversation draft' })).toBeHidden();
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   await expect(input).toHaveValue('Keep this cancelled draft');
 });
 
 test('notifications empty state and Escape are keyboard accessible', async ({ page }) => {
-  await page.locator('.zodling-pet').focus();
+  await page.locator('.cairnling-pet').focus();
   await page.getByRole('button', { name: 'Notifications', exact: true }).click();
   await expect(page.getByText('You’re all caught up.')).toBeVisible();
   await expect(page.getByText('No tasks need your input.')).toBeVisible();
@@ -369,5 +369,5 @@ test('notifications empty state and Escape are keyboard accessible', async ({ pa
   await expect(page.getByRole('heading', { name: 'Unread tasks', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Close notifications' }).press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('.zodling-pet')).toBeFocused();
+  await expect(page.locator('.cairnling-pet')).toBeFocused();
 });

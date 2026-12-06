@@ -5,7 +5,7 @@ import { cssColorToHex, observeThemeChanges, resolveThemeColors } from '@/lib/th
 import { withReadableLightSyntax } from '@/lib/theme/readable-syntax';
 import { monacoRulesFromTextMate } from './monaco-syntax';
 
-const THEME = 'zod-editor';
+const THEME = 'cairnly-editor';
 
 export { cssColorToHex };
 

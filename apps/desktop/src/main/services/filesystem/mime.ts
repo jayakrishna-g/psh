@@ -6,7 +6,7 @@ type MediaEntry = { kind: WorkspaceFileMediaKind; mime: string };
 
 /**
  * Extension → { viewer kind, MIME }. Drives both `previewFile` classification
- * (which viewer the renderer mounts) and the `zod-file://` `Content-Type`.
+ * (which viewer the renderer mounts) and the `cairnly-file://` `Content-Type`.
  * Single source of truth for local + SSH providers.
  */
 const MEDIA_BY_EXT: Readonly<Record<string, MediaEntry>> = {

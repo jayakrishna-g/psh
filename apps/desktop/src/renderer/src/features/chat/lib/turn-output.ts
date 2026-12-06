@@ -9,7 +9,7 @@
  * than a fixed guess that is far off for Chinese text or code.
  */
 
-import type { ContentPart } from 'zod-runtime-bindings/structured';
+import type { ContentPart } from 'cairnly-runtime-bindings/structured';
 
 /** Characters per token before a chat has measured its own: English prose. */
 export const DEFAULT_CHARS_PER_TOKEN = 4;

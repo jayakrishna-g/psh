@@ -4,7 +4,7 @@
  * legacy-migration.ts can still read it. Kept free of the colour engine: the
  * store loads in every window, before anything else.
  */
-export const LEGACY_APP_COLORS_STORAGE_KEY = 'zod:theme-legacy-app-colors';
+export const LEGACY_APP_COLORS_STORAGE_KEY = 'cairnly:theme-legacy-app-colors';
 
 /**
  * Records from before the main-area colour carried `accentSecondary`, the

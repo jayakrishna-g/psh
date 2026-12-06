@@ -1,4 +1,4 @@
-import type { LegacyWorktreeDescriptor } from 'zod-runtime-bindings/git';
+import type { LegacyWorktreeDescriptor } from 'cairnly-runtime-bindings/git';
 import { basename, isAbsolute, resolve } from 'node:path';
 import type { AppLifecycleNotification } from '../../shared/app-lifecycle-notifications.js';
 import type { OnboardingState } from '../../shared/onboarding-types.js';
@@ -164,7 +164,7 @@ export type DesktopStoreSchema = {
   lastActiveSpaceId: string;
   /**
    * The local account id (the runtime's local profile id), set whenever the
-   * runtime is ready. Kept under its historical name; it is not a Zod Cloud
+   * runtime is ready. Kept under its historical name; it is not a Cairnly Cloud
    * identity and never changes when the cloud is connected or disconnected.
    */
   authenticatedUserId: string | null;

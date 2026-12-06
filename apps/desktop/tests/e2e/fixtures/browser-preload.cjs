@@ -8,7 +8,7 @@ const subscribe = (channel, listener) => {
 };
 contextBridge.exposeInMainWorld('electronAPI', {
   platform: process.platform,
-  browserSurfaceMode: process.env.ZOD_BROWSER_WEBVIEW === '1' ? 'webview' : 'native',
+  browserSurfaceMode: process.env.CAIRNLY_BROWSER_WEBVIEW === '1' ? 'webview' : 'native',
   // Browser chrome subscribes to the shared host state for its agent indicator.
   sendMessage: (message) => ipcRenderer.send('ui-message', message),
   onHostMessage: (listener) => subscribe('host-message', listener),

@@ -27,9 +27,9 @@ test('runtimePlatformKey uses Node platform and arch names', () => {
 });
 
 test('runtimeExecutableName adds a Windows executable suffix', () => {
-  assert.equal(runtimeExecutableName('zod-local-runtime', 'win32'), 'zod-local-runtime.exe');
-  assert.equal(runtimeExecutableName('zod-local-runtime.exe', 'win32'), 'zod-local-runtime.exe');
-  assert.equal(runtimeExecutableName('zod-local-runtime', 'darwin'), 'zod-local-runtime');
+  assert.equal(runtimeExecutableName('cairnly-local-runtime', 'win32'), 'cairnly-local-runtime.exe');
+  assert.equal(runtimeExecutableName('cairnly-local-runtime.exe', 'win32'), 'cairnly-local-runtime.exe');
+  assert.equal(runtimeExecutableName('cairnly-local-runtime', 'darwin'), 'cairnly-local-runtime');
 });
 
 test('runtimeBinaryPackageRoot resolves the package root from nested implementation folders', () => {
@@ -37,16 +37,16 @@ test('runtimeBinaryPackageRoot resolves the package root from nested implementat
 });
 
 test('packagedRuntimeBinaryPath uses the package-local convention without a manifest', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-'));
   try {
     assert.equal(
       packagedRuntimeBinaryPath({
         packageRoot: root,
         platform: 'darwin',
         arch: 'arm64',
-        command: 'zod-local-runtime',
+        command: 'cairnly-local-runtime',
       }),
-      join(root, 'runtime-bin', 'darwin-arm64', 'zod-local-runtime'),
+      join(root, 'runtime-bin', 'darwin-arm64', 'cairnly-local-runtime'),
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -54,7 +54,7 @@ test('packagedRuntimeBinaryPath uses the package-local convention without a mani
 });
 
 test('resolveRuntimeBinary reads a package-local manifest when present', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-manifest-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-manifest-'));
   try {
     mkdirSync(join(root, 'runtime-bin'), { recursive: true });
     writeFileSync(
@@ -65,7 +65,7 @@ test('resolveRuntimeBinary reads a package-local manifest when present', () => {
         installModel: { source: 'embedded-wheel' },
         platforms: {
           'darwin-arm64': {
-            path: 'custom/zod-local-runtime',
+            path: 'custom/cairnly-local-runtime',
             sha256: 'abc123',
           },
         },
@@ -80,7 +80,7 @@ test('resolveRuntimeBinary reads a package-local manifest when present', () => {
     });
 
     assert.equal(resolved.source, 'package');
-    assert.equal(resolved.path, join(root, 'runtime-bin', 'custom', 'zod-local-runtime'));
+    assert.equal(resolved.path, join(root, 'runtime-bin', 'custom', 'cairnly-local-runtime'));
     assert.equal(resolved.exists, false);
     assert.equal(resolved.manifest?.runtimeVersion, '26.522.0');
     assert.deepEqual(resolved.manifest?.installModel, { source: 'embedded-wheel' });
@@ -101,7 +101,7 @@ test('runtimeBinaryInstallCapabilities detects an offline embedded runtime image
         },
       },
       {
-        path: 'win32-x64/zod-local-runtime.exe',
+        path: 'win32-x64/cairnly-local-runtime.exe',
         installModel: {
           offline: true,
           project: {
@@ -115,7 +115,7 @@ test('runtimeBinaryInstallCapabilities detects an offline embedded runtime image
 });
 
 test('resolveRuntimeBinaryDownloadEntry follows the canonical manifest for a missing platform', async () => {
-  const manifestUrl = 'https://artifacts.example/zod/1.2.3/runtime-bin/manifest.json';
+  const manifestUrl = 'https://artifacts.example/cairnly/1.2.3/runtime-bin/manifest.json';
   const sha256 = 'a'.repeat(64);
   const packagedManifest = {
     schemaVersion: 1,
@@ -127,17 +127,17 @@ test('resolveRuntimeBinaryDownloadEntry follows the canonical manifest for a mis
     installModel: { source: 'embedded-wheel' },
     artifactSource: {
       kind: 'ci-artifact',
-      baseUrl: 'https://artifacts.example/zod/1.2.3/runtime-bin',
+      baseUrl: 'https://artifacts.example/cairnly/1.2.3/runtime-bin',
       version: '1.2.3',
     },
     artifactManifest: manifestUrl,
     platforms: {
       'darwin-arm64': {
-        path: 'darwin-arm64/zod-local-runtime',
-        url: 'https://artifacts.example/zod/1.2.3/runtime-bin/darwin-arm64/zod-local-runtime',
+        path: 'darwin-arm64/cairnly-local-runtime',
+        url: 'https://artifacts.example/cairnly/1.2.3/runtime-bin/darwin-arm64/cairnly-local-runtime',
         sha256: 'b'.repeat(64),
         size: 100,
-        artifact: { kind: 'ci-artifact', version: '1.2.3', filename: 'zod-local-runtime' },
+        artifact: { kind: 'ci-artifact', version: '1.2.3', filename: 'cairnly-local-runtime' },
       },
     },
   };
@@ -145,7 +145,7 @@ test('resolveRuntimeBinaryDownloadEntry follows the canonical manifest for a mis
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     fetched = String(input);
     // JFrog serves its HTML UI to Chromium's default browser identity.
-    if (!new Headers(init?.headers).get('user-agent')?.startsWith('Zod-Runtime-Downloader/')) {
+    if (!new Headers(init?.headers).get('user-agent')?.startsWith('Cairnly-Runtime-Downloader/')) {
       return new Response('<html><title>JFrog</title></html>', {
         headers: { 'content-type': 'text/html' },
       });
@@ -155,8 +155,8 @@ test('resolveRuntimeBinaryDownloadEntry follows the canonical manifest for a mis
       platforms: {
         ...packagedManifest.platforms,
         'linux-x64': {
-          path: 'linux-x64/zod-local-runtime',
-          url: 'https://artifacts.example/zod/1.2.3/runtime-bin/linux-x64/zod-local-runtime',
+          path: 'linux-x64/cairnly-local-runtime',
+          url: 'https://artifacts.example/cairnly/1.2.3/runtime-bin/linux-x64/cairnly-local-runtime',
           sha256,
           size: 200,
         },
@@ -174,7 +174,7 @@ test('resolveRuntimeBinaryDownloadEntry follows the canonical manifest for a mis
   assert.equal(fetched, manifestUrl);
   assert.equal(resolved?.source, 'canonical-manifest');
   assert.equal(resolved?.manifestUrl, manifestUrl);
-  assert.equal(resolved?.entry.path, 'linux-x64/zod-local-runtime');
+  assert.equal(resolved?.entry.path, 'linux-x64/cairnly-local-runtime');
   assert.equal(resolved?.entry.sha256, sha256);
   assert.equal(resolved?.entry.size, 200);
   assert.deepEqual(resolved?.manifest.installModel, { source: 'embedded-wheel' });
@@ -190,8 +190,8 @@ test('resolveRuntimeBinaryDownloadEntry uses a complete packaged entry without f
       runtimeVersion: '1.2.3',
       platforms: {
         'linux-x64': {
-          path: 'linux-x64/zod-local-runtime',
-          url: 'https://artifacts.example/zod-local-runtime',
+          path: 'linux-x64/cairnly-local-runtime',
+          url: 'https://artifacts.example/cairnly-local-runtime',
           sha256: 'A'.repeat(64),
           size: 200,
         },
@@ -214,8 +214,8 @@ test('resolveRuntimeBinaryDownloadEntry rejects a mismatched canonical manifest'
     packageVersion: '1.2.4',
     platforms: {
       'linux-x64': {
-        path: 'linux-x64/zod-local-runtime',
-        url: 'https://artifacts.example/zod-local-runtime',
+        path: 'linux-x64/cairnly-local-runtime',
+        url: 'https://artifacts.example/cairnly-local-runtime',
         sha256: 'a'.repeat(64),
         size: 200,
       },
@@ -229,7 +229,7 @@ test('resolveRuntimeBinaryDownloadEntry rejects a mismatched canonical manifest'
         channel: 'latest',
         runtimeVersion: '1.2.3',
         packageVersion: '1.2.3',
-        artifactManifest: 'https://artifacts.example/zod/1.2.3/runtime-bin/manifest.json',
+        artifactManifest: 'https://artifacts.example/cairnly/1.2.3/runtime-bin/manifest.json',
       },
       platformKey: 'linux-x64',
       requiredRuntimeVersion: '1.2.3',
@@ -247,8 +247,8 @@ test('resolveRuntimeBinaryDownloadEntry rejects unsafe canonical artifact paths'
     packageVersion: '1.2.3',
     platforms: {
       'linux-x64': {
-        path: 'linux-x64/../zod-local-runtime',
-        url: 'https://artifacts.example/zod-local-runtime',
+        path: 'linux-x64/../cairnly-local-runtime',
+        url: 'https://artifacts.example/cairnly-local-runtime',
         sha256: 'a'.repeat(64),
         size: 200,
       },
@@ -262,7 +262,7 @@ test('resolveRuntimeBinaryDownloadEntry rejects unsafe canonical artifact paths'
         channel: 'latest',
         runtimeVersion: '1.2.3',
         packageVersion: '1.2.3',
-        artifactManifest: 'https://artifacts.example/zod/1.2.3/runtime-bin/manifest.json',
+        artifactManifest: 'https://artifacts.example/cairnly/1.2.3/runtime-bin/manifest.json',
       },
       platformKey: 'linux-x64',
       requiredRuntimeVersion: '1.2.3',
@@ -273,31 +273,31 @@ test('resolveRuntimeBinaryDownloadEntry rejects unsafe canonical artifact paths'
 });
 
 test('resolveRuntimeBinary uses explicit and env overrides before package lookup', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-override-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-override-'));
   try {
     assert.equal(
       resolveRuntimeBinary({
-        runtimeBinary: '/opt/zod/runtime',
+        runtimeBinary: '/opt/cairnly/runtime',
         packageRoot: root,
-        env: { [RUNTIME_BINARY_ENV_VAR]: '/env/zod/runtime' },
+        env: { [RUNTIME_BINARY_ENV_VAR]: '/env/cairnly/runtime' },
       }).path,
-      '/opt/zod/runtime',
+      '/opt/cairnly/runtime',
     );
 
     const envResolved = resolveRuntimeBinary({
       packageRoot: root,
-      env: { [RUNTIME_BINARY_ENV_VAR]: '/env/zod/runtime' },
+      env: { [RUNTIME_BINARY_ENV_VAR]: '/env/cairnly/runtime' },
     });
     assert.equal(envResolved.source, 'env');
-    assert.equal(envResolved.path, '/env/zod/runtime');
+    assert.equal(envResolved.path, '/env/cairnly/runtime');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('resolveRuntimeBinary prefers an Electron resources runtime over package fallback', () => {
-  const resourcesRoot = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-resources-'));
-  const packageRoot = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-package-'));
+  const resourcesRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-resources-'));
+  const packageRoot = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-package-'));
   try {
     const command = variant.runtimeCommand;
     const resourcesBinary = packagedRuntimeBinaryPath({
@@ -331,24 +331,24 @@ test('resolveRuntimeBinary prefers an Electron resources runtime over package fa
 });
 
 test('resolvePackagedRuntimeBinary returns only existing package binaries', () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-runtime-bin-existing-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-runtime-bin-existing-'));
   try {
     const binaryPath = packagedRuntimeBinaryPath({
       packageRoot: root,
       platform: process.platform,
       arch: process.arch,
-      command: 'zod-local-runtime',
+      command: 'cairnly-local-runtime',
     });
-    assert.equal(resolvePackagedRuntimeBinary({ packageRoot: root, command: 'zod-local-runtime' }), null);
+    assert.equal(resolvePackagedRuntimeBinary({ packageRoot: root, command: 'cairnly-local-runtime' }), null);
 
     mkdirSync(dirname(binaryPath), { recursive: true });
     writeFileSync(binaryPath, '');
 
     const previousRuntimeBinary = process.env[RUNTIME_BINARY_ENV_VAR];
-    process.env[RUNTIME_BINARY_ENV_VAR] = '/env/zod/runtime';
+    process.env[RUNTIME_BINARY_ENV_VAR] = '/env/cairnly/runtime';
     try {
       assert.equal(
-        resolvePackagedRuntimeBinary({ packageRoot: root, command: 'zod-local-runtime' }),
+        resolvePackagedRuntimeBinary({ packageRoot: root, command: 'cairnly-local-runtime' }),
         binaryPath,
       );
     } finally {

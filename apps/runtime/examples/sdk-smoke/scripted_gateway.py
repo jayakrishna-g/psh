@@ -1,4 +1,4 @@
-"""A tiny scripted stand-in for the Zod gateway, used by the CI SDK gate.
+"""A tiny scripted stand-in for the Cairnly gateway, used by the CI SDK gate.
 
 Why this exists: the release step has to prove that the *built wheel* can run a
 real agent turn — worker process, model request, tool-call round trip, streamed
@@ -18,7 +18,7 @@ The script is deliberate, and it is the actual assertion of the gate:
    tool call: the app's ``word_count``.
 2. The next completion is only answered if the request carries a tool result
    whose content really came back from that tool — the substring this server
-   requires is ``'words': 3``, computed by ``word_count("hello zod sdk")`` in a
+   requires is ``'words': 3``, computed by ``word_count("hello cairnly sdk")`` in a
    separate MCP child process. If the tool never ran, or its result never made
    it back through the SDK, this server fails the request instead of answering.
 
@@ -37,7 +37,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-# The word count ``word_count("hello zod sdk")`` must have produced. Required in
+# The word count ``word_count("hello cairnly sdk")`` must have produced. Required in
 # the tool result before the scripted model will answer. Matched with a regex so
 # the same check holds whether the SDK passes the tool result as Python repr
 # (``'words': 3``) or JSON (``"words": 3``).
@@ -58,7 +58,7 @@ def _catalog() -> dict[str, Any]:
                 "object": "model",
                 "created": 0,
                 "owned_by": "sdk-smoke",
-                "provider_id": "zod_gateway",
+                "provider_id": "cairnly_gateway",
                 "execution_route": "llm_proxy",
                 "display_name": "SDK smoke model",
                 "context_length": 128_000,
@@ -94,7 +94,7 @@ def scripted_reply(payload: dict[str, Any], tool_name: str) -> dict[str, Any]:
         return {
             "tool_call": {
                 "name": tool_name,
-                "arguments": json.dumps({"text": "hello zod sdk"}),
+                "arguments": json.dumps({"text": "hello cairnly sdk"}),
             }
         }
     joined = "\n".join(results)

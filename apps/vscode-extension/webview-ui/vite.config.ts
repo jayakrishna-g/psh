@@ -34,7 +34,7 @@ export default defineConfig({
     modulePreload: false,
     lib: {
       entry: path.resolve(__dirname, 'src/main.tsx'),
-      name: 'ZodWebview',
+      name: 'CairnlyWebview',
       formats: ['iife'],
       fileName: () => 'assets/index.js',
     },

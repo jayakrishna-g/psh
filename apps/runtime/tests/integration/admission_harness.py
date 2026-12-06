@@ -34,7 +34,7 @@ async def open_admission_manager(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> AsyncIterator[SessionManager]:
-    monkeypatch.setenv("ZOD_DATA_DIR", str(seeded.data_root))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(seeded.data_root))
     # No hosted services or MCP processes are needed to exercise admission.
     monkeypatch.setattr(
         "local_runtime.harness.capabilities.builder.build_runtime_default_mcp_capabilities",

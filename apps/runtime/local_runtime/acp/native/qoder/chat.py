@@ -8,7 +8,7 @@ from typing import Any
 
 import structlog
 from mcp import types
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 from local_runtime.acp.native.agent_sdk.chat import AgentSdkChatAgent
 from local_runtime.acp.native.agent_sdk.options import MODEL_OPTION, current, session_settings
@@ -16,13 +16,13 @@ from local_runtime.acp.native.agent_sdk.projection import AgentSdkTurnProjection
 from local_runtime.acp.native.qoder import sdk
 from local_runtime.acp.native.qoder.options import EFFORT_OPTION, context_window, qoder_options
 from local_runtime.acp.options import HarnessOption
-from local_runtime.acp.toolkit import ToolSpec, ZodToolkit
+from local_runtime.acp.toolkit import ToolSpec, CairnlyToolkit
 
 logger = structlog.get_logger(__name__)
 
 
-class ZodToolsServer:
-    """Zod's tools as the in-process server Qoder's SDK routes ``mcp_message`` to.
+class CairnlyToolsServer:
+    """Cairnly's tools as the in-process server Qoder's SDK routes ``mcp_message`` to.
 
     The SDK reads only ``name``, ``version`` and two ``request_handlers``
     (keyed by ``mcp.types`` request classes, whose results it reads as
@@ -30,10 +30,10 @@ class ZodToolsServer:
     ``mcp<2`` server ``create_sdk_mcp_server`` would build.
     """
 
-    name = "zod"
+    name = "cairnly"
     version = "1.0.0"
 
-    def __init__(self, toolkit: ZodToolkit, specs: list[ToolSpec]) -> None:
+    def __init__(self, toolkit: CairnlyToolkit, specs: list[ToolSpec]) -> None:
         self._toolkit = toolkit
         self._specs = specs
         self.request_handlers = {
@@ -108,9 +108,9 @@ class QoderChatAgent(AgentSdkChatAgent):
             return None
         return {"parameters": {"reasoningEffort": effort}}
 
-    def _zod_server(self, specs: list[ToolSpec]) -> Any:
+    def _cairnly_server(self, specs: list[ToolSpec]) -> Any:
         assert self._toolkit is not None
-        return {"type": "sdk", "name": "zod", "instance": ZodToolsServer(self._toolkit, specs)}
+        return {"type": "sdk", "name": "cairnly", "instance": CairnlyToolsServer(self._toolkit, specs)}
 
     def _allow(
         self, *, updated_input: dict[str, Any] | None = None, mode: str | None = None
@@ -183,5 +183,5 @@ class QoderChatAgent(AgentSdkChatAgent):
 
 
 def cli_login(module: ModuleType) -> Any:
-    """Qoder's "use the CLI's own login" auth option: Zod holds no Qoder credentials."""
+    """Qoder's "use the CLI's own login" auth option: Cairnly holds no Qoder credentials."""
     return importlib.import_module(f"{module.__name__}.auth").qodercli_auth()

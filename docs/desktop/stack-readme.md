@@ -29,7 +29,7 @@ export RUNTIME_REGISTRY_URL=http://localhost:8001
 # Sign-in: local Supabase (`supabase start`, below) or your deployment's project.
 export RUNTIME_SUPABASE_URL=http://127.0.0.1:55321
 export RUNTIME_SUPABASE_ANON_KEY=<anon key from `supabase status`>
-export ZOD_MESH_SECRET=dev-mesh-secret-CHANGE-ME
+export CAIRNLY_MESH_SECRET=dev-mesh-secret-CHANGE-ME
 
 pnpm run dev:runtime
 ```
@@ -63,17 +63,17 @@ pnpm run dev:desktop:attached
 Terminal 3:
 
 ```bash
-ZOD_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter zod-cli-beta run dev -- login
-ZOD_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter zod-cli-beta run dev -- chat
+CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter cairnly-cli-beta run dev -- login
+CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter cairnly-cli-beta run dev -- chat
 ```
 
 For VS Code extension work, build or watch the extension from the repo root
 and launch an Extension Development Host:
 
 ```bash
-pnpm --filter zod-vscode-extension-beta run build
-pnpm --filter zod-vscode-extension-beta run watch:extension
-pnpm --filter zod-vscode-extension-beta run watch:webview
+pnpm --filter cairnly-vscode-extension-beta run build
+pnpm --filter cairnly-vscode-extension-beta run watch:extension
+pnpm --filter cairnly-vscode-extension-beta run watch:webview
 ```
 
 The runtime owns auth and gateway calls. The desktop app, CLI, and VS Code
@@ -119,9 +119,9 @@ Run focused tests from the repo root:
 
 ```bash
 pnpm run --workspace=runtime-bindings test
-pnpm --filter zod-cli-beta run test
-pnpm --filter zod-desktop-client run test
-pnpm --filter zod-vscode-extension-beta run test
+pnpm --filter cairnly-cli-beta run test
+pnpm --filter cairnly-desktop-client run test
+pnpm --filter cairnly-vscode-extension-beta run test
 
 cd runtime
 uv run pytest

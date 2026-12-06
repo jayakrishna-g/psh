@@ -4,7 +4,7 @@
 Run by the runtime through ``run_skill_script`` with the runtime's own Python.
 The user approves this script before it runs (the runtime asks for
 ``scripts/install.py`` of the bundled find-skills). It asks this machine's
-running Zod runtime to install the skill, so it goes through the same pinned,
+running Cairnly runtime to install the skill, so it goes through the same pinned,
 digest-verified install as the Store: staging, swap, skills.lock.json and the
 install lock.
 
@@ -27,7 +27,7 @@ def _runtime() -> tuple[str, str | None]:
 
     lock = _read_lock(get_settings().lock_path) or {}
     if not isinstance(lock.get("port"), int):
-        raise RuntimeError("Zod isn't running on this computer.")
+        raise RuntimeError("Cairnly isn't running on this computer.")
     token = lock.get("token")
     return f"http://127.0.0.1:{lock['port']}", token if isinstance(token, str) else None
 
@@ -65,17 +65,17 @@ def install(skill_id: str, target: str, workspace_root: str | None) -> str:
     except RuntimeError as exc:
         return f"Not installed: {exc}"
     except (urllib.error.URLError, OSError):
-        return "Not installed: couldn't reach Zod on this computer. Try again, or install it from the Store."
+        return "Not installed: couldn't reach Cairnly on this computer. Try again, or install it from the Store."
     except Exception:
-        return "Not installed: Zod gave an unexpected answer. Check the Marketplace in the Zod app before retrying."
+        return "Not installed: Cairnly gave an unexpected answer. Check the Marketplace in the Cairnly app before retrying."
     if not isinstance(result, dict):
-        return "Not installed: Zod gave an unexpected answer. Check the Marketplace in the Zod app before retrying."
+        return "Not installed: Cairnly gave an unexpected answer. Check the Marketplace in the Cairnly app before retrying."
     files = result.get("files") or []
     return f"Installed {skill_id} to {result.get('installed_path')} ({len(files)} files). It is available from the next message."
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(allow_abbrev=False, description="Install a reviewed Zod Marketplace skill.")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Install a reviewed Cairnly Marketplace skill.")
     parser.add_argument("--skill-id", required=True, help="skill_id from the search results")
     parser.add_argument("--target", default="workspace", help="workspace (this project) or global (every project)")
     parser.add_argument("--workspace-root", help="Absolute path of the current project (needed for workspace)")

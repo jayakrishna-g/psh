@@ -55,21 +55,21 @@ release runbook.
 
 ## Nightly Channel
 
-**Zod Nightly** is a distinct desktop identity with its own update feed, so it
-runs side by side with stable Zod and ZodBeta without either install seeing
+**Cairnly Nightly** is a distinct desktop identity with its own update feed, so it
+runs side by side with stable Cairnly and CairnlyBeta without either install seeing
 the other's updates.
 
-- **Identity**: `nightly` is a full variant. The `Zod Nightly` build carries
-  its own app id (`com.zod.nightly`), app name, data directory
-  (`~/.zod-nightly`), runtime command (`zod-local-runtime-nightly`), CLI
-  package/binary names (`zod-cli-nightly` / `zod-nightly`), and VS Code extension id,
+- **Identity**: `nightly` is a full variant. The `Cairnly Nightly` build carries
+  its own app id (`com.cairnly.nightly`), app name, data directory
+  (`~/.cairnly-nightly`), runtime command (`cairnly-local-runtime-nightly`), CLI
+  package/binary names (`cairnly-cli-nightly` / `cairnly-nightly`), and VS Code extension id,
   defined in `variant.nightly.json` and mirrored in the builtin
   variant maps.
-- **Feed**: Zod Nightly uses the electron-updater channel `nightly`
+- **Feed**: Cairnly Nightly uses the electron-updater channel `nightly`
   (`nightly.yml`, `nightly-mac.yml`, `nightly-linux.yml`, ...) served by the
   Marketplace `nightly` track at `/v1/store/desktop-updates/nightly`. Each
-  identity only ever reads its own metadata: a ZodBeta install offered a
-  Zod Nightly bundle would fail the macOS update signature check (different
+  identity only ever reads its own metadata: a CairnlyBeta install offered a
+  Cairnly Nightly bundle would fail the macOS update signature check (different
   bundle id) and, on Windows, install a second app instead of updating.
 - **Versions**: nightly keeps the beta version line (`YY.MDD.0-beta.N`) and
   draws `N` from the same DB counter as beta CI builds, so every version is
@@ -88,9 +88,9 @@ the other's updates.
 
 Activating a desktop build in Admin is where "this is the release" is decided.
 `marketplace/desktop_updates/npm_dist_tag.py` moves the npm dist-tag at that
-moment so `zod update` cannot drift from the app.
+moment so `cairnly update` cannot drift from the app.
 `clients/marketplace/marketplace/desktop_updates/agent_sdk_wheels.py` verifies
-that `zod-local-runtime==<version>` and `zod-sdk==<version>` are listed on the
+that `cairnly-local-runtime==<version>` and `cairnly-sdk==<version>` are listed on the
 configured Python package index. Like the git tag and the npm dist-tag it is
 non-blocking: the release decision is the database write, and registry
 availability must not veto it. Beta activations skip the check.
@@ -106,7 +106,7 @@ Root `make test` also runs `make test-runtime-shell` for agent
 foreground/background environment isolation, Windows spawn contracts, and the
 shared synchronous execution path. Native launcher behavior can be checked
 separately with
-`ZOD_TEST_RUNTIME_BINARY=/absolute/path/to/launcher node --test scripts/tests/runtime-auth.integration.test.mjs`
+`CAIRNLY_TEST_RUNTIME_BINARY=/absolute/path/to/launcher node --test scripts/tests/runtime-auth.integration.test.mjs`
 from `desktop` on a compatible host.
 
 Desktop CI that publishes uses one DB-allocated version across isolated jobs:
@@ -143,9 +143,9 @@ Every packaged desktop contains its own launcher and a pointer to that canonical
 manifest:
 
 ```text
-zod/<version>/runtime-bin/<platform-key>/<launcher>
-zod/<version>/runtime-bin/fragments/{linux,win,mac}.json
-zod/<version>/runtime-bin/manifest.json
+cairnly/<version>/runtime-bin/<platform-key>/<launcher>
+cairnly/<version>/runtime-bin/fragments/{linux,win,mac}.json
+cairnly/<version>/runtime-bin/manifest.json
 ```
 
 ## Authoritative Files

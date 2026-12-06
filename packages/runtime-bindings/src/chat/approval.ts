@@ -8,7 +8,7 @@ export function subagentCommandApproval(pending: PendingInteraction | null | und
   if (payload?.runtime_source !== 'subagent' || payload.server_alias !== 'subagents' || payload.elicitation_id !== pending.request_id) return null;
   const schema = payload.requested_schema as Record<string, any> | undefined;
   if (!schema || schema.properties?.approved?.type !== 'boolean') return null;
-  const call = schema['x-zod-subagent-approval'];
+  const call = schema['x-cairnly-subagent-approval'];
   if (!call || typeof call.tool_call_id !== 'string' || !call.tool_call_id.trim()
       || typeof call.tool_name !== 'string' || !call.tool_name.trim()
       || !call.args || typeof call.args !== 'object' || Array.isArray(call.args)) return null;

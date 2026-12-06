@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ModelFallbackCard } from '../src/renderer/src/features/chat/components/message-bubble/model-fallback-card.tsx';
 
 test('fallback card announces the model switch and runtime countdown', () => {
-  const message = 'Switching to zod-work as zod-coding is not reachable';
+  const message = 'Switching to cairnly-work as cairnly-coding is not reachable';
   const html = renderToStaticMarkup(React.createElement(ModelFallbackCard, { message, seconds: 3 }));
   assert.match(html, /role="status"/);
   assert.match(html, /aria-live="polite"/);

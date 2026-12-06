@@ -4,13 +4,13 @@ import { fallbackModelOptions } from '../src/renderer/src/features/settings/lib/
 
 test('fallback choices merge the regular and Incognito catalogs by model ID', () => {
   const models = fallbackModelOptions([
-    { llm_id: 'zod-coding', display_name: 'Zod Coding', runtime_managed: true },
-    { llm_id: 'glm-5', display_name: 'Zod Data', runtime_managed: true },
+    { llm_id: 'cairnly-coding', display_name: 'Cairnly Coding', runtime_managed: true },
+    { llm_id: 'glm-5', display_name: 'Cairnly Data', runtime_managed: true },
   ], [
-    { llm_id: 'zod-coding', display_name: 'Zod Coding', runtime_managed: true },
-    { llm_id: 'zod-work', display_name: 'Zod Work', runtime_managed: true },
+    { llm_id: 'cairnly-coding', display_name: 'Cairnly Coding', runtime_managed: true },
+    { llm_id: 'cairnly-work', display_name: 'Cairnly Work', runtime_managed: true },
   ]);
-  assert.deepEqual(models.map((m) => m.llm_id), ['zod-coding', 'glm-5', 'zod-work']);
+  assert.deepEqual(models.map((m) => m.llm_id), ['cairnly-coding', 'glm-5', 'cairnly-work']);
 });
 
 test('fallback choices preserve distinct IDs with equal names and exclude custom providers', () => {

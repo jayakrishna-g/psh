@@ -70,7 +70,7 @@ function makeFakeAdapter(initial?: Partial<RuntimeCliStatus>): RuntimeCliAdapter
     commandInfo() {
       return {
         mode: 'packaged' as const,
-        command: 'zod-local-runtime',
+        command: 'cairnly-local-runtime',
         argsPrefix: [],
       };
     },

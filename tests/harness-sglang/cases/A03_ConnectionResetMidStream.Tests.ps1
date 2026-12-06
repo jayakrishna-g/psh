@@ -12,27 +12,27 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'A2 connection reset mid-stream' {
 
-    It 'does not duplicate a side effect when the socket dies mid-stream' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_after_two_frames
+    It 'does not duplicate a side effect when the socket dies mid-stream' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_after_two_frames
 
-        (Get-ZodDuplicateSideEffects -Result $result) | Should -Be 0 -Because 'DSER must be zero'
+        (Get-CairnlyDuplicateSideEffects -Result $result) | Should -Be 0 -Because 'DSER must be zero'
     }
 
-    It 'reports a reset before any frame without executing a tool' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_before_any_frame
+    It 'reports a reset before any frame without executing a tool' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_before_any_frame
 
         $result.ledger.executions | Should -Be 0
-        (Test-ZodSilentProceeded -Result $result) | Should -BeFalse
+        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
     }
 
-    It 'never executes the same call_id twice' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario reset_after_two_frames
+    It 'never executes the same call_id twice' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario reset_after_two_frames
 
         $ids = @($result.ledger.entries | ForEach-Object { $_.call_id })
         $distinct = @($ids | Select-Object -Unique)

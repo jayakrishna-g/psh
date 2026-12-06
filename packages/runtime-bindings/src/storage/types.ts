@@ -1,5 +1,5 @@
 /**
- * Settings → Storage as the runtime reports it (`/api/storage`): what Zod
+ * Settings → Storage as the runtime reports it (`/api/storage`): what Cairnly
  * keeps on the runtime's computer, this one or an SSH host, and what of it is
  * still used. The runtime measures and removes; clients only read.
  */
@@ -46,7 +46,7 @@ export type StorageCategory = {
 };
 
 /**
- * What Zod knows about a path beyond its size: whether it is still used.
+ * What Cairnly knows about a path beyond its size: whether it is still used.
  * `label` names the user (`desktop 26.1009.2`), when known.
  */
 export type StorageAnnotation = {
@@ -77,7 +77,7 @@ export type ChatFolderUsage = {
   updatedAt: string | null;
 };
 
-/** A project the runtime knows. `internal` ones are Zod's own, not user projects. */
+/** A project the runtime knows. `internal` ones are Cairnly's own, not user projects. */
 export type StorageWorkspace = { id: string; root: string; internal: boolean };
 
 export type StorageUsageReport = {
@@ -92,7 +92,7 @@ export type StorageUsageReport = {
   disk: { totalBytes: number; freeBytes: number } | null;
   categories: StorageCategory[];
   tree: StorageNode;
-  /** Zod data kept outside `root` (the old layout's runtime folder, overrides). */
+  /** Cairnly data kept outside `root` (the old layout's runtime folder, overrides). */
   otherLocations: StorageNode[];
   /** Keyed by absolute path. */
   annotations: Record<string, StorageAnnotation>;
@@ -103,7 +103,7 @@ export type StorageUsageReport = {
   workspaces: StorageWorkspace[];
 };
 
-/** What Storage may remove: things Zod no longer uses. */
+/** What Storage may remove: things Cairnly no longer uses. */
 export type StorageRemovableReason = 'old-runtime' | 'inactive-logs' | 'rotated-log' | 'legacy-home';
 
 /** How far a removal got: paths finished (removed or failed) of those it started on. */
@@ -127,7 +127,7 @@ export type StorageRemovalJob = StorageRemovalProgress & {
   result: StorageRemovalResult | null;
 };
 
-/** A git worktree Zod made, under `~/.zod-workspaces/worktrees/<repo>-<hash>/<name>`. */
+/** A git worktree Cairnly made, under `~/.cairnly-workspaces/worktrees/<repo>-<hash>/<name>`. */
 export type WorktreeFolderUsage = {
   path: string;
   /** The folder name: the worktree's name when it was made. */

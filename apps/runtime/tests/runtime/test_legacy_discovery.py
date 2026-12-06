@@ -29,16 +29,16 @@ from typer.testing import CliRunner
 
 @pytest.fixture
 def legacy(monkeypatch, tmp_path):
-    for key in ("ZOD_RUNTIME_INSTANCE_DIR", "ZOD_RUNTIME_LOG_ID", "DB_PATH"):
+    for key in ("CAIRNLY_RUNTIME_INSTANCE_DIR", "CAIRNLY_RUNTIME_LOG_ID", "DB_PATH"):
         monkeypatch.delenv(key, raising=False)
     for key, value in {
-        "ZOD_DATA_DIR": str(tmp_path / "data"),
-        "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "ZOD_LOG_DIR": str(tmp_path / "logs"),
-        "ZOD_RUNTIME_CLIENT_ID": "desktop",
-        "ZOD_RUNTIME_INSTANCE": "desktop",
-        "ZOD_RUNTIME_CLIENT_UID": "test-profile",
-        "ZOD_RUNTIME_VERSION": "26.910.0",
+        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "CAIRNLY_LOG_DIR": str(tmp_path / "logs"),
+        "CAIRNLY_RUNTIME_CLIENT_ID": "desktop",
+        "CAIRNLY_RUNTIME_INSTANCE": "desktop",
+        "CAIRNLY_RUNTIME_CLIENT_UID": "test-profile",
+        "CAIRNLY_RUNTIME_VERSION": "26.910.0",
     }.items():
         monkeypatch.setenv(key, value)
     for cli_module in (discovery, upgrades):
@@ -48,13 +48,13 @@ def legacy(monkeypatch, tmp_path):
     settings = RuntimeSettings(_env_file=None, dev_mode=True, scope_user_id=None)
     instance = runtime_instance_log_id(runtime_version="26.903.3")
     environment = {
-        "ZOD_DATA_DIR": str(tmp_path / "data"),
-        "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "ZOD_RUNTIME_VERSION": "26.903.3",
-        "ZOD_RUNTIME_CLIENT_ID": "desktop",
-        "ZOD_RUNTIME_CLIENT_UID": "test-profile",
-        "ZOD_RUNTIME_INSTANCE_ID": instance,
-        "ZOD_RUNTIME_INSTANCE_DIR": str(tmp_path / "runtime/instances" / instance),
+        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "CAIRNLY_RUNTIME_VERSION": "26.903.3",
+        "CAIRNLY_RUNTIME_CLIENT_ID": "desktop",
+        "CAIRNLY_RUNTIME_CLIENT_UID": "test-profile",
+        "CAIRNLY_RUNTIME_INSTANCE_ID": instance,
+        "CAIRNLY_RUNTIME_INSTANCE_DIR": str(tmp_path / "runtime/instances" / instance),
     }
     command = [sys.executable, "-m", "local_runtime", "serve", "--require-auth"]
     health = {
@@ -173,7 +173,7 @@ def test_launch_receipt_cannot_hide_a_serving_writer_after_instance_record_is_lo
     import json
 
     settings, process, environment, _, _ = legacy
-    receipt = Path(environment["ZOD_RUNTIME_INSTANCE_DIR"]) / "runtime.launch.json"
+    receipt = Path(environment["CAIRNLY_RUNTIME_INSTANCE_DIR"]) / "runtime.launch.json"
     receipt.parent.mkdir(parents=True)
     record = {"pid": process.pid}
     if not legacy_receipt:
@@ -190,7 +190,7 @@ def test_foreign_launch_receipt_requires_a_known_worker(legacy, monkeypatch, kno
 
     settings, process, environment, _, _ = legacy
     process.open_files = lambda: []
-    receipt = Path(environment["ZOD_RUNTIME_INSTANCE_DIR"]) / "runtime.launch.json"
+    receipt = Path(environment["CAIRNLY_RUNTIME_INSTANCE_DIR"]) / "runtime.launch.json"
     receipt.parent.mkdir(parents=True)
     receipt.write_text(json.dumps({"pid": process.pid, "process_started_at": process.create_time(),
                                    "process_start_marker": legacy_discovery.process_start_marker(process.pid)}))
@@ -230,13 +230,13 @@ def test_foreign_launch_receipt_requires_a_known_worker(legacy, monkeypatch, kno
 def test_ensure_refuses_uncertain_legacy_owner_with_restart_recovery(monkeypatch, legacy, fault):
     settings, process, environment, command, health = legacy
     if fault == "client":
-        environment["ZOD_RUNTIME_CLIENT_UID"] = "another-profile"
+        environment["CAIRNLY_RUNTIME_CLIENT_UID"] = "another-profile"
     if fault == "newer":
-        environment["ZOD_RUNTIME_VERSION"] = "26.999.0"
+        environment["CAIRNLY_RUNTIME_VERSION"] = "26.999.0"
     if fault == "channel":
-        environment["ZOD_RUNTIME_VERSION"] = "26.903.0-beta.1"
+        environment["CAIRNLY_RUNTIME_VERSION"] = "26.903.0-beta.1"
     if fault == "instance":
-        environment["ZOD_RUNTIME_INSTANCE_ID"] = "different"
+        environment["CAIRNLY_RUNTIME_INSTANCE_ID"] = "different"
     if fault == "scope":
         health["scope_user_id"] = "other-user"
     if fault == "pid":
@@ -273,7 +273,7 @@ def test_unrelated_or_exited_process_is_not_a_legacy_owner(legacy, kind):
     if kind == "argument-substring":
         command[:] = [sys.executable, "-c", 'print("local_runtime serve")']
     if kind == "other-data":
-        environment["ZOD_DATA_DIR"] += "-other"
+        environment["CAIRNLY_DATA_DIR"] += "-other"
     if kind == "fake-executable":
         process.exe = lambda: "/bin/unrelated-program"
     if kind == "zombie":
@@ -290,7 +290,7 @@ def test_unrelated_or_exited_process_is_not_a_legacy_owner(legacy, kind):
 @pytest.mark.parametrize("managed", [False, True])
 def test_non_runtime_executable_is_skipped_before_reading_argv(legacy, managed):
     settings, process, environment, *_ = legacy
-    home = Path(environment["ZOD_RUNTIME_HOME"])
+    home = Path(environment["CAIRNLY_RUNTIME_HOME"])
     process.exe = lambda: str(home / "toolchain/node") if managed else "/Applications/Other.app/Helper"
 
     def denied():
@@ -318,7 +318,7 @@ def test_direct_serve_storage_guard_rejects_missing_legacy_record(legacy):
 @pytest.mark.parametrize("inspection", ["cmdline", "environ", "open_files"])
 def test_managed_process_inspection_denied_never_stops_or_launches(monkeypatch, legacy, inspection):
     settings, process, environment, *_ = legacy
-    process.exe = lambda: str(Path(environment["ZOD_RUNTIME_HOME"]) / "versions/old/python")
+    process.exe = lambda: str(Path(environment["CAIRNLY_RUNTIME_HOME"]) / "versions/old/python")
 
     def denied():
         raise psutil.AccessDenied(process.pid)
@@ -335,10 +335,10 @@ def test_managed_process_inspection_denied_never_stops_or_launches(monkeypatch, 
 @pytest.mark.parametrize("path", [None, "relative/data"])
 def test_managed_legacy_process_without_absolute_data_path_fails_closed(monkeypatch, legacy, path):
     settings, process, environment, *_ = legacy
-    process.exe = lambda: str(Path(environment["ZOD_RUNTIME_HOME"]) / "versions/old/python")
-    environment.pop("ZOD_DATA_DIR")
+    process.exe = lambda: str(Path(environment["CAIRNLY_RUNTIME_HOME"]) / "versions/old/python")
+    environment.pop("CAIRNLY_DATA_DIR")
     if path is not None:
-        environment["ZOD_DATA_DIR"] = path
+        environment["CAIRNLY_DATA_DIR"] = path
     monkeypatch.setattr(stopping, "_stop_existing", unexpected)
     monkeypatch.setattr(launching, "_launch_runtime", unexpected)
     result = CliRunner().invoke(commands.app, ["ensure", "--json"])
@@ -355,7 +355,7 @@ def test_legacy_discovery_keeps_scope_from_equals_argument(legacy):
     records = legacy_discovery.unrecorded_runtime_processes(settings)
     assert len(records) == 1
     assert records[0]["scope_user_id"] == "alice"
-    assert records[0]["data_root"] == str(Path(environment["ZOD_DATA_DIR"]) / "alice")
+    assert records[0]["data_root"] == str(Path(environment["CAIRNLY_DATA_DIR"]) / "alice")
 
 
 @pytest.mark.parametrize("identity", ["verified", "reused-pid", "unrelated-parent"])
@@ -398,7 +398,7 @@ def test_record_published_during_discovery_is_not_adopted(monkeypatch, legacy):
     import json
 
     settings, process, environment, command, health = legacy
-    path = Path(environment["ZOD_RUNTIME_INSTANCE_DIR"]) / "runtime.lock"
+    path = Path(environment["CAIRNLY_RUNTIME_INSTANCE_DIR"]) / "runtime.lock"
 
     def publish(_port):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -421,18 +421,18 @@ def test_default_ssh_refuses_ambiguous_owner_before_writing_auth(monkeypatch, le
     from local_runtime.settings import runtime_install_root
 
     settings, process, environment, command, health = legacy
-    for key in ("ZOD_RUNTIME_CLIENT_UID", "ZOD_RUNTIME_CLIENT_ID", "ZOD_RUNTIME_INSTANCE"):
+    for key in ("CAIRNLY_RUNTIME_CLIENT_UID", "CAIRNLY_RUNTIME_CLIENT_ID", "CAIRNLY_RUNTIME_INSTANCE"):
         monkeypatch.delenv(key, raising=False)
         environment.pop(key, None)
-    environment.pop("ZOD_RUNTIME_INSTANCE_ID")
-    environment.pop("ZOD_RUNTIME_INSTANCE_DIR")
+    environment.pop("CAIRNLY_RUNTIME_INSTANCE_ID")
+    environment.pop("CAIRNLY_RUNTIME_INSTANCE_DIR")
     settings.scope_user_id = "ssh-user"
-    settings.db_path = settings.resolved_data_dir / "zod.db"
+    settings.db_path = settings.resolved_data_dir / "cairnly.db"
     settings.lock_path = runtime_install_root() / "instances" / runtime_instance_log_id("ssh-user") / "runtime.lock"
     command.extend(["--user-id", "ssh-user"])
     health["scope_user_id"] = "ssh-user"
     if fault == "client":
-        environment["ZOD_RUNTIME_CLIENT_UID"] = "another-client"
+        environment["CAIRNLY_RUNTIME_CLIENT_UID"] = "another-client"
     if fault == "scope":
         health["scope_user_id"] = "another-user"
     if fault == "unreachable":

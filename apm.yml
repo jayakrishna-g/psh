@@ -1,7 +1,7 @@
 name: ai_tools
 version: 1.0.0
-description: Agent primitives for the Zod (ai_tools) repository, managed by APM.
-author: Zod maintainers
+description: Agent primitives for the Cairnly (ai_tools) repository, managed by APM.
+author: Cairnly maintainers
 # Which agent platforms to deploy to.
 # Resolution order: --target flag > this field > auto-detect from filesystem.
 # Accepted values: agent-skills, antigravity, claude, codex, copilot, cursor, gemini, grok-build, hermes, kiro, opencode, vscode, windsurf

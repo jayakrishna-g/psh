@@ -37,7 +37,7 @@ import anyio
 import anyio.to_thread
 import structlog
 from sqlalchemy import select
-from zod_sdk.chat import Chat
+from cairnly_sdk.chat import Chat
 
 from local_runtime.context import normalize_client_context
 from local_runtime.handoff.archive import (
@@ -67,7 +67,7 @@ from local_runtime.version import get_runtime_version
 
 logger = structlog.get_logger(__name__)
 
-CHAT_FORMAT = "zod.chat-handoff/v1"
+CHAT_FORMAT = "cairnly.chat-handoff/v1"
 CHAT_MANIFEST = "manifest.json"
 CHAT_PREFIX = "chat/"
 MEMORY_PREFIX = "memory/"
@@ -267,7 +267,7 @@ def _read_manifest(tar: tarfile.TarFile) -> dict[str, Any]:
     if manifest.get("format") != CHAT_FORMAT:
         raise HandoffError(
             "handoff_archive_unsupported",
-            "This Runtime does not understand the hand-off archive; update Zod on both machines",
+            "This Runtime does not understand the hand-off archive; update Cairnly on both machines",
         )
     chat = manifest.get("chat")
     source = manifest.get("source")

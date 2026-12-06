@@ -8,7 +8,7 @@ test('child command elicitation exposes the existing approval controls with one-
   const request = { kind: 'elicitation', request_id: 'child-approval', payload: {
     elicitation_id: 'child-approval', server_alias: 'subagents', runtime_source: 'subagent', requested_schema: {
       properties: { approved: { type: 'boolean' } },
-      'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+      'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
     },
   } };
   assert.deepEqual((approvals as any).subagentCommandApproval(request), {

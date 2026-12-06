@@ -131,7 +131,7 @@ function externalJob(entry: ExternalCiStatus): PipelineJob {
     name: entry.name || provider,
     // External builds have no stage of their own. Naming the stage after the
     // system that ran it is what the GitLab UI does with these statuses, and
-    // it is what the user saw in the screenshot: job `zod-dev-feat`, stage
+    // it is what the user saw in the screenshot: job `cairnly-dev-feat`, stage
     // `harness`.
     stage: provider,
     status: entry.status ?? null,
@@ -224,7 +224,7 @@ export function buildStages(latest: NonNullable<MrPipelineStatus['latest']>): Pi
   for (const job of latest.jobs ?? []) push(gitlabJob(job, details));
   for (const entry of latest.external_statuses ?? []) {
     // A provider that reports its own stages replaces the single opaque row
-    // with them. One `zod-dev-feat` line becomes the eleven stages that
+    // with them. One `cairnly-dev-feat` line becomes the eleven stages that
     // actually ran, each with its state and its own log — which is the whole
     // point of triaging without leaving the app.
     const stages = entry.stages ?? [];

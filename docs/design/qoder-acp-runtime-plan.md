@@ -2,14 +2,14 @@
 
 Status: runtime chat integration and Desktop harness switcher implemented, with
 the agent's own model/mode settings, harness switching mid-chat with transcript
-handover, and Zod's tools (desktop browser, inline HTML, skills) served to the
+handover, and Cairnly's tools (desktop browser, inline HTML, skills) served to the
 agent over MCP. The "first release" rules below (locking the harness, hidden
 model controls) are superseded; see the
 [running flow and configuration](../flows/desktop-runtime/acp.md).
 
 The implementation uses `composer_preferences.harness_id`, a runtime-owned
 `HarnessRegistry`, and `AcpChatAgent` in `local_runtime/acp/`. Existing chats
-normalize to Zod. The preview supports appended text, live/persisted tool and
+normalize to Cairnly. The preview supports appended text, live/persisted tool and
 thought output, one-time approvals, Stop, queues, stream reconnect, and native
 session binding/load without replaying loaded history into the transcript.
 Unsupported history operations and attachments fail before admission or edits.
@@ -23,14 +23,14 @@ features promised by this preview.
 
 ## Recommendation
 
-Add an execution boundary to the Python local runtime, keep the existing Zod
+Add an execution boundary to the Python local runtime, keep the existing Cairnly
 agent as its default implementation, and add an ACP client implementation with
 Qoder as the first configured agent. Desktop, CLI, and VS Code continue to use
 the Runtime API and its chat events. The runtime launches `qoder --acp` on the
 machine that owns the workspace.
 
 Qoder owns its model calls, native tools, authentication, context management,
-and agent session. Zod owns workspace/chat identity, prompt admission, queues,
+and agent session. Cairnly owns workspace/chat identity, prompt admission, queues,
 the visible transcript, client streaming, and the approval interaction. Treat
 Qoder as an agent execution backend, rather than an LLM in `/api/llm/providers`.
 
@@ -43,22 +43,22 @@ Runtime-managed MCP tools and Scratchpad integration follow that working path.
 ## User-facing outcome: composer harness switcher
 
 The composer gains a **Harness** selector beside its model and mode controls.
-The first release offers **Zod** (the current harness, selected by default) and
+The first release offers **Cairnly** (the current harness, selected by default) and
 **Qoder** when configured on the active Space. The architecture supports adding
 other configured ACP-compatible harnesses through the same adapter boundary.
 
-Selecting a harness changes which agent executes the chat. With Zod selected,
+Selecting a harness changes which agent executes the chat. With Cairnly selected,
 the existing model catalog and native controls apply. With Qoder selected,
 the preview uses Qoder's default model and tools; model/mode controls remain
 hidden until capability-driven selection is implemented.
 Keep chat history, workspace navigation, streaming, tool cards, approvals, and
-Stop in the same Zod interface. Native-only features remain unavailable until
+Stop in the same Cairnly interface. Native-only features remain unavailable until
 their external-agent integration is implemented.
 
 The selection belongs to the chat and survives reload; changing it in a new
 chat does not affect other chats. Resolve availability, executable paths, and
 sign-in on that chat's Space. Show missing-executable status for an unavailable
-configured harness without silently falling back to Zod. Login failures surface from session creation;
+configured harness without silently falling back to Cairnly. Login failures surface from session creation;
 the catalog does not probe accounts or initiate authentication.
 
 For the first release, a fresh chat can change harness before its first
@@ -76,7 +76,7 @@ settings; they do not become agent selectors.
 
 Inspected on 2026-10-27:
 
-- Zod baseline: `05445f9a88b1afa70135473faf6d922e318db18a`, the current
+- Cairnly baseline: `05445f9a88b1afa70135473faf6d922e318db18a`, the current
   `feat/runtime-optimizations` checkout when this worktree was created.
 - Worktree: `.worktrees/qoder-acp-plan`, branch
   `feat/qoder-acp-integration-plan`.
@@ -101,7 +101,7 @@ and the chat/composer integration below remain unverified follow-on work.
 | --- | --- | --- |
 | Common boundary | [`ProviderAdapterV2`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-core/src/server/ProviderAdapter.ts) separates capabilities, sessions, turns, events, interrupt, responses, fork, and rollback. | Define a small Python boundary around execution and lifecycle; preserve the existing Runtime API. |
 | Provider instances | [`builtInDrivers.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/apps/server/src/provider/builtInDrivers.ts) registers drivers; [`ProviderSessionManager.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/apps/server/src/orchestration-v2/ProviderSessionManager.ts) owns session reuse and release. | Separate the integration kind from one configured instance and one chat's agent session. |
-| ACP transport | [`AcpSessionRuntime.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp/src/server/AcpSessionRuntime.ts) supervises a subprocess, initializes, creates/loads sessions, handles cancellation, and gates replay. | Keep process ownership, protocol handling, and Zod event projection separate. |
+| ACP transport | [`AcpSessionRuntime.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp/src/server/AcpSessionRuntime.ts) supervises a subprocess, initializes, creates/loads sessions, handles cancellation, and gates replay. | Keep process ownership, protocol handling, and Cairnly event projection separate. |
 | ACP compatibility | [`effect-acp/client.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/effect-acp/src/client.ts) negotiates v2 preview and v1, including differing response shapes and method names. | Explicitly support a tested protocol generation; a version number alone is insufficient evidence of compatibility. |
 | ACP events | [`adapter.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp/src/server/adapter.ts) and [`runtimeModel.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp/src/server/runtimeModel.ts) normalize messages, thoughts, incremental tools, plans, usage, and pending requests. | Translate at one adapter boundary, retaining native IDs and partial-update semantics. |
 | Installed and registry agents | [`provider-acp-registry/settings.ts`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp-registry/src/settings.ts) supports local executable settings and registry distributions. Its [`adapter`](https://github.com/pingdotgg/t3code/blob/92e645032c35bf4b186809e6e04ac1c7c9c99755/packages/provider-acp-registry/src/server/adapter.ts) has compatibility hooks for specific agents. | Start with an installed Qoder executable and a small Qoder definition over generic ACP machinery. Add registry installation later. |
@@ -127,7 +127,7 @@ Qoder's [permissions reference](https://docs.qoder.com/cli/permissions) lists
 `default`, `accept_edits`, `auto`, and `bypass_permissions`. Its ACP
 overview describes only default and bypass behavior. Consequently the running
 session's advertised modes, confirmed by a versioned probe, must determine what
-we offer. Do not infer ACP mode IDs from the CLI labels or map Zod Auto mode
+we offer. Do not infer ACP mode IDs from the CLI labels or map Cairnly Auto mode
 to Qoder's `auto` mode by name.
 
 ACP's [initialization contract](https://agentclientprotocol.com/protocol/v1/initialization)
@@ -137,7 +137,7 @@ inspected here uses schema reference `schema-v1.23.0` and `PROTOCOL_VERSION = 1`
 Begin with the mutually supported v1 contract; make v2 a separate future
 compatibility decision.
 
-## Verified Zod integration points
+## Verified Cairnly integration points
 
 All paths below are relative to the repository root. These findings were checked
 against code, rather than inferred from the flow documentation.
@@ -151,10 +151,10 @@ against code, rather than inferred from the flow documentation.
 | [`schemas/common.py`](../../apps/runtime/local_runtime/schemas/common.py), [`composer.py`](../../apps/runtime/local_runtime/composer.py), [`chat/repository.py`](../../apps/runtime/local_runtime/chat/repository.py) | Composer preferences select a native `llm_id`, mode, thinking level, and MCP settings; normalization reconstructs the fields explicitly. Add execution selection and preserve it through normalization and persistence. |
 | [`persistence/chat/message_store.py`](../../apps/runtime/local_runtime/persistence/chat/message_store.py), [`history_codec.py`](../../apps/runtime/local_runtime/persistence/chat/history_codec.py), [`chat_turns.py`](../../apps/runtime/local_runtime/persistence/chat/chat_turns.py) | User/model history is encoded as Pydantic AI messages in JSONL segments; UI records and submission lookup derive from these records. Add a versioned external-agent transcript representation and shared admission/commit helpers. |
 | [`schemas/storage.py`](../../apps/runtime/local_runtime/schemas/storage.py), [`harness/tools/approval.py`](../../apps/runtime/local_runtime/harness/tools/approval.py), [`main.py`](../../apps/runtime/local_runtime/main.py) | Native approvals convert deferred tools into wire requests and native resumable sidecars. ACP needs a response route bound to a live RPC, rather than native deferred-tool recovery. `main.py` also owns queued-prompt steering and needs capability checks. |
-| [`chat/stream/events.py`](../../apps/runtime/local_runtime/chat/stream/events.py), [`ws_protocol.py`](../../packages/zod-sdk/zod_sdk/client/ws_protocol.py), [`runtime-bindings/core/types.ts`](../../packages/runtime-bindings/src/core/types.ts) | Existing text, thought, tool, approval, commit, status, usage, and done events provide the presentation contract. Reuse them and add only necessary capability/approval metadata. |
+| [`chat/stream/events.py`](../../apps/runtime/local_runtime/chat/stream/events.py), [`ws_protocol.py`](../../packages/cairnly-sdk/cairnly_sdk/client/ws_protocol.py), [`runtime-bindings/core/types.ts`](../../packages/runtime-bindings/src/core/types.ts) | Existing text, thought, tool, approval, commit, status, usage, and done events provide the presentation contract. Reuse them and add only necessary capability/approval metadata. |
 | [`chat/side_calls.py`](../../apps/runtime/local_runtime/chat/side_calls.py) | Titles and prompt suggestions build the chat's native model. ACP chats need deterministic titles/provider metadata and no implicit native-model side calls. |
-| [`auth/events_router.py`](../../apps/runtime/local_runtime/auth/events_router.py) | Loss of Zod authentication pauses turns and holds admission. Preserve this ownership; Qoder authentication failures remain scoped to its agent instance. |
-| [`runtime-bindings/facades/acp-runtime.ts`](../../packages/runtime-bindings/src/facades/acp-runtime.ts) | Convenience facade for ACP adapters calling Zod's Runtime API. It does not launch external ACP agents or implement the required client transport. |
+| [`auth/events_router.py`](../../apps/runtime/local_runtime/auth/events_router.py) | Loss of Cairnly authentication pauses turns and holds admission. Preserve this ownership; Qoder authentication failures remain scoped to its agent instance. |
+| [`runtime-bindings/facades/acp-runtime.ts`](../../packages/runtime-bindings/src/facades/acp-runtime.ts) | Convenience facade for ACP adapters calling Cairnly's Runtime API. It does not launch external ACP agents or implement the required client transport. |
 
 ## Proposed architecture
 
@@ -163,13 +163,13 @@ flowchart TD
     Clients[Desktop / CLI / VS Code] --> API[Existing Runtime API and Socket.IO]
     API --> Sessions[SessionManager: admission, queues, lifecycle, streams]
     Sessions --> Native[Native ChatAgent]
-    Native --> PAI[Pydantic AI and Zod capabilities]
+    Native --> PAI[Pydantic AI and Cairnly capabilities]
     Sessions --> ACP[AcpChatRunner]
     ACP --> Session[AcpSession: SDK protocol and event translation]
     Session --> Qoder[Supervised qoder --acp process]
     Qoder --> Callbacks[Permission / filesystem / terminal callbacks]
     Callbacks --> Runtime[Runtime interaction and execution services]
-    Sessions --> History[Zod transcript and submission ledger]
+    Sessions --> History[Cairnly transcript and submission ledger]
     ACP --> History
     ACP --> Binding[Chat to native-session binding]
 ```
@@ -179,26 +179,26 @@ flowchart TD
 The current API stores a stable runtime harness identifier:
 
 ```json
-{"harness_id": "zod", "llm_id": "existing-native-model"}
+{"harness_id": "cairnly", "llm_id": "existing-native-model"}
 ```
 
 ```json
 {"harness_id": "qoder", "llm_id": null, "incognito": false, "auto_mode": false}
 ```
 
-Missing `harness_id` means Zod execution. External execution never builds a
+Missing `harness_id` means Cairnly execution. External execution never builds a
 native model or consumes native MCP/model selections. Its composer hides those
 controls and submits null native model/effort values. The runtime composer
 resolver returns no native model/tool choices for ACP preferences. Named ACP
 model/mode selection remains future work.
 
-`ZOD_ACP_HARNESSES` is trusted runtime configuration keyed by harness ID. The
+`CAIRNLY_ACP_HARNESSES` is trusted runtime configuration keyed by harness ID. The
 built-in Qoder preset launches `qoder --acp`; explicit override fields replace
 preset fields. Other IDs use the same generic launch configuration. Commands
 cannot come from the chat API, workspace instructions, or model output.
 
 `GET /api/execution-harnesses` returns only descriptors and executable
-availability, with Zod first. It performs no process launch or login. Discovery
+availability, with Cairnly first. It performs no process launch or login. Discovery
 and launch happen on the chat's Space, including SSH hosts. A future explicit
 probe/setup API can add compatibility and authentication status.
 
@@ -217,7 +217,7 @@ Qoder CLI account per runtime; instance IDs alone do not isolate the CLI's
 credential storage. Add multiple-account support only after verifying Qoder's
 home/profile controls. Explicitly select required launch environment values,
 including Qoder authentication and host networking settings, without passing
-unrelated model credentials or Zod bearer tokens to the process.
+unrelated model credentials or Cairnly bearer tokens to the process.
 
 ### Chat runner boundary
 
@@ -250,10 +250,10 @@ for typed messages and bidirectional stdio JSON-RPC. Its
 provide the protocol foundation. Pin the package and schema versions after the
 probe; do not write a second JSON-RPC implementation.
 
-Own the subprocess lifecycle in Zod. The inspected SDK
+Own the subprocess lifecycle in Cairnly. The inspected SDK
 [`spawn_stdio_transport`](https://github.com/agentclientprotocol/python-sdk/blob/main/src/acp/transports.py)
 cleans up the direct process but does not establish our process-tree ownership.
-Prefer connecting the SDK to streams from a Zod-owned process. Reserve stdout
+Prefer connecting the SDK to streams from a Cairnly-owned process. Reserve stdout
 for one ACP reader, drain stderr separately with bounded local diagnostics,
 and reject unsupported protocol generations with a useful error.
 
@@ -295,14 +295,14 @@ filesystem and terminal capabilities only when their handlers are enabled.
 
 ### Event translation
 
-| ACP input | Zod projection and rule |
+| ACP input | Cairnly projection and rule |
 | --- | --- |
 | `agent_message_chunk` | `text_delta`, preserving stream order. |
 | `agent_thought_chunk` | `reasoning_delta` when supplied; do not invent reasoning. |
 | `tool_call` / `tool_call_update` | Stable tool identity and accumulated state. Merge omitted fields, preserve structured arguments, retain output/diffs/locations, and emit one terminal result/error. Updates can precede the initial call. |
 | `session/request_permission` | `approval_request` linked to the native pending RPC and exact advertised options. |
-| Available commands/config/mode changes | Runtime-owned session metadata and capability updates. Forward only advertised commands; resolve collisions with Zod commands explicitly. |
-| ACP `plan` | Provider progress/checklist state. It is not automatically a Zod saved implementation plan or a plan-review request. |
+| Available commands/config/mode changes | Runtime-owned session metadata and capability updates. Forward only advertised commands; resolve collisions with Cairnly commands explicitly. |
+| ACP `plan` | Provider progress/checklist state. It is not automatically a Cairnly saved implementation plan or a plan-review request. |
 | Usage/context updates | Publish only reported quantities with their source. Context occupancy is distinct from billable input/output tokens; absent usage remains unknown. |
 | Prompt terminal response | Finalize once; distinguish normal end, cancellation, output limit, and failure. Stop success comes from the prompt's terminal outcome, not from sending a notification. |
 | Child-session / unknown updates | Route only with verified lineage. Retain bounded diagnostic metadata; do not flatten child text into the root reply. |
@@ -310,7 +310,7 @@ filesystem and terminal capabilities only when their handlers are enabled.
 Prefix native tool IDs with the binding/process generation as needed to avoid
 collisions. Preserve an ordered content-parts accumulator so streamed and cold
 history render the same tool calls, thoughts, diffs, and text. A completed ACP
-tool is a report of work already done; never execute it again through Zod's
+tool is a report of work already done; never execute it again through Cairnly's
 native tool loop.
 
 ### Permissions and execution callbacks
@@ -330,8 +330,8 @@ button cannot be controlled merely by omitting `persist_options`. Reject
 Duplicate, stale, or cross-chat responses have no effect.
 
 Start Qoder in its verified interactive/default permission mode. Offer additional
-modes only after native enforcement is demonstrated. Zod `plan` includes a
-saved-plan/review workflow, and Zod `auto_mode` includes its own reviewer; neither
+modes only after native enforcement is demonstrated. Cairnly `plan` includes a
+saved-plan/review workflow, and Cairnly `auto_mode` includes its own reviewer; neither
 is implemented by choosing a similarly named Qoder mode. Hide unsupported
 controls and reject their API requests.
 
@@ -341,7 +341,7 @@ through runtime-owned services. Resolve canonical paths and cwd against the
 chat's permitted roots, use the runtime permission evaluator, enforce sizes,
 and preserve read-only input directories. Client callbacks must enforce policy
 even if the agent skipped a permission request. ACP notifications themselves
-are not proof that all Qoder-native operations are sandboxed by Zod.
+are not proof that all Qoder-native operations are sandboxed by Cairnly.
 
 For terminal execution, reuse
 [`managed_shell.py`](../../apps/runtime/local_runtime/harness/managed_shell.py)
@@ -355,7 +355,7 @@ using it; its documentation alone does not establish fallback behavior.
 ### Transcript persistence and recovery
 
 Keep the two durable histories explicit: Qoder's native session for execution,
-and Zod's visible transcript for reload/share/export. Do not replay a Zod UI
+and Cairnly's visible transcript for reload/share/export. Do not replay a Cairnly UI
 transcript as if it were a native Qoder session or encode ACP output as fake
 Pydantic AI tool traffic.
 
@@ -371,18 +371,18 @@ paths; submission lookup prevents a duplicate durable user turn.
 A separate versioned external-message format remains an option if future
 requirements exceed these existing records. Fork/edit/regenerate/continue/
 compact are currently blocked for ACP chats; no reader can use those actions
-to manufacture a native Qoder conversation from Zod's transcript.
+to manufacture a native Qoder conversation from Cairnly's transcript.
 
 Recovery rules:
 
-- A renderer/socket reconnect attaches to Zod's existing stream snapshot and
+- A renderer/socket reconnect attaches to Cairnly's existing stream snapshot and
   does not create an agent session or send another prompt.
 - A runtime/process restart marks an active turn interrupted and preserves
   visible partial output. Do not automatically resend an ambiguously
   dispatched prompt: the agent may already have changed files.
 - A later user prompt can load the saved native session only when Qoder
   advertises and passes the relevant load/resume test. Quarantine history
-  replay while loading so it does not duplicate Zod's committed messages.
+  replay while loading so it does not duplicate Cairnly's committed messages.
 - A missing/unloadable native session yields an explicit continuation error
   and a new-chat action. Do not silently replace it with an empty session.
 - Pending ACP permission RPCs expire with their process. A persisted UI
@@ -402,9 +402,9 @@ failed startup must all release callbacks, child processes, and streams.
 
 ## Runtime MCP, context, and follow-on parity
 
-The first working preview can use Qoder's native tools with no injected Zod MCP
-servers. Keep Zod MCP switches unavailable in that preview. Qoder may still
-discover its own configuration; Zod must describe which tools it controls.
+The first working preview can use Qoder's native tools with no injected Cairnly MCP
+servers. Keep Cairnly MCP switches unavailable in that preview. Qoder may still
+discover its own configuration; Cairnly must describe which tools it controls.
 
 The next milestone adds a per-chat MCP bridge over existing runtime-owned tool
 connections. The current `/api/mcp` routes edit configuration; they are not an
@@ -423,7 +423,7 @@ Expose selected runtime tools through an allowlist, rather than wrapping the
 whole native harness. Qoder already owns file editing, shell tools, planning,
 and subagents. Separately specify how runtime skills, memory, personalization,
 Artifacts, and Scratchpad enter an external session. ACP v1 does not provide a
-portable replacement for Zod's complete system-prompt/capability stack.
+portable replacement for Cairnly's complete system-prompt/capability stack.
 
 Add Scratchpad claims and typed content blocks only after testing Qoder's
 image/resource capabilities and read-only input access. Preserve claim rollback
@@ -433,10 +433,10 @@ their composer actions for ACP chats.
 
 For titles use advertised session metadata or deterministic prompt-derived
 text. Disable model-generated suggestions and native Auto review for ACP
-chats. Preserve Zod auth checks and distinguish Qoder login/quota failures
+chats. Preserve Cairnly auth checks and distinguish Qoder login/quota failures
 from app sign-out. The provider process owns its outbound network traffic;
 retain appropriate host proxy/CA settings without routing its agent protocol
-through `GatewayProxy` or attaching the Zod session credential to it.
+through `GatewayProxy` or attaching the Cairnly session credential to it.
 
 ## Delivery sequence
 
@@ -449,7 +449,7 @@ The original research milestones are now tracked as follows:
 | Runtime contract and storage | Harness preferences, trusted registry/catalog, per-chat session binding, admission lock, duplicate lookup, canonical commits, and reload are implemented. |
 | ACP process and callbacks | SDK transport, process-tree supervision, explicit environment, ordered output, one-time permission broker, bounded cancellation, and backpressured shutdown are implemented. Host filesystem/terminal callbacks remain disabled in chat execution. |
 | Chat runner | Appended text, thoughts/tools, queues, Stop/error persistence, terminal stream reconnect, eviction/load replay quarantine, and unsupported-operation guards are implemented and tested with independent agents. |
-| Desktop | Space-scoped catalog and Harness selector default to Zod; Qoder hides native controls, missing executables are disabled, and accepted chats retain a fixed harness. Older runtimes retain the Zod composer. |
+| Desktop | Space-scoped catalog and Harness selector default to Cairnly; Qoder hides native controls, missing executables are disabled, and accepted chats retain a fixed harness. Older runtimes retain the Cairnly composer. |
 | Integration parity | Runtime MCP bridge, attachments/context/skills, ACP model/mode controls, external background-task control, and authenticated account/setup UX remain follow-on work. |
 | More agents | Other installed ACP agents use configuration now. Native Claude SDK/Codex app-server adapters and registry distribution remain separate extensions. |
 
@@ -461,10 +461,10 @@ The original research milestones are now tracked as follows:
 | Filesystem/terminal callbacks | Implement and enable according to the real probe; required if Qoder depends on them. |
 | Session continuation after runtime restart | Enable only with tested load/resume; otherwise preserve read-only history and show a continuation limitation. |
 | Model/effort/mode choices | Show only choices advertised and verified for the running session; start with provider defaults. |
-| Native Zod Auto mode, plan review, mid-turn steering | Disabled until equivalent behavior exists. API requests are rejected before mutation; queued text still works. |
+| Native Cairnly Auto mode, plan review, mid-turn steering | Disabled until equivalent behavior exists. API requests are rejected before mutation; queued text still works. |
 | Retry/regenerate, edit history, fork, provider switching, Space hand-off | Disabled until conversation and filesystem semantics are defined and tested. |
 | Incognito | Reject for external execution in the first release. |
-| Zod MCP, Scratchpad, runtime skills/memory/Artifacts | Explicit follow-on milestone; do not imply native parity in preview. |
+| Cairnly MCP, Scratchpad, runtime skills/memory/Artifacts | Explicit follow-on milestone; do not imply native parity in preview. |
 | Qoder-native subagents/background tasks | Show reported tool activity. Detailed Task-panel lifecycle/control requires verified IDs, lineage, completion and cancellation semantics. |
 
 ## Verification and rollout

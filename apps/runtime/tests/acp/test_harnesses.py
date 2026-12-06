@@ -20,18 +20,18 @@ def registry(overrides=None):
     return HarnessRegistry(overrides or {})
 
 
-def test_existing_chats_default_to_the_zod_harness():
+def test_existing_chats_default_to_the_cairnly_harness():
     for value in (None, {}, {"mode": "edit", "llm_id": "existing-model"}):
         preferences = normalize_composer_preferences(value)
-        assert getattr(preferences, "harness_id", None) == "zod"
-        assert preferences.model_dump()["harness_id"] == "zod"
+        assert getattr(preferences, "harness_id", None) == "cairnly"
+        assert preferences.model_dump()["harness_id"] == "cairnly"
 
 
 def test_harness_selection_survives_normalization_and_changes_the_build_key():
     preferences = ComposerPreferences.model_validate({"harness_id": "qoder", "mode": "edit"})
     normalized = normalize_composer_preferences(preferences)
     assert getattr(normalized, "harness_id", None) == "qoder"
-    assert agent_build_key(normalized) != agent_build_key({"harness_id": "zod", "mode": "edit"})
+    assert agent_build_key(normalized) != agent_build_key({"harness_id": "cairnly", "mode": "edit"})
 
 
 @pytest.mark.parametrize("value", ["", "../qoder", "qoder --unsafe", 12])
@@ -40,13 +40,13 @@ def test_harness_identifiers_are_validated(value):
         ComposerPreferences.model_validate({"harness_id": value})
 
 
-def test_only_zod_ships_built_in(monkeypatch):
+def test_only_cairnly_ships_built_in(monkeypatch):
     # Every external agent comes from the ACP registry, a local command, or
     # the runtime's own settings: none is built in, Qoder included.
     monkeypatch.setenv("PATH", "")
     choices = registry().list()
     assert [(item.id, item.label, item.kind, item.available) for item in choices] == [
-        ("zod", "Zod", "native", True),
+        ("cairnly", "Cairnly", "native", True),
     ]
 
 
@@ -76,7 +76,7 @@ def test_other_acp_harnesses_use_the_same_registry_and_do_not_expose_launch_secr
     assert resolved.cwd == tmp_path
 
 
-def test_unknown_or_unavailable_harnesses_do_not_fall_back_to_zod(monkeypatch, tmp_path: Path):
+def test_unknown_or_unavailable_harnesses_do_not_fall_back_to_cairnly(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("PATH", "")
     harnesses = registry({"qoder": AcpHarnessConfig(name="Qoder", command="qoder")})
     with pytest.raises(ValueError, match="Unknown"):
@@ -85,9 +85,9 @@ def test_unknown_or_unavailable_harnesses_do_not_fall_back_to_zod(monkeypatch, t
         harnesses.resolve("qoder", cwd=tmp_path)
 
 
-def test_zod_cannot_be_overridden_by_an_acp_executable():
+def test_cairnly_cannot_be_overridden_by_an_acp_executable():
     with pytest.raises(ValueError, match="reserved"):
-        registry({"zod": AcpHarnessConfig(name="replacement", command=sys.executable)})
+        registry({"cairnly": AcpHarnessConfig(name="replacement", command=sys.executable)})
 
 
 def test_catalog_http_endpoint_lists_the_runtimes_harnesses(monkeypatch):
@@ -112,13 +112,13 @@ def test_catalog_http_endpoint_lists_the_runtimes_harnesses(monkeypatch):
     response = TestClient(app).get("/api/execution-harnesses")
     assert response.status_code == 200
     choices = {item["id"]: item for item in response.json()}
-    assert choices["zod"]["available"] is True
+    assert choices["cairnly"]["available"] is True
     assert choices["missing"]["available"] is False
     assert choices["example"]["available"] is True
 
 
 @pytest.mark.asyncio
-async def test_external_composer_resolution_does_not_query_zod_models_or_tools(monkeypatch):
+async def test_external_composer_resolution_does_not_query_cairnly_models_or_tools(monkeypatch):
     from unittest.mock import AsyncMock
 
     from local_runtime.marketplace import http_router
@@ -149,7 +149,7 @@ async def test_external_chats_never_use_a_stale_native_model_for_titles_or_sugge
     models = AsyncMock()
     result = await chat_model(
         models,
-        {"composer_preferences": {"harness_id": "qoder", "llm_id": "old-zod-model"}},
+        {"composer_preferences": {"harness_id": "qoder", "llm_id": "old-cairnly-model"}},
     )
     assert result is None
     models.build_model.assert_not_awaited()

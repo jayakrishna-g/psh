@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import type { QueryClient } from '@tanstack/react-query';
-import type { WorkspaceSummaryResponse } from 'zod-runtime-bindings/api';
+import type { WorkspaceSummaryResponse } from 'cairnly-runtime-bindings/api';
 import type { DesktopStoreSchema, StoredLocalWorkspace } from '../src/main/config/store.ts';
 import {
   followMovedLocalWorkspace,
@@ -71,7 +71,7 @@ function createStore(initial: Partial<DesktopStoreSchema>) {
   };
 }
 
-/** The runtime's 404 for a folded id, as zod-runtime-bindings parses it. */
+/** The runtime's 404 for a folded id, as cairnly-runtime-bindings parses it. */
 function notFound(workspaceId: string, movedTo?: string) {
   return Object.assign(new Error('Workspace not found'), {
     status: 404,

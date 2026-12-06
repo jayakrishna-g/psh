@@ -1,7 +1,7 @@
 """Child-environment isolation for agent shells.
 
-The runtime daemon itself runs with a block of ``ZOD_*`` identity and storage
-variables (``ZOD_HOME``, ``ZOD_DATA_DIR``, ``ZOD_RUNTIME_INSTANCE_DIR``, …)
+The runtime daemon itself runs with a block of ``CAIRNLY_*`` identity and storage
+variables (``CAIRNLY_HOME``, ``CAIRNLY_DATA_DIR``, ``CAIRNLY_RUNTIME_INSTANCE_DIR``, …)
 published by the desktop's ``runtimeInstanceEnv()``. The daemon *needs* them:
 they are how it resolves its data root, instance lock, and log paths at startup.
 
@@ -20,7 +20,7 @@ env).
 
 Deliberately NOT stripped: ordinary user environment (HOME, PATH, proxies,
 third-party credentials). Agent commands are expected to behave like a normal
-developer shell minus Zod's own control-plane variables. PATH removes the
+developer shell minus Cairnly's own control-plane variables. PATH removes the
 packaged interpreter and appends a separate rg-only fallback directory. User
 tools keep precedence over bundled rg; the runtime interpreter stays isolated (see ``env_isolation.user_path``).
 """
@@ -37,43 +37,43 @@ from local_runtime.settings import runtime_install_root
 # Runtime identity/storage variables published by ``runtimeInstanceEnv()``
 # (runtime-bindings/src/node-runtime/runtime-bootstrap.ts). They configure the
 # DAEMON; no agent-spawned command should read them. Keep both naming eras:
-# ZOD_RUNTIME_INSTANCE (legacy) and ZOD_RUNTIME_CLIENT_ID (current).
+# CAIRNLY_RUNTIME_INSTANCE (legacy) and CAIRNLY_RUNTIME_CLIENT_ID (current).
 RUNTIME_IDENTITY_ENV_KEYS: tuple[str, ...] = (
     # Storage roots — reading these lets child tooling write into or lock the
     # live runtime's data dir, SQLite databases, and logs.
-    "ZOD_HOME",
-    "ZOD_DATA_DIR",
-    "ZOD_RUNTIME_HOME",
-    "ZOD_LOG_DIR",
-    "ZOD_RUNTIME_INSTANCE_DIR",
-    "ZOD_RUNTIME_LOG_DIR",
-    "ZOD_RUNTIME_LOG_ID",
+    "CAIRNLY_HOME",
+    "CAIRNLY_DATA_DIR",
+    "CAIRNLY_RUNTIME_HOME",
+    "CAIRNLY_LOG_DIR",
+    "CAIRNLY_RUNTIME_INSTANCE_DIR",
+    "CAIRNLY_RUNTIME_LOG_DIR",
+    "CAIRNLY_RUNTIME_LOG_ID",
     # Instance/client identity — children posing as the desktop's runtime
     # claim ownership during storage-owner arbitration (cli.py reads these to
     # decide which lock records may be reclaimed).
-    "ZOD_RUNTIME_INSTANCE",
-    "ZOD_RUNTIME_INSTANCE_ID",
-    "ZOD_RUNTIME_CLIENT_ID",
-    "ZOD_RUNTIME_CLIENT_UID",
-    "ZOD_RUNTIME_CLIENT_UID_HASH",
-    "ZOD_RUNTIME_PLATFORM_KEY",
-    "ZOD_RUNTIME_VERSION",
+    "CAIRNLY_RUNTIME_INSTANCE",
+    "CAIRNLY_RUNTIME_INSTANCE_ID",
+    "CAIRNLY_RUNTIME_CLIENT_ID",
+    "CAIRNLY_RUNTIME_CLIENT_UID",
+    "CAIRNLY_RUNTIME_CLIENT_UID_HASH",
+    "CAIRNLY_RUNTIME_PLATFORM_KEY",
+    "CAIRNLY_RUNTIME_VERSION",
     # Registry/ownership bookkeeping files.
-    "ZOD_RUNTIME_REGISTRY_RECORD",
+    "CAIRNLY_RUNTIME_REGISTRY_RECORD",
     # In-daemon wiring that must not leak to arbitrary commands: the desktop
     # MCP endpoint and its bearer token, plus the variant-file path that
-    # redirects every Zod-aware tool onto this install's variant.
-    "ZOD_DESKTOP_MCP_URL",
-    "ZOD_DESKTOP_MCP_TOKEN",
-    "ZOD_VARIANT_FILE",
-    "ZOD_VARIANT",
-    "ZOD_RUNTIME_COMMAND",
+    # redirects every Cairnly-aware tool onto this install's variant.
+    "CAIRNLY_DESKTOP_MCP_URL",
+    "CAIRNLY_DESKTOP_MCP_TOKEN",
+    "CAIRNLY_VARIANT_FILE",
+    "CAIRNLY_VARIANT",
+    "CAIRNLY_RUNTIME_COMMAND",
     # PyApp/packaged-runtime install state. PYAPP_COMMAND_NAME is set by the
     # pyapp launcher itself; a child that reads it (plus PYAPP) can locate and
     # invoke the packaged runtime binary directly.
     "PYAPP",
     "PYAPP_COMMAND_NAME",
-    "PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME",
+    "PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME",
     # Package-manager cache pinning: uv (and tools that shell out to it) would
     # resolve and build against the daemon's toolchain-managed cache instead
     # of the user's own, silently sharing mutable state with the live install.
@@ -84,15 +84,15 @@ RUNTIME_IDENTITY_ENV_KEYS: tuple[str, ...] = (
     "PYTHONNOUSERSITE",
 )
 
-# Every other ``ZOD_*`` variable is scrubbed by default rather than leaked by
+# Every other ``CAIRNLY_*`` variable is scrubbed by default rather than leaked by
 # default, so new identity vars are isolated without being listed. Extend this
 # set only with a documented agent-side consumer.
 
-_ALLOWED_ZOD_KEYS: frozenset[str] = frozenset()
+_ALLOWED_CAIRNLY_KEYS: frozenset[str] = frozenset()
 
 # Prefixes for the default-deny rule above (kept separate so the blocklist can
-# stay explicit while still catching future ZOD_ additions).
-_ZOD_PREFIX = "ZOD_"
+# stay explicit while still catching future CAIRNLY_ additions).
+_CAIRNLY_PREFIX = "CAIRNLY_"
 
 # POSIX ``ENV`` / bash ``BASH_ENV`` name a script sourced by every ``sh -c``.
 # CI images (NVIDIA CUDA) set ``ENV=/etc/shinit_v2``, which appends toolchain
@@ -125,8 +125,8 @@ def _is_shell_init_hook(key: str, value: str) -> bool:
 def scrub_env_keys(base_env: Mapping[str, str] | None = None) -> list[str]:
     """Keys that must NOT be inherited by an agent shell child.
 
-    The explicit blocklist plus every other ``ZOD_*`` key present in the
-    environment (default-deny for Zod's control-plane namespace).
+    The explicit blocklist plus every other ``CAIRNLY_*`` key present in the
+    environment (default-deny for Cairnly's control-plane namespace).
     """
     source = os.environ if base_env is None else base_env
     keys = [key for key in source if key in RUNTIME_IDENTITY_ENV_KEYS]
@@ -138,7 +138,7 @@ def scrub_env_keys(base_env: Mapping[str, str] | None = None) -> list[str]:
     keys += [
         key
         for key in source
-        if key.startswith(_ZOD_PREFIX) and key not in _ALLOWED_ZOD_KEYS
+        if key.startswith(_CAIRNLY_PREFIX) and key not in _ALLOWED_CAIRNLY_KEYS
     ]
     return keys
 
@@ -146,7 +146,7 @@ def scrub_env_keys(base_env: Mapping[str, str] | None = None) -> list[str]:
 def child_shell_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
     """Return the environment an agent shell child should inherit.
 
-    Strips the runtime identity/storage block and every other ``ZOD_*``
+    Strips the runtime identity/storage block and every other ``CAIRNLY_*``
     variable. Callers pass the result as ``env=`` to their spawn; passing
     ``env=`` at all changes one subtle default — children no longer re-receive
     the daemon's own ``os.environ`` object — which is exactly the intent.

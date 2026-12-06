@@ -1,6 +1,6 @@
 import { WORKSPACE_FILE_DRAG_TYPE } from '@/features/files/lib/file-drag';
 
-export const CHAT_DRAG_MIME_TYPE = 'application/x-zod-chat';
+export const CHAT_DRAG_MIME_TYPE = 'application/x-cairnly-chat';
 export const FILE_DRAG_MIME_TYPE = 'Files';
 
 const SAFE_RUNTIME_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;

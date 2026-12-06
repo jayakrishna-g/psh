@@ -26,22 +26,22 @@ export type DiagnosticsScenario = 'diagnose' | 'fix' | 'restart';
 export const DIAGNOSTICS_SCENARIOS: readonly DiagnosticsScenario[] = ['diagnose', 'fix', 'restart'];
 
 const WINDOWS_LAUNCHERS: Record<DiagnosticsScenario, string> = {
-  diagnose: 'zod_doctor_diagnose.cmd',
-  fix: 'zod_doctor_fix.cmd',
-  restart: 'zod_doctor_restart.cmd',
+  diagnose: 'cairnly_doctor_diagnose.cmd',
+  fix: 'cairnly_doctor_fix.cmd',
+  restart: 'cairnly_doctor_restart.cmd',
 };
 
 const POSIX_LAUNCHERS: Record<DiagnosticsScenario, string> = {
-  diagnose: 'zod_doctor_diagnose.sh',
-  fix: 'zod_doctor_fix.sh',
-  restart: 'zod_doctor_restart.sh',
+  diagnose: 'cairnly_doctor_diagnose.sh',
+  fix: 'cairnly_doctor_fix.sh',
+  restart: 'cairnly_doctor_restart.sh',
 };
 
 // macOS opens a .command through Terminal, which is what a double click does.
 const MAC_LAUNCHERS: Record<DiagnosticsScenario, string> = {
-  diagnose: 'zod_doctor_diagnose.command',
-  fix: 'zod_doctor_fix.command',
-  restart: 'zod_doctor_restart.command',
+  diagnose: 'cairnly_doctor_diagnose.command',
+  fix: 'cairnly_doctor_fix.command',
+  restart: 'cairnly_doctor_restart.command',
 };
 
 // The macOS and Linux payloads are staged into separate subdirectories of the
@@ -79,7 +79,7 @@ export function diagnosticsSupported(): boolean {
  * the POSIX entries read - and they behave exactly as they do when installed.
  */
 function diagnosticsDirOverride(): string | null {
-  const override = (process.env.ZOD_DIAGNOSTICS_DIR || '').trim();
+  const override = (process.env.CAIRNLY_DIAGNOSTICS_DIR || '').trim();
   return override ? override : null;
 }
 
@@ -156,7 +156,7 @@ export async function launchDesktopDiagnostics(
   }
 
   // A development build has no payload to run, so say so rather than opening a
-  // window that cannot start. ZOD_DIAGNOSTICS_DIR is the way through, which keeps
+  // window that cannot start. CAIRNLY_DIAGNOSTICS_DIR is the way through, which keeps
   // the real launch path - chmod, Terminal, the console window - testable before
   // anything is packaged.
   if (!app.isPackaged && !diagnosticsDirOverride()) {
@@ -164,7 +164,7 @@ export async function launchDesktopDiagnostics(
       ok: false,
       error:
         'The diagnostics ship with the installed app, so they are not available in this development build. '
-        + 'Set ZOD_DIAGNOSTICS_DIR to a staged payload to run them here.',
+        + 'Set CAIRNLY_DIAGNOSTICS_DIR to a staged payload to run them here.',
     };
   }
 
@@ -173,7 +173,7 @@ export async function launchDesktopDiagnostics(
     log.warn(`[diagnostics] launcher missing: ${launcher}`);
     return {
       ok: false,
-      error: `${launcher} is missing. Reinstalling Zod restores the diagnostics.`,
+      error: `${launcher} is missing. Reinstalling Cairnly restores the diagnostics.`,
     };
   }
 

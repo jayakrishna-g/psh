@@ -351,7 +351,7 @@ def test_flat_provider_body_from_direct_call_is_still_classified() -> None:
 def test_byo_provider_401_points_at_the_key_not_the_session() -> None:
     """OpenAI labels auth failures ``type: invalid_request_error``, so the
     status — not the provider's type vocabulary — must drive access failures.
-    Re-logging into zod cannot fix a revoked provider key."""
+    Re-logging into cairnly cannot fix a revoked provider key."""
     body = {"error": {"message": "Incorrect API key provided", "type": "invalid_request_error"}}
 
     user_configured = humanize_error_text(

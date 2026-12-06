@@ -59,7 +59,7 @@ class DummyHandler(BaseHTTPRequestHandler):
         text += (
             f"I remember your earlier message: {previous[-1]}"
             if previous
-            else "This is our first turn. Replies stream directly into Zod."
+            else "This is our first turn. Replies stream directly into Cairnly."
         )
         if "slow" in prompt.lower():
             text += "\n\n" + "A longer streamed reply you can stop at any time. " * 6

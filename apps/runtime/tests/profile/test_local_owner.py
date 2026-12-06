@@ -22,14 +22,14 @@ OTHER_CLOUD = "11111111-2222-4333-8444-555555555555"
 
 @pytest.fixture
 async def make_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("USER", "osuser")
     monkeypatch.delenv("CLI_USER_ID", raising=False)
-    engine, _ = await init_db(tmp_path / "zod.db", dev_mode=True)
+    engine, _ = await init_db(tmp_path / "cairnly.db", dev_mode=True)
     await engine.dispose()
 
     def make(**overrides) -> RuntimeSettings:
-        return RuntimeSettings(dev_mode=True, db_path=tmp_path / "zod.db", **overrides)
+        return RuntimeSettings(dev_mode=True, db_path=tmp_path / "cairnly.db", **overrides)
 
     return make
 
@@ -81,7 +81,7 @@ def test_signed_in_and_signed_out_chats_all_end_up_with_the_cloud_id(make_settin
     assert resolve_local_owner(settings) == CLOUD
 
     assert set(_owners(settings.db_path).values()) == {CLOUD}
-    backup = settings.db_path.with_name("zod.db.before-local-owner")
+    backup = settings.db_path.with_name("cairnly.db.before-local-owner")
     assert _owners(backup) == {"a": "osuser", "b": "osuser", "c": CLOUD, "d": OTHER_CLOUD, "e": CLOUD}
 
 
@@ -90,7 +90,7 @@ def test_a_single_existing_owner_is_kept_without_touching_the_database(make_sett
     _add_chats(settings, ("a", "osuser"))
 
     assert resolve_local_owner(settings) == "osuser"
-    assert not settings.db_path.with_name("zod.db.before-local-owner").exists()
+    assert not settings.db_path.with_name("cairnly.db.before-local-owner").exists()
 
 
 def test_space_assistant_chats_stay_where_their_derived_id_points(make_settings) -> None:

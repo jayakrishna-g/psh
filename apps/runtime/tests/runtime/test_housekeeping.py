@@ -3,7 +3,7 @@
 The job deletes files, so these tests pin its reach on a real directory
 tree: only old log-shaped files, one level under ``<log root>/runtime``,
 never the live instance, never anything outside the root however
-``ZOD_RUNTIME_LOG_DIR`` is set.
+``CAIRNLY_RUNTIME_LOG_DIR`` is set.
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ RECENT = time.time() - 60 * 60
 def logs(tmp_path, monkeypatch) -> Path:
     """A log root at ``<tmp>/logs`` whose live instance is ``live``."""
     root = tmp_path / "logs"
-    monkeypatch.setenv("ZOD_LOG_DIR", str(root))
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_ID", "live")
-    monkeypatch.delenv("ZOD_RUNTIME_LOG_DIR", raising=False)
+    monkeypatch.setenv("CAIRNLY_LOG_DIR", str(root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_ID", "live")
+    monkeypatch.delenv("CAIRNLY_RUNTIME_LOG_DIR", raising=False)
     return root / "runtime"
 
 
@@ -95,7 +95,7 @@ def test_only_log_shaped_files_are_deleted(logs):
     kept = [
         _file(logs / "a1b2c3" / "lazy-safe-shell.json", mtime=OLD),
         _file(logs / "a1b2c3" / "notes.txt", mtime=OLD),
-        _file(logs / "a1b2c3" / "zod.db", mtime=OLD),
+        _file(logs / "a1b2c3" / "cairnly.db", mtime=OLD),
         _file(logs / "a1b2c3" / "runtime.log.bak", mtime=OLD),
     ]
     old_log = _file(logs / "a1b2c3" / "runtime.log", mtime=OLD)
@@ -117,12 +117,12 @@ def test_nested_directories_and_loose_root_files_are_left_alone(logs):
 
 
 def test_an_overridden_log_dir_never_widens_the_reach(tmp_path, logs, monkeypatch):
-    """The data-loss regression: with ZOD_RUNTIME_LOG_DIR pointing at an
+    """The data-loss regression: with CAIRNLY_RUNTIME_LOG_DIR pointing at an
     arbitrary folder, the old code pruned that folder's *parent* recursively —
-    for ``~/zod-logs`` that is the user's home directory."""
+    for ``~/cairnly-logs`` that is the user's home directory."""
     home = tmp_path / "home"
-    override = home / "zod-logs"
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(override))
+    override = home / "cairnly-logs"
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(override))
     users_files = [
         _file(home / "thesis.docx", mtime=OLD),
         _file(home / "photos" / "2019.jpg", mtime=OLD),
@@ -140,7 +140,7 @@ def test_an_overridden_log_dir_never_widens_the_reach(tmp_path, logs, monkeypatc
 
 def test_an_override_inside_the_root_is_still_treated_as_live(logs, monkeypatch):
     live_dir = logs / "custom-live"
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(live_dir))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(live_dir))
     live_log = _file(live_dir / "runtime.log", mtime=OLD)
 
     prune_old_logs()

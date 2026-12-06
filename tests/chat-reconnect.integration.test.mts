@@ -30,7 +30,7 @@ async function waitFor(predicate: () => boolean | Promise<boolean>, message: str
 }
 
 async function startServer(t: TestContext) {
-	const python = process.env.ZOD_TEST_PYTHON ?? fileURLToPath(new URL(
+	const python = process.env.CAIRNLY_TEST_PYTHON ?? fileURLToPath(new URL(
 		process.platform === 'win32' ? '../apps/runtime/.venv/Scripts/python.exe' : '../apps/runtime/.venv/bin/python',
 		import.meta.url,
 	));
@@ -52,7 +52,7 @@ async function startServer(t: TestContext) {
 		const timer = setTimeout(() => reject(new Error(`Python fixture startup timed out: ${stderr}`)), startTimeoutMs);
 		child.once('error', (error) => {
 			clearTimeout(timer);
-			reject(new Error(`Cannot start Python fixture. Sync runtime/.venv or set ZOD_TEST_PYTHON: ${error.message}`));
+			reject(new Error(`Cannot start Python fixture. Sync runtime/.venv or set CAIRNLY_TEST_PYTHON: ${error.message}`));
 		});
 		child.once('exit', (code) => {
 			clearTimeout(timer);

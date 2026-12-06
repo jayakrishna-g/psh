@@ -23,10 +23,10 @@ from pydantic_ai.toolsets import AbstractToolset, FunctionToolset
 
 logger = structlog.get_logger(__name__)
 
-_BLOCK_START = "<!-- zod-internal:generated-memory:v2:begin -->"
-_BLOCK_END = "<!-- zod-internal:generated-memory:v2:end -->"
-_LEGACY_BLOCK_START = "<!-- zod-internal:generated-memory:v1:begin -->"
-_LEGACY_BLOCK_END = "<!-- zod-internal:generated-memory:v1:end -->"
+_BLOCK_START = "<!-- cairnly-internal:generated-memory:v2:begin -->"
+_BLOCK_END = "<!-- cairnly-internal:generated-memory:v2:end -->"
+_LEGACY_BLOCK_START = "<!-- cairnly-internal:generated-memory:v1:begin -->"
+_LEGACY_BLOCK_END = "<!-- cairnly-internal:generated-memory:v1:end -->"
 
 # The heading before each generated block, which is stripped with it; older
 # versions of a block may carry an older heading.

@@ -7,18 +7,18 @@ function loginStatus(context: OnboardingServiceContext): OnboardingItemStatusRes
   const runtimeReady = debug.runtime.runtimeStatus === 'ready' && Boolean(debug.runtime.runtimeUrl);
   const accountName = account?.username || account?.email || 'your account';
 
-  // Zod Cloud is optional: this item never blocks onboarding. It is complete
+  // Cairnly Cloud is optional: this item never blocks onboarding. It is complete
   // once connected, skipped when this build has no cloud sign-in, and pending
   // (skippable) otherwise.
   return {
     status: account ? 'complete' : runtimeReady && !cloud.available ? 'skipped' : 'pending',
     detail: account
-      ? `You're connected to Zod Cloud as ${accountName}.`
+      ? `You're connected to Cairnly Cloud as ${accountName}.`
       : !runtimeReady
         ? "We're still getting the runtime ready. Hang tight."
         : cloud.available
-          ? 'Connect to Zod Cloud, or skip and connect later in Settings.'
-          : 'Zod Cloud is not available in this build.',
+          ? 'Connect to Cairnly Cloud, or skip and connect later in Settings.'
+          : 'Cairnly Cloud is not available in this build.',
     error: null,
     metadata: {
       cloudConnected: Boolean(account),
@@ -58,9 +58,9 @@ export function createAccountLoginService(context: OnboardingServiceContext): On
       try {
         await context.orchestrator.ensureAppRuntime();
         if (context.orchestrator.isCloudConnected()) {
-          return { ok: true, message: 'Already connected to Zod Cloud.' };
+          return { ok: true, message: 'Already connected to Cairnly Cloud.' };
         }
-        return { ok: false, message: 'Connect to Zod Cloud using the button below.' };
+        return { ok: false, message: 'Connect to Cairnly Cloud using the button below.' };
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Login failed.';
         if (isNetworkError(msg)) {

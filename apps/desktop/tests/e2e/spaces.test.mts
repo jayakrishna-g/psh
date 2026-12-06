@@ -16,7 +16,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('Space menus customize, route Runtime APIs, handle races and respect reduced motion', { timeout: 180_000 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-spaces-ui-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-spaces-ui-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');
@@ -126,9 +126,9 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await wait('!!document.querySelector("[data-space-connection-dialog][data-space-progress=true] [role=status]")');
       assert.equal(await read('document.querySelector("[data-space-connection-dialog]").getAttribute("aria-modal")'), null, 'Activation without authentication still has progress, without blocking the app');
       assert.equal(await read('!!document.querySelector("[data-space-connection-dialog] [role=log]")'), false, 'A warm switch does not replay stale bootstrap logs');
-      if (process.env.ZOD_SPACE_SWITCH_LOADING_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_SWITCH_LOADING_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => typeof a.effect.getComputedTiming().duration === "number" && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-        await fs.writeFile(process.env.ZOD_SPACE_SWITCH_LOADING_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_SWITCH_LOADING_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       await read('window.spaceTest.release()');
       await wait('!document.querySelector("[data-space-connection-dialog]")');
@@ -163,11 +163,11 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
         await wait('!!document.querySelector("[role=menu][data-open]")');
         assert.deepEqual(await read('Array.from(document.querySelectorAll("[role=menu][data-open] [role=menuitem]")).map(e => e.textContent.trim())'), ['New Chat', 'New Space', 'New Issue', 'Settings']);
         assert.equal(await read('!!document.querySelector("[role=dialog]")'), false, 'Opening + only opens the menu');
-        if (process.env.ZOD_SPACE_ACTIONS_SCREENSHOT && !footerCaptured) {
+        if (process.env.CAIRNLY_SPACE_ACTIONS_SCREENSHOT && !footerCaptured) {
           // Scroll-driven timelines have percentage durations and do not finish
           // until scrolling completes. Only wait for ordinary timed animations.
           await read('Promise.all(document.getAnimations().filter(a => typeof a.effect.getComputedTiming().duration === "number" && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-          await fs.writeFile(process.env.ZOD_SPACE_ACTIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+          await fs.writeFile(process.env.CAIRNLY_SPACE_ACTIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
           footerCaptured = true;
         }
         await read('Array.from(document.querySelectorAll("[role=menu][data-open] [role=menuitem]")).find(e => e.textContent.trim() === ' + JSON.stringify(label) + ').click()');
@@ -191,9 +191,9 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await wait('document.querySelector("[data-space-connection]")?.dataset.spaceConnection === "failed"');
       assert.equal(await read('!!document.querySelector("[role=dialog][data-space-connection], [role=dialog] [data-space-connection]")'), true, 'Connection failures overlay the content rather than taking a page-header row');
       assert.equal(await read('document.querySelector("main [data-space-connection]") !== null'), false, 'The content area has no inline connection banner');
-      if (process.env.ZOD_SPACE_STATUS_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_STATUS_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-        await fs.writeFile(process.env.ZOD_SPACE_STATUS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_STATUS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       await read('Array.from(document.querySelectorAll("[role=dialog] button")).find(e => e.textContent.trim() === "Close").click()');
       await wait('!document.querySelector("[role=dialog]")');
@@ -504,9 +504,9 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await wait('document.querySelector("output").dataset.activating === ""');
       await read('window.spaceTest.fail(false); window.spaceTest.restoreMemoryProjects(); window.spaceTest.setRemoteEndpoint("http://remote.test", 0)');
       await menu('This Mac');
-      if (process.env.ZOD_SPACES_FOOTER_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACES_FOOTER_SCREENSHOT) {
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-        await fs.writeFile(process.env.ZOD_SPACES_FOOTER_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACES_FOOTER_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       await createMenu('New Space');
       await wait('!!document.querySelector("[role=dialog]")');
@@ -531,9 +531,9 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       // Focus can return before the exiting popover unmounts.
       await wait('!document.querySelector("[data-slot=popover-content]")');
       await chooseSshMachine();
-      if (process.env.ZOD_ADD_SPACE_SCREENSHOT) {
+      if (process.env.CAIRNLY_ADD_SPACE_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-        await fs.writeFile(process.env.ZOD_ADD_SPACE_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_ADD_SPACE_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       assert.deepEqual(await read('window.spaceTest.completed'), [], 'Choosing a machine does not navigate');
       const dialogButton = label => 'Array.from(document.querySelectorAll("[role=dialog] button")).find(e => e.textContent.trim() === ' + JSON.stringify(label) + ')';
@@ -544,10 +544,10 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       assert.equal(await read('document.querySelector("[role=dialog]").textContent.includes("Select folder")'), false, 'Space creation does not ask for a folder');
       assert.deepEqual(await read('window.spaceTest.fileRequests'), [], 'Creating a machine must not browse its filesystem');
       assert.deepEqual(await read('window.spaceTest.pickerRequests'), [], 'Creating a machine does not allocate a folder-picker session');
-      if (process.env.ZOD_SPACE_SETUP_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_SETUP_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-        await fs.writeFile(process.env.ZOD_SPACE_SETUP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_SETUP_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const originalViewport = await read('({width:innerWidth,height:innerHeight})');
       win.setContentSize(760, 560);
@@ -604,10 +604,10 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read('Array.from(document.querySelectorAll("[role=option]")).find(e => e.textContent.includes("test-ssh")).click()');
       await wait('(' + dialogButton('Create & connect') + ')?.disabled === false');
       assert.equal(await read('document.querySelector("[role=dialog] input:not([aria-hidden=true])").value'), 'test-ssh', 'The selected SSH alias suggests a name');
-      if (process.env.ZOD_SSH_SPACE_SCREENSHOT) {
+      if (process.env.CAIRNLY_SSH_SPACE_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-        await fs.writeFile(process.env.ZOD_SSH_SPACE_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SSH_SPACE_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       await read('window.spaceTest.holdCreated()');
       await clickDialog('Create & connect');
@@ -721,7 +721,7 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       assert.equal(await read('document.querySelector("[role=dialog] input:not([aria-hidden=true])").value'), 'Build lab');
       await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-      if (process.env.ZOD_SPACES_SCREENSHOT) await fs.writeFile(process.env.ZOD_SPACES_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_SPACES_SCREENSHOT) await fs.writeFile(process.env.CAIRNLY_SPACES_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       await read('Array.from(document.querySelectorAll("button")).find(e => e.textContent === "Cancel").click()');
       await wait('!document.querySelector("[role=dialog]")');
       stage = 'Space customization save ownership';
@@ -898,10 +898,10 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       assert.ok(await read('!!(' + catalogCard + ')'), 'A disconnected Space retains its own catalog instead of an empty Marketplace');
       assert.equal(await read(catalogCard + '.querySelector("button").disabled'), true, 'Cached items are read-only');
       assert.ok(await read('document.querySelector("[data-catalog-cache]")?.textContent.includes("Build lab")'), 'Cached catalog identifies the owning Space');
-      if (process.env.ZOD_SPACE_CATALOG_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_CATALOG_SCREENSHOT) {
         await read('document.querySelector("[data-catalog-cache]").scrollIntoView({ block: "center" });');
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-        await fs.writeFile(process.env.ZOD_SPACE_CATALOG_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_CATALOG_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const offlineCatalogRequests = await read('window.spaceTest.calls.length');
       await read(catalogCard + '.click()');
@@ -989,7 +989,7 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read('window.spaceTest.sidebar(true)');
       const projectRow = 'document.querySelector("[data-remote-workspace=remote-project]")';
       const projectToggle = projectRow + '.querySelector("[data-sidebar=menu-button]")';
-      const chatRows = projectRow + '.querySelectorAll(".zod-sidebar-chat-row")';
+      const chatRows = projectRow + '.querySelectorAll(".cairnly-sidebar-chat-row")';
       const coldRow = 'document.querySelector("[data-remote-workspace=remote-second]")';
       await wait('!!' + projectRow);
       await read(projectToggle + '.click()');
@@ -1032,10 +1032,10 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read(coldRow + '.querySelector("[data-sidebar=menu-button]").click()');
       await wait('!!' + retryFor(coldRow));
       assert.ok(!await read(coldRow + '.textContent.includes("No chats yet")'), 'An uncached failure is not an empty conversation list');
-      if (process.env.ZOD_SPACE_SIDEBAR_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_SIDEBAR_SCREENSHOT) {
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
         const bounds = await read('document.querySelector("[data-sidebar=sidebar]").getBoundingClientRect().toJSON()');
-        await fs.writeFile(process.env.ZOD_SPACE_SIDEBAR_SCREENSHOT, (await win.webContents.capturePage({ x: Math.max(0, Math.floor(bounds.x)), y: Math.max(0, Math.floor(bounds.y)), width: Math.ceil(bounds.width), height: Math.ceil(bounds.height) })).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_SIDEBAR_SCREENSHOT, (await win.webContents.capturePage({ x: Math.max(0, Math.floor(bounds.x)), y: Math.max(0, Math.floor(bounds.y)), width: Math.ceil(bounds.width), height: Math.ceil(bounds.height) })).toPNG());
       }
       await read('window.spaceTest.failChats(false); ' + retryChats + '.click()');
       await wait(chatRows + '[0].textContent.includes("sidebar-replacement.test chat")');
@@ -1155,7 +1155,7 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       // to fix their network. Keep technical diagnostics behind Details.
       await read('window.spaceTest.setRemoteFailure({ kind: "runtime_install", code: "bootstrap_install_failed", phase: "install", message: "Private installation diagnostic", retryable: true }); window.spaceTest.setRemoteStatus("runtime_failed")');
       await wait('document.querySelector("[data-space-connection]")?.dataset.spaceConnection === "failed"');
-      assert.ok(await read('Array.from(document.querySelectorAll("[data-space-connection]")).every(e => e.textContent.includes("Zod reached this machine but could not install its runtime."))'), 'Every owning pane explains the Runtime installation failure without requiring Details');
+      assert.ok(await read('Array.from(document.querySelectorAll("[data-space-connection]")).every(e => e.textContent.includes("Cairnly reached this machine but could not install its runtime."))'), 'Every owning pane explains the Runtime installation failure without requiring Details');
       assert.equal(await read('document.querySelector("[data-space-connection]").textContent.includes("Private installation diagnostic")'), false, 'Technical installation details remain collapsed');
       await read('window.spaceTest.setRemoteFailure(null); window.spaceTest.setRemoteStatus("idle")');
       await wait('document.querySelector("[data-space-connection]")?.dataset.spaceConnection === "disconnected"');
@@ -1178,9 +1178,9 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read('document.querySelector("[data-connection-panes]").style.width = "320px"; document.querySelector("[role=menu]")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));');
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       assert.equal(await read('Array.from(document.querySelectorAll("[data-space-connection]")).every(e => e.scrollWidth <= e.clientWidth)'), true, 'Connection actions wrap inside a narrow chat pane');
-      if (process.env.ZOD_SPACE_CONNECTION_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_CONNECTION_SCREENSHOT) {
         const bounds = await read('document.querySelector("[data-connection-panes]").getBoundingClientRect().toJSON()');
-        await fs.writeFile(process.env.ZOD_SPACE_CONNECTION_SCREENSHOT, (await win.webContents.capturePage({ x: Math.floor(bounds.x), y: Math.floor(bounds.y), width: Math.ceil(bounds.width), height: Math.ceil(bounds.height) })).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_SPACE_CONNECTION_SCREENSHOT, (await win.webContents.capturePage({ x: Math.floor(bounds.x), y: Math.floor(bounds.y), width: Math.ceil(bounds.width), height: Math.ceil(bounds.height) })).toPNG());
       }
       await read('document.querySelector("[data-connection-panes]").style.width = ""');
       await read('Array.from(document.querySelectorAll("[data-space-connection] button")).find(e => e.textContent.trim() === "Details").click()');
@@ -1435,10 +1435,10 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read(editPreferences('Discard this remote draft'));
       await read('window.spaceTest.setRemoteEndpoint(null, 55)');
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-      if (process.env.ZOD_PERSONALIZATION_SCREENSHOT) {
+      if (process.env.CAIRNLY_PERSONALIZATION_SCREENSHOT) {
         await read(preferencesField + '.scrollIntoView({ block: "center" })');
         await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-        await fs.writeFile(process.env.ZOD_PERSONALIZATION_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await fs.writeFile(process.env.CAIRNLY_PERSONALIZATION_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const resetPreferences = 'Array.from(document.querySelectorAll("[data-space-settings] button")).find(e => e.textContent.trim() === "Reset")';
       assert.equal(await read('!!' + resetPreferences), true, 'Retained edits have an explicit discard action');
@@ -1480,8 +1480,8 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
       await read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       assert.equal(await read(memoryContains('bob: memory.test global note.md content')), true, 'Memory Settings retains the selected saved document across disconnect');
       assert.equal(await read(refreshMemory + '.disabled'), true, 'Offline memory browsing cannot refresh against another runtime');
-      if (process.env.ZOD_SPACES_MEMORY_SCREENSHOT) {
-        await fs.writeFile(process.env.ZOD_SPACES_MEMORY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_SPACES_MEMORY_SCREENSHOT) {
+        await fs.writeFile(process.env.CAIRNLY_SPACES_MEMORY_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       const offlineMemoryRequests = await read('window.spaceTest.calls.filter(url => url.includes("/memory")).length');
       await read('window.spaceTest.setAccount("alice")');
@@ -1623,7 +1623,7 @@ test('Space menus customize, route Runtime APIs, handle races and respect reduce
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
   child = spawn(require('electron'), [join(root, 'main.cjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
-  child.stdout?.on('data', (value) => { output += value; if (process.env.ZOD_SPACES_UI_PROGRESS) process.stdout.write(value); });
+  child.stdout?.on('data', (value) => { output += value; if (process.env.CAIRNLY_SPACES_UI_PROGRESS) process.stdout.write(value); });
   child.stderr?.on('data', (value) => { output += value; });
   const [code] = await once(child, 'exit');
   assert.equal(code, 0, output);

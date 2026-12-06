@@ -13,7 +13,7 @@ import {
 } from '@/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 
 type BranchNavigatorProps = {
   variantCount: number;

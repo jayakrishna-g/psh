@@ -23,7 +23,7 @@ test('composer preference patches preserve disabled MCP server ids', () => {
   assert.deepEqual(
     buildNextComposerPreferences(basePreferences, { llm_id: null }),
     {
-      harness_id: 'zod',
+      harness_id: 'cairnly',
       mode: 'builder',
       llm_id: null,
       incognito: true,
@@ -38,7 +38,7 @@ test('composer preference patches preserve disabled MCP server ids', () => {
   assert.deepEqual(
     resetComposerPreferencesForMode(basePreferences, 'edit'),
     {
-      harness_id: 'zod',
+      harness_id: 'cairnly',
       mode: 'edit',
       llm_id: null,
       incognito: true,
@@ -111,7 +111,7 @@ test('runtime-managed MCP tool toggles write disabled ids instead of extra ids',
       false,
     ),
     {
-      harness_id: 'zod',
+      harness_id: 'cairnly',
       mode: 'builder',
       llm_id: null,
       incognito: false,

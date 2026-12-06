@@ -1,5 +1,5 @@
 import { showPaneTool } from '@/chat-dock/dock-actions';
-import type { ComposerPreferences } from 'zod-runtime-bindings/types';
+import type { ComposerPreferences } from 'cairnly-runtime-bindings/types';
 import {
   desktopStreamManager,
   type DesktopChatTarget,

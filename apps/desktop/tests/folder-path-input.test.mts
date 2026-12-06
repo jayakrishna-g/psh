@@ -62,7 +62,7 @@ test('parent folders and home-relative names', () => {
 test('places on a machine are the folders already holding its projects, most used first', () => {
   const machine = { host: 'box.example', user: 'ada', port: 22 };
   const projects = [
-    { host: 'box.example', user: 'ada', port: 22, remoteRoot: '/srv/repos/zod', updatedAt: '2026-10-01T00:00:00Z' },
+    { host: 'box.example', user: 'ada', port: 22, remoteRoot: '/srv/repos/cairnly', updatedAt: '2026-10-01T00:00:00Z' },
     // An SSH config alias supplied the user; the host was saved as typed.
     { host: 'BOX.example ', user: '', port: 22, remoteRoot: '/srv/repos/harness/', updatedAt: '2026-09-01T00:00:00Z' },
     { host: 'box.example', user: 'ada', port: 22, remoteRoot: '/home/ada/code/tools', updatedAt: '2026-10-05T00:00:00Z' },

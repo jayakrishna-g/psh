@@ -99,7 +99,7 @@ async def test_agent_uses_the_admin_catalog_by_default_and_honors_disabled_entri
     setup, monkeypatch
 ):
     from local_runtime.gateway.proxy import GatewayProxy
-    from zod_sdk.bots import BotCatalogWrite
+    from cairnly_sdk.bots import BotCatalogWrite
 
     tools, state, _, config, *_ = setup
     definitions = json.loads(config.read_text())["bots"]
@@ -244,7 +244,7 @@ async def test_agent_can_find_request_and_read_a_bot_reply(setup):
             CapabilityBuildContext(
                 mode="dangerous-edit",
                 bot_interactions=tools,
-                authenticated_zod_user={"id": "alice"},
+                authenticated_cairnly_user={"id": "alice"},
             )
         )
         .add_bots()
@@ -286,7 +286,7 @@ async def test_bot_requests_follow_the_chat_permission_mode(setup):
         CapabilityBuildContext(
             mode="edit",
             bot_interactions=service,
-            authenticated_zod_user={"id": "alice"},
+            authenticated_cairnly_user={"id": "alice"},
         )
     ).add_bots()
     result = await Agent(
@@ -303,7 +303,7 @@ async def test_bot_requests_follow_the_chat_permission_mode(setup):
             CapabilityBuildContext(
                 mode="plan",
                 bot_interactions=service,
-                authenticated_zod_user={"id": "alice"},
+                authenticated_cairnly_user={"id": "alice"},
             )
         )
         .add_bots()

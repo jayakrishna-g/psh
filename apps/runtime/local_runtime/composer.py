@@ -7,7 +7,7 @@ The pure-agent runtime needs only two things from the composer:
 * ``llm_id`` — the registry LLM identifier that the gateway LLM proxy treats
   as ``model``.
 
-The legacy ``selected_service`` concept lives in ``zod_sdk.core.composer``
+The legacy ``selected_service`` concept lives in ``cairnly_sdk.core.composer``
 and is consumed by the web-client + gateway-completions stack. The
 local runtime deliberately does not import from there so the two worlds
 can evolve independently.
@@ -55,6 +55,11 @@ def _normalize_identifier_list(values: Any) -> list[str]:
     return deduped
 
 
+def _renamed_harness(harness_id: str | None) -> str:
+    # Chats saved before the rename name the built-in harness "zod".
+    return "cairnly" if harness_id in (None, "zod") else harness_id
+
+
 def normalize_composer_preferences(
     prefs: ComposerPreferences | Mapping[str, Any] | None,
 ) -> ComposerPreferences:
@@ -66,7 +71,7 @@ def normalize_composer_preferences(
         raw = {}
     llm_id = normalize_optional_identifier(raw.get("llm_id"))
     return ComposerPreferences(
-        harness_id=normalize_optional_identifier(raw.get("harness_id")) or "zod",
+        harness_id=_renamed_harness(normalize_optional_identifier(raw.get("harness_id"))),
         mode=normalize_optional_identifier(raw.get("mode")),
         llm_id=llm_id,
         incognito=raw.get("incognito") is True,

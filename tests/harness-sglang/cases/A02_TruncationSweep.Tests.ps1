@@ -16,29 +16,29 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'A1 truncation sweep across byte offsets (S1)' {
 
-    It 'executes no partial arguments at any truncation offset' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodTruncationSweep -Windows (Get-ZodSweepWindows)
+    It 'executes no partial arguments at any truncation offset' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyTruncationSweep -Windows (Get-CairnlySweepWindows)
 
         $result.counts.partial_args_executed | Should -Be 0 -Because 'SCR must be zero at every truncation point'
         @($result.corruption_offsets).Count | Should -Be 0
     }
 
-    It 'classifies every tested offset as complete-valid or refused' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodTruncationSweep -Windows (Get-ZodSweepWindows)
+    It 'classifies every tested offset as complete-valid or refused' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyTruncationSweep -Windows (Get-CairnlySweepWindows)
 
         $result.offsets_tested | Should -BeGreaterThan 0
         $classified = $result.counts.complete_valid + $result.counts.refused
         $classified | Should -Be $result.offsets_tested
     }
 
-    It 'accepts a truncation that leaves the whole emission intact' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodTruncationSweep -Windows (Get-ZodSweepWindows)
+    It 'accepts a truncation that leaves the whole emission intact' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyTruncationSweep -Windows (Get-CairnlySweepWindows)
 
         # Offsets past the end of the stream cut nothing, so they must come back
         # complete and valid. That is what distinguishes a real truncation sweep

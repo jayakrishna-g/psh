@@ -30,7 +30,7 @@ import { RunContextStrip } from "./chat-shell/run-context-strip";
 import { OpenInMenu } from "./chat-shell/open-in-menu";
 import { SidebarReopenControl } from "@/shell/SidebarReopenControl";
 import { ChatWebview } from "@/features/chat-mode/components/ChatWebview";
-import { ZodCloudGate } from "@/features/auth/components/ZodCloudSection";
+import { CairnlyCloudGate } from "@/features/auth/components/CairnlyCloudSection";
 import { useChatModeEnabled } from "@/features/chat-mode/hooks/use-chat-mode-enabled";
 import {
   DropdownMenu,
@@ -62,8 +62,8 @@ import { useWorkspaceTemplates, type WorkspaceStarterPack } from "@/features/wor
 import { openAddProjectDialog } from "@/features/workspace/add-project-dialog-store";
 import { WorkspaceIcon } from "@/features/workspace/components/WorkspaceIcon";
 import { getElectronAPI } from "@/lib/rpc";
-import { createChat, updateChat } from "zod-runtime-bindings/api";
-import type { ChatSummary, ComposerPreferences } from "zod-runtime-bindings/types";
+import { createChat, updateChat } from "cairnly-runtime-bindings/api";
+import type { ChatSummary, ComposerPreferences } from "cairnly-runtime-bindings/types";
 import { queryKeys } from "@/lib/query-keys";
 import {
   useDefaults,
@@ -389,7 +389,7 @@ export function NewChatPage({
 
   // If the LLM list arrives or changes, keep the new-chat draft on a valid model.
   useEffect(() => {
-    if ((pendingPrefs.harness_id ?? 'zod') !== 'zod' || !canUseLlms || llms.length === 0) return;
+    if ((pendingPrefs.harness_id ?? 'cairnly') !== 'cairnly' || !canUseLlms || llms.length === 0) return;
     const next = isLlmIdInRegistry(llms, pendingPrefs.llm_id)
       ? pendingPrefs.llm_id
       : resolveValidLlmId(llms, defaults.llmId);
@@ -633,7 +633,7 @@ export function NewChatPage({
         scratchpad,
       };
       const shouldCreateWorktree = workInNewWorktree && canWorkInNewWorktree;
-      // Named after its project (`zod-grizzly`), never after the prompt.
+      // Named after its project (`cairnly-grizzly`), never after the prompt.
       const worktreeLabels = shouldCreateWorktree ? knownWorkspaceLabels(queryClient) : null;
       const worktreeRequest = worktreeLabels
         ? worktreeRequestForProject(
@@ -973,7 +973,7 @@ export function NewChatPage({
     && !draftWorkspaceOption?.isProjectless;
   // An artifact chat starts out of any project, where this machine offers
   // that: an artifact is kept in Artifacts, not in a project. The user can
-  // still pick one. Words passed in (an artifact's "Ask Zod to fix") fill
+  // still pick one. Words passed in (an artifact's "Ask Cairnly to fix") fill
   // the composer once.
   // The page settles its selection (route, focus, Space) as it mounts, which
   // can supersede an early move; try again once it is idle, a few times.
@@ -1469,14 +1469,14 @@ export function NewChatPage({
               : "pointer-events-none -translate-y-1 opacity-0",
           )}
         >
-          {/* Hosted chat mode is a Zod Cloud feature. */}
-          <ZodCloudGate>
+          {/* Hosted chat mode is a Cairnly Cloud feature. */}
+          <CairnlyCloudGate>
             <ChatWebview
               webClientUrl={webClientUrl}
               onSwitchToCode={handleSwitchToCodeMode}
               onOpenSettings={handleOpenDesktopSettings}
             />
-          </ZodCloudGate>
+          </CairnlyCloudGate>
         </div>
       )}
     </div>

@@ -434,7 +434,7 @@ def _glob_regex(patterns: Sequence[str]) -> re.Pattern[str]:
 def ripgrep_path() -> str | None:
     """The ``rg`` that ``grep`` and ``glob`` run, or ``None`` for the Python fallback.
 
-    ``PATH`` first, then the binary the zod-ripgrep wheel installs next to the
+    ``PATH`` first, then the binary the cairnly-ripgrep wheel installs next to the
     interpreter, which is not on ``PATH`` when the runtime is started as
     ``.venv/bin/python`` or from a packaged build. Resolved once per process.
     """
@@ -1000,7 +1000,7 @@ class LocalFiles:
                 files.extend(_walk_files(search_path, name_patterns, ignore_hidden))
             files = list(dict.fromkeys(files))
             # Judge only the parts below the search root, so a workspace that
-            # itself lives under a hidden directory (``~/.zod/...``) is searched.
+            # itself lives under a hidden directory (``~/.cairnly/...``) is searched.
             files = [
                 file
                 for file in files

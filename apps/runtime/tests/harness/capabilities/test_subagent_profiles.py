@@ -16,7 +16,7 @@ def _load(root: Path):
 
 
 def _write(root: Path, name: str, text: str):
-    directory = root / ".zod" / "agents"
+    directory = root / ".cairnly" / "agents"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / name
     path.write_text(text)
@@ -73,7 +73,7 @@ def test_duplicate_ids_and_external_symlinks_are_skipped(tmp_path):
     _write(tmp_path, "b.agent.md", "---\nid: SAME\ndescription: Second\n---\nInstructions")
     external = tmp_path / "outside.agent.md"
     external.write_text("---\ndescription: Outside\n---\nInstructions")
-    (tmp_path / ".zod/agents/link.agent.md").symlink_to(external)
+    (tmp_path / ".cairnly/agents/link.agent.md").symlink_to(external)
     assert [c["name"] for c in _load(tmp_path)] == ["same"]
 
 

@@ -1,4 +1,4 @@
-import { updateProjectSettings } from 'zod-runtime-bindings/api';
+import { updateProjectSettings } from 'cairnly-runtime-bindings/api';
 import type { WorkspaceAppearance } from '../../shared/workspace-appearance.js';
 import type { WorkspaceRuntimeResolver } from './filesystem/runtime.js';
 

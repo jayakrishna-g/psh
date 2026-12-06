@@ -52,7 +52,7 @@ def _same_path(value: object, path: Path) -> bool:
 def _incarnation(repo: GitRepository) -> str:
     """Read the existing marker or compute its legacy identity without writing it."""
     try:
-        return read_worktree_id(repo.git_dir / "zod-worktree-id")
+        return read_worktree_id(repo.git_dir / "cairnly-worktree-id")
     except FileNotFoundError:
         directory = repo.git_dir.stat()
         pointer = (repo.root / ".git").stat()
@@ -367,7 +367,7 @@ async def inspect_worktrees(
                             WorkspaceModel.id.in_(ids),
                             or_(
                                 WorkspaceModel.workspace_key.is_(None),
-                                ~WorkspaceModel.workspace_key.startswith("zod-internal:"),
+                                ~WorkspaceModel.workspace_key.startswith("cairnly-internal:"),
                             ),
                             ~select(ChatModel.id)
                             .where(

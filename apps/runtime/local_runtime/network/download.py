@@ -24,7 +24,7 @@ def agent_user_agent() -> str:
     from local_runtime.version import get_runtime_version
 
     contact = f" (+{PROD_WEB_CLIENT_BFF_URL})" if PROD_WEB_CLIENT_BFF_URL else ""
-    return f"Zod/{get_runtime_version()}{contact} httpx2/{httpx2.__version__}"
+    return f"Cairnly/{get_runtime_version()}{contact} httpx2/{httpx2.__version__}"
 
 
 # A connection that fails to open is tried once more before giving up.

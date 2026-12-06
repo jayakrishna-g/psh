@@ -13,7 +13,7 @@ plan, user project files (Agents.md / CLAUDE.md), and optional SDK instructions
     §1.5 Mode framing  (modes/<mode>.md.j2)
     §2   Environment context
     §3   Active plan
-    §4   User AGENTS.md + .zod/Agents.md + CLAUDE.md
+    §4   User AGENTS.md + .cairnly/Agents.md + CLAUDE.md
     §5   Optional SDK instructions
 
 Capability-owned context is intentionally not baked into this string.

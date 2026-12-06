@@ -6,7 +6,7 @@ import { MessageSquareText, CircleAlertIcon, LoaderIcon, SearchIcon } from 'luci
 import type {
   ScratchpadConversationCandidate,
   ScratchpadController,
-} from 'zod-runtime-bindings/scratchpad';
+} from 'cairnly-runtime-bindings/scratchpad';
 
 import { Alert, AlertDescription, AlertTitle } from '@/ui/alert';
 import { Button } from '@/ui/button';

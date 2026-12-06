@@ -2,7 +2,7 @@
 
 Artifacts are standalone outputs (documents, slide decks, posters, dashboards,
 web pages, plans) that Desktop shows in its Artifacts panel and page and can
-share as a link on Zod web. Each one is a folder in the runtime data dir's
+share as a link on Cairnly web. Each one is a folder in the runtime data dir's
 ``artifacts/`` folder, outside any project, so it outlives the workspace that
 made it: the artifact's file plus an ``assets/`` folder for the images and
 fonts it uses, referenced by relative path like a static site's.
@@ -84,7 +84,7 @@ ARTIFACT_TOOL_NAMES = frozenset(
 )
 
 # Packages a module artifact (`react`, `slides`, `poster`) can import by name.
-# They load from esm.sh at pinned versions (zod-runtime-bindings
+# They load from esm.sh at pinned versions (cairnly-runtime-bindings
 # `REACT_ARTIFACT_PACKAGES`, kept in step by test_artifact_sandbox_policy.py);
 # other npm packages load from esm.sh too.
 REACT_ARTIFACT_PACKAGES: tuple[str, ...] = (
@@ -103,7 +103,7 @@ REACT_ARTIFACT_PACKAGES: tuple[str, ...] = (
     "clsx",
 )
 
-# Poster canvas presets (zod-runtime-bindings `POSTER_SIZES`, same test).
+# Poster canvas presets (cairnly-runtime-bindings `POSTER_SIZES`, same test).
 POSTER_SIZES: tuple[str, ...] = (
     "a4",
     "a4-landscape",
@@ -135,7 +135,7 @@ _INSTRUCTIONS = f"""\
 
 Artifacts are standalone pieces of output the user previews in the Artifacts
 panel beside this chat and on the Artifacts page, and can share as a link on
-Zod web. Each artifact is a folder in the user's Zod artifacts folder, outside
+Cairnly web. Each artifact is a folder in the user's Cairnly artifacts folder, outside
 this project, so it stays when the project is cleaned up.
 
 Create one with `create_artifact` when the user asks for it, or when your

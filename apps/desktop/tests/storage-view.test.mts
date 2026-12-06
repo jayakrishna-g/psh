@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { StorageNode, StorageUsageReport } from 'zod-runtime-bindings/storage';
+import type { StorageNode, StorageUsageReport } from 'cairnly-runtime-bindings/storage';
 import {
   categoryForPath,
   findStorageNode,
@@ -24,13 +24,13 @@ function node(path: string, bytes: number, children?: StorageNode[]): StorageNod
 }
 
 test('paths compare on either separator, so Windows reports read the same', () => {
-  assert.equal(isSameOrInside('C:\\Users\\me\\.zod', 'C:\\Users\\me\\.zod\\runtime'), true);
-  assert.equal(isSameOrInside('/home/me/.zod', '/home/me/.zod/logs/desktop'), true);
-  assert.equal(isSameOrInside('/home/me/.zod', '/home/me/.zod-beta'), false);
-  assert.equal(relativeStoragePath('C:\\Users\\me\\.zod', 'C:\\Users\\me\\.zod\\runtime\\versions'), 'runtime/versions');
-  assert.equal(knownEntryKey('C:\\Users\\me\\.zod', 'C:\\Users\\me\\.zod\\runtime\\versions'), 'storage_item_runtime_versions');
-  assert.equal(knownEntryKey('/z', '/z/zod.db-wal'), 'storage_item_db_journal');
-  assert.equal(knownEntryKey('/z', '/z/zod.db.pre-migration-20260924T225501Z-f685c449.bak'), 'storage_item_db_backup');
+  assert.equal(isSameOrInside('C:\\Users\\me\\.cairnly', 'C:\\Users\\me\\.cairnly\\runtime'), true);
+  assert.equal(isSameOrInside('/home/me/.cairnly', '/home/me/.cairnly/logs/desktop'), true);
+  assert.equal(isSameOrInside('/home/me/.cairnly', '/home/me/.cairnly-beta'), false);
+  assert.equal(relativeStoragePath('C:\\Users\\me\\.cairnly', 'C:\\Users\\me\\.cairnly\\runtime\\versions'), 'runtime/versions');
+  assert.equal(knownEntryKey('C:\\Users\\me\\.cairnly', 'C:\\Users\\me\\.cairnly\\runtime\\versions'), 'storage_item_runtime_versions');
+  assert.equal(knownEntryKey('/z', '/z/cairnly.db-wal'), 'storage_item_db_journal');
+  assert.equal(knownEntryKey('/z', '/z/cairnly.db.pre-migration-20260924T225501Z-f685c449.bak'), 'storage_item_db_backup');
   assert.equal(knownEntryKey('/z', '/z/notes.txt'), null);
 });
 

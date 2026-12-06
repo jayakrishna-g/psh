@@ -20,18 +20,18 @@ export function powershellCommand(source) {
 }
 
 export function windowsTestConfig(env) {
-  const target = env.ZOD_CI_WINDOWS_TARGET ?? '';
-  if (!/^[A-Za-z0-9_][A-Za-z0-9_.@-]*$/.test(target)) throw new Error('Set a valid ZOD_CI_WINDOWS_TARGET (user@host or SSH alias)');
+  const target = env.CAIRNLY_CI_WINDOWS_TARGET ?? '';
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_.@-]*$/.test(target)) throw new Error('Set a valid CAIRNLY_CI_WINDOWS_TARGET (user@host or SSH alias)');
   const workers = Number(env.RUNTIME_TEST_WORKERS ?? '4');
   if (!Number.isInteger(workers) || workers < 1 || workers > 32) throw new Error('workers must be an integer from 1 to 32');
-  const groups = (env.ZOD_CI_WINDOWS_GROUPS ?? 'all').split(',');
+  const groups = (env.CAIRNLY_CI_WINDOWS_GROUPS ?? 'all').split(',');
   if (groups.some(group => !/^[a-z][a-z-]*$/.test(group)) || new Set(groups).size !== groups.length
     || (groups.includes('all') && groups.length !== 1)) throw new Error('Invalid Windows test groups');
-  const timeoutMinutes = Number(env.ZOD_CI_WINDOWS_TIMEOUT_MINUTES ?? '180');
+  const timeoutMinutes = Number(env.CAIRNLY_CI_WINDOWS_TIMEOUT_MINUTES ?? '180');
   if (!Number.isInteger(timeoutMinutes) || timeoutMinutes < 1 || timeoutMinutes > 360) throw new Error('Windows timeout must be 1 to 360 minutes');
   return { target, workers, groups, timeoutMs: timeoutMinutes * 60000,
-    identity: env.ZOD_CI_WINDOWS_IDENTITY, node: env.ZOD_CI_WINDOWS_NODE || 'node',
-    toolchainPath: env.ZOD_CI_WINDOWS_TOOLCHAIN_PATH || '', workRoot: env.ZOD_CI_WINDOWS_WORK_ROOT,
+    identity: env.CAIRNLY_CI_WINDOWS_IDENTITY, node: env.CAIRNLY_CI_WINDOWS_NODE || 'node',
+    toolchainPath: env.CAIRNLY_CI_WINDOWS_TOOLCHAIN_PATH || '', workRoot: env.CAIRNLY_CI_WINDOWS_WORK_ROOT,
   };
 }
 
@@ -52,10 +52,10 @@ async function main() {
   const revision = process.env.HARNESS_GIT_CHECKOUT_SHA || 'HEAD';
   if (revision !== 'HEAD' && !/^[a-fA-F0-9]{40,64}$/.test(revision)) throw new Error('HARNESS_GIT_CHECKOUT_SHA must be a full commit SHA');
   const sha = (await exec('git', ['rev-parse', '--verify', `${revision}^{commit}`], { cwd: repo })).stdout.trim();
-  const runId = `zod-ci-${sha.slice(0, 8)}-${randomUUID().slice(0, 8)}`;
-  const reports = resolve(repo, process.env.ZOD_CI_WINDOWS_REPORT_DIR || join('artifacts/test-results/windows', runId));
+  const runId = `cairnly-ci-${sha.slice(0, 8)}-${randomUUID().slice(0, 8)}`;
+  const reports = resolve(repo, process.env.CAIRNLY_CI_WINDOWS_REPORT_DIR || join('artifacts/test-results/windows', runId));
   await mkdir(reports, { recursive: true });
-  const local = await mkdtemp(join(tmpdir(), 'zod-ci-windows-'));
+  const local = await mkdtemp(join(tmpdir(), 'cairnly-ci-windows-'));
   const sshOptions = ['-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=15',
     '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4',
     ...(config.identity ? ['-i', resolve(config.identity)] : [])];

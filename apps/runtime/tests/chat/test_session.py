@@ -21,7 +21,7 @@ from local_runtime.persistence.sql.engine import open_db
 from local_runtime.persistence.sql.workspace_store import WorkspaceStore
 from local_runtime.schemas.common import ClientContext, ComposerPreferences
 from local_runtime.settings import RuntimeSettings
-from zod_sdk.chat import ChatService
+from cairnly_sdk.chat import ChatService
 
 
 @pytest.mark.asyncio
@@ -120,7 +120,7 @@ async def test_create_chat_inherits_registered_workspace_context(
         cwd=str(workspace_root),
         client_context={
             "host_client": "desktop",
-            "client_name": "Zod Desktop",
+            "client_name": "Cairnly Desktop",
             "platform": "linux",
             "shell": "/bin/bash",
         },
@@ -146,7 +146,7 @@ async def test_create_chat_inherits_registered_workspace_context(
 
     context = (chat.extra or {})["client_context"]
     assert context["host_client"] == "desktop"
-    assert context["client_name"] == "Zod Desktop"
+    assert context["client_name"] == "Cairnly Desktop"
     assert context["platform"] == "linux"
     assert context["shell"] == "/bin/bash"
 

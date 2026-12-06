@@ -21,7 +21,7 @@ test(
   `Bots UI with ${botKind}: stream, navigate, resume, stop, retry and retire ownership`,
   { timeout: 300_000 },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "zod-bot-completions-ui-"));
+    const root = await mkdtemp(join(tmpdir(), "cairnly-bot-completions-ui-"));
     await build({
       configFile: false,
       root: desktop,
@@ -321,8 +321,8 @@ test(
     assert.ok(watches > 0);
     publish("**Finished reply**", "complete");
     await page.getByText("Finished reply", { exact: true }).waitFor();
-    if (process.env.ZOD_BOTS_UI_ARTIFACT_DIR) {
-      await page.screenshot({ animations: "disabled", path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, "bots-ready-desktop.png") });
+    if (process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR) {
+      await page.screenshot({ animations: "disabled", path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, "bots-ready-desktop.png") });
     }
     assert.equal(
       await composer.inputValue(),

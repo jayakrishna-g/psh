@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { StructuredMessage } from 'zod-runtime-bindings';
+import type { StructuredMessage } from 'cairnly-runtime-bindings';
 
 import { advanceTranscript, createTranscriptState } from '../src/transcript.js';
 import { displayRowCount, renderedRowCount } from '../src/timeline.js';

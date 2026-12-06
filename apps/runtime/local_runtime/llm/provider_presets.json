@@ -2,10 +2,10 @@
   "version": 1,
   "providers": [
     {
-      "kind": "zod_gateway",
-      "display_name": "Hosted Models through Zod Gateway",
-      "description": "Managed hosted models available through Zod Gateway.",
-      "icon_key": "zod",
+      "kind": "cairnly_gateway",
+      "display_name": "Hosted Models through Cairnly Gateway",
+      "description": "Managed hosted models available through Cairnly Gateway.",
+      "icon_key": "cairnly",
       "brand_color": "#4F46E5",
       "base_url": null,
       "base_url_editable": false,
@@ -15,12 +15,12 @@
         "type": "none",
         "field_label": null,
         "placeholder": null,
-        "help": "Zod manages authentication for hosted models.",
+        "help": "Cairnly manages authentication for hosted models.",
         "api_key_url": null
       },
       "docs_url": null,
       "model_discovery": {
-        "strategy": "zod_gateway",
+        "strategy": "cairnly_gateway",
         "path": "/llm/v1/models",
         "requires_api_key": false
       }

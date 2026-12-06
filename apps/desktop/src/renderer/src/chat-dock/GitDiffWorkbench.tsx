@@ -1,4 +1,4 @@
-import { RuntimeGitClient, type GitGraphCommit } from 'zod-runtime-bindings/git';
+import { RuntimeGitClient, type GitGraphCommit } from 'cairnly-runtime-bindings/git';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { CommitDiff } from '@/features/git/components/CommitDiff';
 import { lazy, Suspense, useState } from 'react';

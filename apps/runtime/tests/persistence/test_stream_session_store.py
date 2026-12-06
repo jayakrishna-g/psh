@@ -8,7 +8,7 @@ from local_runtime.persistence.sql.stream_session_store import (
     CachedStreamSessionStore,
     SqliteStreamSessionStore,
 )
-from zod_sdk.client.session import (
+from cairnly_sdk.client.session import (
     PendingInteractionKind,
     StreamSessionState,
     StreamStatus,

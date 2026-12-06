@@ -17,7 +17,7 @@ from local_runtime.chat.history_records import _records_from_lines
 from local_runtime.harness.tools.approval import resolve_approval
 from local_runtime.schemas.common import ComposerPreferences
 from tests.acp.test_chat_flow import reply, run
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
 
 FAKE = Path(__file__).parent / "fixtures/codex_app_server.py"
 
@@ -68,7 +68,7 @@ async def run_answering(manager, chat_id, text, decide):
     return asked, events
 
 
-def test_commands_and_diffs_read_as_zod_tools():
+def test_commands_and_diffs_read_as_cairnly_tools():
     assert shell_command("/bin/zsh -lc 'ls | head -3'") == "ls | head -3"
     assert shell_command("git status") == "git status"
     assert diff_sides("@@ -1,2 +1,2 @@\n keep\n-old\n+new\n") == ("keep\nold", "keep\nnew")
@@ -108,7 +108,7 @@ async def test_a_codex_turn_streams_and_persists(codex):
 
 
 @pytest.mark.asyncio
-async def test_zods_guidance_and_tools_reach_codex_when_the_thread_starts(codex):
+async def test_cairnlys_guidance_and_tools_reach_codex_when_the_thread_starts(codex):
     manager, create, _ = codex
     chat = await create()
     report = json.loads(reply(await run(manager, chat.chat_id, "settings")))
@@ -121,7 +121,7 @@ async def test_zods_guidance_and_tools_reach_codex_when_the_thread_starts(codex)
         "model": "gpt-fast",
         "effort": "low",
         "approvalPolicy": "on-request",
-        # A chat starts in Codex's auto reviewer, as a Zod chat starts in Auto.
+        # A chat starts in Codex's auto reviewer, as a Cairnly chat starts in Auto.
         "approvalsReviewer": "auto_review",
         "sandboxPolicy": {"type": "workspaceWrite"},
         "serviceTierForTurn": "default",
@@ -133,7 +133,7 @@ async def test_zods_guidance_and_tools_reach_codex_when_the_thread_starts(codex)
 
 
 @pytest.mark.asyncio
-async def test_codex_calls_zods_tools_in_process(codex):
+async def test_codex_calls_cairnlys_tools_in_process(codex):
     manager, create, _ = codex
     chat = await create()
     events = await run(manager, chat.chat_id, "tool list_skills {}")
@@ -154,7 +154,7 @@ async def test_a_command_allowed_for_the_chat_is_not_asked_again(codex):
         lambda call: {"decisions": {call["tool_call_id"]: {"approved": True, "persist": True}}},
     )
     assert asked[0]["persist_options"][0]["label"] == "git commands"
-    # Asked as Zod's own execute is: the command, and why Codex wants it.
+    # Asked as Cairnly's own execute is: the command, and why Codex wants it.
     assert (asked[0]["tool_name"], asked[0]["args"]) == ("execute", {"command": "git status"})
     assert asked[0]["reason"] == "Checks the tree"
     assert reply(events) == "decision: accept"
@@ -199,7 +199,7 @@ async def test_a_file_change_is_asked_and_drawn_as_its_diff(codex):
 
 
 @pytest.mark.asyncio
-async def test_codex_questions_are_asked_in_zods_question_sheet(codex):
+async def test_codex_questions_are_asked_in_cairnlys_question_sheet(codex):
     manager, create, _ = codex
     chat = await create()
     asked, events = await run_answering(
@@ -243,7 +243,7 @@ async def test_codex_settings_follow_the_chats_picks_and_plan_mode(codex):
     assert [choice.value for choice in deep[2].choices] == ["high"]
     # A model without a faster tier offers no switch.
     assert "fast" not in {option.id for option in deep}
-    # Zod's Plan mode is Codex's read-only plan mode.
+    # Cairnly's Plan mode is Codex's read-only plan mode.
     chat = await create(mode="plan", harness_options={"model": "gpt-deep"})
     report = json.loads(reply(await run(manager, chat.chat_id, "settings")))
     assert report["turn"]["model"] == "gpt-deep" and report["turn"]["effort"] == "high"
@@ -333,9 +333,9 @@ async def test_codexs_own_sub_agents_report_into_a_subagent_card(codex):
     assert {event["parent_tool_call_id"] for event in activity} == {card["call_id"]}
     assert activity[1]["tool_name"] == "read_file"
     result = next(event for event in events if event["type"] == "tool_result")
-    assert result["output"] == "# Zod Context"
+    assert result["output"] == "# Cairnly Context"
     # The child's turn does not end the chat's.
-    assert reply(events) == "The sub-agent reported: # Zod Context"
+    assert reply(events) == "The sub-agent reported: # Cairnly Context"
 
 
 def committed(events):
@@ -378,7 +378,7 @@ async def test_editing_the_first_message_starts_a_new_thread(codex):
 
 
 async def steer(manager, chat_id, text):
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     return await manager.steering_queue.enqueue(
         PromptMessage(type="prompt", chat_id=chat_id, prompt=text), source="user"
@@ -438,7 +438,7 @@ async def test_a_stopped_codex_turn_resumes_in_its_thread(codex):
 
 
 @pytest.mark.asyncio
-async def test_codexs_plan_goes_to_zods_plan_card(codex):
+async def test_codexs_plan_goes_to_cairnlys_plan_card(codex):
     manager, create, _ = codex
     chat = await create(mode="plan")
     report = json.loads(reply(await run(manager, chat.chat_id, "settings")))
@@ -455,7 +455,7 @@ async def test_codexs_plan_goes_to_zods_plan_card(codex):
 
 
 @pytest.mark.asyncio
-async def test_zods_compact_has_codex_compact_its_thread(codex):
+async def test_cairnlys_compact_has_codex_compact_its_thread(codex):
     manager, create, workspace_id = codex
     chat = await create()
     await run(manager, chat.chat_id, "hello")

@@ -38,7 +38,7 @@ import { EditorRefPlugin } from '@lexical/react/LexicalEditorRefPlugin';
 import { ListPlugin } from '@lexical/react/LexicalListPlugin';
 import type { LexicalEditor } from 'lexical';
 
-import type { ComposerPreferences, SkillInfo } from 'zod-runtime-bindings/types';
+import type { ComposerPreferences, SkillInfo } from 'cairnly-runtime-bindings/types';
 import { Kbd } from '@/ui/kbd';
 import {
   LexicalTextEditor,
@@ -327,7 +327,7 @@ const ComposerEditorBody = forwardRef<ComposerEditorHandle, ComposerEditorProps>
     return (
       <LexicalTextEditor
         ref={editorRef}
-        namespace="zod-chat-composer"
+        namespace="cairnly-chat-composer"
         placeholder={suggestion || placeholder}
         placeholderHint={suggestion ? <Kbd className="shrink-0">Tab</Kbd> : undefined}
         disabled={disabled}

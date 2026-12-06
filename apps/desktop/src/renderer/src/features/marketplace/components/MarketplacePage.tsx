@@ -14,8 +14,8 @@ import {
   isRuntimeConnectivityErrorMessage,
   runtimeErrorMessage,
   runtimeJson,
-} from 'zod-runtime-bindings/api';
-import type { WorkspaceSummary } from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/api';
+import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/ui/select';
@@ -145,7 +145,7 @@ function SpaceMarketplacePage({ accountId }: { accountId: string | null }) {
   const queryClient = useQueryClient();
   const focusedWorkspaceId = useActiveWorkspaceId();
   const { activeSpace, runtimeUrl } = useActiveSpace();
-  // The public catalogs don't need the gateway; it only matters once Zod Cloud is connected.
+  // The public catalogs don't need the gateway; it only matters once Cairnly Cloud is connected.
   const gatewayReachable = useCloudGatewayReachable();
   const runtimeStatus = useRuntimeStatus();
   const [view, updateView] = useSpaceMarketplaceView(activeSpace);

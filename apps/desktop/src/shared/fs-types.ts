@@ -1,5 +1,5 @@
-import type { WorkspaceFileEntry } from 'zod-runtime-bindings';
-export type { WorkspaceFileKind, WorkspaceFileEntry, WorkspaceFileMediaKind, WorkspaceFilePreviewResult, WorkspaceFileWriteResult } from 'zod-runtime-bindings';
+import type { WorkspaceFileEntry } from 'cairnly-runtime-bindings';
+export type { WorkspaceFileKind, WorkspaceFileEntry, WorkspaceFileMediaKind, WorkspaceFilePreviewResult, WorkspaceFileWriteResult } from 'cairnly-runtime-bindings';
 
 export type FileSystemScope =
   | { kind: 'workspace'; workspaceId: string }

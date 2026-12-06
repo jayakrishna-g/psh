@@ -54,8 +54,8 @@ from local_runtime.mr_hub.harness_pat_store import (
 )
 from local_runtime.network import errors as http_errors
 from local_runtime.network.http import make_http_client
-from zod_sdk.mcp.discovery import resolve_service_endpoint
-from zod_sdk.mesh import MeshIdentity, ZodMeshClient
+from cairnly_sdk.mcp.discovery import resolve_service_endpoint
+from cairnly_sdk.mesh import MeshIdentity, CairnlyMeshClient
 
 if TYPE_CHECKING:
     from local_runtime.settings import RuntimeSettings
@@ -71,15 +71,15 @@ _MR_HUB_URL_OVERRIDE = os.environ.get("MR_HUB_PROXY_URL")
 _MR_HUB_GATEWAY_PREFIX = "/mr-hub"
 
 
-def _mesh_client(settings: RuntimeSettings) -> ZodMeshClient:
-    if not settings.zod_mesh_secret:
+def _mesh_client(settings: RuntimeSettings) -> CairnlyMeshClient:
+    if not settings.cairnly_mesh_secret:
         raise HTTPException(
             status_code=503,
-            detail="local-runtime misconfigured: ZOD_MESH_SECRET must be set.",
+            detail="local-runtime misconfigured: CAIRNLY_MESH_SECRET must be set.",
         )
-    return ZodMeshClient(
+    return CairnlyMeshClient(
         service_name="local-runtime",
-        secret=settings.zod_mesh_secret,
+        secret=settings.cairnly_mesh_secret,
     )
 
 

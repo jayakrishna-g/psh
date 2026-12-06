@@ -6,7 +6,7 @@ import { coordinatorChatIds, assignmentStatus } from '../src/renderer/src/featur
 const { render } = createRequire(import.meta.url)('./fixtures/coordinator-assignments-harness.cjs');
 
 test('assignment links in published user messages retain the compact worker list', () => {
-  const message = '[Review](zod://workspace/ws_a/chat/chat_a)';
+  const message = '[Review](cairnly://workspace/ws_a/chat/chat_a)';
   const shown = { type: 'tool_call' as const, id: 'display', name: 'show_user_message',
     args: JSON.stringify({ message }), state: 'completed' as const,
     output: JSON.stringify({ kind: 'manager_user_message', message }) };
@@ -16,14 +16,14 @@ test('assignment links in published user messages retain the compact worker list
 
 test('assignment references come from linked chats and successful management targets, not arbitrary tool evidence', () => {
   assert.deepEqual(coordinatorChatIds([
-    { type: 'text', content: '[Review](zod://workspace/ws_a/chat/chat_a)' },
+    { type: 'text', content: '[Review](cairnly://workspace/ws_a/chat/chat_a)' },
     { type: 'tool_call', id: 'a', name: 'manager_send_message', args: '{"chat_id":"chat_b"}', state: 'completed' },
     { type: 'tool_call', id: 'b', name: 'manager_create_chat', args: '{}', state: 'completed', output: '{"chat_id":"chat_c"}' },
     { type: 'tool_call', id: 'c', name: 'manager_send_message', args: '{"chat_id":"chat_bad"}', state: 'error' },
     { type: 'tool_call', id: 'd', name: 'manager_search_chats', args: '{}', state: 'completed', output: '{"chat_id":"unrelated"}' },
-    { type: 'text', content: '[Again](zod://workspace/ws_a/chat/chat_a) [bad](zod://workspace/ws_a/chat/chat_bad?x)' },
+    { type: 'text', content: '[Again](cairnly://workspace/ws_a/chat/chat_a) [bad](cairnly://workspace/ws_a/chat/chat_bad?x)' },
   ], ''), ['chat_a', 'chat_b', 'chat_c']);
-  assert.deepEqual(coordinatorChatIds([], '[Saved](zod://workspace/ws_b/chat/chat_saved)'), ['chat_saved']);
+  assert.deepEqual(coordinatorChatIds([], '[Saved](cairnly://workspace/ws_b/chat/chat_saved)'), ['chat_saved']);
   assert.deepEqual(coordinatorChatIds([{ type: 'tool_call', id: 'x', name: 'manager_send_message', args: 'incomplete', state: 'running' }], ''), []);
 });
 

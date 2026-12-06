@@ -13,9 +13,9 @@ import structlog
 from pydantic_ai import AgentRunResultEvent, DeferredToolRequests
 from pydantic_ai.messages import ModelRequest, UserPromptPart
 from pydantic_ai.settings import ModelSettings
-from zod_sdk.app.middleware import traceparent_from_trace_id
-from zod_sdk.client.event_translator import StreamEventTranslator
-from zod_sdk.request_delta import DELTA_CONVERSATION_HEADER
+from cairnly_sdk.app.middleware import traceparent_from_trace_id
+from cairnly_sdk.client.event_translator import StreamEventTranslator
+from cairnly_sdk.request_delta import DELTA_CONVERSATION_HEADER
 
 from local_runtime.chat.constants import LONG_RUNNING_USAGE_LIMITS
 from local_runtime.chat.durable_model_request import DurableModelRequest, RecoveryAborted
@@ -513,9 +513,9 @@ class TurnRunner:
         traceparent = traceparent_from_trace_id(trace_id)
         trace_headers = {
             "X-Request-Id": trace_id,
-            "X-Zod-Request-Id": trace_id,
+            "X-Cairnly-Request-Id": trace_id,
             **({"traceparent": traceparent} if traceparent else {}),
-            # The Zod gateway keeps this chat's request bodies as one
+            # The Cairnly gateway keeps this chat's request bodies as one
             # conversation's delta bases, even beside chats that open alike.
             **(
                 {}
@@ -539,7 +539,7 @@ class TurnRunner:
             state.pre_turn_count = len(run_history)
         body_metadata = {
             "trace_id": trace_id,
-            "app_source": "zod-desktop",
+            "app_source": "cairnly-desktop",
         }
         run_kwargs: dict[str, Any] = {
             "message_history": run_history,
@@ -866,7 +866,7 @@ class TurnRunner:
         try:
             if agent._non_interactive:
                 raise RuntimeError(
-                    "Zod SDK sessions are non-interactive; approval requests are not supported."
+                    "Cairnly SDK sessions are non-interactive; approval requests are not supported."
                 )
             auto_mode = bool(agent._composer_prefs and agent._composer_prefs.auto_mode)
             deferred_requests = state.deferred_requests

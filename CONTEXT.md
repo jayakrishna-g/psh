@@ -1,4 +1,4 @@
-# Zod Context
+# Cairnly Context
 
 This glossary defines the project language agents should use in issues,
 plans, tests, and code reviews. Keep entries concise; load detailed flow docs
@@ -6,7 +6,7 @@ only when needed.
 
 ## Product Terms
 
-- **Zod** - the AI assistant platform. This repository is its desktop half:
+- **Cairnly** - the AI assistant platform. This repository is its desktop half:
   the Electron app, the local runtime, the runtime bindings, the CLI and the
   VS Code extension. The hosted services live in a separate repository.
 - **Hosted services** - api-gateway, registry, marketplace, llm-proxy,
@@ -16,7 +16,7 @@ only when needed.
 - **Workspace package** - a pnpm workspace under `apps/` or `packages/`.
   `apps/desktop`, `apps/cli`, `apps/vscode-extension` and `apps/runtime`
   are the shipped clients and the runtime; `packages/runtime-bindings`,
-  `packages/localization` and `packages/zod-sdk` are shared code.
+  `packages/localization` and `packages/cairnly-sdk` are shared code.
 - **Local runtime** - the Python daemon in `apps/runtime` that owns
   local chats, workspaces, MCP connections, skills, permissions, and model
   calls for desktop-style clients.
@@ -35,8 +35,8 @@ only when needed.
   Node lifecycle helpers, and streaming utilities across desktop-style
   clients.
 - **Workspace** - a repo or folder opened by the local runtime. Workspace
-  config can include `.zod/mcp.json`, `.zod/skills/`, `.zod/agents/`, and
-  `.zod/prompts/`.
+  config can include `.cairnly/mcp.json`, `.cairnly/skills/`, `.cairnly/agents/`, and
+  `.cairnly/prompts/`.
 - **Space** - the active execution environment for Desktop. `This Mac` and each
   SSH runtime are Spaces; runtime-scoped settings, catalog data, projects,
   chats, files, and terminals resolve through the active Space runtime URL.
@@ -58,13 +58,13 @@ only when needed.
   chat, so the run reads that history and cannot change it. The mode changes
   where the *next* run goes; earlier runs' chats are left alone.
 - **Bot** - a company assistant available from Desktop's Bots page and `@bot`
-  in a Chat. Zod is an A2A client. A private Runtime adapter exposes existing
+  in a Chat. Cairnly is an A2A client. A private Runtime adapter exposes existing
   chat completions bots as A2A agents; native A2A agents connect directly.
   Adapters own provider credentials and translation, including history and
   reply progress. The administrator-managed catalog controls
   purpose, availability and private connection settings. Every operation belongs
   to the captured Runtime login generation.
-- **Chat link** - a stable `zod://workspace/<workspace_id>/chat/<chat_id>`
+- **Chat link** - a stable `cairnly://workspace/<workspace_id>/chat/<chat_id>`
   reference. Clicking it in Desktop opens the existing owned conversation;
   titles and filesystem paths are not part of its identity.
 - **Space Assistant** - the management-only chat for one local runtime. It follows
@@ -72,8 +72,8 @@ only when needed.
   perform project work. Internal APIs and identities retain the `manager` name.
 - **Shared chat** - a read-only snapshot of a Desktop Chat published to the
   web client at `/share/<id>`. The runtime uploads the visible transcript as
-  `zod.chat-share/v1` JSONL; the web-client BFF stores it in object storage and shows it
-  to any signed-in Zod user with the link. Sharing again refreshes the same
+  `cairnly.chat-share/v1` JSONL; the web-client BFF stores it in object storage and shows it
+  to any signed-in Cairnly user with the link. Sharing again refreshes the same
   link and its six-month expiry. The web client is a hosted service.
 - **Hand-off** - moving a Chat and its project folder from one Space to
   another so the task continues on the other machine. The target Runtime
@@ -95,7 +95,7 @@ only when needed.
   Desktop's Artifacts page, and can be shared like a chat at
   `/share/artifact/<id>`, where code kinds run in a CDN-only sandbox. A shared
   artifact can also be listed in Public (the owner's choice when sharing, or
-  later): a gallery every signed-in Zod user can browse, like or dislike, copy
+  later): a gallery every signed-in Cairnly user can browse, like or dislike, copy
   and fork (copy into a new chat that reworks it into something of their
   own), ordered by popularity (likes, dislikes and how many people copied it);
   see
@@ -138,7 +138,7 @@ These live outside this repository. The runtime and Desktop only call them.
 - **llm-proxy** - hosted LLM catalog and OpenAI-compatible model gateway.
 - **web-client** - hosted browser client; Desktop links to it for shared chats
   and artifacts (`WEB_CLIENT_URL`).
-- **SDK** - `packages/zod-sdk` is the desktop copy of the shared `zod_sdk`
+- **SDK** - `packages/cairnly-sdk` is the desktop copy of the shared `cairnly_sdk`
   package, pruned to what `apps/runtime` imports (mesh signing, discovery,
   auth/session helpers, chat and client contracts). The hosted services keep
   their own copy.
@@ -150,36 +150,36 @@ These live outside this repository. The runtime and Desktop only call them.
   ACP-compatible harnesses, with Qoder as its first preset. The external
   harness is the ACP agent. Its chat adapter shares runtime admission,
   streaming, approvals, and transcript persistence; the composer selects a
-  per-chat harness with Zod as default. See `docs/flows/desktop-runtime/acp.md`.
+  per-chat harness with Cairnly as default. See `docs/flows/desktop-runtime/acp.md`.
 - **Runtime auth** - local runtime login flow. Runtime clients ask the runtime
   for `/api/auth/whoami` and `/api/auth/login-url`; the runtime runs the
   Supabase PKCE sign-in itself, stores the session, refreshes it, and injects
   the access token into gateway calls. The local runtime is the only holder
   of the refresh token.
-- **SDK auth** - `packages/zod-sdk/zod_sdk/auth/` holds `SupabaseAuthClient`,
-  `to_zod_user`, and the shared sign-in page used by the runtime.
+- **SDK auth** - `packages/cairnly-sdk/cairnly_sdk/auth/` holds `SupabaseAuthClient`,
+  `to_cairnly_user`, and the shared sign-in page used by the runtime.
 - **GatewayProxy** - runtime-side gateway client in
   `apps/runtime/local_runtime/gateway/`. It adds the runtime's Supabase
   access token as the bearer when calling api-gateway for hosted store, model, and
   LLM operations.
 - **Runtime workspace config** - repo-local config discovered for an opened
-  workspace, including merged `.zod/mcp.json`, root `.mcp.json` / `mcp.json`,
-  explicit MCP config paths, `.zod/skills/`, `AGENTS.md`, and
+  workspace, including merged `.cairnly/mcp.json`, root `.mcp.json` / `mcp.json`,
+  explicit MCP config paths, `.cairnly/skills/`, `AGENTS.md`, and
   `CONTEXT.md`.
 - **Runtime MCP** - MCP connections owned by the local runtime for a
   workspace. MCP servers can come from global config or workspace
-  `.zod/mcp.json`.
+  `.cairnly/mcp.json`.
 - **Runtime skills** - skills available to the local runtime and agent
-  sessions. Repo-authored skills live under `.zod/skills/`.
+  sessions. Repo-authored skills live under `.cairnly/skills/`.
 - **Bundle data** - root `data/` holds only the runtime bundle: the manifest,
   its schema, and the skills and workspace template it selects. Marketplace
   catalog data lives with the hosted services.
 - **Runtime subagents** - bounded delegated workers that inherit the parent
   chat's command mode and workspace backend. Like `execute`, a `subagent` call
   waits up to 60 seconds, then hands the child off as a Task. Workspace profiles live in
-  `.zod/agents/agent-name.agent.md`; see the focused subagents flow.
+  `.cairnly/agents/agent-name.agent.md`; see the focused subagents flow.
 - **Workspace prompts** - reusable user-invoked tasks in
-  `.zod/prompts/<name>.prompt.md`, expanded by the runtime from `/name` in chat.
+  `.cairnly/prompts/<name>.prompt.md`, expanded by the runtime from `/name` in chat.
 - **Runtime bundle** - the versioned templates and skills explicitly selected
   by `data/runtime-bundle.json` for inclusion in local-runtime artifacts.
   Payloads remain single-source under root `data/`; the build creates the
@@ -187,7 +187,7 @@ These live outside this repository. The runtime and Desktop only call them.
   installed duplicates and are exposed to clients with the `default` scope.
   The current manifest selects the General workspace template, our own
   `find-skills` (which points the agent at the Marketplace search and install
-  tools), and Zod's `init` and `author-skill` workspace setup and skill
+  tools), and Cairnly's `init` and `author-skill` workspace setup and skill
   authoring instructions.
 - **Bundled General template** - the minimal General workspace payload selected
   by the runtime bundle so a workspace can always be created offline.
@@ -219,10 +219,10 @@ These live outside this repository. The runtime and Desktop only call them.
   edge clients to api-gateway as `Authorization: Bearer`. Only Kong validates
   it (with Supabase `/auth/v1/user`); first-party services should not decode
   it directly. User IDs are Supabase UUIDs.
-- **API key** - `zod_sk_<key-id>.<secret>` SDK credential, stored as a SHA-256
+- **API key** - `cairnly_sk_<key-id>.<secret>` SDK credential, stored as a SHA-256
   hash in Supabase and validated by Kong through the `validate_api_key` RPC.
-- **Mesh actor context** - signed `X-Zod-Mesh-*` headers. The runtime signs
-  them (`zod_sdk.mesh`) for the hosted services it calls; api-gateway and the
+- **Mesh actor context** - signed `X-Cairnly-Mesh-*` headers. The runtime signs
+  them (`cairnly_sdk.mesh`) for the hosted services it calls; api-gateway and the
   services verify them.
 - **Bootstrap URL** - the env-pinned URL needed to find discovery, primarily
   `REGISTRY_URL`.
@@ -236,8 +236,8 @@ These live outside this repository. The runtime and Desktop only call them.
 ## Agent Work Terms
 
 - **Skill** - repo or user-level agent instruction bundle. Repo skills live in
-  `.zod/skills/`.
-- **MCP server** - tool server configured globally or through `.zod/mcp.json`.
+  `.cairnly/skills/`.
+- **MCP server** - tool server configured globally or through `.cairnly/mcp.json`.
 - **Catalog item** - marketplace record for a model, MCP server, skill, or
   workspace template.
 - **Hosted model** - an LLM catalog entry managed by Admin and shared with

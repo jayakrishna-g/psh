@@ -33,7 +33,7 @@ export function isExplorationWorkspace(workspace: SidebarWorkspaceSummary): bool
     .filter(Boolean);
 
   return (
-    rootSegments.includes('.zod-workspaces') ||
+    rootSegments.includes('.cairnly-workspaces') ||
     EXPLORATION_WORKSPACE_LABEL_RE.test(workspace.label.trim())
   );
 }
@@ -140,9 +140,9 @@ export function sortChatsForSidebar<T extends SidebarChatOrderItem>(
 /** What grouping reads from a project: where its repository keeps its shared Git data. */
 export type SidebarRepositoryFacts = {
   id: string;
-  /** Set when Zod created the worktree. */
+  /** Set when Cairnly created the worktree. */
   worktree?: { gitCommonDir?: string | null } | null;
-  /** The last Git identity observed, which also covers worktrees made outside Zod. */
+  /** The last Git identity observed, which also covers worktrees made outside Cairnly. */
   identity?: { gitCommonDir?: string | null; isWorktree?: boolean } | null;
 };
 

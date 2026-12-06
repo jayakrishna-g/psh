@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { runtimeJson } from "zod-runtime-bindings/api";
+import { runtimeJson } from "cairnly-runtime-bindings/api";
 import {
   CheckIcon,
   CopyIcon,
@@ -11,7 +11,7 @@ import {
 import { Button } from "@/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { FeedbackModal } from "./feedback-modal";
-import type { StructuredMessage } from "zod-runtime-bindings/structured";
+import type { StructuredMessage } from "cairnly-runtime-bindings/structured";
 import { settle } from "@/lib/settle";
 import { useCloudAccount } from "@/providers/cloud-account";
 
@@ -46,7 +46,7 @@ export function MessageActions({
   );
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [feedbackRating, setFeedbackRating] = useState<FeedbackRating>("negative");
-  // Message feedback goes to Zod Cloud; offer it only while connected.
+  // Message feedback goes to Cairnly Cloud; offer it only while connected.
   const cloudConnected = Boolean(useCloudAccount());
   const messageId = message.messageId ?? message.id;
 

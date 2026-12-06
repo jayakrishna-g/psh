@@ -3,11 +3,11 @@ import { ChevronDown } from 'lucide-react';
 import { useVirtualizer, type VirtualItem, type Virtualizer } from '@tanstack/react-virtual';
 import {
   builtInRuntimeModeOptions,
-} from 'zod-runtime-bindings/composer-modes';
-import { sanitizeRuntimeDisplayText } from 'zod-runtime-bindings/transcript';
+} from 'cairnly-runtime-bindings/composer-modes';
+import { sanitizeRuntimeDisplayText } from 'cairnly-runtime-bindings/transcript';
 
 import type { SidebarViewState } from '../../../../shared/protocol';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ChatMessage } from './ChatMessage';

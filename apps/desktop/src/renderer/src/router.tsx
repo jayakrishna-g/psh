@@ -28,7 +28,7 @@ export const router = createRouter({
 // renderer just executes the command. Routing logic stays in one place.
 subscribeNavigate((to, reason) => {
   // A command may carry a query too, such as Settings opened at a section.
-  const target = new URL(to, 'zod://app');
+  const target = new URL(to, 'cairnly://app');
   const here = target.search ? router.state.location.href : router.state.location.pathname;
   if (here === to) return;
   console.debug(`[router] main-process navigate -> ${to}${reason ? ` (${reason})` : ''}`);

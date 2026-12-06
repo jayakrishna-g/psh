@@ -4,7 +4,7 @@ import test from 'node:test';
 // A map saved by a build that had no side-panel shortcuts yet, with one
 // binding the user chose. Seeded before the store module loads, as on launch.
 const storage = new Map<string, string>();
-storage.set('zod:renderer:shortcuts:v1', JSON.stringify({
+storage.set('cairnly:renderer:shortcuts:v1', JSON.stringify({
   version: 3,
   state: {
     map: {

@@ -1,25 +1,25 @@
-import { buildToolInventory } from 'zod-runtime-bindings/tools';
+import { buildToolInventory } from 'cairnly-runtime-bindings/tools';
 import {
   buildRuntimeSkillSlashSuggestions,
   type RuntimeSkillSlashSuggestion,
-} from 'zod-runtime-bindings/composer-suggestions';
+} from 'cairnly-runtime-bindings/composer-suggestions';
 import {
   buildChatContextIndicatorModel,
   type ContextIndicatorModel,
-} from 'zod-runtime-bindings/context-indicator';
+} from 'cairnly-runtime-bindings/context-indicator';
 import {
   buildWorkspaceSessionIdentityModel,
   type WorkspaceSessionIdentityModel,
-} from 'zod-runtime-bindings/workspace-session';
+} from 'cairnly-runtime-bindings/workspace-session';
 import {
   DEFAULT_RUNTIME_MODE_ID,
   DEFAULT_RUNTIME_MODE_LABEL,
   RUNTIME_MODE_LABELS,
   labelForRuntimeMode,
-} from 'zod-runtime-bindings/composer-modes';
-import { sanitizeRuntimeDisplayText } from 'zod-runtime-bindings/transcript';
-import type { SkillInfo } from 'zod-runtime-bindings';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+} from 'cairnly-runtime-bindings/composer-modes';
+import { sanitizeRuntimeDisplayText } from 'cairnly-runtime-bindings/transcript';
+import type { SkillInfo } from 'cairnly-runtime-bindings';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 
 import type { SidebarViewState } from '../../shared/protocol';
 

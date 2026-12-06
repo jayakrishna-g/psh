@@ -12,14 +12,14 @@ import {
   X,
 } from 'lucide-react';
 
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import { DEFAULT_RUNTIME_MODE_ID } from 'zod-runtime-bindings/composer-modes';
-import { buildTimeline } from 'zod-runtime-bindings/timeline';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import { DEFAULT_RUNTIME_MODE_ID } from 'cairnly-runtime-bindings/composer-modes';
+import { buildTimeline } from 'cairnly-runtime-bindings/timeline';
 import {
   findSubAgentTaskForToolCall,
   formatSubAgentTaskPreviewLines,
   type SubAgentTaskMap,
-} from 'zod-runtime-bindings/sub-agent';
+} from 'cairnly-runtime-bindings/sub-agent';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { Message, MessageContent } from './Message';

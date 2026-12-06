@@ -9,9 +9,9 @@ const LOOK = { icon: 'rocket', color: 'blue' } as const;
 
 function setup(t: test.TestContext, { remote = false, appearance = LOOK as unknown } = {}) {
   const source = remote
-    ? { id: 'source', kind: 'ssh', label: 'zod', appearance, host: 'build.test', user: 'dev', port: 22 }
-    : { id: 'source', kind: 'local', label: 'zod', appearance };
-  const created = { workspaceId: 'created', workspaceRoot: '/wt/zod-grizzly', worktree: { sourceWorkspaceId: 'source' }, gitWorktree: {}, warnings: [] };
+    ? { id: 'source', kind: 'ssh', label: 'cairnly', appearance, host: 'build.test', user: 'dev', port: 22 }
+    : { id: 'source', kind: 'local', label: 'cairnly', appearance };
+  const created = { workspaceId: 'created', workspaceRoot: '/wt/cairnly-grizzly', worktree: { sourceWorkspaceId: 'source' }, gitWorktree: {}, warnings: [] };
   const events: string[] = [];
   const writes: Array<[string, unknown]> = [];
   let finishCreatedSettings!: () => void;
@@ -43,17 +43,17 @@ function setup(t: test.TestContext, { remote = false, appearance = LOOK as unkno
       getLocalWorkspaceById: () => remote ? null : source,
       getRemoteWorkspaceById: () => remote ? source : null,
     }),
-    listLocalWorkspaces: () => [{ id: 'created', label: 'zod-grizzly', workspace_root: created.workspaceRoot }],
+    listLocalWorkspaces: () => [{ id: 'created', label: 'cairnly-grizzly', workspace_root: created.workspaceRoot }],
     attachLocalWorkspace: async () => ({ workspaceId: 'created' }),
     updateLocalWorkspace: async (id: string, patch: unknown) => { updates.push([id, patch]); },
   };
   const remotes = {
     listHosts: () => remote ? [{ ...source, ...connection, id: buildRemoteHostId(source as never) }] : [],
     connectHost: async () => { assert.fail('Creating a worktree must not reconnect or change its Space'); },
-    addWorkspace: async () => ({ ...source, id: 'created', label: 'zod-grizzly' }),
+    addWorkspace: async () => ({ ...source, id: 'created', label: 'cairnly-grizzly' }),
     updateWorkspace: (id: string, patch: { appearance: unknown }) => {
       updates.push([id, patch]);
-      return { ...source, id, label: 'zod-grizzly', appearance: patch.appearance };
+      return { ...source, id, label: 'cairnly-grizzly', appearance: patch.appearance };
     },
   };
   const projectSettings = new ProjectSettingsSync(async () => connection);
@@ -68,13 +68,13 @@ function setup(t: test.TestContext, { remote = false, appearance = LOOK as unkno
 for (const remote of [false, true]) {
   test(`a ${remote ? 'SSH' : 'local'} worktree imports its project's settings and keeps its own name`, async (t) => {
     const context = setup(t, { remote });
-    const result = await context.service.create('source', { workspaceName: 'zod-grizzly', branchName: 'zod-grizzly' }, context.owner);
+    const result = await context.service.create('source', { workspaceName: 'cairnly-grizzly', branchName: 'cairnly-grizzly' }, context.owner);
     await context.createdSettingsWritten;
     // The source's settings.json is written before Runtime copies it.
     assert.deepEqual(context.events.slice(0, 2), ['settings:source', 'runtime:create']);
-    assert.deepEqual(context.writes[0], ['source', { label: 'zod', appearance: LOOK }]);
+    assert.deepEqual(context.writes[0], ['source', { label: 'cairnly', appearance: LOOK }]);
     assert.deepEqual(context.updates, [['created', { appearance: LOOK }]]);
-    assert.deepEqual(context.writes[1], ['created', { label: 'zod-grizzly', appearance: LOOK }]);
+    assert.deepEqual(context.writes[1], ['created', { label: 'cairnly-grizzly', appearance: LOOK }]);
     assert.deepEqual((result as { appearance?: unknown }).appearance, LOOK);
     assert.deepEqual(context.warnings, []);
   });
@@ -82,16 +82,16 @@ for (const remote of [false, true]) {
 
 test('a project without a custom look imports nothing into the new record', async (t) => {
   const context = setup(t, { appearance: null });
-  await context.service.create('source', { workspaceName: 'zod-otter', branchName: 'zod-otter' }, context.owner);
+  await context.service.create('source', { workspaceName: 'cairnly-otter', branchName: 'cairnly-otter' }, context.owner);
   await context.createdSettingsWritten;
   assert.deepEqual(context.updates, []);
-  assert.deepEqual(context.writes[1], ['created', { label: 'zod-otter', appearance: null }]);
+  assert.deepEqual(context.writes[1], ['created', { label: 'cairnly-otter', appearance: null }]);
 });
 
 test('a failed look import never fails the created worktree', async (t) => {
   const context = setup(t, { remote: true });
   context.remotes.updateWorkspace = () => { throw new Error('store locked'); };
-  const result = await context.service.create('source', { workspaceName: 'zod-lynx', branchName: 'zod-lynx' }, context.owner);
+  const result = await context.service.create('source', { workspaceName: 'cairnly-lynx', branchName: 'cairnly-lynx' }, context.owner);
   assert.equal(result.id, 'created');
   assert.match(context.warnings[0] ?? '', /created without its project's look/);
 });
@@ -107,15 +107,15 @@ test('settings.json writes go to the runtime only while connected, and failures 
   let connected = false;
   const sync = new ProjectSettingsSync(async () => ({ connected, runtimeUrl: connected ? 'http://runtime.test' : null }), (message) => warnings.push(message));
 
-  await sync.write('ws_1', { label: 'zod' });
+  await sync.write('ws_1', { label: 'cairnly' });
   assert.deepEqual(requests, [], 'a disconnected host is never contacted');
 
   connected = true;
-  await sync.write('ws_1', { label: 'zod', appearance: LOOK });
-  assert.deepEqual(requests[0], { method: 'PATCH', path: '/api/workspaces/ws_1/settings', body: { label: 'zod', appearance: LOOK } });
+  await sync.write('ws_1', { label: 'cairnly', appearance: LOOK });
+  assert.deepEqual(requests[0], { method: 'PATCH', path: '/api/workspaces/ws_1/settings', body: { label: 'cairnly', appearance: LOOK } });
 
   status = 404; // an older runtime without the endpoint
-  await assert.doesNotReject(sync.write('ws_1', { label: 'zod' }));
+  await assert.doesNotReject(sync.write('ws_1', { label: 'cairnly' }));
   assert.equal(warnings.length, 1);
 });
 

@@ -52,7 +52,7 @@ def test_import_from_inside_the_bundle_is_not_blamed_on_shadowing() -> None:
 
 
 def test_missing_module_is_not_blamed_on_shadowing() -> None:
-    exc = ModuleNotFoundError("No module named 'zod_nonexistent_mod'", name="zod_nonexistent_mod")
+    exc = ModuleNotFoundError("No module named 'cairnly_nonexistent_mod'", name="cairnly_nonexistent_mod")
     assert env_isolation.describe_import_failure(exc, prefixes=("/app/pyapp",)) is None
 
 
@@ -64,7 +64,7 @@ def test_windows_user_site_copy_is_explained(monkeypatch: pytest.MonkeyPatch) ->
     """The production incident: the image lives under LocalAppData, the stray
     copy under Roaming. Classification must not depend on the POSIX layout."""
     monkeypatch.setattr(env_isolation, "_path", ntpath)
-    prefix = r"C:\Users\u\AppData\Local\zod\pyapp\python"
+    prefix = r"C:\Users\u\AppData\Local\cairnly\pyapp\python"
     stray = r"C:\Users\u\AppData\Roaming\Python\Python312\site-packages\anthropic\__init__.py"
     explanation = env_isolation.describe_import_failure(_cannot_import("anthropic", stray), prefixes=(prefix,))
     assert explanation is not None and stray in explanation
@@ -72,8 +72,8 @@ def test_windows_user_site_copy_is_explained(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_windows_bundle_copy_is_case_insensitive(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(env_isolation, "_path", ntpath)
-    prefix = r"C:\Users\u\AppData\Local\zod\pyapp\python"
-    bundled = r"c:\users\u\appdata\local\zod\pyapp\python\Lib\site-packages\anthropic\__init__.py"
+    prefix = r"C:\Users\u\AppData\Local\cairnly\pyapp\python"
+    bundled = r"c:\users\u\appdata\local\cairnly\pyapp\python\Lib\site-packages\anthropic\__init__.py"
     assert env_isolation.describe_import_failure(_cannot_import("anthropic", bundled), prefixes=(prefix,)) is None
 
 
@@ -81,7 +81,7 @@ def test_windows_other_drive_is_outside_the_prefix(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(env_isolation, "_path", ntpath)
     stray = r"D:\py\site-packages\anthropic\__init__.py"
     assert env_isolation.describe_import_failure(
-        _cannot_import("anthropic", stray), prefixes=(r"C:\zod\python",)
+        _cannot_import("anthropic", stray), prefixes=(r"C:\cairnly\python",)
     ) is not None
 
 
@@ -110,7 +110,7 @@ def test_user_path_drops_python_dir_and_scripts_on_windows(monkeypatch: pytest.M
     """Windows full isolation prepends both ``<python_dir>`` and ``<python_dir>\\Scripts``."""
     monkeypatch.setattr(env_isolation, "_path", ntpath)
     monkeypatch.setenv("PYAPP", "1")
-    py = r"C:\Users\u\AppData\Local\pyapp\data\zod-local-runtime\1\26.917.4"
+    py = r"C:\Users\u\AppData\Local\pyapp\data\cairnly-local-runtime\1\26.917.4"
     path = rf"{py};{py}\Scripts;C:\Windows\system32;C:\Python312"
     assert env_isolation.user_path(path, bin_dirs=(py, py + r"\Scripts")) == r"C:\Windows\system32;C:\Python312"
     lowered = path.replace(r"C:\Users", r"c:\users")

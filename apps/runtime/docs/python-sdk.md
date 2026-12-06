@@ -1,6 +1,6 @@
 # Python Agent SDK
 
-The Python agent SDK is the `zod_runtime` package in
+The Python agent SDK is the `cairnly_runtime` package in
 `apps/runtime`. It starts a private local-runtime worker, registers a
 workspace, runs prompts through the normal runtime chat stack, and exposes both
 Claude-style async message iteration and blocking prompt helpers.
@@ -17,27 +17,27 @@ uv sync --offline
 For local source use, point Python at the runtime package and shared SDK:
 
 ```bash
-export PYTHONPATH="$PWD:$PWD/../../packages/zod-sdk${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$PWD:$PWD/../../packages/cairnly-sdk${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 ## Authenticate
 
-Prefer a Zod API key (`zod_sk_...`, created on the web client's API Keys page):
+Prefer a Cairnly API key (`cairnly_sk_...`, created on the web client's API Keys page):
 
 ```bash
-export ZOD_API_KEY="zod_sk_..."
-export ZOD_LLM_ID="kimi-k2.6"
+export CAIRNLY_API_KEY="cairnly_sk_..."
+export CAIRNLY_LLM_ID="kimi-k2.6"
 ```
 
-The SDK stores `ZOD_API_KEY` as the private worker bearer credential. The
+The SDK stores `CAIRNLY_API_KEY` as the private worker bearer credential. The
 gateway validates it directly through Supabase's `validate_api_key` function.
 
 Use explicit service URLs when discovery is not available:
 
 ```bash
 export RUNTIME_SUPABASE_URL=https://<project>.supabase.co
-export RUNTIME_API_GATEWAY_URL=https://zod-gateway.example.com
-export RUNTIME_REGISTRY_URL=https://zod-registry.example.com
+export RUNTIME_API_GATEWAY_URL=https://cairnly-gateway.example.com
+export RUNTIME_REGISTRY_URL=https://cairnly-registry.example.com
 ```
 
 ## Query Helper
@@ -47,11 +47,11 @@ prompt, yields live typed messages, then closes the worker.
 
 ```python
 import asyncio
-from zod_runtime import AssistantMessage, EventMessage, ResultMessage, ZodAgentOptions, query
+from cairnly_runtime import AssistantMessage, EventMessage, ResultMessage, CairnlyAgentOptions, query
 
 
 async def main() -> None:
-    options = ZodAgentOptions(
+    options = CairnlyAgentOptions(
         workspace=".",
         mode="full_access",
         instructions="Fix the requested issue and summarize the result.",
@@ -81,9 +81,9 @@ when the caller wants SDK-side timeout enforcement.
 ## Reusable Agent
 
 ```python
-from zod_runtime import zod
+from cairnly_runtime import cairnly
 
-with zod(workspace=".", mode="edit") as agent:
+with cairnly(workspace=".", mode="edit") as agent:
     result = agent.prompt("Review the current diff and summarize risks.")
     print(result.text)
     print(result.chat_id)
@@ -92,9 +92,9 @@ with zod(workspace=".", mode="edit") as agent:
 Synchronous streaming:
 
 ```python
-from zod_runtime import AssistantMessage, ResultMessage, zod
+from cairnly_runtime import AssistantMessage, ResultMessage, cairnly
 
-with zod(workspace=".", mode="edit") as agent:
+with cairnly(workspace=".", mode="edit") as agent:
     for message in agent.stream_prompt("Fix the smallest failing test."):
         if isinstance(message, AssistantMessage):
             print(message.content[0].text, end="", flush=True)
@@ -106,11 +106,11 @@ Async usage:
 
 ```python
 import asyncio
-from zod_runtime import ResultMessage, zod
+from cairnly_runtime import ResultMessage, cairnly
 
 
 async def main() -> None:
-    async with zod(workspace=".", mode="full_access") as agent:
+    async with cairnly(workspace=".", mode="full_access") as agent:
         result = await agent.aprompt("Fix the failing tests.")
         print(result.text)
         async for message in agent.query("Summarize the changes."):
@@ -124,7 +124,7 @@ asyncio.run(main())
 Structured JSON output:
 
 ```python
-from zod_runtime import ZodStructuredOutputError, zod
+from cairnly_runtime import CairnlyStructuredOutputError, cairnly
 
 schema = {
     "type": "object",
@@ -133,17 +133,17 @@ schema = {
 }
 
 try:
-    with zod(workspace=".", mode="read") as agent:
+    with cairnly(workspace=".", mode="read") as agent:
         payload = agent.prompt_json("Summarize the current diff.", schema=schema)
         print(payload["summary"])
-except ZodStructuredOutputError as exc:
+except CairnlyStructuredOutputError as exc:
     print(f"Expected JSON but got invalid output: {exc}")
 ```
 
 Hooks:
 
 ```python
-from zod_runtime import HookInput, zod
+from cairnly_runtime import HookInput, cairnly
 
 
 def log_hook(payload: HookInput) -> None:
@@ -153,7 +153,7 @@ def log_hook(payload: HookInput) -> None:
         print("tokens:", payload.result.usage)
 
 
-with zod(
+with cairnly(
     workspace=".",
     mode="full_access",
     hooks={
@@ -174,7 +174,7 @@ synchronous callables; async hook functions are rejected.
 Permission callback:
 
 ```python
-from zod_runtime import ToolPermissionDecision, ToolPermissionRequest, zod
+from cairnly_runtime import ToolPermissionDecision, ToolPermissionRequest, cairnly
 
 
 def decide(request: ToolPermissionRequest) -> ToolPermissionDecision:
@@ -186,7 +186,7 @@ def decide(request: ToolPermissionRequest) -> ToolPermissionDecision:
     )
 
 
-with zod(
+with cairnly(
     workspace=".",
     mode="edit",
     permission_callback=decide,
@@ -204,17 +204,17 @@ supported in SDK mode.
 Session inspection and metadata:
 
 ```python
-from zod_runtime import (
+from cairnly_runtime import (
     get_session_messages,
     list_sessions,
     rename_session,
     tag_session,
-    zod,
+    cairnly,
 )
 
-data_dir = ".zod-sdk-data"
+data_dir = ".cairnly-sdk-data"
 
-with zod(workspace=".", mode="edit", data_dir=data_dir) as agent:
+with cairnly(workspace=".", mode="edit", data_dir=data_dir) as agent:
     result = agent.prompt("Review the current diff.")
 
 sessions = list_sessions(data_dir=data_dir, limit=10)
@@ -232,7 +232,7 @@ directories are deleted when the agent closes.
 Custom tools:
 
 ```python
-from zod_runtime import create_sdk_mcp_server, tool, zod
+from cairnly_runtime import create_sdk_mcp_server, tool, cairnly
 
 
 def lookup_ticket(ticket_id: str) -> dict[str, str]:
@@ -254,7 +254,7 @@ ticket_server = create_sdk_mcp_server(
     tools=[lookup_ticket_tool],
 )
 
-with zod(
+with cairnly(
     workspace=".",
     mode="full_access",
     sdk_mcp_servers=[ticket_server],
@@ -271,17 +271,17 @@ inspection and documentation.
 ## Agent Options
 
 ```python
-agent = zod(
+agent = cairnly(
     workspace=".",
     cwd=".",
     mode="full_access",
     model="kimi-k2.6",
-    api_key="zod_sk_...",
+    api_key="cairnly_sk_...",
     instructions="Do not ask questions; finish autonomously.",
     extra_tool_server_ids=["playwright"],
     disabled_mcp_server_ids=["slow-server"],
-    gateway_url="https://zod-gateway.example.com",
-    registry_url="https://zod-registry.example.com",
+    gateway_url="https://cairnly-gateway.example.com",
+    registry_url="https://cairnly-registry.example.com",
     supabase_url="https://<project>.supabase.co",
     hooks={"Stop": lambda payload: print(payload.result.usage if payload.result else None)},
     permission_callback=decide,
@@ -289,7 +289,7 @@ agent = zod(
 )
 ```
 
-The same fields are available through `ZodAgentOptions` for `query()`.
+The same fields are available through `CairnlyAgentOptions` for `query()`.
 
 Modes:
 
@@ -318,11 +318,11 @@ payload = await agent.aprompt_json("Return a JSON status object.")
 Session helpers:
 
 ```python
-sessions = list_sessions(data_dir=".zod-sdk-data")
-info = get_session_info("chat_abc123", data_dir=".zod-sdk-data")
-messages = get_session_messages("chat_abc123", data_dir=".zod-sdk-data")
-rename_session("chat_abc123", "Release audit", data_dir=".zod-sdk-data")
-tag_session("chat_abc123", "release", data_dir=".zod-sdk-data")
+sessions = list_sessions(data_dir=".cairnly-sdk-data")
+info = get_session_info("chat_abc123", data_dir=".cairnly-sdk-data")
+messages = get_session_messages("chat_abc123", data_dir=".cairnly-sdk-data")
+rename_session("chat_abc123", "Release audit", data_dir=".cairnly-sdk-data")
+tag_session("chat_abc123", "release", data_dir=".cairnly-sdk-data")
 ```
 
 `PromptResult` contains:
@@ -344,37 +344,37 @@ tag_session("chat_abc123", "release", data_dir=".zod-sdk-data")
 
 ## Harbor
 
-Harbor can use the same SDK through `zod_runtime.harbor:ZodHarborAgent`.
-Set `ZOD_API_KEY` and `ZOD_LLM_ID`, then run Harbor with:
+Harbor can use the same SDK through `cairnly_runtime.harbor:CairnlyHarborAgent`.
+Set `CAIRNLY_API_KEY` and `CAIRNLY_LLM_ID`, then run Harbor with:
 
 ```bash
 uv run --offline --no-sync --with harbor harbor run \
   --path /path/to/harbor-task \
-  --agent zod_runtime.harbor:ZodHarborAgent \
-  --model "$ZOD_LLM_ID" \
+  --agent cairnly_runtime.harbor:CairnlyHarborAgent \
+  --model "$CAIRNLY_LLM_ID" \
   --yes
 ```
 
-The Harbor adapter downloads the task workspace during `setup()`, runs Zod
+The Harbor adapter downloads the task workspace during `setup()`, runs Cairnly
 against the local synced workspace in `run()`, and uploads the workspace back
 after the prompt completes.
 
 ## Error Handling
 
-Catch `ZodRuntimeError` for all SDK failures, or use specific subclasses:
+Catch `CairnlyRuntimeError` for all SDK failures, or use specific subclasses:
 
 ```python
-from zod_runtime import ZodPromptError, ZodRuntimeError, zod
+from cairnly_runtime import CairnlyPromptError, CairnlyRuntimeError, cairnly
 
 try:
-    with zod(workspace=".") as agent:
+    with cairnly(workspace=".") as agent:
         result = agent.prompt("Run the benchmark.")
-except ZodPromptError as exc:
+except CairnlyPromptError as exc:
     print(f"Prompt failed: {exc}")
-except ZodRuntimeError as exc:
+except CairnlyRuntimeError as exc:
     print(f"SDK failed: {exc}")
 ```
 
 SDK runs are non-interactive unless a `permission_callback` is configured.
-Approval requests without a callback raise `ZodApprovalError`; elicitation
-requests raise `ZodElicitationError`.
+Approval requests without a callback raise `CairnlyApprovalError`; elicitation
+requests raise `CairnlyElicitationError`.

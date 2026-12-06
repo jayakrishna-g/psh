@@ -85,7 +85,7 @@ def _stop_configured_runtime(
                 raise daemon_ops.DaemonCommandError(
                     "runtime_stop_failed",
                     "Runtime records identify different live processes. No process was stopped. "
-                    "Quit other Zod instances, then retry.",
+                    "Quit other Cairnly instances, then retry.",
                     details={"reason": "conflicting_records", "before": before,
                              "conflicting": _stop_identity(candidate, candidate_path, "record")},
                 )
@@ -116,7 +116,7 @@ def _stop_configured_runtime(
         if not stop_record(path, record=record):
             raise daemon_ops.DaemonCommandError(
                 "runtime_stop_failed", "The previous Runtime did not exit after shutdown, terminate, and kill. "
-                "Quit other Zod instances, then retry.",
+                "Quit other Cairnly instances, then retry.",
                 retryable=False,
                 details={"reason": "process_survived", "before": before, "stage": "kill",
                          **_verified_force_stop_target(record)},
@@ -154,7 +154,7 @@ def _stop_configured_runtime(
             raise daemon_ops.DaemonCommandError(
                 "runtime_stop_failed",
                 "Runtime storage is still locked, but its owner could not be verified. "
-                "Quit other Zod instances, then retry.",
+                "Quit other Cairnly instances, then retry.",
                 details={"reason": "storage_still_owned", "before": before},
             )
         time.sleep(0.05)
@@ -209,7 +209,7 @@ def _legacy_runtime_process_matches(process: psutil.Process, lock: dict[str, Any
             return False
         def basename(value: str) -> str:
             return re.split(r"[/\\]", value)[-1].lower()
-        entries = {"zod-local-runtime", "zod-local-runtime-beta", "zod-local-runtime-dev"}
+        entries = {"cairnly-local-runtime", "cairnly-local-runtime-beta", "cairnly-local-runtime-dev"}
         entries |= {f"{entry}.exe" for entry in entries}
         program, args = basename(command[0]), command[1:]
         if re.fullmatch(r"python(?:\d+(?:\.\d+)*)?(?:w)?(?:\.exe)?", program):
@@ -274,7 +274,7 @@ def _stop_existing(lock_path: Path, *, record: dict[str, Any] | None = None, for
     # Confirm the recorded port actually belongs to *our* daemon before any
     # port-targeted action. A stale lock can carry a reused PID *and* a reused
     # port; without this check the graceful POST below could shut down an
-    # unrelated Zod runtime now listening on that port. Mirrors the health-PID
+    # unrelated Cairnly runtime now listening on that port. Mirrors the health-PID
     # guard in _runtime_status().
     port = lock.get("port")
     health = probes._fetch_health(port) if isinstance(port, int) else None
@@ -368,7 +368,7 @@ def _stop_existing(lock_path: Path, *, record: dict[str, Any] | None = None, for
         return False
     raise daemon_ops.DaemonCommandError(
         "runtime_stop_failed",
-        "The operating system denied permission to stop the previous Runtime. Quit the Zod instance that started it, then retry."
+        "The operating system denied permission to stop the previous Runtime. Quit the Cairnly instance that started it, then retry."
         if denied else "The previous Runtime did not exit after kill. Its ownership record was preserved; retry or restart the machine.",
         retryable=False,
         details={"reason": "permission_denied" if denied else "process_survived", "pid": pid,

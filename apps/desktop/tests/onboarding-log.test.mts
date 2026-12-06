@@ -26,20 +26,20 @@ test('writeOnboardingLog never leaks detail normalization failures', async () =>
 });
 
 test('writeOnboardingLog writes JSON lines to setup.ndjson in runtime log dir', async () => {
-  const previousZodHome = process.env.ZOD_HOME;
-  const previousRuntimeHome = process.env.ZOD_RUNTIME_HOME;
-  const previousLogDir = process.env.ZOD_LOG_DIR;
-  const previousRuntimeLogDir = process.env.ZOD_RUNTIME_LOG_DIR;
-  const previousClientVersion = process.env.ZOD_CLIENT_VERSION;
-  const previousRequiredRuntimeVersion = process.env.ZOD_REQUIRED_RUNTIME_VERSION;
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-onboarding-log-'));
-  const runtimeHome = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = runtimeHome;
-  delete process.env.ZOD_LOG_DIR;
-  delete process.env.ZOD_RUNTIME_LOG_DIR;
-  process.env.ZOD_CLIENT_VERSION = '1.2.3';
-  process.env.ZOD_REQUIRED_RUNTIME_VERSION = '1.2.4';
+  const previousCairnlyHome = process.env.CAIRNLY_HOME;
+  const previousRuntimeHome = process.env.CAIRNLY_RUNTIME_HOME;
+  const previousLogDir = process.env.CAIRNLY_LOG_DIR;
+  const previousRuntimeLogDir = process.env.CAIRNLY_RUNTIME_LOG_DIR;
+  const previousClientVersion = process.env.CAIRNLY_CLIENT_VERSION;
+  const previousRequiredRuntimeVersion = process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-onboarding-log-'));
+  const runtimeHome = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = runtimeHome;
+  delete process.env.CAIRNLY_LOG_DIR;
+  delete process.env.CAIRNLY_RUNTIME_LOG_DIR;
+  process.env.CAIRNLY_CLIENT_VERSION = '1.2.3';
+  process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION = '1.2.4';
 
   try {
     const circular: Record<string, unknown> = { label: 'root' };
@@ -59,7 +59,7 @@ test('writeOnboardingLog writes JSON lines to setup.ndjson in runtime log dir', 
 
     assert.equal(
       onboardingLogPath(),
-      join(zodHome, 'logs', 'runtime', onboardingLogPath().split(/[\\/]/).at(-2)!, 'setup.ndjson'),
+      join(cairnlyHome, 'logs', 'runtime', onboardingLogPath().split(/[\\/]/).at(-2)!, 'setup.ndjson'),
     );
     assert.match(onboardingLogPath(), /[/\\]logs[/\\]runtime[/\\][a-f0-9]{16}[/\\]setup\.ndjson$/);
 
@@ -89,36 +89,36 @@ test('writeOnboardingLog writes JSON lines to setup.ndjson in runtime log dir', 
     assert.equal(entry.detail.when, '2026-01-02T03:04:05.000Z');
     assert.equal(Object.hasOwn(entry.detail, 'omitted'), false);
   } finally {
-    if (previousZodHome === undefined) {
-      delete process.env.ZOD_HOME;
+    if (previousCairnlyHome === undefined) {
+      delete process.env.CAIRNLY_HOME;
     } else {
-      process.env.ZOD_HOME = previousZodHome;
+      process.env.CAIRNLY_HOME = previousCairnlyHome;
     }
     if (previousRuntimeHome === undefined) {
-      delete process.env.ZOD_RUNTIME_HOME;
+      delete process.env.CAIRNLY_RUNTIME_HOME;
     } else {
-      process.env.ZOD_RUNTIME_HOME = previousRuntimeHome;
+      process.env.CAIRNLY_RUNTIME_HOME = previousRuntimeHome;
     }
     if (previousLogDir === undefined) {
-      delete process.env.ZOD_LOG_DIR;
+      delete process.env.CAIRNLY_LOG_DIR;
     } else {
-      process.env.ZOD_LOG_DIR = previousLogDir;
+      process.env.CAIRNLY_LOG_DIR = previousLogDir;
     }
     if (previousRuntimeLogDir === undefined) {
-      delete process.env.ZOD_RUNTIME_LOG_DIR;
+      delete process.env.CAIRNLY_RUNTIME_LOG_DIR;
     } else {
-      process.env.ZOD_RUNTIME_LOG_DIR = previousRuntimeLogDir;
+      process.env.CAIRNLY_RUNTIME_LOG_DIR = previousRuntimeLogDir;
     }
     if (previousClientVersion === undefined) {
-      delete process.env.ZOD_CLIENT_VERSION;
+      delete process.env.CAIRNLY_CLIENT_VERSION;
     } else {
-      process.env.ZOD_CLIENT_VERSION = previousClientVersion;
+      process.env.CAIRNLY_CLIENT_VERSION = previousClientVersion;
     }
     if (previousRequiredRuntimeVersion === undefined) {
-      delete process.env.ZOD_REQUIRED_RUNTIME_VERSION;
+      delete process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION;
     } else {
-      process.env.ZOD_REQUIRED_RUNTIME_VERSION = previousRequiredRuntimeVersion;
+      process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION = previousRequiredRuntimeVersion;
     }
-    await rm(zodHome, { recursive: true, force: true });
+    await rm(cairnlyHome, { recursive: true, force: true });
   }
 });

@@ -42,7 +42,7 @@ class HumanizedError:
     code: str | None = None
     detail: str | None = None
 
-# Error types emitted by llm-proxy's ``zod_error.error_body``. These are more
+# Error types emitted by llm-proxy's ``cairnly_error.error_body``. These are more
 # specific than the HTTP status (many providers answer 500 for a request the
 # user must change), so they win when present.
 _TYPE_MESSAGES: dict[str, str] = {
@@ -359,7 +359,7 @@ def humanize_error(
     # the HTTP status is the reliable signal whenever a provider body is
     # present. llm-proxy's own types already agree with these statuses, so
     # this is a no-op for gateway errors. A bare 401/403 with no provider
-    # body stays on the _status_message path: that is the user's own zod
+    # body stays on the _status_message path: that is the user's own cairnly
     # session expiring, not a provider credential.
     if (err_type is not None or err_message is not None) and status in _ACCESS_STATUS_TYPES and err_type not in {
         "identity_required", "model_access_denied", "model_access_revoked", "model_access_pending", "model_access_unavailable"
@@ -502,7 +502,7 @@ def humanize_exception(exc: Exception) -> str:
     ``HTTPStatusError``) without importing those modules.
     """
     from pydantic_ai.exceptions import ModelHTTPError
-    from zod_sdk.core.errors import find_exception
+    from cairnly_sdk.core.errors import find_exception
 
     exc = find_exception(exc, ModelHTTPError) or exc
     status = _status_from_exception(exc)

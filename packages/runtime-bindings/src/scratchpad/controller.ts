@@ -538,9 +538,9 @@ export class ScratchpadController {
       xhr.open('POST', `${this.runtimeUrl}${path}`);
       xhr.timeout = SCRATCH_UPLOAD_TIMEOUT_MS;
       const identity = runtimeClientIdentity();
-      xhr.setRequestHeader('X-Zod-Client-Name', identity.name);
-      xhr.setRequestHeader('X-Zod-Client-Version', identity.version);
-      xhr.setRequestHeader('X-Zod-Client-Variant', identity.variant);
+      xhr.setRequestHeader('X-Cairnly-Client-Name', identity.name);
+      xhr.setRequestHeader('X-Cairnly-Client-Version', identity.version);
+      xhr.setRequestHeader('X-Cairnly-Client-Variant', identity.variant);
       for (const [key, value] of Object.entries(runtimeAuthHeaders(this.runtimeUrl))) {
         xhr.setRequestHeader(key, value);
       }

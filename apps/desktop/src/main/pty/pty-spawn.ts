@@ -70,7 +70,7 @@ export function buildPtySpawnSpec(
       '-tt',
       ...(target.sessionMode === 'authentication' ? ['-o', 'BatchMode=no'] : []),
       // Keep the user's OpenSSH host-key policy intact. An accepted host key
-      // is written to the normal known_hosts file; Zod does not shadow it.
+      // is written to the normal known_hosts file; Cairnly does not shadow it.
       ...sshKeepAliveArgs(),
       ...sshCompressionArgs(),
       ...controlMasterArgs({ target: sshTarget, identityFile: target.identityFile }),

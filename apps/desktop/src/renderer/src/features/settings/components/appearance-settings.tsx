@@ -44,7 +44,7 @@ import { useSettingsSearchTargetId } from '../lib/settings-search-target';
 
 /**
  * Settings → Appearance's Interface section, as T3 Code's: contrast, glass
- * opacity and chat width, then the transcript and language choices Zod adds.
+ * opacity and chat width, then the transcript and language choices Cairnly adds.
  */
 export function InterfaceSettings() {
   const { t } = useTranslation('settings');
@@ -147,7 +147,7 @@ export function InterfaceSettings() {
   );
 }
 
-const TYPOGRAPHY_ADVANCED_STORAGE_KEY = 'zod:typography-advanced';
+const TYPOGRAPHY_ADVANCED_STORAGE_KEY = 'cairnly:typography-advanced';
 
 function readAdvanced(): boolean {
   try {
@@ -160,7 +160,7 @@ function readAdvanced(): boolean {
 /**
  * T3 Code's Typography section: in its simple form the interface font and the
  * monospace font, each with its size and a preview; Advanced adds the Chinese
- * font and, on macOS, font smoothing. Zod's fonts are the bundled presets
+ * font and, on macOS, font smoothing. Cairnly's fonts are the bundled presets
  * rather than T3's free-text families.
  */
 export function TypographySettings() {

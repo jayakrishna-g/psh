@@ -4,7 +4,7 @@ import { useUser } from '@/providers/host-state-provider';
 import { spaceCachedQueryOptions } from '@/lib/space-query-cache';
 import { useSpaceCachedQuery } from '@/lib/use-space-cached-query';
 import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
-import { isRuntimeError } from 'zod-runtime-bindings/api';
+import { isRuntimeError } from 'cairnly-runtime-bindings/api';
 
 const transient = (error: Error | null) => !!error && (isRuntimeError(error)
   ? error.status === 408 || error.status === 429 || error.status >= 500

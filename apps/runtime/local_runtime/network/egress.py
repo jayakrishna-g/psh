@@ -126,7 +126,7 @@ class EgressRecycler:
 # The connectivity loop is what notices the failure, but its own client is not
 # the one carrying user traffic: the gateway proxy holds a separate pooled
 # client for the metadata and chat calls, and that is the pool whose staleness
-# the user actually experiences as "Zod cannot reach the server". So the loop
+# the user actually experiences as "Cairnly cannot reach the server". So the loop
 # publishes the decision and every holder of long-lived connections subscribes.
 
 _reset_hooks: dict[int, tuple[str, EgressReset]] = {}

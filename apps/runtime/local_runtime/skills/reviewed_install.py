@@ -37,7 +37,7 @@ from local_runtime.gateway.proxy import GatewayProxy, GatewayProxyError
 from local_runtime.network.http import make_http_client
 from local_runtime.persistence.files.atomic import atomic_replace
 from local_runtime.settings import data_dir
-from zod_sdk.skills import (
+from cairnly_sdk.skills import (
     SkillArchiveError,
     content_digest,
     extract_to_directory,
@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
     from collections.abc import Sequence
 
-    from zod_sdk.skills.archive import SkillArchiveContents, SkillFile
+    from cairnly_sdk.skills.archive import SkillArchiveContents, SkillFile
 
 logger = structlog.get_logger(__name__)
 
@@ -167,21 +167,21 @@ def installed_entries(skills_root: Path) -> dict[str, dict[str, Any]]:
 
 
 def _workspace_skills_linked(workspace_root: Path) -> bool:
-    return any((workspace_root / part).is_symlink() for part in (".zod", ".zod/skills"))
+    return any((workspace_root / part).is_symlink() for part in (".cairnly", ".cairnly/skills"))
 
 
 def skills_root_for(target: Literal["workspace", "global"], workspace_root: Path | None) -> Path:
     """Where Marketplace skills, their staging and lock file go. A cloned repo
-    can commit .zod or .zod/skills as a link; following it would write the
+    can commit .cairnly or .cairnly/skills as a link; following it would write the
     skill, .staging and skills.lock.json wherever it points."""
     if target == "workspace" and workspace_root is not None:
         if _workspace_skills_linked(workspace_root):
             raise _error(
                 422,
                 "workspace_skills_link",
-                "This project's .zod/skills folder is a link, so skills can't be installed into it.",
+                "This project's .cairnly/skills folder is a link, so skills can't be installed into it.",
             )
-        return (workspace_root / ".zod" / "skills").resolve()
+        return (workspace_root / ".cairnly" / "skills").resolve()
     return (data_dir() / "skills").resolve()
 
 
@@ -194,7 +194,7 @@ def installed_revisions(workspace_root: Path | None) -> dict[str, dict[str, dict
         "workspace": {},
     }
     if workspace_root is not None and workspace_root.is_dir() and not _workspace_skills_linked(workspace_root):
-        result["workspace"] = installed_entries((workspace_root / ".zod" / "skills").resolve())
+        result["workspace"] = installed_entries((workspace_root / ".cairnly" / "skills").resolve())
     return result
 
 
@@ -233,7 +233,7 @@ def recover_skill_installs(skills_root: Path) -> None:
 
 def _safe_staging(skills_root: Path) -> Path:
     """The staging dir, with a symlink in its place removed (a cloned repo
-    could commit .zod/.staging pointing anywhere)."""
+    could commit .cairnly/.staging pointing anywhere)."""
     staging, _ = skills_root_paths(skills_root)
     if staging.is_symlink():
         staging.unlink()
@@ -242,7 +242,7 @@ def _safe_staging(skills_root: Path) -> Path:
 
 
 def _marketplace_error_code(response: httpx2.Response) -> str | None:
-    """Marketplace's own code, from the ZodService envelope
+    """Marketplace's own code, from the CairnlyService envelope
     ({"error": {"details": {"code": ...}}}) or a plain {"detail": {...}}."""
     try:
         body = response.json()
@@ -266,9 +266,9 @@ def marketplace_install_error(response: httpx2.Response, display_name: str) -> H
     if response.status_code == 404 or code == "skill_not_available":
         return _error(404, "skill_not_available", f"{display_name} isn't available in the Marketplace.")
     if response.status_code == 426 or code == "client_upgrade_required":
-        return _error(426, "client_upgrade_required", "Update Zod to install skills.")
+        return _error(426, "client_upgrade_required", "Update Cairnly to install skills.")
     if response.status_code in (401, 403):
-        return _error(response.status_code, "upstream_unauthorized", "Sign in to Zod to install skills.")
+        return _error(response.status_code, "upstream_unauthorized", "Sign in to Cairnly to install skills.")
     # Anything else is unexpected: keep what the Marketplace said in the log,
     # since the message below can't carry it.
     logger.warning(
@@ -335,7 +335,7 @@ def _archive_location(upstream: dict[str, Any]) -> tuple[str, dict[str, str], di
         url = str(upstream.get("archive_url") or "")
         if url != f"https://{_GITHUB_ARCHIVE_HOST}/{repo}/tar.gz/{commit}":
             raise _invalid_descriptor()
-        return url, {}, {"User-Agent": "zod-runtime"}, "GitHub"
+        return url, {}, {"User-Agent": "cairnly-runtime"}, "GitHub"
     if kind == "gitlab_project" and host in _gitlab_hosts():
         project = str(upstream.get("project_id") or "")
         if project != quote(repo, safe=""):
@@ -344,7 +344,7 @@ def _archive_location(upstream: dict[str, Any]) -> tuple[str, dict[str, str], di
         params = {"sha": commit}
         if upstream.get("source_path"):
             params["path"] = str(upstream["source_path"])
-        return url, params, {"Accept": "application/gzip", "User-Agent": "zod-runtime"}, "GitLab"
+        return url, params, {"Accept": "application/gzip", "User-Agent": "cairnly-runtime"}, "GitLab"
     raise _error(502, "invalid_descriptor", "Marketplace returned a download location that isn't allowed")
 
 
@@ -370,7 +370,7 @@ async def _download_pinned(upstream: dict[str, Any], display_name: str, gitlab_t
                     raise _error(
                         403,
                         "upstream_unauthorized",
-                        f"Your Zod can't read {display_name}'s {where} project. Ask an admin to check its access.",
+                        f"Your Cairnly can't read {display_name}'s {where} project. Ask an admin to check its access.",
                     )
                 if response.status_code >= 300:
                     raise unreachable

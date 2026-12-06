@@ -218,7 +218,7 @@ async def test_rollback_preserves_concurrently_registered_nested_workspace(
         child = Path(path) / "nested"
         child.mkdir()
         nested.append(
-            await service.store.upsert(str(child), workspace_key="zod-internal:concurrent")
+            await service.store.upsert(str(child), workspace_key="cairnly-internal:concurrent")
         )
         raise RuntimeError("registration reply failed")
 

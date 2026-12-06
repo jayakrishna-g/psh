@@ -1,12 +1,12 @@
 [project]
-name = "zod-local-runtime"
+name = "cairnly-local-runtime"
 version = "26.703.0b626060526"
-description = "Shared runtime daemon for Zod AI assistant clients"
+description = "Shared runtime daemon for Cairnly AI assistant clients"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.111.1",
     "uvicorn>=0.30.0",
-    # The runtime's HTTP stack is httpx2 (network/http.py), zod_sdk's clients
+    # The runtime's HTTP stack is httpx2 (network/http.py), cairnly_sdk's clients
     # included. httpx stays to classify errors from libraries still on it
     # (google-genai); see network/errors.py.
     "httpx2>=2.13.0",
@@ -88,14 +88,14 @@ dependencies = [
     # ripgrep for the console grep tool and file search. Without it grep walks
     # the tree in Python (tens of seconds on a real checkout), and most Windows
     # hosts have no rg. Bundled for the same SSH-remote reason as shfmt. Each
-    # zod-ripgrep wheel holds the official BurntSushi/ripgrep release binary
+    # cairnly-ripgrep wheel holds the official BurntSushi/ripgrep release binary
     # (scripts/build-ripgrep-wheels.py, written to
-    # dist/zod-ripgrep, which [tool.uv] find-links reads); the
+    # dist/cairnly-ripgrep, which [tool.uv] find-links reads); the
     # marker lists the platforms that script builds a wheel for, so no other
     # platform looks for it (grep falls back to Python there). Windows x64 is
     # `AMD64` natively but `x86_64` under uv's `--python-platform
     # x86_64-pc-windows-msvc`, which builds the Windows PyApp image on a Mac.
-    "zod-ripgrep==15.2.0 ; (sys_platform == 'darwin' and (platform_machine == 'arm64' or platform_machine == 'x86_64')) or (sys_platform == 'linux' and (platform_machine == 'aarch64' or platform_machine == 'x86_64')) or (sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'x86_64'))",
+    "cairnly-ripgrep==15.2.0 ; (sys_platform == 'darwin' and (platform_machine == 'arm64' or platform_machine == 'x86_64')) or (sys_platform == 'linux' and (platform_machine == 'aarch64' or platform_machine == 'x86_64')) or (sys_platform == 'win32' and (platform_machine == 'AMD64' or platform_machine == 'x86_64'))",
     "agent-client-protocol==0.12.1",
     # Native Claude chats (local_runtime/acp/native/claude) run the user's own
     # Claude Code CLI through Anthropic's Agent SDK. Built from source (see
@@ -104,23 +104,23 @@ dependencies = [
 ]
 
 [project.scripts]
-zod-local-runtime = "local_runtime.__main__:_entry"
-zod-local-runtime-dev = "local_runtime.__main__:_entry_dev"
-zod-local-runtime-types = "local_runtime.schemas.typegen:_entry"
-zod-acp = "local_runtime.acp.__main__:main"
+cairnly-local-runtime = "local_runtime.__main__:_entry"
+cairnly-local-runtime-dev = "local_runtime.__main__:_entry_dev"
+cairnly-local-runtime-types = "local_runtime.schemas.typegen:_entry"
+cairnly-acp = "local_runtime.acp.__main__:main"
 
 [tool.uv]
 package = true
 # The Agent SDK's platform wheels each carry a Claude Code CLI; the runtime
 # runs the user's own, so it installs the pure-Python source build.
 no-binary-package = ["claude-agent-sdk"]
-# zod-ripgrep wheels are built locally:
-#   python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep
+# cairnly-ripgrep wheels are built locally:
+#   python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep
 # (run from the repository root).
-find-links = ["../../dist/zod-ripgrep"]
+find-links = ["../../dist/cairnly-ripgrep"]
 
 [tool.uv.sources]
-zod-sdk = { path = "../../packages/zod-sdk", editable = true }
+cairnly-sdk = { path = "../../packages/cairnly-sdk", editable = true }
 
 [dependency-groups]
 dev = [
@@ -134,7 +134,7 @@ dev = [
     "ty==0.0.90",
     # dev_utils.state_machine_docs renders diagrams (pydot) for the generated docs.
     "python-statemachine[diagrams]>=3.1.2",
-    "zod-sdk[mcp,socketio,redis]==26.703.0b626060526",
+    "cairnly-sdk[mcp,socketio,redis]==26.703.0b626060526",
 ]
 typegen = [
     "pydantic-to-typescript>=2.0.0",
@@ -151,7 +151,7 @@ exclude = ["**/__pycache__/**", "**/*.pyc"]
 path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["local_runtime", "zod_runtime"]
+packages = ["local_runtime", "cairnly_runtime"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "local_runtime/llm/provider_presets.json" = "local_runtime/llm/provider_presets.json"
@@ -237,7 +237,7 @@ python = ".venv"
 python-platform = "all"
 
 [tool.ty.src]
-include = ["local_runtime", "zod_runtime", "dev_utils"]
+include = ["local_runtime", "cairnly_runtime", "dev_utils"]
 
 [tool.ty.analysis]
 # Modules that may legitimately be absent: the lazily installed document

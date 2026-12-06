@@ -1,4 +1,4 @@
-"""Zod's own tools keep their names and results when an ACP agent calls them."""
+"""Cairnly's own tools keep their names and results when an ACP agent calls them."""
 
 from __future__ import annotations
 
@@ -7,26 +7,26 @@ import json
 from acp.schema import SessionNotification
 from local_runtime.acp.projection import AcpTurnProjection
 from local_runtime.acp.tool_bridge import BridgeCall
-from local_runtime.acp.tool_display import zod_result, zod_tool
+from local_runtime.acp.tool_display import cairnly_result, cairnly_tool
 
 
 def notice(update: dict) -> SessionNotification:
     return SessionNotification.model_validate({"sessionId": "s1", "update": update})
 
 
-def test_a_bridged_call_is_recorded_under_the_zod_tool_name_with_its_own_result():
-    # What Qoder 1.1.80 sent for a call to the zod MCP server's show_html.
+def test_a_bridged_call_is_recorded_under_the_cairnly_tool_name_with_its_own_result():
+    # What Qoder 1.1.80 sent for a call to the cairnly MCP server's show_html.
     projection = AcpTurnProjection("turn1")
     projection.update(
         notice(
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "call_1",
-                "title": "show_html (zod MCP Server)",
+                "title": "show_html (cairnly MCP Server)",
                 "kind": "other",
                 "status": "pending",
                 "rawInput": {"title": "Hi", "html": "<p>hello</p>"},
-                "_meta": {"qoder": {"toolName": "mcp__zod__show_html"}},
+                "_meta": {"qoder": {"toolName": "mcp__cairnly__show_html"}},
             }
         )
     )
@@ -67,7 +67,7 @@ def test_a_result_of_several_blocks_reads_as_its_text():
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "call_3",
-                "title": "view_artifact (zod)",
+                "title": "view_artifact (cairnly)",
                 "status": "completed",
                 "rawOutput": blocks,
             }
@@ -80,7 +80,7 @@ def test_a_result_of_several_blocks_reads_as_its_text():
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "call_2",
-                "title": "preview_html (zod)",
+                "title": "preview_html (cairnly)",
                 "status": "completed",
                 "rawOutput": json.dumps(
                     [
@@ -110,19 +110,19 @@ def test_an_agents_own_tool_keeps_the_agents_title():
     assert events[0]["name"] == "Read README.md"
 
 
-def test_codexs_report_of_a_bridged_call_is_unwrapped_to_the_zod_tool():
-    # What codex-acp sent for a call to the zod MCP server's show_html.
+def test_codexs_report_of_a_bridged_call_is_unwrapped_to_the_cairnly_tool():
+    # What codex-acp sent for a call to the cairnly MCP server's show_html.
     projection = AcpTurnProjection("turn1")
     projection.update(
         notice(
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "call_c",
-                "title": "mcp.zod.show_html",
+                "title": "mcp.cairnly.show_html",
                 "kind": "other",
                 "status": "in_progress",
                 "rawInput": {
-                    "server": "zod",
+                    "server": "cairnly",
                     "tool": "show_html",
                     "arguments": {"title": "Wave", "html": "<p>wave</p>", "height": 304},
                 },
@@ -153,7 +153,7 @@ def test_codexs_report_of_a_bridged_call_is_unwrapped_to_the_zod_tool():
 
 def test_a_served_call_is_recorded_as_served_even_when_the_agent_summarises_it():
     # An agent that replaces MCP results with its own summary (T3 Code notes
-    # Antigravity does): the transcript keeps what the zod server returned.
+    # Antigravity does): the transcript keeps what the cairnly server returned.
     projection = AcpTurnProjection("turn1")
     served = BridgeCall(tool="show_html", arguments={"title": "Wave", "html": "<p>w</p>"})
     projection.bridge_started(served)
@@ -163,7 +163,7 @@ def test_a_served_call_is_recorded_as_served_even_when_the_agent_summarises_it()
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "c1",
-                "title": "mcp__zod__show_html",
+                "title": "mcp__cairnly__show_html",
                 "status": "completed",
                 "rawInput": {"html": "(elided)"},
                 "rawOutput": "I rendered a wave chart.",
@@ -187,7 +187,7 @@ def test_an_unrecognised_name_is_linked_by_the_arguments_it_carries():
             {
                 "sessionUpdate": "tool_call",
                 "toolCallId": "c2",
-                "title": "Zod › skill",
+                "title": "Cairnly › skill",
                 "status": "completed",
                 "rawInput": {"payload": {"skill_name": "b"}},
             }
@@ -231,7 +231,7 @@ def text_block(text):
     return {"type": "content", "content": {"type": "text", "text": text}}
 
 
-def test_claudes_tools_are_recorded_as_zods_own():
+def test_claudes_tools_are_recorded_as_cairnlys_own():
     projection = AcpTurnProjection("turn1")
     read = claude_call(
         projection,
@@ -246,7 +246,7 @@ def test_claudes_tools_are_recorded_as_zods_own():
         "read_file",
         {"path": "/p/app.ts", "offset": 1, "limit": 2},
     )
-    # The excerpt reads as `cat -n` lines, as Zod's own read returns.
+    # The excerpt reads as `cat -n` lines, as Cairnly's own read returns.
     assert read[-1]["output"] == "1\timport a\n2\timport b"
 
     edit = claude_call(
@@ -289,7 +289,7 @@ def test_claudes_tools_are_recorded_as_zods_own():
         "execute",
         {"command": "npm test", "description": "Run tests"},
     )
-    # Under the status line Zod's execute view reads (and hides): no exit code was given.
+    # Under the status line Cairnly's execute view reads (and hides): no exit code was given.
     assert bash[-1]["output"] == "Command finished (exit code unknown):\n2 passed"
 
 
@@ -352,7 +352,7 @@ def test_a_commands_streamed_terminal_output_is_its_result():
                 "sessionUpdate": "tool_call_update",
                 "toolCallId": "t",
                 "status": "in_progress",
-                "_meta": {"terminal_output_delta": {"data": "# Zod\n", "terminal_id": "t"}},
+                "_meta": {"terminal_output_delta": {"data": "# Cairnly\n", "terminal_id": "t"}},
             }
         )
     )
@@ -367,32 +367,32 @@ def test_a_commands_streamed_terminal_output_is_its_result():
             }
         )
     )
-    assert events[-1]["output"] == "# Zod\nGlossary\n"
+    assert events[-1]["output"] == "# Cairnly\nGlossary\n"
 
 
-def test_claude_codes_results_read_in_zods_wording():
-    assert zod_result("execute", {}, "Exit code 3\na.py", failed=True) == (
+def test_claude_codes_results_read_in_cairnlys_wording():
+    assert cairnly_result("execute", {}, "Exit code 3\na.py", failed=True) == (
         "Command failed (exit code 3):\na.py"
     )
-    assert zod_result("grep", {"pattern": "x"}, "Found 2 files\na.py\nb.py") == (
+    assert cairnly_result("grep", {"pattern": "x"}, "Found 2 files\na.py\nb.py") == (
         "Files containing 'x':\n  a.py\n  b.py"
     )
     assert (
-        zod_result("grep", {"pattern": "x"}, "a.py:2:x = 1") == "Matches for 'x':\n  a.py:2:x = 1"
+        cairnly_result("grep", {"pattern": "x"}, "a.py:2:x = 1") == "Matches for 'x':\n  a.py:2:x = 1"
     )
-    assert zod_result("grep", {"pattern": "x"}, "No matches found") == "No matches for 'x'"
-    assert zod_result("glob", {"pattern": "*.py"}, "a.py") == (
+    assert cairnly_result("grep", {"pattern": "x"}, "No matches found") == "No matches for 'x'"
+    assert cairnly_result("glob", {"pattern": "*.py"}, "a.py") == (
         "Found 1 file(s) matching '*.py':\n  a.py"
     )
-    assert zod_result("read_file", {}, "     1→a\n     2→b") == "     1\ta\n     2\tb"
-    assert zod_result("read_file", {}, "File does not exist.", failed=True) == (
+    assert cairnly_result("read_file", {}, "     1→a\n     2→b") == "     1\ta\n     2\tb"
+    assert cairnly_result("read_file", {}, "File does not exist.", failed=True) == (
         "Error: File does not exist."
     )
 
 
-def test_claude_codes_task_list_and_skills_are_zods_tools():
+def test_claude_codes_task_list_and_skills_are_cairnlys_tools():
     def view(name, args):
-        return zod_tool({"raw_input": args, "field_meta": {"claudeCode": {"toolName": name}}})
+        return cairnly_tool({"raw_input": args, "field_meta": {"claudeCode": {"toolName": name}}})
 
     assert view("TaskCreate", {"subject": "Ship", "activeForm": "Shipping"}) == (
         "add_todo",

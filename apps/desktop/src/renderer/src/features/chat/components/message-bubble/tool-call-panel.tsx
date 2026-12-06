@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collap
 import {
   formatToolDiffStat,
   formatToolLabel,
-} from 'zod-runtime-bindings/tool-labels';
+} from 'cairnly-runtime-bindings/tool-labels';
 import { useToolLabelLocale } from '@/features/chat/hooks/use-tool-label-locale';
 import { ToolRow } from './tool-ui/tool-row';
 import { ToolRowMeta } from './tool-ui/tool-row-meta';

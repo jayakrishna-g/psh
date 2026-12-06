@@ -1,4 +1,4 @@
-# Zod desktop monorepo Makefile.
+# Cairnly desktop monorepo Makefile.
 #
 # Build, lint, typecheck and test run through Turborepo (`pnpm turbo run ...`,
 # see package.json). This Makefile is intentionally thin: it keeps the release
@@ -14,7 +14,7 @@ EVIDENCE_ROOT 		?= evidence
 .PHONY: help all build typecheck ci-typecheck test-runtime-auth test-runtime-chat-admission test-runtime-shell test-runtime-startup test-http test-chat-share test-harness-sglang test-artifacts test-ssh test-http-native verify bump version-stable version-beta version-hotfix status clean clean-generated tag notes isolation-check check-version reject-legacy-version ensure-deps runtime-binary-toolchain
 
 help:
-	@echo "Zod desktop monorepo Makefile"
+	@echo "Cairnly desktop monorepo Makefile"
 	@echo ""
 	@echo "Versioning:"
 	@echo "  make bump                            # alias for version-stable"
@@ -115,7 +115,7 @@ build: check-version ensure-deps
 # over the Runtime's Python (the typecheck:* suites of scripts/run-ci-tests.mjs).
 # The others import runtime-bindings' built declarations, so it is built first.
 typecheck:
-	@pnpm --filter zod-runtime-bindings run build
+	@pnpm --filter cairnly-runtime-bindings run build
 	@node scripts/run-ci-tests.mjs --only=typecheck
 
 # CI's typecheck task: the same suites on a fresh
@@ -175,7 +175,7 @@ test-ssh:
 
 .PHONY: test-ssh-live
 test-ssh-live:
-	@cd apps/desktop && ZOD_RUN_SSH_LIVE=1 node --import tsx --test --test-reporter=spec tests/ssh-terminal-session-live.test.mts
+	@cd apps/desktop && CAIRNLY_RUN_SSH_LIVE=1 node --import tsx --test --test-reporter=spec tests/ssh-terminal-session-live.test.mts
 
 # Opt-in only until native Linux prerequisites are provisioned in a follow-up.
 test-http-native:

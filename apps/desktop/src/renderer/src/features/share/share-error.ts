@@ -8,7 +8,7 @@
  * untranslated runtime text.
  */
 
-import { isRuntimeError } from 'zod-runtime-bindings/api';
+import { isRuntimeError } from 'cairnly-runtime-bindings/api';
 
 const CHAT_SHARE_ERROR_KEYS: Record<string, string> = {
   session_expired: 'share_chat_error_session_expired',

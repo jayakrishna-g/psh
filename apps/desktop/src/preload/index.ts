@@ -16,11 +16,11 @@ import type {
 import type { PetActivity, PetMenuRequest, PetPanel } from '../shared/desktop-pet-types';
 import type { ForwardedKey } from '../shared/forwarded-key';
 
-const forceCustomTitleBar = process.env?.ZOD_FORCE_CUSTOM_TITLEBAR === '1';
-const browserSurfaceMode = process.env?.ZOD_BROWSER_WEBVIEW === '1' ? 'webview' : 'native';
-const windowKind = process.argv.includes('--zod-window-kind=ghost')
+const forceCustomTitleBar = process.env?.CAIRNLY_FORCE_CUSTOM_TITLEBAR === '1';
+const browserSurfaceMode = process.env?.CAIRNLY_BROWSER_WEBVIEW === '1' ? 'webview' : 'native';
+const windowKind = process.argv.includes('--cairnly-window-kind=ghost')
   ? 'ghost'
-  : process.argv.includes('--zod-window-kind=pet') ? 'pet' : 'main';
+  : process.argv.includes('--cairnly-window-kind=pet') ? 'pet' : 'main';
 
 const electronAPI: ElectronAPI = {
   appShotOpenPicker: () => ipcRenderer.invoke(IPC.appShotOpenPicker),

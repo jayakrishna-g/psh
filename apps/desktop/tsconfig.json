@@ -17,10 +17,10 @@
       "@preload/*": [
         "src/preload/*"
       ],
-      "zod-runtime-bindings": [
+      "cairnly-runtime-bindings": [
         "../../packages/runtime-bindings/src/entrypoints/index.ts"
       ],
-      "zod-runtime-bindings/*": [
+      "cairnly-runtime-bindings/*": [
         "../../packages/runtime-bindings/src/entrypoints/*"
       ]
     }

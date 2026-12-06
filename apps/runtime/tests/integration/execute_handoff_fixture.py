@@ -20,8 +20,8 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI, Request
 
-root = Path(os.environ["ZOD_EXECUTE_TEST_ROOT"]).resolve()
-os.environ["ZOD_DATA_DIR"] = str(root / "data")
+root = Path(os.environ["CAIRNLY_EXECUTE_TEST_ROOT"]).resolve()
+os.environ["CAIRNLY_DATA_DIR"] = str(root / "data")
 
 from local_runtime.chat.http_router import router as chat_router
 from local_runtime.chat.sessions import SessionManager

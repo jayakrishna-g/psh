@@ -14,7 +14,7 @@ test('worktree removal is a soft workspace removal that preserves Git state', ()
   assert.match(english.remove_worktree_desc, /remain on disk/i);
   assert.match(english.remove_worktree_desc, /Git worktree registration/i);
   assert.equal(english.remove_worktree_title, 'Remove worktree workspace');
-  assert.equal(english.keep_worktree_files, 'Remove from Zod');
+  assert.equal(english.keep_worktree_files, 'Remove from Cairnly');
   assert.equal('delete_worktree_files' in english, false);
   assert.equal('force_delete_worktree' in english, false);
 });

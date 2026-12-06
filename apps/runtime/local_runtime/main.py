@@ -16,9 +16,9 @@ import structlog
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from filelock import FileLock, Timeout
-from zod_sdk.app import CORSConfig, ObservabilityConfig, ZodService
-from zod_sdk.app.cors import install_cors
-from zod_sdk.client.session import (
+from cairnly_sdk.app import CORSConfig, ObservabilityConfig, CairnlyService
+from cairnly_sdk.app.cors import install_cors
+from cairnly_sdk.client.session import (
     InMemoryStreamSessionStore,
     PendingInteractionKind,
 )
@@ -247,7 +247,7 @@ def create_runtime_app(
 
         # One runtime per DATA DIRECTORY, regardless of version. The instance
         # lock (runtime.lock) is version-scoped, so a leftover runtime from an
-        # older version can still be alive holding zod.db — which makes the
+        # older version can still be alive holding cairnly.db — which makes the
         # startup migration fail with an opaque PermissionError (WinError 5)
         # on Windows. Fail fast with an actionable error naming the holder.
         data_lock = FileLock(str(settings.resolved_data_dir / "runtime-data.lock"))
@@ -281,7 +281,7 @@ def create_runtime_app(
             _app.state.startup_error = {
                 "code": "data_dir_locked",
                 "message": (
-                    "Another Zod runtime process is already serving this data "
+                    "Another Cairnly runtime process is already serving this data "
                     "directory — it may be a leftover from an older version. "
                     "Close it (or end the process) and restart."
                 ),
@@ -487,7 +487,7 @@ def create_runtime_app(
 
         service_locator = None
         if settings.registry_url:
-            from zod_sdk.discovery.locator import ServiceLocator, set_default_locator
+            from cairnly_sdk.discovery.locator import ServiceLocator, set_default_locator
 
             service_locator = ServiceLocator(
                 # On the process transport, like every runtime request.
@@ -744,7 +744,7 @@ def create_runtime_app(
 
     # Local runtime keeps its own request-id middleware, error envelope, and
     # health/ready routes (the desktop client depends on their exact shape).
-    # ZodService is used here only as a thin shell to share construction
+    # CairnlyService is used here only as a thin shell to share construction
     # ergonomics; auth is the runtime's in-memory token model, not OIDC.
     #
     # observability=ObservabilityConfig.disabled() is a HARD requirement: this
@@ -752,13 +752,13 @@ def create_runtime_app(
     # start an OTel exporter (even if a stray OTEL_EXPORTER_OTLP_ENDPOINT is in
     # the user's env), never reconfigure stdlib logging globally. Do not "fix"
     # this -- there is a regression test guarding it.
-    fastapi_app = ZodService(
-        title="Zod Local Runtime",
+    fastapi_app = CairnlyService(
+        title="Cairnly Local Runtime",
         version=get_runtime_version(),
         description=(
             "Local daemon that hosts the agent loop, MCP servers, and chat store. "
             "Spoken to over HTTP + Socket.IO by desktop, CLI, VS Code extension, "
-            "and any other client through the shared `zod-runtime-bindings` library."
+            "and any other client through the shared `cairnly-runtime-bindings` library."
         ),
         cors=None,
         install_request_id=False,
@@ -793,7 +793,7 @@ def create_runtime_app(
     fastapi_app.include_router(health_router)
     fastapi_app.include_router(browser_auth_router)
 
-    # Bearer-exempt BY DESIGN, like the shim: ACP agents (Qoder) call Zod's
+    # Bearer-exempt BY DESIGN, like the shim: ACP agents (Qoder) call Cairnly's
     # tools here with a per-chat grant token, never the runtime bearer token.
     # See local_runtime/acp/tool_bridge.py.
     fastapi_app.mount(TOOL_BRIDGE_PATH, acp_tools.asgi)

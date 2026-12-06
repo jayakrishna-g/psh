@@ -1,6 +1,6 @@
 """Native binaries the runtime ships as wheel scripts (shfmt, rg).
 
-shfmt-py and zod-ripgrep install their binary as a wheel script, so it lands
+shfmt-py and cairnly-ripgrep install their binary as a wheel script, so it lands
 next to the interpreter: ``bin/`` in a POSIX venv, ``Scripts/`` in a Windows
 venv. The packaged (PyApp) runtime on Windows keeps it in a ``Scripts/`` dir
 *below* ``python.exe``. That directory is not always on ``PATH`` (a runtime

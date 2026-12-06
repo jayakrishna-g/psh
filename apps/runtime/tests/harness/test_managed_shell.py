@@ -93,7 +93,7 @@ async def test_execute_and_run_in_background_produce_the_same_loop_owned_shell(t
     # Both live on the Runtime loop; neither needs a helper thread to drain.
     assert server.loop is build.loop is loop
     assert server.description == "Serve the docs"
-    assert [t.name for t in threading.enumerate() if t.name.startswith("zod-bg_")] == []
+    assert [t.name for t in threading.enumerate() if t.name.startswith("cairnly-bg_")] == []
     (tmp_path / "server.release").touch()
     (tmp_path / "build.release").touch()
     await _until(lambda: not _running(backend, server_id) and not _running(backend, build_id))
@@ -297,7 +297,7 @@ async def test_a_sync_loop_shell_reports_its_exit_across_threads(tmp_path, backe
     backend.on_task_change = lambda: threads.append(threading.current_thread().name)
     handle = await asyncio.to_thread(backend.execute_background, "echo from-thread")
     await _until(lambda: len(threads) == 2)
-    assert threads == ["zod-shell-loop", "zod-shell-loop"]
+    assert threads == ["cairnly-shell-loop", "cairnly-shell-loop"]
     assert not _running(backend, handle.shell_id)
 
 

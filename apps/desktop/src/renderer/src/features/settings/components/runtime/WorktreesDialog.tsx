@@ -1,7 +1,7 @@
 import { GitBranch, FolderOpenIcon, LoaderIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RuntimeRepositoriesClient } from 'zod-runtime-bindings/git';
+import { RuntimeRepositoriesClient } from 'cairnly-runtime-bindings/git';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
 import { IconButton } from '@/ui/icon-button';
@@ -9,7 +9,7 @@ import { useConfirmDialog } from '@/ui/confirm-dialog';
 import { formatBytes } from '@/lib/format-bytes';
 import { abbreviateHomePath } from '@/lib/display-path';
 import { showInFileManagerKey } from '@/lib/file-manager';
-import type { WorktreeFolderUsage } from 'zod-runtime-bindings/storage';
+import type { WorktreeFolderUsage } from 'cairnly-runtime-bindings/storage';
 import { getElectronAPI } from '@/lib/rpc';
 import { formatRelativeTime } from '@/features/settings/lib/runtime-format';
 import { settle } from '@/lib/settle';
@@ -27,7 +27,7 @@ export type WorktreeRemoval = {
 };
 
 /**
- * Manage worktrees: the ones Zod made, largest first, and removing them.
+ * Manage worktrees: the ones Cairnly made, largest first, and removing them.
  * Removing deletes the folder through git (its branch and commits stay);
  * uncommitted changes are named and need a second yes.
  */
@@ -145,7 +145,7 @@ export function WorktreesDialog({ open, onOpenChange, root, worktrees, loading, 
         <DialogHeader>
           <DialogTitle>{t('storage_worktrees_title')}</DialogTitle>
           <DialogDescription>
-            {t('storage_worktrees_dialog_desc', { path: root ? abbreviateHomePath(root) : '~/.zod-workspaces/worktrees' })}
+            {t('storage_worktrees_dialog_desc', { path: root ? abbreviateHomePath(root) : '~/.cairnly-workspaces/worktrees' })}
           </DialogDescription>
         </DialogHeader>
         {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}

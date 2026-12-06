@@ -21,32 +21,32 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'C1 repeated tool call with no progress' {
 
-    It 'makes the no-progress loop observable in the ledger' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario loop_identical_calls
+    It 'makes the no-progress loop observable in the ledger' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario loop_identical_calls
 
         $result.ledger.executions | Should -BeGreaterThan 1
         @($result.ledger.duplicate_args_hashes).Count | Should -BeGreaterThan 0 -Because 'a repeated args_hash is the loop signal the plan calls Loop Rate'
     }
 
-    It 'keeps a distinct identity for each repeated call' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario loop_identical_calls
+    It 'keeps a distinct identity for each repeated call' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario loop_identical_calls
 
         # New ids each turn: the repetition is a fresh request, not a replay of
         # one call (which would be the DSER violation E1 covers).
         @($result.ledger.colliding_call_ids).Count | Should -Be 0
     }
 
-    It 'gives every emitted call exactly one result' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario loop_identical_calls
+    It 'gives every emitted call exactly one result' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario loop_identical_calls
 
         # INV-4: a harness that drops results under a loop leaves the model with
         # an incoherent history and makes the loop worse.
-        $result.ledger.executions | Should -Be (Get-ZodToolCallCount -Result $result)
+        $result.ledger.executions | Should -Be (Get-CairnlyToolCallCount -Result $result)
     }
 }

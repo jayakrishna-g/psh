@@ -37,7 +37,7 @@ def _make_settings(tmp_path: Path, *, scope_user_id: str = "test-user") -> Runti
 
 
 def test_packaged_reexec_runs_isolated_like_pyapp(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("PYAPP", "/Applications/Zod.app/runtime")
+    monkeypatch.setenv("PYAPP", "/Applications/Cairnly.app/runtime")
     assert launching._runtime_command_args(current_interpreter=True) == PACKAGED_ARGV
 
 
@@ -52,8 +52,8 @@ def test_command_fallback_is_isolated_too(monkeypatch: pytest.MonkeyPatch) -> No
     runtime command is found it falls back to the interpreter, which must carry
     the same flags."""
     monkeypatch.setenv("PYAPP", "1")
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND_PATH", raising=False)
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND_PATH", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND", raising=False)
     monkeypatch.setattr(sys, "argv", ["/nonexistent/__main__.py"])
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     assert launching._runtime_command_args() == PACKAGED_ARGV
@@ -61,7 +61,7 @@ def test_command_fallback_is_isolated_too(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_launch_runtime_spawns_the_isolated_argv(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     settings = _make_settings(tmp_path)
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PYAPP", "1")
     captured: dict[str, object] = {}
 
@@ -80,7 +80,7 @@ def test_launch_runtime_spawns_the_isolated_argv(monkeypatch: pytest.MonkeyPatch
 
 
 def test_spawn_detached_windows_child_disables_user_site(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PYAPP", "1")
     settings = _make_settings(tmp_path, scope_user_id="scoped-user")
     captured: dict[str, object] = {}
@@ -95,7 +95,7 @@ def test_spawn_detached_windows_child_disables_user_site(monkeypatch: pytest.Mon
             )
 
     monkeypatch.setattr(subprocess, "Popen", FakePopen)
-    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["zod-local-runtime"])
+    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["cairnly-local-runtime"])
 
     serving._spawn_detached_windows(settings, port=None, require_auth=True)
 
@@ -180,7 +180,7 @@ def test_serve_reports_and_reraises_a_shadowed_import(monkeypatch: pytest.Monkey
     import types
     from types import SimpleNamespace
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("PYAPP", "1")
     settings = _make_settings(tmp_path)
     monkeypatch.setattr(serving, "_acquire_runtime_start_lock", lambda _s: SimpleNamespace(release=lambda: None))

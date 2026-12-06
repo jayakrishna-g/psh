@@ -1,4 +1,4 @@
-"""Runtime-owned Zod gateway preferences shared by all chats.
+"""Runtime-owned Cairnly gateway preferences shared by all chats.
 
 Stored at ``<data dir>/gateway-settings.json``, beside the model recovery
 settings. An unreadable file keeps the defaults rather than stopping the

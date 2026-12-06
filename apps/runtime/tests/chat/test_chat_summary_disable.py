@@ -9,7 +9,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from local_runtime.chat.http_router import _summary_from_chat
-from zod_sdk.chat import Chat
+from cairnly_sdk.chat import Chat
 
 
 def _chat(disabled: list[str]) -> Chat:

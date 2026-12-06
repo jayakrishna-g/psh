@@ -154,7 +154,7 @@ function Stage({ markup, className, style }: { markup: string; className: string
         tabIndex={0}
         aria-label={t('drawing_expand')}
         className={cn(
-          'zod-drawing-stage absolute inset-0 overflow-auto outline-none',
+          'cairnly-drawing-stage absolute inset-0 overflow-auto outline-none',
           dragging ? 'cursor-grabbing select-none' : 'cursor-grab',
         )}
         onPointerDown={(event) => {

@@ -667,11 +667,11 @@ export function BrowserPanel({
         {agentDriving && (
           <div
             role="status"
-            className="zod-agent-driving pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
+            className="cairnly-agent-driving pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
           >
-            <span className="zod-agent-driving-chip relative z-10 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium tracking-tight">
+            <span className="cairnly-agent-driving-chip relative z-10 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium tracking-tight">
               <SparklesIcon
-                className="zod-agent-driving-spark h-3.5 w-3.5 shrink-0"
+                className="cairnly-agent-driving-spark h-3.5 w-3.5 shrink-0"
                 aria-hidden
               />
               <span className="truncate">{t('browser_agent_controlling')}</span>

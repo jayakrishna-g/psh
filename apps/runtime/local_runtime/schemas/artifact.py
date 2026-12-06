@@ -7,8 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-# `link`: anyone with the link who is signed in to Zod can open it.
-# `public`: also listed in the public gallery every Zod user can browse.
+# `link`: anyone with the link who is signed in to Cairnly can open it.
+# `public`: also listed in the public gallery every Cairnly user can browse.
 ArtifactVisibility = Literal["link", "public"]
 # 1 likes a public artifact, -1 dislikes it, 0 is no vote (or one taken back).
 ArtifactVote = Literal[-1, 0, 1]

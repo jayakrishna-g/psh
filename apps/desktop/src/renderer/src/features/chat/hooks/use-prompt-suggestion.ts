@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { suggestNextPrompt } from 'zod-runtime-bindings/api';
+import { suggestNextPrompt } from 'cairnly-runtime-bindings/api';
 import { queryKeys } from '@/lib/query-keys';
 
 type SuggestionTarget = { runtimeUrl: string; workspaceId: string; chatId: string };

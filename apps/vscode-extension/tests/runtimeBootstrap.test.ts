@@ -23,7 +23,7 @@ test('resolveRuntimeBootstrapOptions falls back to packaged mode when repo runti
     fsPath: '/tmp/fake-extension-install',
   } as never, '1.2.3', () => false);
 
-  assert.equal(options.runtimeBinary?.includes('.zod-runtime'), true);
+  assert.equal(options.runtimeBinary?.includes('.cairnly-runtime'), true);
   assert.equal(options.expectedRuntimeVersion, '1.2.3');
   assert.equal(typeof options.repairRuntime, 'function');
 });

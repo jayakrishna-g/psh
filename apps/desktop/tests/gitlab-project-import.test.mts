@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { configureRuntimeAuthToken } from 'zod-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
 import { GitlabProjectImportService } from '../src/main/services/git/import-gitlab-project.ts';
 import { RuntimeHostGitTransport } from '../src/main/services/git/runtime.ts';
 

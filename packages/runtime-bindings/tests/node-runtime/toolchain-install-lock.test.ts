@@ -12,7 +12,7 @@ import { withToolchainInstallLock } from '../../src/node-runtime/toolchain/insta
 test('Windows sharing violations during release do not strand a live installer lock', {
   skip: process.platform !== 'win32', timeout: 15_000,
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const runtimeHome = join(root, 'runtime');
   const fixture = new URL('../helpers/install-lock-publication-worker.mjs', import.meta.url);
@@ -36,7 +36,7 @@ test('Windows sharing violations during release do not strand a live installer l
 });
 
 test('a freshly damaged owner record does not admit a second installer', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const options = { runtimeHome: join(root, 'runtime'), retries: 1, minDelayMs: 1, staleMs: 60_000 };
   let secondEntered = false;
@@ -49,7 +49,7 @@ test('a freshly damaged owner record does not admit a second installer', async t
 
 for (const record of ['{"pid":', '{}', '{"pid":"123"}', '{"pid":0}', '{"pid":-1}', '{"pid":1.5}']) {
   test(`an aged invalid owner record cannot admit a competing installer: ${record}`, async t => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const options = { runtimeHome: join(root, 'runtime'), retries: 1, minDelayMs: 1, staleMs: 60_000 };
     await withToolchainInstallLock(async () => {
@@ -63,7 +63,7 @@ for (const record of ['{"pid":', '{}', '{"pid":"123"}', '{"pid":0}', '{"pid":-1}
 }
 
 test('contending installers serialize their callbacks and release the lock', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const options = { runtimeHome: join(root, 'runtime'), retries: 500, minDelayMs: 5, maxDelayMs: 10 };
   let active = 0;
@@ -79,7 +79,7 @@ test('contending installers serialize their callbacks and release the lock', asy
 });
 
 test('a failed installation releases the lock and preserves its original error', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const options = { runtimeHome: join(root, 'runtime'), retries: 0 };
   const failure = new Error('archive extraction failed');
@@ -88,7 +88,7 @@ test('a failed installation releases the lock and preserves its original error',
 });
 
 test('an unreadable owner record cannot admit another installer', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const options = { runtimeHome: join(root, 'runtime'), retries: 1, minDelayMs: 1 };
   await withToolchainInstallLock(async () => {
@@ -101,7 +101,7 @@ test('an unreadable owner record cannot admit another installer', async t => {
 });
 
 test('a live installer retains an aged lock; after process death installation can recover', { timeout: 30_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   const runtimeHome = join(root, 'runtime');
   const moduleUrl = new URL('../../src/node-runtime/toolchain/install-lock.ts', import.meta.url).href;
   const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', `
@@ -135,7 +135,7 @@ test('a live installer retains an aged lock; after process death installation ca
 
 for (const aged of [false, true]) {
   test(`an acquisition without an owner record ${aged ? 'recovers after the grace period' : 'blocks during the grace period'}`, async t => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const lock = join(root, '.runtime.toolchain-install.lock');
     await mkdir(lock);
@@ -151,7 +151,7 @@ for (const aged of [false, true]) {
 }
 
 test('simultaneous recovery of a dead installer still admits only one writer', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const exited = spawnSync(process.execPath, ['-e', '']);
   assert.equal(exited.status, 0);
@@ -175,7 +175,7 @@ test('simultaneous recovery of a dead installer still admits only one writer', a
 });
 
 test('independent processes recover one stale lock without overlapping installations', { timeout: 30_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   const runtimeHome = join(root, 'runtime');
   const lock = join(root, '.runtime.toolchain-install.lock');
   const exited = spawnSync(process.execPath, ['-e', '']);
@@ -226,7 +226,7 @@ test('independent processes recover one stale lock without overlapping installat
 
 for (const recoveryOwnerAlive of [false, true]) {
   test(`a ${recoveryOwnerAlive ? 'live' : 'crashed'} recovery owner ${recoveryOwnerAlive ? 'blocks competing recovery' : 'can be recovered'}`, async t => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const exited = spawnSync(process.execPath, ['-e', '']);
     assert.equal(exited.status, 0);
@@ -249,7 +249,7 @@ for (const recoveryOwnerAlive of [false, true]) {
 
 for (const failureMode of ['fail-write', 'fail-partial-write']) {
 test(`${failureMode} preserves the error and allows immediate retry`, { timeout: 15_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   const runtimeHome = join(root, 'runtime');
   const fixture = new URL('../helpers/install-lock-publication-worker.mjs', import.meta.url);
   const child = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(fixture), runtimeHome, failureMode], {
@@ -274,7 +274,7 @@ test(`${failureMode} preserves the error and allows immediate retry`, { timeout:
 }
 
 test('a paused installer cannot overwrite an owner published in the meantime', { timeout: 15_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   const runtimeHome = join(root, 'runtime');
   const fixture = new URL('../helpers/install-lock-publication-worker.mjs', import.meta.url);
   const child = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(fixture), runtimeHome, 'pause-write'], {
@@ -310,7 +310,7 @@ test('a paused installer cannot overwrite an owner published in the meantime', {
 
 for (const phase of ['acquisition', 'recovery'] as const) {
   test(`crash before ${phase} owner publication does not block a new installer`, { timeout: 15_000 }, async t => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
     const runtimeHome = join(root, 'runtime');
     const lock = join(root, '.runtime.toolchain-install.lock');
     if (phase === 'recovery') {
@@ -343,7 +343,7 @@ for (const phase of ['acquisition', 'recovery'] as const) {
 }
 
 test('a resumed publisher cannot enter while stale recovery has already authorized removal', { timeout: 20_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-install-lock-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-install-lock-'));
   const runtimeHome = join(root, 'runtime');
   const fixture = new URL('../helpers/install-lock-publication-worker.mjs', import.meta.url);
   const children: ReturnType<typeof spawn>[] = [];

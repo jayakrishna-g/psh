@@ -1,6 +1,6 @@
-import { httpResponse as baseHttpResponse } from "zod-runtime-bindings/http";
-import { runtimeAuthHeaders } from "zod-runtime-bindings/runtime-auth";
-import { runtimeClientIdentity } from "zod-runtime-bindings/client-identity";
+import { httpResponse as baseHttpResponse } from "cairnly-runtime-bindings/http";
+import { runtimeAuthHeaders } from "cairnly-runtime-bindings/runtime-auth";
+import { runtimeClientIdentity } from "cairnly-runtime-bindings/client-identity";
 
 /** Raw responses for downloads, custom protocols and lifecycle probes.
  * Preserve caller-owned status handling, timeouts and retries. Only registered
@@ -20,9 +20,9 @@ export const httpResponse = baseHttpResponse.extend({
         if (!headers.Authorization) return;
         const identity = runtimeClientIdentity();
         request.headers.set("Authorization", headers.Authorization);
-        request.headers.set("X-Zod-Client-Name", identity.name);
-        request.headers.set("X-Zod-Client-Version", identity.version);
-        request.headers.set("X-Zod-Client-Variant", identity.variant);
+        request.headers.set("X-Cairnly-Client-Name", identity.name);
+        request.headers.set("X-Cairnly-Client-Version", identity.version);
+        request.headers.set("X-Cairnly-Client-Variant", identity.variant);
       },
     ],
   },

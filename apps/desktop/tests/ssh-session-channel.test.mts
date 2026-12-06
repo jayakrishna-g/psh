@@ -177,7 +177,7 @@ test('bridge shutdown preserves a deliberately detached daemon', { timeout: BRID
   let pid = 0;
   t.after(() => { if (pid) { try { process.kill(pid, 'SIGKILL'); } catch { /* Already reaped. */ } } });
   const result = await executeSessionCommand(await connect(), info.token,
-    `"$ZOD_SSH_SESSION_PYTHON" -c 'import subprocess; print(subprocess.Popen(["sleep", "60"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True).pid)'`);
+    `"$CAIRNLY_SSH_SESSION_PYTHON" -c 'import subprocess; print(subprocess.Popen(["sleep", "60"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True).pid)'`);
   assert.equal(result.exitCode, 0);
   pid = Number(result.stdout.toString().trim());
   assert.ok(pid > 0);

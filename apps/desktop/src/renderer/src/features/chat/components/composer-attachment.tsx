@@ -16,7 +16,7 @@ import { cn } from '../../../lib/utils';
  * Tucked attachments sit 22px in from each side, clearing the card's corners,
  * and run 24px under the card so the seam is the card's own edge. Floating
  * ones hang from a slot above the card. The look lives in globals.css
- * (.zod-composer-attachment), keyed by the data attributes set here.
+ * (.cairnly-composer-attachment), keyed by the data attributes set here.
  */
 
 export type ComposerAttachmentEdge = 'top' | 'bottom';
@@ -45,7 +45,7 @@ export function composerAttachmentProps({
   elevated = false,
 }: ComposerAttachmentOptions) {
   return {
-    className: cn('zod-composer-attachment', tucked && TUCKED[edge]),
+    className: cn('cairnly-composer-attachment', tucked && TUCKED[edge]),
     'data-composer-attachment': edge,
     'data-tone': tone,
     'data-tucked': tucked ? '' : undefined,

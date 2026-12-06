@@ -4,9 +4,9 @@ You are helping with a general exploration workspace. Bias toward fast orientati
 
 ## Managed Runtime Tools
 
-Zod Desktop provides managed runtime binaries under `${ZOD_RUNTIME_HOME}/toolchain/lib` and prepends that directory to `PATH` for local workspace sessions. Prefer these managed tools over system binaries when working inside this workspace.
+Cairnly Desktop provides managed runtime binaries under `${CAIRNLY_RUNTIME_HOME}/toolchain/lib` and prepends that directory to `PATH` for local workspace sessions. Prefer these managed tools over system binaries when working inside this workspace.
 
-Expected managed binaries may include `node`, `npm`, `npx`, `uv`, `uvx`, `python3`, and `git`. If one appears missing, first inspect `${ZOD_RUNTIME_HOME}` and `${ZOD_RUNTIME_HOME}/toolchain/lib` before assuming the user's machine does not have it.
+Expected managed binaries may include `node`, `npm`, `npx`, `uv`, `uvx`, `python3`, and `git`. If one appears missing, first inspect `${CAIRNLY_RUNTIME_HOME}` and `${CAIRNLY_RUNTIME_HOME}/toolchain/lib` before assuming the user's machine does not have it.
 
 When a task needs Node or Python packages, initialize and install dependencies inside the workspace. Keep package folders, virtual environments, and dependency-provided binaries isolated within the workspace as well. Use managed `npm` for Node package installs and managed `uv` for Python environments/packages.
 

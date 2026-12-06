@@ -14,7 +14,7 @@ import tailwindcss from '@tailwindcss/vite';
 const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 test('Project setup retains its Space view and never lets stale work redirect or submit credentials', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-import-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-import-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -85,7 +85,7 @@ test('Project setup retains its Space view and never lets stale work redirect or
       win.setSize(760, 720); await settled();
       await read('window.scrollTo(0, 0)'); await settled();
       assert.equal(await read('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), true, 'The retained import view fits a narrow window');
-      if (process.env.ZOD_SPACE_IMPORT_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_SPACE_IMPORT_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_SPACE_IMPORT_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_SPACE_IMPORT_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       win.setSize(1000, 750); await settled();
       await read('window.importTest.holdReads(); window.importTest.remote("http://replacement.test")');
       await wait('window.importTest.pendingReads() > 0');
@@ -201,10 +201,10 @@ test('Project setup retains its Space view and never lets stale work redirect or
       await read(refresh + '.click(); ' + starter + '.click()'); await settled();
       assert.equal(await templateCallCount(), beforeDisconnect, 'Offline refresh cannot call a fallback Runtime');
       assert.equal(await read('window.importTest.starterPacks.length'), 4);
-      if (process.env.ZOD_SPACE_TEMPLATES_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_TEMPLATES_SCREENSHOT) {
         win.setContentSize(700, 700); await settled();
         assert.equal(await read('document.documentElement.scrollWidth <= innerWidth'), true, 'Saved starter packs fit a narrow window');
-        await require('node:fs/promises').writeFile(process.env.ZOD_SPACE_TEMPLATES_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await require('node:fs/promises').writeFile(process.env.CAIRNLY_SPACE_TEMPLATES_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
         win.setContentSize(1000, 750); await settled();
       }
       await read('window.importTest.holdTemplate(); window.importTest.local("http://local-replacement.test")');

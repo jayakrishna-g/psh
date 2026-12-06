@@ -80,7 +80,7 @@ Prepare the locked test environments, then run from the relevant package:
 python -m pytest tests/cli tests/runtime/test_daemon_control_e2e.py tests/runtime/test_daemon_ownership_e2e.py tests/runtime/test_daemon_upgrade_e2e.py tests/runtime/test_daemon_shutdown_faults_e2e.py tests/runtime/test_storage_ownership.py
 
 # packages/runtime-bindings
-ZOD_RUN_RUNTIME_CLI_E2E=1 npm test
+CAIRNLY_RUN_RUNTIME_CLI_E2E=1 npm test
 
 # desktop
 npm run test:reconnect

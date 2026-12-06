@@ -1,7 +1,7 @@
 ---
 name: author-skill
-description: Authors or updates a reusable agent skill with valid SKILL.md metadata, focused instructions, and supporting resources in the appropriate Zod skills directory. Use when the user asks to create a skill, save a repeated workflow as a skill, or improve an existing skill.
-compatibility: Zod with workspace filesystem and command tools.
+description: Authors or updates a reusable agent skill with valid SKILL.md metadata, focused instructions, and supporting resources in the appropriate Cairnly skills directory. Use when the user asks to create a skill, save a repeated workflow as a skill, or improve an existing skill.
+compatibility: Cairnly with workspace filesystem and command tools.
 ---
 
 # Author a reusable skill
@@ -12,13 +12,13 @@ as the requirements; ask only for information that materially blocks authoring.
 
 ## Choose the destination
 
-- Default to `<workspace>/.zod/skills/<name>/SKILL.md`, using **Workspace root**
-  from the Environment context plus `.zod/skills`.
+- Default to `<workspace>/.cairnly/skills/<name>/SKILL.md`, using **Workspace root**
+  from the Environment context plus `.cairnly/skills`.
   Workspace skills belong with the project and can be shared through Git.
 - For an explicit personal/global request, establish the runtime's configured
   global skills directory from available context or configuration, then write
   `<name>/SKILL.md` there. This path belongs to the runtime host and may vary by
-  application variant, account, or data override. Do not guess `~/.zod`, use the
+  application variant, account, or data override. Do not guess `~/.cairnly`, use the
   Desktop client's home for an SSH workspace, or derive it from the bundled
   skill's own location. If the destination cannot be established, ask the user
   for the target directory before writing.
@@ -61,7 +61,7 @@ as the requirements; ask only for information that materially blocks authoring.
   inputs and run scripts on a small fixture through the normal command tools
   before relying on them. Avoid unnecessary dependencies or installation.
 - Do not add empty resource directories, unrelated documentation, or a separate
-  runtime registration manifest. Zod discovers skill folders from `SKILL.md`.
+  runtime registration manifest. Cairnly discovers skill folders from `SKILL.md`.
 - Preserve unrelated files and useful customization when updating a skill.
 
 ## Validate and hand off
@@ -71,14 +71,14 @@ as the requirements; ask only for information that materially blocks authoring.
    make sure the description distinguishes this task from neighboring skills.
 2. If an existing skill validator is available, use it; do not install a new
    tool just to author an instruction-only skill. Otherwise inspect the format
-   and use Zod's skill discovery after its filesystem refresh. Report validation
+   and use Cairnly's skill discovery after its filesystem refresh. Report validation
    limits rather than claiming an unavailable validator ran.
 3. Walk through two representative requests and one request that should not
    trigger the skill. Check that steps use available tools, produce the stated
    outputs, and handle missing prerequisites. Exercise bundled scripts when
    present; a prose review alone does not prove a script works.
 4. Report the skill's path, scope, purpose, example invocation, and checks run.
-   Zod reloads skills on file changes; if the current turn's catalog is stale,
+   Cairnly reloads skills on file changes; if the current turn's catalog is stale,
    confirm discovery in the next turn. Do not claim it loaded before checking.
 
 Examples: “make our API review checklist a skill” creates a workspace skill;

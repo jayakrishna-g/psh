@@ -136,7 +136,7 @@ def payload_for(
 
     snake_case in, camelCase out, which is what both Claude Code and Codex do
     -- a hook written for either reads the same fields here. ``permission_mode``
-    is Zod's harness mode (``edit``, ``plan``, ``dangerous-edit``): the thing a
+    is Cairnly's harness mode (``edit``, ``plan``, ``dangerous-edit``): the thing a
     policy hook keys on when it wants to be stricter outside plan mode.
     """
 

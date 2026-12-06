@@ -78,13 +78,13 @@ const STREAMDOWN_CONTROLS: NonNullable<ComponentProps<typeof Streamdown>['contro
 // arbitrary paths.
 const [sanitize, schema] = defaultRehypePlugins.sanitize as [unknown, { protocols: Record<string, string[]> }];
 const CHAT_SANITIZE = [sanitize, {
-  ...schema, protocols: { ...schema.protocols, href: [...schema.protocols.href, 'zod'] },
+  ...schema, protocols: { ...schema.protocols, href: [...schema.protocols.href, 'cairnly'] },
 }] as typeof defaultRehypePlugins.sanitize;
 const REHYPE_PLUGINS = [defaultRehypePlugins.raw, CHAT_SANITIZE];
 const chatUrlTransform: UrlTransform = (url, key, node) => {
   const chatHref = key === 'href' ? canonicalChatHref(url) : null;
   if (chatHref) return chatHref;
-  return /^zod:/i.test(url) ? undefined : defaultUrlTransform(url, key, node);
+  return /^cairnly:/i.test(url) ? undefined : defaultUrlTransform(url, key, node);
 };
 
 // An artifact's document shows its images as `data:` URLs (its assets, which
@@ -146,7 +146,7 @@ const MarkdownLink: NonNullable<
     <a
       {...props}
       href={href}
-      // T3's link look lives in globals.css (.zod-assistant-prose .zod-markdown a); a file
+      // T3's link look lives in globals.css (.cairnly-assistant-prose .cairnly-markdown a); a file
       // reference is marked so it keeps its dotted rule.
       className={cn('cursor-pointer', className)}
       data-file-ref={fileRef || undefined}
@@ -197,7 +197,7 @@ const MarkdownInlineCode: NonNullable<
   return (
     <button
       type="button"
-      className="zod-file-link"
+      className="cairnly-file-link"
       title={ref.line ? `${file}:${ref.line}` : file}
       onClick={() =>
         openFileInFilesPane(paneId, file, ref.line ? { line: ref.line, column: ref.column } : undefined)
@@ -279,10 +279,10 @@ export const MarkdownResponse = memo(function MarkdownResponse({
   return (
     <Streamdown
       className={cn(
-        'typeset typeset-chat zod-markdown size-full',
+        'typeset typeset-chat cairnly-markdown size-full',
         // Fades each newly inserted block in once while the reply streams;
         // text inside a block just grows (see globals.css).
-        isStreaming && 'zod-markdown-streaming',
+        isStreaming && 'cairnly-markdown-streaming',
         className,
       )}
       mode="streaming"

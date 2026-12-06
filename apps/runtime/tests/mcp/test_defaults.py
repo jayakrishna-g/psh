@@ -18,11 +18,11 @@ def test_resolve_mr_hub_mcp_url_uses_gateway(monkeypatch) -> None:
     monkeypatch.delenv("MR_HUB_MCP_URL", raising=False)
     monkeypatch.setenv(
         "RUNTIME_API_GATEWAY_URL",
-        "https://zod-gateway-dev.example.com",
+        "https://cairnly-gateway-dev.example.com",
     )
     assert (
         resolve_mr_hub_mcp_url("http://127.0.0.1:8003/mcp")
-        == "https://zod-gateway-dev.example.com/mr-hub/mcp"
+        == "https://cairnly-gateway-dev.example.com/mr-hub/mcp"
     )
 
 
@@ -60,7 +60,7 @@ def test_opt_in_mcp_servers_are_disabled_for_general_chat(monkeypatch) -> None:
     assert mr_hub.enabled_by_default is False
 
     capabilities = build_runtime_default_mcp_capabilities(
-        authenticated_zod_user={"id": "user-1"},
+        authenticated_cairnly_user={"id": "user-1"},
     )
     assert capabilities == []
 
@@ -69,12 +69,12 @@ def test_opt_in_mcp_servers_enable_for_mr_hub_chat(monkeypatch) -> None:
     monkeypatch.delenv("MR_HUB_MCP_URL", raising=False)
     monkeypatch.setenv(
         "RUNTIME_API_GATEWAY_URL",
-        "https://zod-gateway-dev.example.com",
+        "https://cairnly-gateway-dev.example.com",
     )
     capabilities = build_runtime_default_mcp_capabilities(
-        authenticated_zod_user={
+        authenticated_cairnly_user={
             "id": "user-1",
-            "_zod_access_token": "session-token",
+            "_cairnly_access_token": "session-token",
         },
         enabled_server_ids={MR_HUB_SERVER_ID},
     )
@@ -120,7 +120,7 @@ def test_mr_hub_gateway_toolset_is_built_without_a_request(monkeypatch) -> None:
     3 s, and leaving a session open on MR Hub); the defaults pool's connect
     is what finds out whether the gateway serves the session."""
     monkeypatch.delenv("MR_HUB_MCP_URL", raising=False)
-    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "http://zod-gateway.example.com")
+    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "http://cairnly-gateway.example.com")
 
     def no_requests(*_args: object, **_kwargs: object) -> None:
         raise AssertionError("building the MR Hub toolset must not send a request")
@@ -136,21 +136,21 @@ def test_mr_hub_gateway_toolset_is_built_without_a_request(monkeypatch) -> None:
     monkeypatch.setattr(RuntimeDefaultMCPServer, "build_server", capture_build_server)
 
     toolset = _mr_hub().build_toolset(
-        authenticated_zod_user={"id": "user-1", "_zod_access_token": "session-token"},
+        authenticated_cairnly_user={"id": "user-1", "_cairnly_access_token": "session-token"},
         enabled_server_ids={MR_HUB_SERVER_ID},
     )
 
     assert toolset is not None
-    assert built[0]["url"] == "http://zod-gateway.example.com/mr-hub/mcp"
+    assert built[0]["url"] == "http://cairnly-gateway.example.com/mr-hub/mcp"
     assert built[0]["headers"]["Authorization"] == "Bearer session-token"
 
 
-def test_mr_hub_gateway_without_a_zod_token_is_skipped(monkeypatch) -> None:
+def test_mr_hub_gateway_without_a_cairnly_token_is_skipped(monkeypatch) -> None:
     monkeypatch.delenv("MR_HUB_MCP_URL", raising=False)
-    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "https://zod-gateway-dev.example.com")
+    monkeypatch.setenv("RUNTIME_API_GATEWAY_URL", "https://cairnly-gateway-dev.example.com")
 
     toolset = _mr_hub().build_toolset(
-        authenticated_zod_user={"id": "user-1"},
+        authenticated_cairnly_user={"id": "user-1"},
         enabled_server_ids={MR_HUB_SERVER_ID},
     )
 

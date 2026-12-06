@@ -1,10 +1,10 @@
-"""An ACP agent's questions, asked in Zod's question sheet.
+"""An ACP agent's questions, asked in Cairnly's question sheet.
 
 An agent asks with a form elicitation (``elicitation/create``): a flat JSON
 Schema whose fields are choices, multi-selects, yes/no or free text. Claude
 Agent sends its own AskUserQuestion this way, with an optional
 ``<field>_custom`` box beside each choice for an answer of the user's own.
-Zod's sheet asks ``ask_user_question`` questions (a question, options, and a
+Cairnly's sheet asks ``ask_user_question`` questions (a question, options, and a
 free-text box) and answers each with one string, a multi-select's picks joined
 with ", ". This module translates between the two.
 """

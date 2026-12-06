@@ -108,7 +108,7 @@ class FloorFinding:
 
 # Hosts inside the boundary before anyone configures anything. Empty by
 # default: an open-source build trusts no organisation's infrastructure. A
-# project widens this through ``allowed_hosts`` in ``.zod/auto-review.json``;
+# project widens this through ``allowed_hosts`` in ``.cairnly/auto-review.json``;
 # entries are domains and match their subdomains (see ``_host_is_trusted``),
 # so one line covers a fleet of internal services.
 INTERNAL_DOMAINS: frozenset[str] = frozenset()
@@ -120,7 +120,7 @@ class TrustBoundary:
 
     The workspace itself, plus any configured hosts — an action reaching any
     *other* host, org or path is outside until the user says otherwise. Filled
-    from ``.zod/auto-review.json`` so a team can widen it deliberately.
+    from ``.cairnly/auto-review.json`` so a team can widen it deliberately.
     """
 
     workspace_root: Path | None = None

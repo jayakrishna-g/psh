@@ -223,7 +223,7 @@ function normalizeTranscript(value: unknown): TranscriptSettings {
 function applyDevChatModeOverride(defaults: DesktopDefaults): DesktopDefaults {
   // `import.meta.env` is injected by Vite, but this store is also imported by
   // plain-Node renderer contract tests where the object is absent.
-  const forced = import.meta.env?.VITE_ZOD_FORCE_CHAT_MODE;
+  const forced = import.meta.env?.VITE_CAIRNLY_FORCE_CHAT_MODE;
   if (forced === 'code' || forced === 'chat') {
     return { ...defaults, chatMode: forced };
   }
@@ -267,7 +267,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
       patchAppearance: (patch) => set((state) => ({ appearance: normalizeAppearancePreference({ ...state.appearance, ...patch }) })),
     }),
     {
-      name: 'zod:renderer:preferences:v1',
+      name: 'cairnly:renderer:preferences:v1',
       // v3 made hosted chat the default entry experience.
       // v4 makes Kimi the default model while preserving any existing
       // non-null user-selected model.
@@ -284,7 +284,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
       // v15 constrains grain opacity to the production texture range.
       // v16 raises the grain opacity range for a stronger visible texture.
       // v17 fixes grain at full strength and removes its user-facing slider.
-      // v19 adds Zodling's renderer-only visibility, animation, roaming, and position.
+      // v19 adds Cairnling's renderer-only visibility, animation, roaming, and position.
       // v20 retires the shell gradient; the second color now paints the main
       // work area instead of a gradient stop (null = derived from the accent).
       // v21 folds the per-mode intensities into one sidebar strength, carrying
@@ -411,7 +411,7 @@ export const useRendererPreferencesStore = create<RendererPreferencesState>()(
 /** Keep the pet's separate renderer and the main Appearance settings in sync. */
 export function installRendererPreferenceStorageSync(target: Pick<Window, 'addEventListener' | 'removeEventListener'>): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === 'zod:renderer:preferences:v1' && event.newValue !== null) {
+    if (event.key === 'cairnly:renderer:preferences:v1' && event.newValue !== null) {
       void useRendererPreferencesStore.persist.rehydrate();
     }
   };

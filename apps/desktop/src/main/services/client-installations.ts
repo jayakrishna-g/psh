@@ -1,4 +1,4 @@
-import { variant } from 'zod-runtime-bindings/node';
+import { variant } from 'cairnly-runtime-bindings/node';
 import type {
   ClientInstallation,
   ClientInstallationId,
@@ -6,18 +6,18 @@ import type {
 } from '../../shared/client-installations-types.js';
 import { createExtensionContext } from './onboarding/services/extensions/orchestrator.js';
 import { vscodeExtension } from './onboarding/services/extensions/vscode-extension.js';
-import { zodCliExtension } from './onboarding/services/extensions/zod-cli.js';
+import { cairnlyCliExtension } from './onboarding/services/extensions/cairnly-cli.js';
 import type {
   ExtensionDetectResult,
   ExtensionProvider,
 } from './onboarding/services/extensions/types.js';
 
 const PROVIDERS: Record<ClientInstallationId, ExtensionProvider> = {
-  'zod-cli': zodCliExtension,
+  'cairnly-cli': cairnlyCliExtension,
   'vscode-extension': vscodeExtension,
 };
 
-const INSTALLATION_ORDER: ClientInstallationId[] = ['zod-cli', 'vscode-extension'];
+const INSTALLATION_ORDER: ClientInstallationId[] = ['cairnly-cli', 'vscode-extension'];
 
 function companionClientsSupported(): boolean {
   return variant.variant !== 'nightly' && variant.electronUpdateChannel !== 'nightly';

@@ -96,7 +96,7 @@ test('the details card reads in sections, on a raised glass, over a conversation
 test("the card's rows are T3 Code's: 32px, 10px gaps and padding, its own row styling", () => {
   assert.deepEqual(
     DETAIL_ROW_CLASS.split(' '),
-    ['zod-detail-row', 'flex', 'h-8', 'w-full', 'min-w-0', 'items-center', 'gap-2.5', 'rounded-lg', 'px-2.5', 'text-left'],
+    ['cairnly-detail-row', 'flex', 'h-8', 'w-full', 'min-w-0', 'items-center', 'gap-2.5', 'rounded-lg', 'px-2.5', 'text-left'],
   );
   assert.ok(DETAIL_ROW_ACTION_CLASS.startsWith(DETAIL_ROW_CLASS), 'an acting row is a row');
   assert.ok(!/hover:bg-/.test(DETAIL_ROW_ACTION_CLASS), "the hover wash is T3's, from the row's own style");

@@ -6,9 +6,9 @@ set -euo pipefail
 # Otherwise take the Linux binary that redislite's manylinux wheel ships, from
 # the configured PyPI mirror, so CI needs neither apt nor a distro mirror (the
 # runners' package downloads have timed out before). The tests find it through
-# ZOD_TEST_REDIS_SERVER, which run-ci-tests.mjs points at $target/bin.
+# CAIRNLY_TEST_REDIS_SERVER, which run-ci-tests.mjs points at $target/bin.
 stack="$(cd "$(dirname "$0")/.." && pwd)"
-target="${ZOD_CI_REDIS_DIR:-$stack/.generated/ci-redis}"
+target="${CAIRNLY_CI_REDIS_DIR:-$stack/.generated/ci-redis}"
 wheel="redislite==6.2.912183"
 
 new_enough() {

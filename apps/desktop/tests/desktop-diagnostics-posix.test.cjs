@@ -25,13 +25,13 @@ const diagnosticsRoot = path.resolve(desktopRoot, '..', '..', 'scripts', 'diagno
 const commonDir = path.join(diagnosticsRoot, 'common');
 const macDir = path.join(diagnosticsRoot, 'macos');
 const linuxDir = path.join(diagnosticsRoot, 'linux');
-const doctor = path.join(commonDir, 'zod-doctor.sh');
-const launcher = path.join(commonDir, 'zod_doctor_run.sh');
+const doctor = path.join(commonDir, 'cairnly-doctor.sh');
+const launcher = path.join(commonDir, 'cairnly_doctor_run.sh');
 
 // A writable spot for the one-off probe script; cleaned up by each test that
 // uses it so a leftover never masks a later failure.
 function tmpdirSafe() {
-  return mkdtempSync(path.join(tmpdir(), 'zod-doctor-probe-'));
+  return mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-probe-'));
 }
 
 // The scripts target bash 3.2 because that is what macOS ships. Windows has no
@@ -108,7 +108,7 @@ test('the posix doctor and launcher ship as shell scripts', { skip: !supported }
   const shellFiles = [
     doctor,
     launcher,
-    path.join(commonDir, 'zod-fix.sh'),
+    path.join(commonDir, 'cairnly-fix.sh'),
     ...readdirSync(macDir).filter((f) => f.endsWith('.sh') || f.endsWith('.command')).map((f) => path.join(macDir, f)),
     ...readdirSync(linuxDir).filter((f) => f.endsWith('.sh')).map((f) => path.join(linuxDir, f)),
   ];
@@ -131,7 +131,7 @@ test('the posix doctor self-test passes on this machine', { skip: !supported }, 
 });
 
 test('the posix doctor writes the report and the bundle beside each other', { skip: !supported }, () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'zod-doctor-test-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-test-'));
   const outDir = path.join(dir, 'session');
   try {
     const result = run(doctor, [
@@ -142,7 +142,7 @@ test('the posix doctor writes the report and the bundle beside each other', { sk
     ]);
 
     // Exit 1 means the doctor found problems on this machine (a CI host has no
-    // Zod install at all); the report records them. Only 2 (usage) or a crash
+    // Cairnly install at all); the report records them. Only 2 (usage) or a crash
     // means it did not run.
     assert.ok([0, 1].includes(result.status), `doctor failed:\n${result.stdout}${result.stderr}`);
 
@@ -158,7 +158,7 @@ test('the posix doctor writes the report and the bundle beside each other', { sk
     assert.equal(existsSync(path.join(outDir, `${path.basename(outDir)}.tar.gz`)), false);
 
     const report = readFileSync(path.join(outDir, 'report.txt'), 'utf8');
-    assert.match(report, /Zod POSIX doctor/);
+    assert.match(report, /Cairnly POSIX doctor/);
     assert.match(report, /== Root causes ==/);
     assert.match(report, /== Findings ==/);
     // Nothing is reported as a lock file's raw contents: the transport token in
@@ -175,7 +175,7 @@ test('the posix doctor writes the report and the bundle beside each other', { sk
 });
 
 test('the posix bundle leaves the launcher transcript out of the archive', { skip: !supported }, () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'zod-doctor-bundle-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-bundle-'));
   const outDir = path.join(dir, 'session');
   const transcript = path.join(outDir, 'session.log');
   const transcriptText = 'transcript line one\ntranscript line two\n';
@@ -230,7 +230,7 @@ test('the launcher assumes prod when nothing records the variant, and refuses to
   // no terminal, which is how this test runs. Restart is the scenario that stops and
   // relaunches an installation, so it must not act on an assumption: it reports what
   // it assumed and stops. Nothing is started, so nothing else has to be cleaned up.
-  const result = run(launcher, ['--scenario', 'restart'], { ZOD_DOCTOR_VARIANT: '' });
+  const result = run(launcher, ['--scenario', 'restart'], { CAIRNLY_DOCTOR_VARIANT: '' });
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /assuming prod/);
@@ -238,22 +238,22 @@ test('the launcher assumes prod when nothing records the variant, and refuses to
   assert.match(result.stderr, /nothing was changed/);
 });
 
-test('sourcing the doctor leaves the curl switch usable by zod-fix', { skip: !supported }, () => {
-  // zod-fix.sh sources zod-doctor.sh for the helpers it shares, and its runtime
-  // verdict calls http_get, whose first line is a guard on ZOD_HAVE_CURL. The
+test('sourcing the doctor leaves the curl switch usable by cairnly-fix', { skip: !supported }, () => {
+  // cairnly-fix.sh sources cairnly-doctor.sh for the helpers it shares, and its runtime
+  // verdict calls http_get, whose first line is a guard on CAIRNLY_HAVE_CURL. The
   // doctor sets that switch in run_checks(), which the restart scenario never
   // runs: an inherited 0 meant every verdict came back "no-answer" without the
   // HTTP request ever being made, so the restart loop kept killing a healthy
   // install. Sourcing must leave the switch ready to use.
   const probe = [
     'set -euo pipefail',
-    `. "${commonDir}/zod-doctor.sh"`,
-    'if [ "${ZOD_HAVE_CURL}" != "1" ]; then',
-    '  echo "ZOD_HAVE_CURL=${ZOD_HAVE_CURL}" >&2',
+    `. "${commonDir}/cairnly-doctor.sh"`,
+    'if [ "${CAIRNLY_HAVE_CURL}" != "1" ]; then',
+    '  echo "CAIRNLY_HAVE_CURL=${CAIRNLY_HAVE_CURL}" >&2',
     '  exit 1',
     'fi',
   ].join('\n');
-  const probeFile = path.join(tmpdirSafe(), 'zod-doctor-source-probe.sh');
+  const probeFile = path.join(tmpdirSafe(), 'cairnly-doctor-source-probe.sh');
   writeFileSync(probeFile, probe);
   try {
     const result = run(probeFile, []);
@@ -266,7 +266,7 @@ test('sourcing the doctor leaves the curl switch usable by zod-fix', { skip: !su
 
 test('the launcher survives sweeping a session folder it wrote earlier', { skip: !supported }, () => {
   // The launcher's first act is the seven-day sweep, which stats every
-  // zod-doctor-* folder already in the temp root and does arithmetic on the
+  // cairnly-doctor-* folder already in the temp root and does arithmetic on the
   // result. Nothing is ever older than seven days here, so nothing is removed -
   // but the arithmetic still runs, and a non-numeric mtime aborts the whole run
   // under `set -euo pipefail` before a single check has run. That is the failure
@@ -276,8 +276,8 @@ test('the launcher survives sweeping a session folder it wrote earlier', { skip:
   // The session folder is seeded by hand rather than written by a first launch, so
   // the assertion costs one run: the folder's shape is the launcher's own, and it
   // is the sweep's arithmetic that is under test, not the second launch.
-  const root = mkdtempSync(path.join(tmpdir(), 'zod-doctor-sweep-'));
-  const seeded = path.join(root, 'zod-doctor-20200101-000000');
+  const root = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-sweep-'));
+  const seeded = path.join(root, 'cairnly-doctor-20200101-000000');
   try {
     mkdirSync(seeded, { recursive: true });
     writeFileSync(path.join(seeded, 'session.log'), 'a previous run\n');
@@ -305,7 +305,7 @@ test('the launcher holds the window open on a terminal, and never blocks without
   //
   // `script` gives the launcher a real pty. Without it the run has no terminal and
   // the hold must do nothing at all, which the second half asserts on every platform.
-  const root = mkdtempSync(path.join(tmpdir(), 'zod-doctor-hold-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-hold-'));
   try {
     // The pty, with an Enter queued so the hold is satisfied rather than waited on.
     // GNU and BSD `script` share no invocation: GNU takes `-qec <command> <file>`
@@ -368,31 +368,31 @@ test('the launcher rejects a scenario it does not implement', { skip: !supported
 
 test('the stop list never contains the diagnostics process chain itself', { skip: !supported }, () => {
   // The diagnostics folder lives INSIDE the app bundle:
-  // /Applications/ZodBeta.app/Contents/Resources/diagnostics. When a user
-  // double-clicks zod_doctor_restart.command from there, every process in the
-  // chain (.command -> .sh -> zod_doctor_run.sh -> zod-fix.sh) has
-  // "/ZodBeta.app/" in its command line, so the app-name matcher used to match
+  // /Applications/CairnlyBeta.app/Contents/Resources/diagnostics. When a user
+  // double-clicks cairnly_doctor_restart.command from there, every process in the
+  // chain (.command -> .sh -> cairnly_doctor_run.sh -> cairnly-fix.sh) has
+  // "/CairnlyBeta.app/" in its command line, so the app-name matcher used to match
   // the doctor's own shell, TERM it, and the run died as "zsh: terminated"
-  // right after "attempt 1 of 5" - before a single Zod process was stopped.
+  // right after "attempt 1 of 5" - before a single Cairnly process was stopped.
   //
   // Reproduction: a probe whose own path carries the bundle path, so its
   // command line looks exactly like a double-clicked entry's. It runs the real
-  // zodf_target_pids against the dev variant and reports whether its own pid
+  // cairnlyf_target_pids against the dev variant and reports whether its own pid
   // is in the list. dev because the probe must not stop anything real - so the
-  // probe directory is named "Zod Dev.app", the bundle name the dev matcher
+  // probe directory is named "Cairnly Dev.app", the bundle name the dev matcher
   // looks for.
-  const probeRoot = mkdtempSync(path.join(tmpdir(), 'zod-doctor-selfkill-'));
-  const probeDir = path.join(probeRoot, 'Zod Dev.app', 'Contents', 'Resources', 'diagnostics');
+  const probeRoot = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-selfkill-'));
+  const probeDir = path.join(probeRoot, 'Cairnly Dev.app', 'Contents', 'Resources', 'diagnostics');
   mkdirSync(probeDir, { recursive: true });
-  const probeFile = path.join(probeDir, 'zod_doctor_restart.command');
+  const probeFile = path.join(probeDir, 'cairnly_doctor_restart.command');
   writeFileSync(probeFile, [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    `. "$helper_dir/zod-doctor.sh"`,
-    `. "$helper_dir/zod-fix.sh" 2>/dev/null || true`,
-    'ZODF_VARIANT=dev',
-    'pids="$(zodf_target_pids)"',
+    `. "$helper_dir/cairnly-doctor.sh"`,
+    `. "$helper_dir/cairnly-fix.sh" 2>/dev/null || true`,
+    'CAIRNLYF_VARIANT=dev',
+    'pids="$(cairnlyf_target_pids)"',
     'if printf "%s\\n" "$pids" | grep -qx "$$"; then',
     '  echo "SELF_IN_LIST"',
     'else',
@@ -414,47 +414,47 @@ test('the stop list never contains the diagnostics process chain itself', { skip
 });
 
 test('the stop entry runs the stop scenario through the launcher', { skip: !supported }, () => {
-  const commandSource = readFileSync(path.join(macDir, 'zod_doctor_stop.command'), 'utf8');
+  const commandSource = readFileSync(path.join(macDir, 'cairnly_doctor_stop.command'), 'utf8');
   // .command is the double-clickable shim: it hands over to the .sh beside it.
-  assert.match(commandSource, /zod_doctor_stop\.sh/);
+  assert.match(commandSource, /cairnly_doctor_stop\.sh/);
 });
 
 test('the Linux relaunch finds the packaged command name, not a munged display name', { skip: !supported }, () => {
-  // zodf_launch relaunches the app on Linux by command name. The packaged
-  // executable is the electron-builder package name - zod-desktop-client-beta
-  // lives at /usr/bin and in the .desktop file - so guessing "zodbeta" from
-  // the display name failed with "Cannot find a zodbeta launcher" on every
+  // cairnlyf_launch relaunches the app on Linux by command name. The packaged
+  // executable is the electron-builder package name - cairnly-desktop-client-beta
+  // lives at /usr/bin and in the .desktop file - so guessing "cairnlybeta" from
+  // the display name failed with "Cannot find a cairnlybeta launcher" on every
   // real Linux install, right after the stop loop had killed the working app.
   //
   // The probe is hermetic: a fake uname prints Linux so the branch runs on any
-  // dev box, and a fake zod-desktop-client-beta on PATH records that it was
-  // started. Nothing real is stopped - only zodf_launch runs.
-  const probeRoot = mkdtempSync(path.join(tmpdir(), 'zod-doctor-launch-'));
+  // dev box, and a fake cairnly-desktop-client-beta on PATH records that it was
+  // started. Nothing real is stopped - only cairnlyf_launch runs.
+  const probeRoot = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-launch-'));
   const binDir = path.join(probeRoot, 'bin');
   mkdirSync(binDir, { recursive: true });
   const marker = path.join(probeRoot, 'started');
   writeFileSync(path.join(binDir, 'uname'), '#!/bin/sh\necho Linux\n');
   writeFileSync(
-    path.join(binDir, 'zod-desktop-client-beta'),
+    path.join(binDir, 'cairnly-desktop-client-beta'),
     [`#!/bin/sh`, `echo started > "${marker}"`, `exit 0`].join('\n'),
   );
   chmodSync(path.join(binDir, 'uname'), 0o755);
-  chmodSync(path.join(binDir, 'zod-desktop-client-beta'), 0o755);
+  chmodSync(path.join(binDir, 'cairnly-desktop-client-beta'), 0o755);
   const probeFile = path.join(probeRoot, 'probe.sh');
   writeFileSync(probeFile, [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    `. "$helper_dir/zod-doctor.sh"`,
+    `. "$helper_dir/cairnly-doctor.sh"`,
     // main() would run the real stop loop; only the launch helper is under
-    // test, so the source guard in zod-fix.sh keeps its main() from running.
-    `. "$helper_dir/zod-fix.sh"`,
-    // zodf_launch is a platform hook. The probe sources the Linux one directly
-    // rather than going through zod_platform_init, so it runs the same code on
+    // test, so the source guard in cairnly-fix.sh keeps its main() from running.
+    `. "$helper_dir/cairnly-fix.sh"`,
+    // cairnlyf_launch is a platform hook. The probe sources the Linux one directly
+    // rather than going through cairnly_platform_init, so it runs the same code on
     // a mac CI box as on a Linux dev machine.
     `. "${linuxDir}/platform.sh"`,
-    'ZODF_VARIANT=beta',
-    'if zodf_launch; then',
+    'CAIRNLYF_VARIANT=beta',
+    'if cairnlyf_launch; then',
     // The launch hands the command off as a disowned background process, so
     // there is no job to wait on. Poll the marker the fake writes instead -
     // bounded, because a hung launch must not hang the suite.
@@ -473,11 +473,11 @@ test('the Linux relaunch finds the packaged command name, not a munged display n
       encoding: 'utf8',
       timeout: PROBE_TIMEOUT_MS,
       // The fake bin dir first on PATH: its uname answers Linux, its
-      // zod-desktop-client-beta is what command -v must find.
+      // cairnly-desktop-client-beta is what command -v must find.
       env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH}` },
     });
     assert.equal(result.status, 0, `probe failed:\n${result.stdout}${result.stderr}`);
-    assert.match(result.stdout, /LAUNCH_OK/, 'zodf_launch must find the packaged command');
+    assert.match(result.stdout, /LAUNCH_OK/, 'cairnlyf_launch must find the packaged command');
     assert.equal(existsSync(marker), true, 'the packaged command must actually be started');
   } finally {
     rmSync(probeRoot, { recursive: true, force: true });
@@ -500,13 +500,13 @@ test('the Linux relaunch detaches the app from the closing terminal', {
   // (which reinstalls its own handlers after exec), so the sid difference is
   // the structural assertion: a different session cannot receive the
   // terminal's hangup, whatever the app's signal handling becomes.
-  const probeRoot = mkdtempSync(path.join(tmpdir(), 'zod-doctor-detach-'));
+  const probeRoot = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-detach-'));
   const binDir = path.join(probeRoot, 'bin');
   mkdirSync(binDir, { recursive: true });
   const idsFile = path.join(probeRoot, 'ids');
   writeFileSync(path.join(binDir, 'uname'), '#!/bin/sh\necho Linux\n');
   writeFileSync(
-    path.join(binDir, 'zod-desktop-client-beta'),
+    path.join(binDir, 'cairnly-desktop-client-beta'),
     [
       '#!/bin/sh',
       // pid and session id of the fake, for the liveness and sid checks.
@@ -516,19 +516,19 @@ test('the Linux relaunch detaches the app from the closing terminal', {
     ].join('\n'),
   );
   chmodSync(path.join(binDir, 'uname'), 0o755);
-  chmodSync(path.join(binDir, 'zod-desktop-client-beta'), 0o755);
+  chmodSync(path.join(binDir, 'cairnly-desktop-client-beta'), 0o755);
   const probeFile = path.join(probeRoot, 'probe.sh');
   writeFileSync(probeFile, [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    `. "$helper_dir/zod-doctor.sh"`,
-    `. "$helper_dir/zod-fix.sh"`,
+    `. "$helper_dir/cairnly-doctor.sh"`,
+    `. "$helper_dir/cairnly-fix.sh"`,
     `. "${linuxDir}/platform.sh"`,
-    'ZODF_VARIANT=beta',
+    'CAIRNLYF_VARIANT=beta',
     // The script shell's own sid, for the new-session assertion.
     `echo "shell \$(ps -o sid= -p \$\$ | tr -d ' ')" > "${idsFile}"`,
-    'zodf_launch',
+    'cairnlyf_launch',
     // Give the fake a moment to write its ids before the window "closes".
     'sleep 1',
   ].join('\n'));
@@ -591,28 +591,28 @@ test('the Linux relaunch detaches the app from the closing terminal', {
 
 test('the stop target list finds the Linux app processes the display-name rules miss', { skip: !supported }, () => {
   // On Linux the app runs as the package executable
-  // (/opt/ZodBeta/zod-desktop-client-beta), whose basename shares nothing with
-  // the display name ZodBeta. The app matcher knew only the display-name
+  // (/opt/CairnlyBeta/cairnly-desktop-client-beta), whose basename shares nothing with
+  // the display name CairnlyBeta. The app matcher knew only the display-name
   // forms, so the UI main process was never in the stop list: the stop entry
-  // killed a few children that happened to carry --user-data-dir=...ZodBeta
+  // killed a few children that happened to carry --user-data-dir=...CairnlyBeta
   // and left the main app - and the runtime it owns - running. The probe
   // feeds the matcher the exact ps rows a real Linux install reports and
   // checks which pids come out.
-  const probeRoot = mkdtempSync(path.join(tmpdir(), 'zod-doctor-apppids-'));
+  const probeRoot = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-apppids-'));
   const rows = [
-    ' 900001 3370623 /opt/ZodBeta/zod-desktop-client-beta',
-    ' 900002 900001 /opt/ZodBeta/zod-desktop-client-beta --type=zygote',
-    ' 900003 900002 /opt/ZodBeta/zod-desktop-client-beta --type=renderer --user-data-dir=/home/x/.config/ZodBeta',
-    '9000004 3370623 /opt/Zod/zod-desktop-client --type=renderer --user-data-dir=/home/x/.config/Zod',
-    ' 900005 3370623 /home/x/.zod-beta/runtime/versions/1/pyapp/bin/python3 -m local_runtime serve',
-    '9000006 3370623 /home/x/.zod/runtime/versions/1/pyapp/bin/python3 -m local_runtime serve',
+    ' 900001 3370623 /opt/CairnlyBeta/cairnly-desktop-client-beta',
+    ' 900002 900001 /opt/CairnlyBeta/cairnly-desktop-client-beta --type=zygote',
+    ' 900003 900002 /opt/CairnlyBeta/cairnly-desktop-client-beta --type=renderer --user-data-dir=/home/x/.config/CairnlyBeta',
+    '9000004 3370623 /opt/Cairnly/cairnly-desktop-client --type=renderer --user-data-dir=/home/x/.config/Cairnly',
+    ' 900005 3370623 /home/x/.cairnly-beta/runtime/versions/1/pyapp/bin/python3 -m local_runtime serve',
+    '9000006 3370623 /home/x/.cairnly/runtime/versions/1/pyapp/bin/python3 -m local_runtime serve',
   ];
   const probeFile = path.join(probeRoot, 'probe.sh');
   writeFileSync(probeFile, [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    '. "$helper_dir/zod-doctor.sh"',
+    '. "$helper_dir/cairnly-doctor.sh"',
     // GNU ps right-aligns the pid column, so a row whose pid is narrower than
     // the table's widest starts with spaces; the pid extraction must still read
     // the real pid (a leading space used to yield an empty pid and an empty
@@ -643,14 +643,14 @@ test('the stop loop escalates TERM to KILL for a process that ignores TERM', { s
   // The probe spawns a trap-based TERM ignore (exactly what the runtime's
   // handler degenerates to when the graceful wait never ends), hands its pid
   // to the real stop helper, and the parent asserts the process is gone.
-  const probeRoot = mkdtempSync(path.join(tmpdir(), 'zod-doctor-escalate-'));
+  const probeRoot = mkdtempSync(path.join(tmpdir(), 'cairnly-doctor-escalate-'));
   const probeFile = path.join(probeRoot, 'probe.sh');
   writeFileSync(probeFile, [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    `. "$helper_dir/zod-doctor.sh"`,
-    '. "$helper_dir/zod-fix.sh"',
+    `. "$helper_dir/cairnly-doctor.sh"`,
+    '. "$helper_dir/cairnly-fix.sh"',
     // A process that traps TERM and stays alive, like the daemon waiting on a
     // graceful shutdown that never completes. It exits on KILL (the default
     // action) and removes its marker file on the way out, proving which
@@ -668,10 +668,10 @@ test('the stop loop escalates TERM to KILL for a process that ignores TERM', { s
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     `helper_dir="${commonDir}"`,
-    '. "$helper_dir/zod-doctor.sh"',
-    '. "$helper_dir/zod-fix.sh"',
+    '. "$helper_dir/cairnly-doctor.sh"',
+    '. "$helper_dir/cairnly-fix.sh"',
     `immortal="$(cut -d" " -f2 "${probeRoot}/immortal.pid")"`,
-    'if zodf_stop_pid "$immortal"; then',
+    'if cairnlyf_stop_pid "$immortal"; then',
     '  echo "STOP_OK"',
     'else',
     '  echo "STOP_FAILED"',
@@ -713,7 +713,7 @@ test('the stop loop escalates TERM to KILL for a process that ignores TERM', { s
     assert.equal(
       processExists(immortalPid),
       false,
-      'the TERM-immune process must actually be gone after zodf_stop_pid',
+      'the TERM-immune process must actually be gone after cairnlyf_stop_pid',
     );
   } finally {
     // Belt and braces with the suite-exit hook: if the killer step never ran

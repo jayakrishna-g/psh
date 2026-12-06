@@ -35,14 +35,14 @@ test('installs by the channel dist-tag instead of a pinned version', async () =>
 	const calls: string[][] = [];
 
 	const performed = await performDistTagUpdate(
-		{ cliVersion: CURRENT, bundled: false, packageName: 'zod-cli', registry: 'https://reg.example/' },
+		{ cliVersion: CURRENT, bundled: false, packageName: 'cairnly-cli', registry: 'https://reg.example/' },
 		'stable',
 		{ run: async (args) => { calls.push(args); return 0; } },
 	);
 
 	assert.equal(performed, true);
 	assert.deepEqual(calls[0], [
-		'install', '-g', 'zod-cli@stable', '--registry', 'https://reg.example/',
+		'install', '-g', 'cairnly-cli@stable', '--registry', 'https://reg.example/',
 	]);
 });
 
@@ -51,12 +51,12 @@ test('a later activation needs no CLI change — the same tag resolves to a new 
 	const calls: string[][] = [];
 
 	await performDistTagUpdate(
-		{ cliVersion: '26.1001.0', bundled: false, packageName: 'zod-cli', registry: 'https://reg.example/' },
+		{ cliVersion: '26.1001.0', bundled: false, packageName: 'cairnly-cli', registry: 'https://reg.example/' },
 		'stable',
 		{ run: async (args) => { calls.push(args); return 0; } },
 	);
 	await performDistTagUpdate(
-		{ cliVersion: '26.1019.6', bundled: false, packageName: 'zod-cli', registry: 'https://reg.example/' },
+		{ cliVersion: '26.1019.6', bundled: false, packageName: 'cairnly-cli', registry: 'https://reg.example/' },
 		'stable',
 		{ run: async (args) => { calls.push(args); return 0; } },
 	);
@@ -69,11 +69,11 @@ test('a bundled CLI is app-owned and never npm-installed', async () => {
 
 	await assert.rejects(
 		() => performDistTagUpdate(
-			{ cliVersion: CURRENT, bundled: true, packageName: 'zod-cli', registry: 'https://reg.example/' },
+			{ cliVersion: CURRENT, bundled: true, packageName: 'cairnly-cli', registry: 'https://reg.example/' },
 			'stable',
 			{ run: async (args) => { calls.push(args); return 0; } },
 		),
-		/Zod app/i,
+		/Cairnly app/i,
 	);
 	assert.deepEqual(calls, []);
 });
@@ -86,7 +86,7 @@ test('a source-tree run never installs globally', async () => {
 			{
 				cliVersion: CURRENT,
 				bundled: false,
-				packageName: 'zod-cli',
+				packageName: 'cairnly-cli',
 				registry: 'https://reg.example/',
 				devSourceRun: true,
 			},
@@ -103,7 +103,7 @@ test('a failed tag install fails loudly, naming the package and tag', async () =
 
 	try {
 		await performDistTagUpdate(
-			{ cliVersion: CURRENT, bundled: false, packageName: 'zod-cli', registry: 'https://reg.example/' },
+			{ cliVersion: CURRENT, bundled: false, packageName: 'cairnly-cli', registry: 'https://reg.example/' },
 			'stable',
 			{ run: async () => 1 },
 		);
@@ -111,6 +111,6 @@ test('a failed tag install fails loudly, naming the package and tag', async () =
 		error = thrown as Error;
 	}
 
-	assert.match(error?.message ?? '', /zod-cli@stable/);
+	assert.match(error?.message ?? '', /cairnly-cli@stable/);
 	assert.match(error?.message ?? '', /failed/i);
 });

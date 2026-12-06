@@ -64,8 +64,8 @@ class PluginContext:
         return replace(self, agent=agent)
 
 
-class ZodPlugin:
-    """Base for the object a ``zod.plugins`` entry point names.
+class CairnlyPlugin:
+    """Base for the object a ``cairnly.plugins`` entry point names.
 
     Every method has a default, so a plugin overrides only what it adds.
     """

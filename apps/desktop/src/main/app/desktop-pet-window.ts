@@ -1,6 +1,6 @@
 import { app, BrowserWindow, Menu, screen, type MenuItemConstructorOptions, type WebContents } from 'electron';
 import log from 'electron-log/main.js';
-import { fetchRuntimeActivity } from 'zod-runtime-bindings/node';
+import { fetchRuntimeActivity } from 'cairnly-runtime-bindings/node';
 import { join } from 'node:path';
 import type Store from 'electron-store';
 import type { DesktopStoreSchema } from '../config/store.js';
@@ -15,7 +15,7 @@ import { keepWindowTransparent } from './window-theme.js';
 
 const PET_WIDTH = 180;
 const PET_HEIGHT = 176;
-const PET_WINDOW_ARGUMENT = '--zod-window-kind=pet';
+const PET_WINDOW_ARGUMENT = '--cairnly-window-kind=pet';
 const SAVE_DELAY_MS = 150;
 type Position = { x: number; y: number };
 

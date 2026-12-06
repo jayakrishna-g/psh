@@ -60,7 +60,7 @@ export async function createCliRuntime(options: CliRuntimeOptions): Promise<CliR
       const binding = resolveWorkspaceBinding({
         cwd: options.cwd,
         hostClient: 'cli',
-        clientName: options.clientName ?? 'zod-cli',
+        clientName: options.clientName ?? 'cairnly-cli',
       });
 
       const response = await registerWorkspace(runtimeUrl, {

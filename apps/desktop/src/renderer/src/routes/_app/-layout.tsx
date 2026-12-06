@@ -44,8 +44,8 @@ import { notificationBus } from "@/features/notifications/notification-bus";
 import type {
   SchedulerRunCompletedPayload,
   SchedulerTaskEventPayload,
-} from "zod-runtime-bindings/socket";
-import { updateChat, createChat, listChats } from "zod-runtime-bindings/api";
+} from "cairnly-runtime-bindings/socket";
+import { updateChat, createChat, listChats } from "cairnly-runtime-bindings/api";
 import { useWorkspaceRestore } from "@/features/workspace/hooks/use-workspace-restore";
 import { useSpaceProjectActivation } from "@/features/spaces/use-space-project-activation";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
@@ -198,7 +198,7 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
-  // The local user is set as soon as the runtime is ready; Zod Cloud sign-in
+  // The local user is set as soon as the runtime is ready; Cairnly Cloud sign-in
   // is optional and never gates the app. `isAuthenticated` keeps its name for
   // the Sidebar prop but only means "the local session is ready".
   const isAuthenticated = Boolean(user);
@@ -905,7 +905,7 @@ export default function AppLayout() {
         isFullScreen={isFullScreen}
       />
       )}
-      <SidebarInset className="zod-work-canvas overflow-hidden in-[.custom-titlebar-shell]:mt-0!">
+      <SidebarInset className="cairnly-work-canvas overflow-hidden in-[.custom-titlebar-shell]:mt-0!">
         <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-transparent">
           {/* Settings gates only machine-owned sections so account and
               app preferences stay reachable if the Space inventory fails. */}

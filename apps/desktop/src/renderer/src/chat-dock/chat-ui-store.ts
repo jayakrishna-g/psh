@@ -613,7 +613,7 @@ export const useChatUiStore = create<ChatUiState>()(
       },
     }),
     {
-      name: 'zod:renderer:chat-ui:v1',
+      name: 'cairnly:renderer:chat-ui:v1',
       version: PERSISTED_STATE_VERSION,
       storage: chatUiStorage,
       partialize: (state) => ({

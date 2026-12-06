@@ -202,10 +202,10 @@ async def test_a_run_is_a_task_on_the_schedulers_own_loop(sched, tmp_path):
         names = sorted(t.name for t in threading.enumerate() if "scheduler" in t.name.lower())
 
     assert sorted(seen) == [
-        ("zod-scheduler", "zod-scheduler-job:async.task", False),
-        ("zod-scheduler", "zod-scheduler-job:sync.task", False),
+        ("cairnly-scheduler", "cairnly-scheduler-job:async.task", False),
+        ("cairnly-scheduler", "cairnly-scheduler-job:sync.task", False),
     ]
-    assert names == ["zod-scheduler"]  # no pool, no thread per job
+    assert names == ["cairnly-scheduler"]  # no pool, no thread per job
 
 
 async def test_async_tasks_conditions_and_watermarks_are_awaited(sched, tmp_path):
@@ -1942,7 +1942,7 @@ async def test_an_async_job_past_its_limit_is_cancelled_and_the_next_one_starts(
     try:
         await _wait_for(lambda: after)
         state = sched.job_state("job.slow")
-        threads = [t.name for t in threading.enumerate() if t.name.startswith("zod-scheduler")]
+        threads = [t.name for t in threading.enumerate() if t.name.startswith("cairnly-scheduler")]
     finally:
         sched.shutdown()
 
@@ -1950,7 +1950,7 @@ async def test_an_async_job_past_its_limit_is_cancelled_and_the_next_one_starts(
     assert state.last_status == "failed"
     assert state.last_error.startswith("JobTimeoutError")
     assert state.retry_at is not None  # an every job comes back after retry_after
-    assert threads == ["zod-scheduler"]  # nothing stuck, nothing abandoned
+    assert threads == ["cairnly-scheduler"]  # nothing stuck, nothing abandoned
     assert not sched.stalled
 
 
@@ -2021,14 +2021,14 @@ async def test_a_blocking_job_past_its_limit_is_abandoned_by_the_watchdog(sched,
     try:
         await _wait_for(lambda: after)
         state = sched.job_state("job.hangs")
-        threads = [t.name for t in threading.enumerate() if t.name.startswith("zod-scheduler")]
+        threads = [t.name for t in threading.enumerate() if t.name.startswith("cairnly-scheduler")]
     finally:
         release.set()
         sched.shutdown()
 
     assert state.last_status == "failed"
     assert state.last_error.startswith("JobTimeoutError")
-    assert after == ["zod-scheduler"]
+    assert after == ["cairnly-scheduler"]
     assert len(threads) == 2  # the frozen one, and its replacement
 
 
@@ -2050,7 +2050,7 @@ async def test_an_abandoned_run_records_nothing_when_it_finally_ends(sched, tmp_
         await asyncio.sleep(0.2)
         state = sched.job_state("job.late")
         await _wait_for(
-            lambda: len([t for t in threading.enumerate() if t.name == "zod-scheduler"]) == 1
+            lambda: len([t for t in threading.enumerate() if t.name == "cairnly-scheduler"]) == 1
         )  # the frozen thread ended once its call returned
     finally:
         release.set()  # a failed wait above must not leave the frozen thread to the next test
@@ -2160,7 +2160,7 @@ async def test_shutdown_cancels_an_awaiting_job(sched, tmp_path):
     sched.shutdown()
 
     assert cancelled.is_set()
-    assert not [t for t in threading.enumerate() if t.name.startswith("zod-scheduler")]
+    assert not [t for t in threading.enumerate() if t.name.startswith("cairnly-scheduler")]
 
 
 async def test_no_job_runs_during_the_startup_grace(sched, tmp_path, monkeypatch):

@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 import httpx2
 from openai import APIConnectionError
 from pydantic_ai.exceptions import ModelHTTPError
-from zod_sdk.core.errors import find_exception, primary_leaf
+from cairnly_sdk.core.errors import find_exception, primary_leaf
 
 from local_runtime.chat.recovery_coordinator import endpoint_reachable
 from local_runtime.network import errors as http_errors

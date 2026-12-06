@@ -4,8 +4,8 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { TimelineItem } from 'zod-runtime-bindings/timeline';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { TimelineItem } from 'cairnly-runtime-bindings/timeline';
 import {
   buildAssistantWorkDurations,
   formatWorkDuration,

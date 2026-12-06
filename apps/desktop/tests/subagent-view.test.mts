@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type { ToolCallItem } from 'zod-runtime-bindings/timeline';
-import type { SubAgentTask } from 'zod-runtime-bindings/structured';
+import type { ToolCallItem } from 'cairnly-runtime-bindings/timeline';
+import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
 import {
   agentDetail,
   agentSeed,
@@ -33,7 +33,7 @@ test('a subagent is named by the first sentence of its brief, not the whole brie
   assert.equal(subagentTitle('Review cli.py for dead flags'), 'Review cli.py for dead flags', 'a dot inside a file name is not a sentence end');
   assert.equal(subagentTitle('  \n '), '');
   // Briefs in this repo open with where the repo is and that it is read-only; that is not the name.
-  const preamble = 'Repo root: /Users/x/DEV/zod (branch feat/a, uncommitted work). READ-ONLY: do not edit, create, or delete any file. Do not run tests, installs, or git write commands.';
+  const preamble = 'Repo root: /Users/x/DEV/cairnly (branch feat/a, uncommitted work). READ-ONLY: do not edit, create, or delete any file. Do not run tests, installs, or git write commands.';
   assert.equal(subagentTitle(`${preamble}\n\nTask: read \`docs/design/daemon.md\` in full, and list the new package.`), 'read docs/design/daemon.md in full, and list the new package');
   assert.equal(subagentTitle(`${preamble}\n\nExplore the NEW Python package. Report back.`), 'Explore the NEW Python package');
   assert.equal(subagentTitle(`Worktree root: /Users/x (branch b). All paths below are relative to THAT root. Audit the sidebar.`), 'Audit the sidebar');

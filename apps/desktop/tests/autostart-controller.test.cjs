@@ -15,27 +15,27 @@ const { createAutostartController, refreshAutostartRegistration } = require('../
 Module._load = originalLoad;
 
 for (const [name, appImage, override, expected] of [
-  ['AppImage', '/home/user/Zod Beta.AppImage', undefined, '/home/user/Zod Beta.AppImage'],
-  ['explicit executable', '/home/user/Zod.AppImage', '/opt/zod/zod', '/opt/zod/zod'],
+  ['AppImage', '/home/user/Cairnly Beta.AppImage', undefined, '/home/user/Cairnly Beta.AppImage'],
+  ['explicit executable', '/home/user/Cairnly.AppImage', '/opt/cairnly/cairnly', '/opt/cairnly/cairnly'],
   ['deb/rpm', undefined, undefined, process.execPath],
-  ['invalid relative AppImage', 'Zod.AppImage', undefined, process.execPath],
+  ['invalid relative AppImage', 'Cairnly.AppImage', undefined, process.execPath],
 ]) {
   test(`Linux startup resolves the persistent launcher: ${name}`, async (t) => {
     const previous = process.env.APPIMAGE;
     if (appImage === undefined) delete process.env.APPIMAGE;
     else process.env.APPIMAGE = appImage;
-    const root = await mkdtemp(join(tmpdir(), 'zod-startup-launcher-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-startup-launcher-'));
     t.after(async () => {
       if (previous === undefined) delete process.env.APPIMAGE;
       else process.env.APPIMAGE = previous;
       await rm(root, { recursive: true, force: true });
     });
     const controller = createAutostartController({
-      appId: 'test.zod', appName: 'Zod', platform: 'linux',
+      appId: 'test.cairnly', appName: 'Cairnly', platform: 'linux',
       xdgConfigHome: root, executablePath: override,
     });
     assert.equal((await controller.setEnabled(true)).enabled, true);
-    const entry = await readFile(join(root, 'autostart', 'test.zod.desktop'), 'utf8');
+    const entry = await readFile(join(root, 'autostart', 'test.cairnly.desktop'), 'utf8');
     assert.ok(entry.includes(`Exec="${expected}" --background`), entry);
   });
 }

@@ -111,7 +111,7 @@ When addressing review comments after fixing code:
 - Do NOT post fix summaries only as top-level MR notes — reply on the original inline threads.`;
 
 // Discovery heuristic that replaces the old "run make lint / npm run typecheck"
-// hardcoding. Repos vary — Zod-monorepos use Make targets, Node apps use
+// hardcoding. Repos vary — Cairnly-monorepos use Make targets, Node apps use
 // package.json scripts, Python projects might use tox/hatch/uv/poetry scripts,
 // Rust uses cargo commands, Go uses go/task, etc. The agent must inspect the
 // project it is actually in rather than assume.

@@ -1,6 +1,6 @@
 # Harbor Benchmark Runbook
 
-Run these commands from the Zod repo root. They assume Docker is running, Zod
+Run these commands from the Cairnly repo root. They assume Docker is running, Cairnly
 is logged in locally, and Harbor is cloned at `/private/tmp/harbor`.
 
 Clone Harbor if needed:
@@ -11,14 +11,14 @@ git clone --depth 1 https://github.com/harbor-framework/harbor /private/tmp/harb
 
 ## Setup
 
-Use a Zod API key (`zod_sk_...`, created on the web client's API Keys page)
+Use a Cairnly API key (`cairnly_sk_...`, created on the web client's API Keys page)
 for local benchmark automation.
 
 ```bash
 export REPO="$(pwd)"
-export ZOD_API_KEY="zod_sk_..."
-export ZOD_LLM_ID="${ZOD_LLM_ID:-kimi-k2.6}"
-export ZOD_HARBOR_AUTO_APPROVE=1
+export CAIRNLY_API_KEY="cairnly_sk_..."
+export CAIRNLY_LLM_ID="${CAIRNLY_LLM_ID:-kimi-k2.6}"
+export CAIRNLY_HARBOR_AUTO_APPROVE=1
 export PYTHONPATH="$REPO/apps/runtime:$REPO/sdk${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
@@ -32,10 +32,10 @@ uv run --no-sync --with harbor harbor --version
 Use `--offline --no-sync --with harbor` for benchmark runs to avoid changing
 `uv.lock`.
 
-`ZOD_HARBOR_AUTO_APPROVE` defaults to enabled. Keep it enabled for benchmark
+`CAIRNLY_HARBOR_AUTO_APPROVE` defaults to enabled. Keep it enabled for benchmark
 automation so runtime tool approvals can resume without an interactive UI.
 
-Harbor owns benchmark task and agent timeouts. The Zod Harbor adapter does not
+Harbor owns benchmark task and agent timeouts. The Cairnly Harbor adapter does not
 set an SDK prompt timeout by default; only pass `--ak prompt_timeout_seconds=...`
 for targeted debugging.
 
@@ -46,10 +46,10 @@ cd "$REPO/apps/runtime"
 
 uv run --offline --no-sync --with harbor harbor run \
   --path /private/tmp/harbor/examples/tasks/hello-multi-step-simple \
-  --agent zod_runtime.harbor:ZodHarborAgent \
-  --model "$ZOD_LLM_ID" \
-  --jobs-dir /private/tmp/zod-harbor-bench-jobs \
-  --job-name "zod-harbor-smoke-$(date +%Y%m%d-%H%M%S)" \
+  --agent cairnly_runtime.harbor:CairnlyHarborAgent \
+  --model "$CAIRNLY_LLM_ID" \
+  --jobs-dir /private/tmp/cairnly-harbor-bench-jobs \
+  --job-name "cairnly-harbor-smoke-$(date +%Y%m%d-%H%M%S)" \
   --n-concurrent 1 \
   --timeout-multiplier 3 \
   --yes
@@ -69,10 +69,10 @@ uv run --offline --no-sync --with harbor harbor run \
   --dataset swebench-verified@1.0 \
   --include-task-name psf__requests-1142 \
   --n-tasks 1 \
-  --agent zod_runtime.harbor:ZodHarborAgent \
-  --model "$ZOD_LLM_ID" \
-  --jobs-dir /private/tmp/zod-harbor-swebench-jobs \
-  --job-name "zod-swebench-requests-1142-$(date +%Y%m%d-%H%M%S)" \
+  --agent cairnly_runtime.harbor:CairnlyHarborAgent \
+  --model "$CAIRNLY_LLM_ID" \
+  --jobs-dir /private/tmp/cairnly-harbor-swebench-jobs \
+  --job-name "cairnly-swebench-requests-1142-$(date +%Y%m%d-%H%M%S)" \
   --n-concurrent 1 \
   --yes
 ```
@@ -84,7 +84,7 @@ Expected result: one completed trial with reward `1.0`.
 Set `JOB_DIR` to the run directory printed by Harbor:
 
 ```bash
-export JOB_DIR=/private/tmp/zod-harbor-swebench-jobs/zod-swebench-requests-1142-YYYYMMDD-HHMMSS
+export JOB_DIR=/private/tmp/cairnly-harbor-swebench-jobs/cairnly-swebench-requests-1142-YYYYMMDD-HHMMSS
 ```
 
 ```bash
@@ -96,7 +96,7 @@ trial = json.loads(next(job.glob("*/result.json")).read_text())
 stats = summary.get("stats", {})
 agent = trial.get("agent_result") or {}
 verifier = trial.get("verifier_result") or {}
-metadata = ((agent.get("metadata") or {}).get("zod_runtime") or {})
+metadata = ((agent.get("metadata") or {}).get("cairnly_runtime") or {})
 print("completed", stats.get("n_completed_trials"))
 print("errors", stats.get("n_errored_trials"))
 print("reward", (verifier.get("rewards") or {}).get("reward"))
@@ -105,5 +105,5 @@ print("output_tokens", stats.get("n_output_tokens"))
 print("chat_id", metadata.get("chat_id"))'
 ```
 
-Do not share files under `agent/zod-runtime-data/auth-store/` in Harbor job
+Do not share files under `agent/cairnly-runtime-data/auth-store/` in Harbor job
 artifacts.

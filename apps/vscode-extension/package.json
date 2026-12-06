@@ -1,7 +1,7 @@
 {
-  "name": "zod-vscode-extension-beta",
-  "displayName": "Zod Beta",
-  "publisher": "zod",
+  "name": "cairnly-vscode-extension-beta",
+  "displayName": "Cairnly Beta",
+  "publisher": "cairnly",
   "version": "26.703.0-beta.626060526",
   "private": true,
   "icon": "resources/icon.png",
@@ -10,72 +10,72 @@
     "vscode": "^1.90.0"
   },
   "activationEvents": [
-    "onView:zodBeta.sidebar",
-    "onCommand:zodBeta.focusSidebar",
-    "onCommand:zodBeta.askZod",
-    "onCommand:zodBeta.explainSelection",
-    "onCommand:zodBeta.fixThis",
-    "onCommand:zodBeta.login",
-    "onCommand:zodBeta.newChat",
-    "onCommand:zodBeta.restartRuntime",
-    "onCommand:zodBeta.summarizeFile",
-    "onCommand:zodBeta.writeTests"
+    "onView:cairnlyBeta.sidebar",
+    "onCommand:cairnlyBeta.focusSidebar",
+    "onCommand:cairnlyBeta.askCairnly",
+    "onCommand:cairnlyBeta.explainSelection",
+    "onCommand:cairnlyBeta.fixThis",
+    "onCommand:cairnlyBeta.login",
+    "onCommand:cairnlyBeta.newChat",
+    "onCommand:cairnlyBeta.restartRuntime",
+    "onCommand:cairnlyBeta.summarizeFile",
+    "onCommand:cairnlyBeta.writeTests"
   ],
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "zodBeta",
-          "title": "Zod Beta",
+          "id": "cairnlyBeta",
+          "title": "Cairnly Beta",
           "icon": "resources/activitybar.svg"
         }
       ]
     },
     "views": {
-      "zodBeta": [
+      "cairnlyBeta": [
         {
           "type": "webview",
-          "id": "zodBeta.sidebar",
+          "id": "cairnlyBeta.sidebar",
           "name": "Local Runtime Beta"
         }
       ]
     },
     "commands": [
       {
-        "command": "zodBeta.focusSidebar",
-        "title": "Zod Beta: Focus Sidebar"
+        "command": "cairnlyBeta.focusSidebar",
+        "title": "Cairnly Beta: Focus Sidebar"
       },
       {
-        "command": "zodBeta.askZod",
-        "title": "Zod Beta: Ask Zod"
+        "command": "cairnlyBeta.askCairnly",
+        "title": "Cairnly Beta: Ask Cairnly"
       },
       {
-        "command": "zodBeta.explainSelection",
-        "title": "Zod Beta: Explain Selection"
+        "command": "cairnlyBeta.explainSelection",
+        "title": "Cairnly Beta: Explain Selection"
       },
       {
-        "command": "zodBeta.fixThis",
-        "title": "Zod Beta: Fix This"
+        "command": "cairnlyBeta.fixThis",
+        "title": "Cairnly Beta: Fix This"
       },
       {
-        "command": "zodBeta.login",
-        "title": "Zod Beta: Login"
+        "command": "cairnlyBeta.login",
+        "title": "Cairnly Beta: Login"
       },
       {
-        "command": "zodBeta.newChat",
-        "title": "Zod Beta: New Chat"
+        "command": "cairnlyBeta.newChat",
+        "title": "Cairnly Beta: New Chat"
       },
       {
-        "command": "zodBeta.restartRuntime",
-        "title": "Zod Beta: Restart Runtime"
+        "command": "cairnlyBeta.restartRuntime",
+        "title": "Cairnly Beta: Restart Runtime"
       },
       {
-        "command": "zodBeta.summarizeFile",
-        "title": "Zod Beta: Summarize File"
+        "command": "cairnlyBeta.summarizeFile",
+        "title": "Cairnly Beta: Summarize File"
       },
       {
-        "command": "zodBeta.writeTests",
-        "title": "Zod Beta: Write Tests"
+        "command": "cairnlyBeta.writeTests",
+        "title": "Cairnly Beta: Write Tests"
       }
     ]
   },
@@ -86,7 +86,7 @@
   ],
   "scripts": {
     "build": "pnpm run clean && pnpm run build:webview && pnpm run build:extension",
-    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.cjs --external:vscode --external:zod-runtime-bindings --external:zod-runtime-bindings/* --log-override:empty-import-meta=silent",
+    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --outfile=dist/extension.cjs --external:vscode --external:cairnly-runtime-bindings --external:cairnly-runtime-bindings/* --log-override:empty-import-meta=silent",
     "build:webview": "vite build --config webview-ui/vite.config.ts",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "test": "node --import tsx --test tests/*.test.ts",
@@ -129,7 +129,7 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@tanstack/react-virtual": "3.13.26",
     "tailwindcss-animate": "^1.0.7",
-    "zod-runtime-bindings": "workspace:*",
+    "cairnly-runtime-bindings": "workspace:*",
     "zustand": "^5.0.12"
   }
 }

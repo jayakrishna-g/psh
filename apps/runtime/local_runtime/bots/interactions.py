@@ -36,7 +36,7 @@ class BotInteractions:
     async def _account(self, account_id: str) -> AuthenticatedAccount:
         account = await self.auth.capture_authenticated_account(expected_user_id=account_id)
         if account is None:
-            raise BotError(412, "bots_sign_in_required", "Sign in to Zod to use company bots.")
+            raise BotError(412, "bots_sign_in_required", "Sign in to Cairnly to use company bots.")
         return account
 
     async def _catalog(self, account: AuthenticatedAccount) -> BotsConfig:

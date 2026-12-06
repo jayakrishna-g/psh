@@ -174,8 +174,8 @@ def test_page_rules_travel_with_the_tools() -> None:
     for origin in ARTIFACT_CDN_ORIGINS:
         assert origin in show, origin
     assert f"at most {MAX_INLINE_HTML_BYTES // 1024} KB" in show
-    assert "zod.sendPrompt(text)" in show and "only from a click" in show
-    assert "zod.color(" in show and f"'{INLINE_HTML_THEME_EVENT}'" in show
+    assert "cairnly.sendPrompt(text)" in show and "only from a click" in show
+    assert "cairnly.color(" in show and f"'{INLINE_HTML_THEME_EVENT}'" in show
     assert "vh" in show
 
 

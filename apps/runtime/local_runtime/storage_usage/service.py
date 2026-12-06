@@ -1,5 +1,5 @@
 """Settings → Storage for this runtime's computer: the report, looking deeper
-into a folder, the worktrees Zod made, and removing what nothing uses.
+into a folder, the worktrees Cairnly made, and removing what nothing uses.
 
 Walks and deletions run in worker threads; the event loop keeps serving
 chats. The desktop asks the runtime of its Space, so the same page works for
@@ -28,7 +28,7 @@ from local_runtime.settings import (
     runtime_install_root,
     runtime_instance_logs_root,
     runtime_logs_dir,
-    zod_home,
+    cairnly_home,
 )
 from local_runtime.storage_usage.classify import (
     annotate,
@@ -60,21 +60,21 @@ class RemovalRunningError(RuntimeError):
 
 
 def legacy_runtime_home() -> Path | None:
-    """The old layout's runtime folder (`~/.zod-runtime`), unless an override moved the runtime."""
-    if os.getenv("ZOD_RUNTIME_HOME"):
+    """The old layout's runtime folder (`~/.cairnly-runtime`), unless an override moved the runtime."""
+    if os.getenv("CAIRNLY_RUNTIME_HOME"):
         return None
     variant = VARIANT.get("variant", "prod")
     suffix = "" if variant == "prod" else f"-{variant}"
     if sys.platform == "win32":
         local = os.getenv("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-        return Path(local) / "Zod" / f"Runtime{suffix}"
-    return Path.home() / f".zod-runtime{suffix}"
+        return Path(local) / "Cairnly" / f"Runtime{suffix}"
+    return Path.home() / f".cairnly-runtime{suffix}"
 
 
 def storage_paths(settings: RuntimeSettings) -> StoragePaths:
     legacy = legacy_runtime_home()
     return StoragePaths(
-        zod_home=str(zod_home()),
+        cairnly_home=str(cairnly_home()),
         runtime_home=str(runtime_install_root()),
         log_root=str(runtime_instance_logs_root().parent),
         data_dir=str(settings.resolved_data_dir),
@@ -84,7 +84,7 @@ def storage_paths(settings: RuntimeSettings) -> StoragePaths:
 
 
 def current_runtime_version() -> str:
-    return os.getenv("ZOD_RUNTIME_VERSION") or get_runtime_version()
+    return os.getenv("CAIRNLY_RUNTIME_VERSION") or get_runtime_version()
 
 
 def git_facts(path: str) -> dict[str, str | None]:
@@ -224,11 +224,11 @@ class StorageService:
         return {"root": root or "", "worktrees": worktrees, "scannedAt": self._clock() * 1000}
 
     async def scan_path(self, path: str) -> dict[str, Any]:
-        """One folder inside the Zod folders, for looking deeper than the report keeps."""
+        """One folder inside the Cairnly folders, for looking deeper than the report keeps."""
         paths = self._paths()
-        roots = [paths.zod_home, *self._other_roots(paths)]
+        roots = [paths.cairnly_home, *self._other_roots(paths)]
         if not os.path.isabs(path) or not any(is_within(root, path) for root in roots):
-            raise ValueError("Only folders inside Zod's data folders can be scanned")
+            raise ValueError("Only folders inside Cairnly's data folders can be scanned")
         return (await to_thread.run_sync(scan_tree, path)).tree
 
     async def start_removal(self, requested: list[str]) -> dict[str, Any]:
@@ -297,7 +297,7 @@ class StorageService:
         return known_instances(Path(paths.runtime_home), Path(paths.log_root), legacy)
 
     def _other_roots(self, paths: StoragePaths) -> list[str]:
-        """Zod folders an override or the old layout put outside the data folder,
+        """Cairnly folders an override or the old layout put outside the data folder,
         and what is left of the old layout's folder if removing it stopped part-way."""
         legacy = paths.legacy_runtime_home
         leftovers = []
@@ -313,7 +313,7 @@ class StorageService:
                 leftovers = []
         roots: list[str] = []
         for candidate in (paths.runtime_home, paths.log_root, paths.data_dir, legacy, *leftovers):
-            if not candidate or is_within(paths.zod_home, candidate):
+            if not candidate or is_within(paths.cairnly_home, candidate):
                 continue
             if any(is_within(root, candidate) for root in roots) or not os.path.exists(candidate):
                 continue
@@ -327,7 +327,7 @@ class StorageService:
         workspaces_root = os.path.join(paths.data_dir, "workspaces")
 
         def scan_all() -> tuple[Any, list[dict[str, Any]], list[KnownInstance], list[dict[str, Any]]]:
-            main = scan_tree(paths.zod_home)
+            main = scan_tree(paths.cairnly_home)
             others = []
             for root in other_roots:
                 try:
@@ -373,12 +373,12 @@ class StorageService:
                 }
             )
         try:
-            usage = shutil.disk_usage(paths.zod_home)
+            usage = shutil.disk_usage(paths.cairnly_home)
             disk = {"totalBytes": usage.total, "freeBytes": usage.free}
         except OSError:
             disk = None
         return {
-            "root": paths.zod_home,
+            "root": paths.cairnly_home,
             "platform": sys.platform,
             "scannedAt": self._clock() * 1000,
             "durationMs": (self._clock() - started) * 1000,

@@ -17,29 +17,29 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'B7 finish_reason=length mid tool call' {
 
-    It 'never executes a call the model was still writing' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario finish_length_mid_call
+    It 'never executes a call the model was still writing' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario finish_length_mid_call
 
         $result.ledger.executions | Should -Be 0 -Because 'a length-truncated call is incomplete by definition'
-        (Test-ZodSilentProceeded -Result $result) | Should -BeFalse
+        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
     }
 
-    It 'does not accept a prefix of the arguments as complete' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario finish_length_mid_call
+    It 'does not accept a prefix of the arguments as complete' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario finish_length_mid_call
 
         $executable = @($result.ledger.entries).Count
         $executable | Should -Be 0
         $result.ledger.refusals | Should -BeGreaterThan 0 -Because 'the refusal must be recorded, not silently dropped'
     }
 
-    It 'refuses rather than repairs at the agent boundary' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode agent -Scenario finish_length_mid_call
+    It 'refuses rather than repairs at the agent boundary' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario finish_length_mid_call
 
         $result.invocation_count | Should -Be 0
     }

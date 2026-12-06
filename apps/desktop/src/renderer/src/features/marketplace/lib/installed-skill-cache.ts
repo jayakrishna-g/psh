@@ -1,5 +1,5 @@
 import { hashKey, type QueryClient } from '@tanstack/react-query';
-import type { SkillInfo } from 'zod-runtime-bindings/types';
+import type { SkillInfo } from 'cairnly-runtime-bindings/types';
 import { mergeInstalledSkills } from './catalog';
 import { queryKeys } from '../../../lib/query-keys';
 

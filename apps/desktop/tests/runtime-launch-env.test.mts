@@ -6,8 +6,8 @@ import { runtimeLaunchEnv } from '../src/main/runtime/runtime-paths.ts';
 for (const mode of ['source', 'packaged'] as const) {
   test(`${mode} launch preserves required environment and refreshes inherited MCP metadata`, async () => {
     const inherited = {
-      ZOD_DESKTOP_MCP_URL: 'http://127.0.0.1:1111/mcp',
-      ZOD_DESKTOP_MCP_TOKEN: 'inherited-fixture-token',
+      CAIRNLY_DESKTOP_MCP_URL: 'http://127.0.0.1:1111/mcp',
+      CAIRNLY_DESKTOP_MCP_TOKEN: 'inherited-fixture-token',
       HTTPS_PROXY: 'http://proxy.example:8080',
       SSL_CERT_FILE: '/fixture/ca.pem',
     };
@@ -17,8 +17,8 @@ for (const mode of ['source', 'packaged'] as const) {
       Object.assign(process.env, inherited);
       const overrides = {
         ...runtimeLaunchEnv({ PATH: process.env.PATH }),
-        ZOD_RUNTIME_INSTANCE_ID: 'fixture-instance',
-        'PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME': '/fixture/pyapp',
+        CAIRNLY_RUNTIME_INSTANCE_ID: 'fixture-instance',
+        'PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME': '/fixture/pyapp',
         UV_CACHE_DIR: '/fixture/cache',
       };
       const adapter = createLocalRuntimeCliAdapter({
@@ -32,22 +32,22 @@ for (const mode of ['source', 'packaged'] as const) {
           variant: 'prod', storage_owner_id: 'fixture',
         }) };
       } });
-      process.env.ZOD_DESKTOP_MCP_URL = 'http://127.0.0.1:2222/mcp';
-      process.env.ZOD_DESKTOP_MCP_TOKEN = 'current-fixture-token';
+      process.env.CAIRNLY_DESKTOP_MCP_URL = 'http://127.0.0.1:2222/mcp';
+      process.env.CAIRNLY_DESKTOP_MCP_TOKEN = 'current-fixture-token';
       await adapter.ensureReady();
       assert.ok(seen.length > 0);
       const env = seen.at(-1)!;
-      assert.equal(env.ZOD_DESKTOP_MCP_URL, process.env.ZOD_DESKTOP_MCP_URL);
-      assert.equal(env.ZOD_DESKTOP_MCP_TOKEN, process.env.ZOD_DESKTOP_MCP_TOKEN);
+      assert.equal(env.CAIRNLY_DESKTOP_MCP_URL, process.env.CAIRNLY_DESKTOP_MCP_URL);
+      assert.equal(env.CAIRNLY_DESKTOP_MCP_TOKEN, process.env.CAIRNLY_DESKTOP_MCP_TOKEN);
       assert.equal(env.HTTPS_PROXY, inherited.HTTPS_PROXY);
       assert.equal(env.SSL_CERT_FILE, inherited.SSL_CERT_FILE);
       assert.equal(env.HOME, process.env.HOME);
       for (const [key, value] of Object.entries(overrides)) assert.equal(env[key], value, key);
-      delete process.env.ZOD_DESKTOP_MCP_URL;
-      delete process.env.ZOD_DESKTOP_MCP_TOKEN;
+      delete process.env.CAIRNLY_DESKTOP_MCP_URL;
+      delete process.env.CAIRNLY_DESKTOP_MCP_TOKEN;
       await adapter.status();
-      assert.equal(seen.at(-1)!.ZOD_DESKTOP_MCP_URL, undefined);
-      assert.equal(seen.at(-1)!.ZOD_DESKTOP_MCP_TOKEN, undefined);
+      assert.equal(seen.at(-1)!.CAIRNLY_DESKTOP_MCP_URL, undefined);
+      assert.equal(seen.at(-1)!.CAIRNLY_DESKTOP_MCP_TOKEN, undefined);
     } finally {
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key];

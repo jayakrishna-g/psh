@@ -2,8 +2,8 @@ import { GitBranch, ChevronDownIcon, ChevronRightIcon, CircleAlertIcon, CircleCh
 import { EmptyState } from '@/ui/empty-state';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchChatTodos } from 'zod-runtime-bindings/api';
-import type { Todo, TodoStatus } from 'zod-runtime-bindings/types';
+import { fetchChatTodos } from 'cairnly-runtime-bindings/api';
+import type { Todo, TodoStatus } from 'cairnly-runtime-bindings/types';
 import { useChatTodos, useChatSummary } from '@/features/chat/hooks/use-stream-state';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { cn } from '@/lib/utils';

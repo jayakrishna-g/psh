@@ -105,7 +105,7 @@ class ChatMetadata:
 
     pending_plan_slug: str | None = None
     # A plan the user accepted for an external agent: its next turn is sent the
-    # plan in full. Zod's own harness reads ``active_plan`` every turn instead.
+    # plan in full. Cairnly's own harness reads ``active_plan`` every turn instead.
     accepted_plan_slug: str | None = None
     """Slug of a plan **awaiting the user's Accept / Request-changes
     decision** in the UI. Distinct from ``active_plan`` (which tracks

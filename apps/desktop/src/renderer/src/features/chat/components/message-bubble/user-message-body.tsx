@@ -4,7 +4,7 @@ import {
   isScratchRefPart,
   ScratchpadController,
   type ScratchRefPart,
-} from 'zod-runtime-bindings/scratchpad';
+} from 'cairnly-runtime-bindings/scratchpad';
 import { MarkdownResponse } from './markdown-response';
 import { foldsUserMessage } from '@/features/chat/lib/user-message-fold';
 import { ArtifactRequestChip } from '@/features/artifact/ArtifactIntentPill';

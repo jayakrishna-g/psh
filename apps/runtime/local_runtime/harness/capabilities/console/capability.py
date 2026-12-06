@@ -202,7 +202,7 @@ def _artifact_write_target(
 def _execute_description(*, include_background: bool = True) -> str:
     """The ``execute`` tool description shown to the model.
 
-    Zod-owned rather than the upstream default, whose "prefer absolute paths"
+    Cairnly-owned rather than the upstream default, whose "prefer absolute paths"
     line and ``cd /project && make test`` example nudge the model to prefix
     every command with ``cd <workspace-root> &&`` — noisy, and it used to trip
     the read-only safecmd profile. Kept tight: only the tool-contract facts the
@@ -324,7 +324,7 @@ rediscover a shell before reading its output or stopping it."""
 
 
 def _console_descriptions(*, include_background: bool = True) -> dict[str, str]:
-    """Descriptions for the Zod-owned shell tools, keyed by tool name."""
+    """Descriptions for the Cairnly-owned shell tools, keyed by tool name."""
     return {
         "execute": _execute_description(include_background=include_background),
         "run_in_background": _RUN_IN_BACKGROUND_DESCRIPTION,
@@ -449,7 +449,7 @@ class HarnessConsoleCapability(AbstractCapability[HarnessDeps]):
 
         write_flag = self.require_write_approval if self.permissions is None else False
         exec_flag = self.require_execute_approval if self.permissions is None else False
-        # Every console tool is Zod-owned and talks to the Runtime backend
+        # Every console tool is Cairnly-owned and talks to the Runtime backend
         # directly. read_file always returns supported images and PDFs as
         # binary content; the media guard below passes it through for capable
         # models or blocks it before it can enter model request history.

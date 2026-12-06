@@ -79,7 +79,7 @@ class TriggerLoop:
             return self._loop
         self._ready.clear()
         self._thread = threading.Thread(
-            target=self._run, name="zod-task-scheduler", daemon=True
+            target=self._run, name="cairnly-task-scheduler", daemon=True
         )
         self._thread.start()
         if not self._ready.wait(timeout):

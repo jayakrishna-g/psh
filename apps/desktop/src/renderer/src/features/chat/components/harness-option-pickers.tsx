@@ -14,7 +14,7 @@ import {
   ZapIcon,
 } from 'lucide-react';
 import type { IconType } from 'react-icons';
-import type { HarnessChoice, HarnessOption } from 'zod-runtime-bindings/types';
+import type { HarnessChoice, HarnessOption } from 'cairnly-runtime-bindings/types';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -34,9 +34,9 @@ type Props = {
   /** The chat's picks by option id; an option without one shows the agent's current value. */
   values: Record<string, string | boolean>;
   onChange: (optionId: string, value: string | boolean) => void;
-  /** Zod's Plan mode is on: the agent's own plan mode is what runs. */
+  /** Cairnly's Plan mode is on: the agent's own plan mode is what runs. */
   planning: boolean;
-  /** A mode pick, saying whether it is the agent's plan mode (Zod's Plan follows it). */
+  /** A mode pick, saying whether it is the agent's plan mode (Cairnly's Plan follows it). */
   onModeChange: (optionId: string, value: string, isPlan: boolean) => void;
   onRefresh: () => void;
   isRefreshing: boolean;
@@ -59,7 +59,7 @@ function isPlanChoice(choice: HarnessChoice): boolean {
   return [choice.value, choice.name].some(text => ['plan', 'planning', 'architect'].includes(text.toLowerCase()));
 }
 
-/** The approval posture an agent's mode names, drawn with Zod's mode icons. */
+/** The approval posture an agent's mode names, drawn with Cairnly's mode icons. */
 function modeIcon(choice: HarnessChoice): IconType {
   const text = `${choice.value} ${choice.name}`.toLowerCase();
   if (/plan|architect/.test(text)) return MapIcon;
@@ -85,7 +85,7 @@ export function HarnessOptionPickers(props: Props) {
         onClick={error ? onRefresh : undefined}
         disabled={!error}
         title={error ? `${error.message}\n${t('composer_harness_settings_retry')}` : undefined}
-        className="zod-chat-composer-control inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-xs text-foreground/70 hover:bg-hover hover:text-foreground disabled:hover:bg-transparent [&>svg]:size-3.5 [&>svg]:shrink-0"
+        className="cairnly-chat-composer-control inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-xs text-foreground/70 hover:bg-hover hover:text-foreground disabled:hover:bg-transparent [&>svg]:size-3.5 [&>svg]:shrink-0"
         data-harness-settings-status={error ? 'error' : 'loading'}
       >
         {error ? <TriangleAlertIcon aria-hidden className="text-warning" /> : <LoaderCircleIcon aria-hidden className="animate-spin" />}
@@ -208,7 +208,7 @@ function AgentTraitsPicker({ effort, speed, valueOf, onChange, disabled }: {
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={effort?.name ?? t('composer_speed')}
-        className="zod-chat-composer-control flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden hover:bg-hover hover:text-foreground dark:hover:text-foreground data-popup-open:bg-pressed data-popup-open:text-foreground [&>svg]:size-3.5 [&>svg]:shrink-0"
+        className="cairnly-chat-composer-control flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden hover:bg-hover hover:text-foreground dark:hover:text-foreground data-popup-open:bg-pressed data-popup-open:text-foreground [&>svg]:size-3.5 [&>svg]:shrink-0"
         data-agent-traits
       >
         <BrainIcon aria-hidden />
@@ -293,7 +293,7 @@ function HarnessMoreSettings({ options, valueOf, onChange, disabled }: {
       <DropdownMenuTrigger
         disabled={disabled}
         aria-label={t('composer_harness_more_settings')}
-        className="zod-chat-composer-control flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden hover:bg-hover hover:text-foreground dark:hover:text-foreground data-popup-open:bg-pressed data-popup-open:text-foreground [&>svg]:size-3.5 [&>svg]:shrink-0"
+        className="cairnly-chat-composer-control flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden hover:bg-hover hover:text-foreground dark:hover:text-foreground data-popup-open:bg-pressed data-popup-open:text-foreground [&>svg]:size-3.5 [&>svg]:shrink-0"
         data-harness-more-settings
       >
         <SlidersHorizontalIcon aria-hidden />

@@ -1,5 +1,5 @@
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { TimelineItem } from 'zod-runtime-bindings/timeline';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { TimelineItem } from 'cairnly-runtime-bindings/timeline';
 
 export type IndexedTimelineItem = {
   item: TimelineItem;

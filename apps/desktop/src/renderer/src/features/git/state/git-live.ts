@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import type { WorkspaceFilesChangedPayload } from 'zod-runtime-bindings/socket';
+import type { WorkspaceFilesChangedPayload } from 'cairnly-runtime-bindings/socket';
 import { invalidateGitWorkspace } from './git-queries';
 
 type Scope = 'index' | 'all';

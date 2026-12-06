@@ -1,4 +1,4 @@
-"""Auto-mode configuration: ``<workspace>/.zod/auto-review.json``.
+"""Auto-mode configuration: ``<workspace>/.cairnly/auto-review.json``.
 
 Sits beside ``permissions.json`` because it is the same kind of thing — a
 checked-in, human-editable statement of what this project trusts — and because
@@ -46,7 +46,7 @@ class AutoReviewSettings:
     # its server claims — stricter, and considerably slower on tool-heavy work.
     trust_mcp_read_only_hint: bool = True
     # Keep approved scopes across sessions, in
-    # ``<workspace>/.zod/auto-review-consent.json``. Only scopes are kept --
+    # ``<workspace>/.cairnly/auto-review-consent.json``. Only scopes are kept --
     # they are checked after the safety floor, so a remembered one can skip the
     # review model but never a destructive action. Set false to make every
     # session start from nothing.
@@ -85,7 +85,7 @@ def load_auto_review_settings(workspace_root: Path | None) -> AutoReviewSettings
 
     if workspace_root is None:
         return AutoReviewSettings()
-    path = Path(workspace_root) / ".zod" / CONFIG_FILENAME
+    path = Path(workspace_root) / ".cairnly" / CONFIG_FILENAME
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -130,6 +130,6 @@ def prompt_search_paths(workspace_root: Path | None) -> list[Path]:
 
     paths: list[Path] = []
     if workspace_root is not None:
-        paths.append(Path(workspace_root) / ".zod" / PROMPT_FILENAME)
-    paths.append(Path("~/.zod").expanduser() / PROMPT_FILENAME)
+        paths.append(Path(workspace_root) / ".cairnly" / PROMPT_FILENAME)
+    paths.append(Path("~/.cairnly").expanduser() / PROMPT_FILENAME)
     return paths

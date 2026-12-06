@@ -1,4 +1,4 @@
-"""External agents Zod speaks natively, in the agent's own protocol instead of ACP.
+"""External agents Cairnly speaks natively, in the agent's own protocol instead of ACP.
 
 Each agent is a package here with a :class:`~local_runtime.acp.native.base.NativeAdapter`
 (where the agent is, its chat agent, its settings, a readiness check), listed

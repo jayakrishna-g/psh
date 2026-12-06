@@ -15,7 +15,7 @@ import type {
   ExtensionLoginResult,
 } from './types.js';
 
-import { zodCliExtension } from './zod-cli.js';
+import { cairnlyCliExtension } from './cairnly-cli.js';
 import { vscodeExtension } from './vscode-extension.js';
 import { gitlabExtension } from './gitlab.js';
 
@@ -34,7 +34,7 @@ export type ExtensionOrchestrationResult = {
 /* ─── Ordered provider list ─── */
 
 const ALL_PROVIDERS: ExtensionProvider[] = [
-  zodCliExtension,
+  cairnlyCliExtension,
   vscodeExtension,
   gitlabExtension,
 ];

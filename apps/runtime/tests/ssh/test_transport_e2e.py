@@ -1,4 +1,4 @@
-"""Real SSH CLI coverage. Set the documented ZOD_SSH_E2E_* opt-in variables."""
+"""Real SSH CLI coverage. Set the documented CAIRNLY_SSH_E2E_* opt-in variables."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ import pytest
 
 from .environment import SSHEnvironment
 
-pytestmark = pytest.mark.skipif(os.environ.get('ZOD_RUN_SSH_E2E') != '1', reason='requires approved external SSH host')
+pytestmark = pytest.mark.skipif(os.environ.get('CAIRNLY_RUN_SSH_E2E') != '1', reason='requires approved external SSH host')
 
 
 @pytest.fixture

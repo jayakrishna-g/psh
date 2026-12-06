@@ -3,7 +3,7 @@ import { useIsMutating, useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import GitlabBrand from '@thesvg/react/gitlab';
 import { Loader2, RefreshCw } from 'lucide-react';
-import { RuntimeGitClient } from 'zod-runtime-bindings/git';
+import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 
 import { useSpaceActionOwner } from '@/features/spaces/use-space-action-owner';
 import { useSpaceCachedQuery } from '@/lib/use-space-cached-query';

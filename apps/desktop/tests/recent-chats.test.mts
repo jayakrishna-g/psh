@@ -22,7 +22,7 @@ const {
 } = await import('../src/renderer/src/features/chat/state/recent-chats.ts');
 const { useActiveChatStore } = await import('../src/renderer/src/state/active-chat-store.ts');
 
-const STORAGE_KEY = 'zod:renderer:recent-chats:v1';
+const STORAGE_KEY = 'cairnly:renderer:recent-chats:v1';
 type Chat = { workspaceId: string; chatId: string; title: string | null };
 
 test('the most recent chat leads, once, and keeps the title it had', () => {

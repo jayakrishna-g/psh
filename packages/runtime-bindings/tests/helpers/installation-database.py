@@ -10,7 +10,7 @@ from alembic.script import ScriptDirectory
 from local_runtime.persistence.sql.upgrade import _build_alembic_config
 
 root, database = (Path(value).resolve() for value in sys.argv[1:3])
-assert root.name.startswith('zod-install-userflow-') and database.is_relative_to(root)
+assert root.name.startswith('cairnly-install-userflow-') and database.is_relative_to(root)
 action = sys.argv[3]
 config = _build_alembic_config(database)
 if action == 'seed':

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { runtimeJson } from 'zod-runtime-bindings/api';
+import { runtimeJson } from 'cairnly-runtime-bindings/api';
 import { Button } from '@/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
 import { SettingResetButton, SettingsRow, SettingsSection } from './settings-layout';

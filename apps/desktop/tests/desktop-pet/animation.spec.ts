@@ -25,13 +25,13 @@ const visibility = (svg: Locator) =>
 
 test('typing moves only the Pet eyes without replacing the mascot animation', async ({ page }, info) => {
   await page.goto('/?floating');
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
-  const artwork = page.locator('.zodling-pet svg');
+  const artwork = page.locator('.cairnling-pet svg');
   await expect(artwork).toBeVisible();
   await artwork.evaluate((node) => node.setAttribute('data-original-animation', 'true'));
-  const eyes = artwork.locator('.zodling-eye-gaze');
+  const eyes = artwork.locator('.cairnling-eye-gaze');
   await expect(eyes).toHaveCount(2, { timeout: 5000 });
   await input.fill('A');
   await expect.poll(() => eyes.first().evaluate((node: SVGElement) => node.style.transform)).not.toBe('');
@@ -41,7 +41,7 @@ test('typing moves only the Pet eyes without replacing the mascot animation', as
   await input.press('Home');
   await expect.poll(() => eyes.first().evaluate((node: SVGElement) => node.style.transform)).toBe('translate(-5px, 4px)');
   expect(await eyes.last().evaluate((node: SVGElement) => node.style.transform)).toBe('translate(-5px, 4px)');
-  await page.locator('.zodling-pet').screenshot({ path: info.outputPath('typing-gaze-88.png') });
+  await page.locator('.cairnling-pet').screenshot({ path: info.outputPath('typing-gaze-88.png') });
   await expect(artwork).toHaveAttribute('data-original-animation', 'true');
   await input.press('End');
   await expect.poll(() => eyes.first().evaluate((node: SVGElement) => node.style.transform)).not.toBe('');
@@ -53,12 +53,12 @@ test('typing moves only the Pet eyes without replacing the mascot animation', as
 test('typing gaze clears for an empty draft and follows the full composer without replacing its task pose', async ({ page }) => {
   await page.goto('/?floating');
   await page.getByRole('button', { name: 'Start Pet task', exact: true }).click();
-  const actor = page.locator('.zodling-actor');
+  const actor = page.locator('.cairnling-actor');
   await expect(actor).toHaveAttribute('data-motion', 'working');
-  await actor.locator('.zodling-pet').hover();
+  await actor.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
-  const eye = page.locator('.zodling-pet .zodling-eye-gaze').first();
+  const eye = page.locator('.cairnling-pet .cairnling-eye-gaze').first();
   await expect(eye).toBeAttached();
   await input.fill('A draft');
   await expect.poll(() => eye.evaluate((node: SVGElement) => node.style.transform)).not.toBe('');
@@ -79,7 +79,7 @@ test('typing gaze handles the shared contenteditable composer contract and clear
   await page.getByRole('button', { name: 'Invoke Pet shortcut', exact: true }).click();
   // Exercise the shared Lexical composer's DOM contract without mounting its
   // Runtime/chat dependencies in the native-window-boundary fixture.
-  await page.locator('.zodling-conversation').evaluate((node) => {
+  await page.locator('.cairnling-conversation').evaluate((node) => {
     const wrapper = document.createElement('div');
     wrapper.setAttribute('data-composer-editor', '');
     const editor = document.createElement('div');
@@ -92,7 +92,7 @@ test('typing gaze handles the shared contenteditable composer contract and clear
     node.replaceChildren(wrapper);
   });
   const editor = page.getByRole('textbox', { name: 'Full composer', exact: true });
-  const eyes = page.locator('.zodling-pet .zodling-eye-gaze');
+  const eyes = page.locator('.cairnling-pet .cairnling-eye-gaze');
   await expect(eyes).toHaveCount(2);
   await editor.click();
   await page.keyboard.type('Hi');
@@ -107,21 +107,21 @@ test('typing gaze handles the shared contenteditable composer contract and clear
 
 test('typing gaze settles after a pause and respects live reduced motion', async ({ page }) => {
   await page.goto('/?floating');
-  await page.locator('.zodling-pet').hover();
+  await page.locator('.cairnling-pet').hover();
   await page.getByRole('button', { name: 'New chat', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Ask anything…', exact: true });
-  const eye = page.locator('.zodling-pet .zodling-eye-gaze').first();
+  const eye = page.locator('.cairnling-pet .cairnling-eye-gaze').first();
   await expect(eye).toBeAttached({ timeout: 5000 });
   await input.fill('Read this question');
   await expect.poll(() => eye.evaluate((node: SVGElement) => node.style.transform)).not.toBe('');
   await expect.poll(() => eye.evaluate((node: SVGElement) => node.style.transform)).toBe('');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const still = page.locator('.zodling-pet img');
+  const still = page.locator('.cairnling-pet img');
   await expect(still).toBeVisible();
   await still.evaluate((node) => node.setAttribute('data-original-still', 'true'));
   await input.pressSequentially(' with no movement');
   await expect(still).toHaveAttribute('data-original-still', 'true');
-  await expect(page.locator('.zodling-pet svg')).toHaveCount(0);
+  await expect(page.locator('.cairnling-pet svg')).toHaveCount(0);
   await expect(input).toHaveValue('Read this question with no movement');
 });
 
@@ -147,7 +147,7 @@ test("sleep and typing render on initial load without a click or prop update", a
 test("Pet shows a live task count without hover, keeps it readable with motion off, and clears when idle", async ({ page }, info) => {
   await page.goto('/?floating');
   await page.bringToFront();
-  const actor = page.locator('.zodling-actor');
+  const actor = page.locator('.cairnling-actor');
   const badge = actor.getByRole('status');
   await expect(badge).toHaveCount(0);
   await page.getByRole('button', { name: 'Start Pet task', exact: true }).click();
@@ -163,7 +163,7 @@ test("Pet shows a live task count without hover, keeps it readable with motion o
   expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(actorBounds.x + actorBounds.width);
   expect(badgeBounds.y + badgeBounds.height).toBeLessThanOrEqual(actorBounds.y + actorBounds.height);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(actor.locator('.zodling-pet img')).toBeVisible();
+  await expect(actor.locator('.cairnling-pet img')).toBeVisible();
   await expect(badge).toHaveAccessibleName('2 active tasks');
   await page.getByRole('button', { name: 'Finish Pet task', exact: true }).click();
   await expect(badge).toHaveAccessibleName('1 active task');
@@ -186,7 +186,7 @@ test("Pet shows a live task count without hover, keeps it readable with motion o
 test('task-count badge uses theme colors, pluralized labels and survives disabled animation', async ({ page }, info) => {
   await page.goto('/');
   await page.bringToFront();
-  const actor = page.locator('.zodling-actor');
+  const actor = page.locator('.cairnling-actor');
   const badge = actor.getByRole('status');
   await page.locator('[data-action=working]').click();
   await expect(badge).toHaveAccessibleName('1 active task');
@@ -194,13 +194,13 @@ test('task-count badge uses theme colors, pluralized labels and survives disable
   await expect(badge).toHaveAccessibleName('2 active tasks');
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.locator('[data-action=theme]').click();
-    const results = await new AxeBuilder({ page }).include('.zodling-actor')
+    const results = await new AxeBuilder({ page }).include('.cairnling-actor')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(results.violations).toEqual([]);
     await actor.screenshot({ path: info.outputPath(`working-count-88-${theme}.png`) });
   }
   await page.getByRole('switch', { name: 'Animate Pet', exact: true }).click();
-  await expect(actor.locator('.zodling-pet img')).toBeVisible();
+  await expect(actor.locator('.cairnling-pet img')).toBeVisible();
   await expect(badge).toHaveAccessibleName('2 active tasks');
   await page.locator('[data-action=complete]').click();
   await expect(badge).toHaveAccessibleName('1 active task');
@@ -212,10 +212,10 @@ test('task-count badge uses theme colors, pluralized labels and survives disable
 
 test("real notification rows drive the waiting pose and clear it when input is resolved", async ({ page }) => {
   await page.goto("/?floating");
-  const actor = page.locator(".zodling-actor");
+  const actor = page.locator(".cairnling-actor");
   await page.getByRole("button", { name: "Set unread to 123", exact: true }).click();
   await expect(actor).toHaveAttribute("data-motion", "waiting");
-  await page.locator(".zodling-pet").hover();
+  await page.locator(".cairnling-pet").hover();
   await expect(actor).toHaveAttribute("data-motion", "waiting");
   await page.getByRole("button", { name: "Set unread to 0", exact: true }).click();
   await expect(actor).toHaveAttribute("data-motion", "idle");
@@ -272,8 +272,8 @@ test("waiting interrupts work, holds until resolved, and resumes work at native 
   await page.clock.install();
   await page.goto("/");
   await page.bringToFront();
-  const actor = page.locator(".zodling-actor");
-  const pet = page.locator(".zodling-pet");
+  const actor = page.locator(".cairnling-actor");
+  const pet = page.locator(".cairnling-pet");
   await expect(pet.locator("svg")).toBeVisible();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
   await page.locator("[data-action=working]").click();
@@ -321,8 +321,8 @@ test("a task transitions to typing, loops, and a drag immediately interrupts it 
   await page.clock.install();
   await page.goto("/");
   await page.bringToFront();
-  const actor = page.locator(".zodling-actor");
-  const pet = page.locator(".zodling-pet");
+  const actor = page.locator(".cairnling-actor");
+  const pet = page.locator(".cairnling-pet");
   const sample = (motion: string) =>
     page
       .locator(".motion-grid article")

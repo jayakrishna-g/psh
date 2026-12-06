@@ -21,7 +21,7 @@ test(
     timeout: 120_000,
   },
   async (t) => {
-    const root = await mkdtemp(join(tmpdir(), 'zod-browser-native-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-browser-native-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     await symlink(
       join(desktop, '../node_modules'),
@@ -146,7 +146,7 @@ test(
       join(root, 'index.html'),
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="renderer.css"></head><body><div id="root" style="height:100vh"></div><script type="module" src="renderer.js"></script></body></html>',
     );
-    for (const scenario of process.env.ZOD_BROWSER_SCENARIOS?.split(',') ?? [
+    for (const scenario of process.env.CAIRNLY_BROWSER_SCENARIOS?.split(',') ?? [
       'unavailable',
       'presentation',
       'chat-retention',
@@ -177,9 +177,9 @@ test(
       await t.test(scenario, { timeout: 25_000 }, async (t) => {
         const env = { ...process.env };
         delete env.ELECTRON_RUN_AS_NODE;
-        if (scenario === 'webview') env.ZOD_BROWSER_WEBVIEW = '1';
+        if (scenario === 'webview') env.CAIRNLY_BROWSER_WEBVIEW = '1';
         const executable =
-          process.env.ZOD_ELECTRON_EXECUTABLE ?? require('electron');
+          process.env.CAIRNLY_ELECTRON_EXECUTABLE ?? require('electron');
         const args = [join(fixtures, 'browser-electron.cjs'), root, scenario];
         if (process.platform === 'linux' && process.getuid?.() === 0)
           args.unshift('--no-sandbox');

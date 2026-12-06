@@ -216,7 +216,7 @@ def _user_prompt_scratch_identities(
 def _validated_scratch_refs_from_lines(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Collect valid, ordered Scratchpad sidecars from persisted history lines."""
 
-    from zod_sdk.chat.content_parts import ScratchRefPart
+    from cairnly_sdk.chat.content_parts import ScratchRefPart
 
     ordered: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()

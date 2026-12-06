@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { runtimeJson } from 'zod-runtime-bindings/api';
+import { runtimeJson } from 'cairnly-runtime-bindings/api';
 import { isExplorationWorkspaceCategory, type ExplorationWorkspaceCategory } from '@shared/workspace-types';
 import { useUser } from '@/providers/host-state-provider';
 import { useActiveSpace } from '@/providers/space-provider';

@@ -1,4 +1,4 @@
-import type { ScratchRefPart } from 'zod-runtime-bindings/scratchpad';
+import type { ScratchRefPart } from 'cairnly-runtime-bindings/scratchpad';
 import { removeStructuredScratchTokens } from './reference-rendering';
 
 const TITLE_MAX_LENGTH = 60;

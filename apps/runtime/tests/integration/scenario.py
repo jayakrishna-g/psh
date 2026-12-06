@@ -9,7 +9,7 @@ Case folder layout
     test_cases/<name>/
       main.yaml      # REQUIRED — the current user message + LLM script + expectations
       turns.yaml     # optional — prior conversation ("old messages"), pre-seeded
-      data/          # optional — files copied into the workspace .zod/ folder
+      data/          # optional — files copied into the workspace .cairnly/ folder
       workspace/     # optional — files copied into the workspace root
 
 main.yaml schema
@@ -88,7 +88,7 @@ from pydantic_ai.messages import (
     TextPart,
     UserPromptPart,
 )
-from zod_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
+from cairnly_sdk.client.ws_protocol import ApprovalDecision, ApprovalResponseMessage
 
 from tests.builtin_plugins import builtin_snapshot
 from tests.integration.conftest import SeededStore, build_seeded_manager, close_seeded_store
@@ -202,7 +202,7 @@ def _build_agent(
     capabilities, permissions = build_capabilities(
         mode,
         workspace_root=workspace_root,
-        memory_store=MemoryStore(workspace_root / ".zod" / "memory"),
+        memory_store=MemoryStore(workspace_root / ".cairnly" / "memory"),
         plan_store=PlanStore(meta_store.data_root),
         meta_store=meta_store,
         message_store=message_store,
@@ -361,13 +361,13 @@ async def run_case(case_dir: Path, tmp_path: Path) -> None:
     workspace_root = tmp_path / "ws"
     workspace_root.mkdir()
 
-    # workspace/ -> workspace root; data/ -> workspace .zod/
+    # workspace/ -> workspace root; data/ -> workspace .cairnly/
     if (case_dir / "workspace").is_dir():
         shutil.copytree(case_dir / "workspace", workspace_root, dirs_exist_ok=True)
     if (case_dir / "data").is_dir():
-        zod = workspace_root / ".zod"
-        zod.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(case_dir / "data", zod, dirs_exist_ok=True)
+        cairnly = workspace_root / ".cairnly"
+        cairnly.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(case_dir / "data", cairnly, dirs_exist_ok=True)
 
     # optional inline setup (alternative to the data/ and workspace/ folders)
     setup = main.get("setup") or {}
@@ -376,9 +376,9 @@ async def run_case(case_dir: Path, tmp_path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     if setup.get("permissions"):
-        zod = workspace_root / ".zod"
-        zod.mkdir(parents=True, exist_ok=True)
-        (zod / "permissions.json").write_text(json.dumps({"rules": setup["permissions"]}))
+        cairnly = workspace_root / ".cairnly"
+        cairnly.mkdir(parents=True, exist_ok=True)
+        (cairnly / "permissions.json").write_text(json.dumps({"rules": setup["permissions"]}))
 
     seeded = await _seed_store(tmp_path, workspace_root)
     try:

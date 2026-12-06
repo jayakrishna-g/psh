@@ -356,7 +356,7 @@ def _archive(tmp_path: Path, manifest: bytes, members: list[tuple[tarfile.TarInf
 
 def test_unpack_skips_links_that_escape_the_destination(tmp_path, devbox):
     manifest = (
-        b'{"format": "zod.handoff-files/v1", "mode": "create", "project_id": "hp_0123456789abcdef",'
+        b'{"format": "cairnly.handoff-files/v1", "mode": "create", "project_id": "hp_0123456789abcdef",'
         b' "name": "evil", "git": {"kind": "none"}}'
     )
     link = tarfile.TarInfo(f"{FILES_PREFIX}escape")
@@ -383,7 +383,7 @@ def test_unpack_skips_links_that_escape_the_destination(tmp_path, devbox):
     ("manifest", "code"),
     [
         (b'{"format": "something-else"}', "handoff_archive_unsupported"),
-        (b'{"format": "zod.handoff-files/v1", "project_id": "../x", "name": "x", "git": {"kind": "none"}}',
+        (b'{"format": "cairnly.handoff-files/v1", "project_id": "../x", "name": "x", "git": {"kind": "none"}}',
          "handoff_archive_invalid"),
     ],
 )
@@ -446,7 +446,7 @@ def test_update_never_touches_paths_outside_the_destination(tmp_path, devbox):
     victim = destination.parent / "victim.txt"
     victim.write_text("must survive\n")
     manifest = (
-        b'{"format": "zod.handoff-files/v1", "mode": "update", "project_id": "%s", "name": "proj",'
+        b'{"format": "cairnly.handoff-files/v1", "mode": "update", "project_id": "%s", "name": "proj",'
         b' "git": {"kind": "none"}}' % project_id.encode()
     )
     climbing_dir = tarfile.TarInfo(f"{FILES_PREFIX}../victim.txt")

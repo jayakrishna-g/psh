@@ -54,8 +54,8 @@ def legacy(monkeypatch, tmp_path):
     ["/bin/python3", "-I", "-m", "local_runtime"],
     ["C:\\Python\\python.exe", "-I", "-m", "local_runtime"],
     ["/bin/python3", "-u", "-m", "local_runtime.__main__"],
-    ["/bin/python3", "/bin/zod-local-runtime-beta"],
-    ["/bin/zod-local-runtime"],
+    ["/bin/python3", "/bin/cairnly-local-runtime-beta"],
+    ["/bin/cairnly-local-runtime"],
 ])
 def test_stop_recovers_verified_legacy_daemon_without_health(legacy, prefix):
     path, record, state = legacy

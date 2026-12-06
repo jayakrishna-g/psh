@@ -45,7 +45,7 @@ def isolated_settings(**kwargs: object) -> RuntimeSettings:
         dev_mode=True,
         scope_user_id=scope,
         default_cwd=root,
-        db_path=data / "zod.db",
+        db_path=data / "cairnly.db",
         auth_path=data / "auth.json",
         api_gateway_url=os.environ.get("DAEMON_TEST_GATEWAY_URL", "http://127.0.0.1:1"),
         registry_url="http://127.0.0.1:1",
@@ -140,7 +140,7 @@ def configure_process():
         import asyncio
 
         from local_runtime.event_bus.core import RuntimeEventBus
-        from zod_sdk.client.socketio import ZodSocketIOServer
+        from cairnly_sdk.client.socketio import CairnlySocketIOServer
 
         async def blocked_close(self):
             marker = Path(os.environ["DAEMON_CONTROL_TEST_ROOT"]) / "shutdown-blocked"
@@ -153,7 +153,7 @@ def configure_process():
                     # lease must outlive it, and the CLI must stop the process.
                     pass
 
-        target = {"event_bus": RuntimeEventBus, "socketio": ZodSocketIOServer}[stuck_close]
+        target = {"event_bus": RuntimeEventBus, "socketio": CairnlySocketIOServer}[stuck_close]
         target.close = blocked_close
     # Re-enter this bootstrap in the real detached worker too. Every command,
     # process transition and HTTP probe still uses the production controller.

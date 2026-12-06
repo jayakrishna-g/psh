@@ -1,4 +1,4 @@
-"""Runtime-owned Zod gateway preferences shared by all chats."""
+"""Runtime-owned Cairnly gateway preferences shared by all chats."""
 
 from fastapi import APIRouter
 from local_runtime.deps import SessionManagerDep

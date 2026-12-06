@@ -20,7 +20,7 @@ from .presets import (
 from .pricing import ModelMetadataMap, resolve_pricing
 from .registry_base import (
     GENERIC_REASONING_LEVELS,
-    ZOD_GATEWAY_PROVIDER_ID,
+    CAIRNLY_GATEWAY_PROVIDER_ID,
     LlmRegistryBase,
     LlmRegistryError,
 )
@@ -298,9 +298,9 @@ class LlmRegistryCatalog(LlmRegistryBase):
             "description_i18n": raw.get("description_i18n", {}),
             "default_reasoning_effort": raw.get("default_reasoning_effort", None),
             "image_assistance_model_id": raw.get("image_assistance_model_id"),
-            "provider_id": ZOD_GATEWAY_PROVIDER_ID,
-            "provider_kind": "zod_gateway",
-            "provider_label": self._cached_provider_preset("zod_gateway").display_name,
+            "provider_id": CAIRNLY_GATEWAY_PROVIDER_ID,
+            "provider_kind": "cairnly_gateway",
+            "provider_label": self._cached_provider_preset("cairnly_gateway").display_name,
             "readonly": True,
             "runtime_managed": True,
             "incognito": True,
@@ -416,7 +416,7 @@ class LlmRegistryCatalog(LlmRegistryBase):
         *,
         price_map: ModelMetadataMap | None = None,
     ) -> list[dict[str, Any]]:
-        preset = await self._provider_preset("zod_gateway")
+        preset = await self._provider_preset("cairnly_gateway")
         payload = await self._gateway_model_payload()
         models = payload.get("data", []) if isinstance(payload, dict) else []
         result: list[dict[str, Any]] = []
@@ -432,8 +432,8 @@ class LlmRegistryCatalog(LlmRegistryBase):
             entry.setdefault("model_name", raw.get("model_name") or model_id)
             entry["upstream_provider_id"] = raw.get("provider_id")
             entry["execution_route"] = "llm_proxy"
-            entry["provider_id"] = ZOD_GATEWAY_PROVIDER_ID
-            entry["provider_kind"] = "zod_gateway"
+            entry["provider_id"] = CAIRNLY_GATEWAY_PROVIDER_ID
+            entry["provider_kind"] = "cairnly_gateway"
             entry["provider_label"] = preset.display_name
             entry["readonly"] = True
             entry["runtime_managed"] = True
@@ -447,7 +447,7 @@ class LlmRegistryCatalog(LlmRegistryBase):
             entry.setdefault("supports_multiple_system_messages", True)
             inline_pricing = raw.get("pricing") if isinstance(raw.get("pricing"), dict) else None
             pricing = resolve_pricing(
-                "zod_gateway",
+                "cairnly_gateway",
                 model_id,
                 inline=inline_pricing,
                 price_map=price_map,

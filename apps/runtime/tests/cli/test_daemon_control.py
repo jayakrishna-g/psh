@@ -36,15 +36,15 @@ def settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> RuntimeSettings
     # This fixture models recorded PIDs. Host process discovery is covered by
     # the legacy-discovery tests and real-process upgrade suites.
     monkeypatch.setattr(psutil, "process_iter", lambda: iter(()))
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime"))
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(tmp_path / "logs"))
     return RuntimeSettings(
         _env_file=None,
         dev_mode=True,
         scope_user_id="control-user",
         default_cwd=tmp_path,
-        db_path=tmp_path / "data/control-user/zod.db",
+        db_path=tmp_path / "data/control-user/cairnly.db",
         lock_path=tmp_path / "runtime/runtime.lock",
         api_gateway_url="http://127.0.0.1:1",
         supabase_url="http://127.0.0.1:1",
@@ -690,8 +690,8 @@ def test_reload_launch_hands_user_scope_and_transport_auth_to_worker_factory(mon
 
 
 def test_managed_worker_uses_the_launching_interpreter_even_with_another_runtime_on_path(monkeypatch):
-    monkeypatch.setenv("ZOD_RUNTIME_COMMAND_PATH", "/other-channel/runtime")
-    monkeypatch.setattr(shutil, "which", lambda _name: "/other-version/zod-local-runtime")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_COMMAND_PATH", "/other-channel/runtime")
+    monkeypatch.setattr(shutil, "which", lambda _name: "/other-version/cairnly-local-runtime")
     monkeypatch.delenv("PYAPP", raising=False)
     assert launching._runtime_command_args(current_interpreter=True) == [sys.executable, "-P", "-s", "-m", "local_runtime"]
 

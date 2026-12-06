@@ -34,27 +34,27 @@ def test_cli_mixed_local_ssh_start_reuse_restart_and_stop_have_one_authority(tmp
     env = {
         **os.environ,
         "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-        "ZOD_DATA_DIR": str(tmp_path / "data"),
-        "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "ZOD_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
-        "ZOD_LOG_DIR": str(tmp_path / "app-logs"),
+        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "CAIRNLY_RUNTIME_LOG_DIR": str(tmp_path / "logs"),
+        "CAIRNLY_LOG_DIR": str(tmp_path / "app-logs"),
         "LOAD_INFRA_ENV": "0",
         "DEV_MODE": "true",
         "PYTHONUNBUFFERED": "1",
     }
     for key in (
-        "ZOD_RUNTIME_CLIENT_UID_HASH",
-        "ZOD_RUNTIME_INSTANCE_ID",
-        "ZOD_RUNTIME_INSTANCE_DIR",
-        "ZOD_RUNTIME_LOG_ID",
-        "ZOD_RUNTIME_CLIENT_ID",
-        "ZOD_RUNTIME_INSTANCE",
-        "ZOD_RUNTIME_VERSION",
-        "ZOD_RUNTIME_PLATFORM_KEY",
+        "CAIRNLY_RUNTIME_CLIENT_UID_HASH",
+        "CAIRNLY_RUNTIME_INSTANCE_ID",
+        "CAIRNLY_RUNTIME_INSTANCE_DIR",
+        "CAIRNLY_RUNTIME_LOG_ID",
+        "CAIRNLY_RUNTIME_CLIENT_ID",
+        "CAIRNLY_RUNTIME_INSTANCE",
+        "CAIRNLY_RUNTIME_VERSION",
+        "CAIRNLY_RUNTIME_PLATFORM_KEY",
         "PYAPP",
         "PYAPP_EXEC_MODULE",
         "PYAPP_EXEC_SCRIPT",
-        "PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME",
+        "PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME",
     ):
         env.pop(key, None)
     controllers: list[subprocess.Popen[str]] = []
@@ -65,7 +65,7 @@ def test_cli_mixed_local_ssh_start_reuse_restart_and_stop_have_one_authority(tmp
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            env={**env, "ZOD_RUNTIME_CLIENT_UID": name},
+            env={**env, "CAIRNLY_RUNTIME_CLIENT_UID": name},
         )
         controllers.append(child)
         return child

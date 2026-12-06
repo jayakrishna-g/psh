@@ -1,5 +1,5 @@
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import type { HarnessDescriptor } from 'zod-runtime-bindings/types';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import type { HarnessDescriptor } from 'cairnly-runtime-bindings/types';
 
 /** Who carries a plan out unless the user picks another: its writer, while that agent can run. */
 export function defaultPlanHarness(

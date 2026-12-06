@@ -68,7 +68,7 @@ export function TemplateCard({
           {/* What it needs, always -- and what to do about it once we have
               asked and been told no. Silence about a requirement we cannot
               check would read as "nothing needed". The tooltip says what is
-              actually being checked, because only Zod's own integration can
+              actually being checked, because only Cairnly's own integration can
               be: a run that reaches the same place another way is fine. */}
           {needs && (
             <span

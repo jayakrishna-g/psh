@@ -4,7 +4,7 @@ import { AlarmClock, Bot, ChevronRight, SquareTerminal } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { Marker } from '@/ui/marker';
 import { cn } from '@/lib/utils';
-import type { RuntimeEventMetadata, RuntimeTaskReference } from 'zod-runtime-bindings/types';
+import type { RuntimeEventMetadata, RuntimeTaskReference } from 'cairnly-runtime-bindings/types';
 
 type WakeupSource = { task: RuntimeTaskReference; reasons: string[] };
 

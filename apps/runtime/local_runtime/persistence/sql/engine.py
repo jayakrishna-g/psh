@@ -156,7 +156,7 @@ def _is_transient_migration_error(exc: BaseException) -> bool:
 
     Besides raw ``OSError``/``Timeout``, a ``MigrationPreservedError`` whose
     cause is a ``PermissionError`` is transient too: the canonical case is a
-    stale daemon of a previous runtime version still holding zod.db open on
+    stale daemon of a previous runtime version still holding cairnly.db open on
     Windows, which makes the candidate ``os.replace`` fail with WinError 5 or
     32. Other wrapped ``OSError`` failures (for example EMFILE) need operator
     action and must stay terminal instead of consuming the five-minute retry

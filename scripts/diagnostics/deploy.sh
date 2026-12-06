@@ -43,9 +43,9 @@ GEN_ROOT="$(cd "$SCRIPT_DIR/../../.generated/desktop-diagnostics" 2>/dev/null &&
 # What every POSIX payload carries. Mirrors POSIX_CORE_FILES, POSIX_ENTRY_FILES
 # and PLATFORM_HOOK_FILE in desktop-diagnostics-payload.cjs; a change there is
 # a change here.
-CORE_FILES="zod-doctor.sh zod-fix.sh zod_doctor_run.sh"
-ENTRY_FILES="zod_doctor_diagnose.sh zod_doctor_fix.sh zod_doctor_restart.sh zod_doctor_stop.sh"
-MAC_FILES="zod_doctor_diagnose.command zod_doctor_fix.command zod_doctor_restart.command zod_doctor_stop.command"
+CORE_FILES="cairnly-doctor.sh cairnly-fix.sh cairnly_doctor_run.sh"
+ENTRY_FILES="cairnly_doctor_diagnose.sh cairnly_doctor_fix.sh cairnly_doctor_restart.sh cairnly_doctor_stop.sh"
+MAC_FILES="cairnly_doctor_diagnose.command cairnly_doctor_fix.command cairnly_doctor_restart.command cairnly_doctor_stop.command"
 
 variant="beta"
 platform="auto"
@@ -86,9 +86,9 @@ fi
 case "$platform" in macos|linux) ;; *) printf 'deploy: --platform must be macos, linux or auto\n' >&2; exit 1 ;; esac
 
 case "$variant" in
-    prod) app_name="Zod" ;;
-    beta) app_name="ZodBeta" ;;
-    dev) app_name="Zod Dev" ;;
+    prod) app_name="Cairnly" ;;
+    beta) app_name="CairnlyBeta" ;;
+    dev) app_name="Cairnly Dev" ;;
 esac
 
 PLATFORM_DIR="$SCRIPT_DIR/$platform"
@@ -136,16 +136,16 @@ for file in $platform_files; do
     cp "$PLATFORM_DIR/$file" "$dest/$file"
 done
 
-# variant.env: the variant line because zod-fix.sh defaults --variant to beta,
-# so a prod payload that passed nothing would stop and restart ZodBeta; the
+# variant.env: the variant line because cairnly-fix.sh defaults --variant to beta,
+# so a prod payload that passed nothing would stop and restart CairnlyBeta; the
 # TMPDIR pin because macOS hands out a per-user temp root and the session
 # folder belongs where the README says to look. Mirrors buildVariantEnv.
 {
     printf '%s\n' \
         '# Written by the packaging step: the variant this package was built for.' \
-        '# zod-fix.sh defaults --variant to beta, so without this file a prod' \
+        '# cairnly-fix.sh defaults --variant to beta, so without this file a prod' \
         '# package would restart the beta install instead of its own.' \
-        "ZOD_DOCTOR_VARIANT=$variant" \
+        "CAIRNLY_DOCTOR_VARIANT=$variant" \
         '' \
         '# Pin the session root to /tmp: macOS sets a per-user TMPDIR (/var/folders/...),' \
         '# and the session folder belongs on the path the README names.' \
@@ -158,7 +158,7 @@ done
 # one cannot disagree.
 {
     printf '%s\n' \
-        'This folder is part of the Zod installation: the app opens these entries from' \
+        'This folder is part of the Cairnly installation: the app opens these entries from' \
         'its Help menu, under Diagnostics. The installation they belong to is the one' \
         'recorded in variant.env beside the scripts.' \
         ''

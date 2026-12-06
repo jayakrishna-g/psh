@@ -1,4 +1,4 @@
-"""runtime.db_maintenance: zod.db's weekly upkeep.
+"""runtime.db_maintenance: cairnly.db's weekly upkeep.
 
 The job must shrink a grown write-ahead log, change no rows, wait while a
 chat starts, runs or saves a turn, and come back within the hour, not next
@@ -60,10 +60,10 @@ class _Manager:
 
 @pytest.fixture
 def db(tmp_path):
-    """A WAL-mode ``zod.db`` with a grown log, and the runtime's own open
+    """A WAL-mode ``cairnly.db`` with a grown log, and the runtime's own open
     connection: while one is open SQLite keeps the log file, as it does for
     the running runtime."""
-    path = tmp_path / "zod.db"
+    path = tmp_path / "cairnly.db"
     runtime_conn = sqlite3.connect(path, isolation_level=None)
     runtime_conn.execute("PRAGMA journal_mode=WAL")
     runtime_conn.execute("PRAGMA wal_autocheckpoint=0")  # let the log grow
@@ -128,9 +128,9 @@ def test_the_busy_timeout_stays_short():
 
 
 def test_a_missing_database_is_not_an_error(tmp_path):
-    maintain_main_database(settings=SimpleNamespace(db_path=tmp_path / "zod.db"))
+    maintain_main_database(settings=SimpleNamespace(db_path=tmp_path / "cairnly.db"))
 
-    assert not (tmp_path / "zod.db").exists()
+    assert not (tmp_path / "cairnly.db").exists()
 
 
 def test_it_waits_while_a_chat_is_streaming():

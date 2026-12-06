@@ -14,7 +14,7 @@ import tailwindcss from '@tailwindcss/vite';
 const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 test('retained composer models preserve explicit submission choices without authorizing cached defaults', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-composer-capabilities-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-composer-capabilities-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -40,9 +40,9 @@ test('retained composer models preserve explicit submission choices without auth
       const read = code => win.webContents.executeJavaScript(code, true);
       const wait = async code => { const end = Date.now() + 10000; while (!await read(code)) { assert.ok(Date.now() < end, code + '\\n' + errors.join('\\n')); await new Promise(r => setTimeout(r, 25)); } };
       const settle = () => read('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-      const send = 'document.querySelector(".zod-chat-composer-send")';
+      const send = 'document.querySelector(".cairnly-chat-composer-send")';
       await win.loadFile(${JSON.stringify(join(root, 'index.html'))}, { hash: 'composer-capabilities' });
-      await wait('!!document.querySelector(".zod-chat-composer")');
+      await wait('!!document.querySelector(".cairnly-chat-composer")');
       await settle();
       assert.deepEqual(await read('window.chatRecovery.preferenceChanges'), [], 'Cached models cannot rewrite saved model or effort preferences');
       await read('window.chatRecovery.setDraft("remote-project", "  Use my saved model  ", "capability-chat")');
@@ -60,7 +60,7 @@ test('retained composer models preserve explicit submission choices without auth
       await read(send + '.click()'); await settle();
       assert.equal(await read('window.chatRecovery.submissions.length'), 1, 'A cache cannot supply a default model for a new selection');
       assert.ok(await read('document.querySelector("[contenteditable=true]").textContent.includes("Use my saved model")'), 'Rejected submission preserves the draft');
-      const modelWarning = 'document.querySelector(".zod-chat-composer [role=alert]")';
+      const modelWarning = 'document.querySelector(".cairnly-chat-composer [role=alert]")';
       await wait(modelWarning + '?.textContent.includes("Select a model")');
       assert.equal(await read(modelWarning + '.getAttribute("aria-live")'), 'polite', 'Missing model guidance is announced without interrupting the user');
       const warningLayout = await read('({ warning: ' + modelWarning + '.getBoundingClientRect().toJSON(), model: ' + modelPicker + '.getBoundingClientRect().toJSON(), editor: document.querySelector("[contenteditable=true]").getBoundingClientRect().toJSON() })');

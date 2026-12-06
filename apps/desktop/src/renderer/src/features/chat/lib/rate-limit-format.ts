@@ -1,6 +1,6 @@
 // Used by the chat's rate-limit card. Relative
 // imports only: CI runs the card's tests from the repo root, without the @/ alias.
-import type { RateLimitInfo } from 'zod-runtime-bindings/stream-manager';
+import type { RateLimitInfo } from 'cairnly-runtime-bindings/stream-manager';
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string;
 

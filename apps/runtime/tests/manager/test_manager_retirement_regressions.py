@@ -14,7 +14,7 @@ from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueSt
 from local_runtime.workspace.registry import _CacheEntry
 from tests.manager.test_manager_archive_admission import runtime as runtime_fixture
 from tests.manager.test_manager_archive_admission import worker
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 runtime = runtime_fixture
 

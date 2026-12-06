@@ -146,7 +146,7 @@ export function buildActionHandlers(deps: ActionHandlerDeps): Readonly<Record<Ap
       try {
         await wipeRuntimeHome();
       } catch (err) {
-        log.warn('[action-handlers] failed to wipe ZOD_RUNTIME_HOME; continuing', err);
+        log.warn('[action-handlers] failed to wipe CAIRNLY_RUNTIME_HOME; continuing', err);
       }
       try {
         await wipeRuntimeData();

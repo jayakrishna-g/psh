@@ -43,7 +43,7 @@ test('all-platform CI owns Coordinator and its Git regressions exactly once in a
 });
 
 test('Coordinator CI invokes its selected paths and records interpreter failure', async t => {
-  const reports = await mkdtemp(join(tmpdir(), 'zod-manager-runner-report-'));
+  const reports = await mkdtemp(join(tmpdir(), 'cairnly-manager-runner-report-'));
   t.after(() => rm(reports, { recursive: true, force: true }));
   await assert.rejects(exec(process.execPath, [runner, '--group=manager', '--report-dir=' + reports],
     { env: { ...process.env, RUNTIME_TEST_PYTHON: join(reports, 'missing-python') } }), error => error.code === 1);
@@ -69,7 +69,7 @@ test('Desktop CI discovers every SSH regression and live-test entry exactly once
 test('default and native Windows all selection own pure Coordinator Desktop regressions exactly once', async () => {
   for (const native of ['0', '1']) {
     const suites = JSON.parse((await exec(process.execPath, [runner, '--list'],
-      { env: { ...process.env, ZOD_RUN_STARTUP_E2E: native } })).stdout);
+      { env: { ...process.env, CAIRNLY_RUN_STARTUP_E2E: native } })).stdout);
     const paths = Object.values(suites).flatMap(suite => suite.args
       .filter(arg => arg.startsWith('tests/')).map(arg => resolve(suite.cwd, arg)));
     for (const file of ['coordinator-assignments.test.mts', 'conversation-dates.test.mts', 'model-brand.test.mts',
@@ -98,15 +98,15 @@ test('make SSH gate includes retained-session regressions without enabling live 
     'ssh-authentication-views.test.mts', 'ssh-terminal-password.test.mts', 'ssh-terminal-session-live.test.mts']) {
     assert.ok(stdout.includes(`tests/${file}`), file);
   }
-  assert.ok(!stdout.includes('ZOD_RUN_SSH_LIVE=1'));
+  assert.ok(!stdout.includes('CAIRNLY_RUN_SSH_LIVE=1'));
   const live = await exec('make', ['-n', '-C', stack, 'test-ssh-live']);
-  assert.ok(live.stdout.includes('ZOD_RUN_SSH_LIVE=1'));
+  assert.ok(live.stdout.includes('CAIRNLY_RUN_SSH_LIVE=1'));
   assert.ok(live.stdout.includes('ssh-terminal-session-live.test.mts'));
 });
 
 test('the generic test gate installs without compiling desktop native modules', async () => {
   const node = (await ciList()).setup.find(chain => chain.name === 'node').steps.map(step => [step.command, ...step.args].join(' '));
-  assert.deepEqual(node, ['pnpm install --frozen-lockfile --ignore-scripts', 'pnpm exec install-electron', 'pnpm --filter zod-runtime-bindings run build',
+  assert.deepEqual(node, ['pnpm install --frozen-lockfile --ignore-scripts', 'pnpm exec install-electron', 'pnpm --filter cairnly-runtime-bindings run build',
     [process.execPath, join(stack, 'node_modules/playwright/cli.js'), 'install',
       ...(process.platform === 'linux' ? ['--with-deps'] : []), '--only-shell', 'chromium'].join(' ')]);
   assert.match(await readFile(join(stack, 'Makefile'), 'utf8'), /test-runtime-auth:\s*\n\s*@.*run-ci-tests\.mjs --setup --only=runtime-auth/);
@@ -153,8 +153,8 @@ test('API, event, migration and installation contracts are selected exactly once
     'tests/chat-reconnect.integration.test.mts',
     'tests/runtime-reconnect.integration.test.mts',
     'apps/desktop/tests/remote-bootstrap.test.mts',
-    'packages/zod-sdk/tests/test_socketio_stream_lock.py',
-    'packages/zod-sdk/tests/test_socketio_parallel_chats.py',
+    'packages/cairnly-sdk/tests/test_socketio_stream_lock.py',
+    'packages/cairnly-sdk/tests/test_socketio_parallel_chats.py',
   ]) {
     const file = resolve(stack, path);
     assert.equal(paths.filter(selected => file === selected || file.startsWith(selected + '/')).length, 1, path);
@@ -167,8 +167,8 @@ test('CI selection includes every bindings test and explicitly enables the real 
   const files = (await readdir(join(stack, 'packages/runtime-bindings/tests/node-runtime'))).filter(name => name.endsWith('.test.ts'));
   const selected = [...suites.bindings.args, ...suites.process.args, ...suites.installation.args];
   for (const file of files) assert.equal(selected.filter(arg => arg.endsWith('/' + file)).length, 1, file);
-  assert.equal(suites.process.env.ZOD_RUN_RUNTIME_CLI_E2E, '1');
-  assert.equal(suites.installation.env.ZOD_RUN_RUNTIME_CLI_E2E, '1');
+  assert.equal(suites.process.env.CAIRNLY_RUN_RUNTIME_CLI_E2E, '1');
+  assert.equal(suites.installation.env.CAIRNLY_RUN_RUNTIME_CLI_E2E, '1');
   assert.ok(suites.python.args.includes('tests/cli'));
   assert.ok(suites.api.args.includes('tests/runtime/test_api.py'));
   assert.ok(suites.api.args.includes('tests/runtime/test_chat_recovery_api.py'));
@@ -260,32 +260,32 @@ test('artifact contracts run in CI without invoking release builds or uploads', 
 
 test('real SSH acceptance is reported by CI and only receives an explicit fixture opt-in', async () => {
   const normal = JSON.parse((await exec(process.execPath, [runner, '--list'],
-    { env: { ...process.env, ZOD_RUN_SSH_E2E: '0' } })).stdout).ssh;
+    { env: { ...process.env, CAIRNLY_RUN_SSH_E2E: '0' } })).stdout).ssh;
   assert.ok(normal, 'the SSH acceptance suite must be visible in CI');
   assert.ok(normal.args.includes('tests/ssh/test_transport_e2e.py'));
   assert.deepEqual(normal.env, {});
 
-  const env = { ...process.env, ZOD_RUN_SSH_E2E: '1',
-    ZOD_SSH_E2E_TARGET: 'fixture@approved-host', ZOD_SSH_E2E_IDENTITY: '/missing-ci-test-identity',
-    ZOD_SSH_E2E_REMOTE_PYTHON: '/fixture/bin/python', ZOD_SSH_E2E_PORT: '2222',
-    ZOD_RUNTIME_AUTH_TOKEN: 'never-forward' };
+  const env = { ...process.env, CAIRNLY_RUN_SSH_E2E: '1',
+    CAIRNLY_SSH_E2E_TARGET: 'fixture@approved-host', CAIRNLY_SSH_E2E_IDENTITY: '/missing-ci-test-identity',
+    CAIRNLY_SSH_E2E_REMOTE_PYTHON: '/fixture/bin/python', CAIRNLY_SSH_E2E_PORT: '2222',
+    CAIRNLY_RUNTIME_AUTH_TOKEN: 'never-forward' };
   const optedIn = JSON.parse((await exec(process.execPath, [runner, '--group=ssh', '--list'], { env })).stdout).ssh;
   assert.deepEqual(optedIn.env, Object.fromEntries([
-    'ZOD_RUN_SSH_E2E', 'ZOD_SSH_E2E_TARGET', 'ZOD_SSH_E2E_IDENTITY', 'ZOD_SSH_E2E_REMOTE_PYTHON', 'ZOD_SSH_E2E_PORT',
+    'CAIRNLY_RUN_SSH_E2E', 'CAIRNLY_SSH_E2E_TARGET', 'CAIRNLY_SSH_E2E_IDENTITY', 'CAIRNLY_SSH_E2E_REMOTE_PYTHON', 'CAIRNLY_SSH_E2E_PORT',
   ].map(key => [key, env[key]])));
   await assert.rejects(exec(process.execPath, [runner, '--group=ssh'], { env }), error => {
     assert.match(error.stderr, /Missing SSH test identity/);
     return error.code !== 0;
   });
   await assert.rejects(exec(process.execPath, [runner, '--group=ssh'],
-    { env: { ...env, ZOD_SSH_E2E_TARGET: '' } }), error => {
-      assert.match(error.stderr, /Missing SSH test fixture: ZOD_SSH_E2E_TARGET/);
+    { env: { ...env, CAIRNLY_SSH_E2E_TARGET: '' } }), error => {
+      assert.match(error.stderr, /Missing SSH test fixture: CAIRNLY_SSH_E2E_TARGET/);
       return error.code !== 0;
     });
 });
 
 test('missing Python fails the CI gate and preserves a diagnostic report', async t => {
-  const reports = await mkdtemp(join(tmpdir(), 'zod-runner-report-'));
+  const reports = await mkdtemp(join(tmpdir(), 'cairnly-runner-report-'));
   t.after(() => rm(reports, { recursive: true, force: true }));
   await assert.rejects(exec(process.execPath, [runner, '--group=python', '--report-dir=' + reports],
     { env: { ...process.env, RUNTIME_TEST_PYTHON: join(reports, 'missing-python') } }), error => error.code === 1);
@@ -293,55 +293,55 @@ test('missing Python fails the CI gate and preserves a diagnostic report', async
   assert.equal(result.exitCode, 1);
   assert.equal(result.reason, 'spawn-error');
   assert.match(await readFile(join(reports, 'python.log'), 'utf8'), /ENOENT/);
-  assert.ok(result.diagnosticRoot.startsWith(join(tmpdir(), 'zod-ci-python-')));
+  assert.ok(result.diagnosticRoot.startsWith(join(tmpdir(), 'cairnly-ci-python-')));
   await rm(result.diagnosticRoot, { recursive: true, force: true });
 });
 
 
 test('isolation removes ambient database and identity overrides without losing native tool discovery', () => {
-  const root = join(tmpdir(), 'zod-isolation-test');
+  const root = join(tmpdir(), 'cairnly-isolation-test');
   const inherited = { PATH: '/tools', SystemRoot: 'C:\\Windows', HOME: '/user',
-    ZOD_HOME: '/live/home', ZOD_RUNTIME_URL: 'http://live-runtime', ZOD_RUNTIME_AUTH_TOKEN: 'secret',
+    CAIRNLY_HOME: '/live/home', CAIRNLY_RUNTIME_URL: 'http://live-runtime', CAIRNLY_RUNTIME_AUTH_TOKEN: 'secret',
     DB_PATH: '/live/db', auth_path: '/live/auth', LOCK_PATH: '/live/lock', SCOPE_USER_ID: 'live-user',
     CLI_USER_EMAIL: 'live@example.test', PYAPP_INSTALL_DIR: '/live/pyapp',
     RUNTIME_LAUNCHER: '/live/launcher', UV_PROJECT_ENVIRONMENT: '/live/venv', PYTHONPATH: '/live/code' };
   const env = isolatedRuntimeTestEnvironment(root, inherited);
   assert.deepEqual(env, { PATH: '/tools', SystemRoot: 'C:\\Windows', HOME: '/user', LOAD_INFRA_ENV: '0', CAIO_IMPL: 'thread',
-    ZOD_HOME: join(root, 'home'), ZOD_RUNTIME_HOME: join(root, 'runtime'),
-    ZOD_DATA_DIR: join(root, 'data'), ZOD_LOG_DIR: join(root, 'logs') });
+    CAIRNLY_HOME: join(root, 'home'), CAIRNLY_RUNTIME_HOME: join(root, 'runtime'),
+    CAIRNLY_DATA_DIR: join(root, 'data'), CAIRNLY_LOG_DIR: join(root, 'logs') });
   assert.equal(inherited.DB_PATH, '/live/db');
 });
 
 test('native opt-in enables real Electron and never uses the Node fallback preload', async () => {
   const normal = JSON.parse((await exec(process.execPath, [runner, '--group=desktop', '--list'],
-    { env: { ...process.env, ZOD_RUN_STARTUP_E2E: '0' } })).stdout).desktop;
+    { env: { ...process.env, CAIRNLY_RUN_STARTUP_E2E: '0' } })).stdout).desktop;
   assert.ok(normal.args.some(arg => arg.endsWith('node-electron-test-stub.cjs')));
   const native = JSON.parse((await exec(process.execPath, [runner, '--group=desktop', '--list'],
-    { env: { ...process.env, ZOD_RUN_STARTUP_E2E: '1' } })).stdout).desktop;
-  assert.equal(native.env.ZOD_RUN_STARTUP_E2E, '1');
+    { env: { ...process.env, CAIRNLY_RUN_STARTUP_E2E: '1' } })).stdout).desktop;
+  assert.equal(native.env.CAIRNLY_RUN_STARTUP_E2E, '1');
   assert.ok(!native.args.some(arg => arg.endsWith('node-electron-test-stub.cjs')));
   assert.ok(native.args.includes('tests/runtime-startup-native.test.mts'));
   assert.ok(native.args.includes('tests/runtime-artifact-native.test.mts'));
 });
 
 test('explicit legacy upgrade fixtures survive isolation and invalid fixture paths fail closed', async () => {
-  const env = { ...process.env, ZOD_TEST_LEGACY_PACKAGE: '/missing-legacy-package-for-ci-test',
-    ZOD_TEST_LEGACY_PYTHON: '/missing-legacy-python-for-ci-test',
-    ZOD_TEST_PRELEASE_PYTHON: '/missing-prelease-python-for-ci-test', ZOD_RUNTIME_TOKEN: 'not-a-fixture' };
+  const env = { ...process.env, CAIRNLY_TEST_LEGACY_PACKAGE: '/missing-legacy-package-for-ci-test',
+    CAIRNLY_TEST_LEGACY_PYTHON: '/missing-legacy-python-for-ci-test',
+    CAIRNLY_TEST_PRELEASE_PYTHON: '/missing-prelease-python-for-ci-test', CAIRNLY_RUNTIME_TOKEN: 'not-a-fixture' };
   const selected = JSON.parse((await exec(process.execPath, [runner, '--group=python', '--list'], { env })).stdout).python;
-  assert.equal(selected.env.ZOD_TEST_LEGACY_PACKAGE, env.ZOD_TEST_LEGACY_PACKAGE);
-  assert.equal(selected.env.ZOD_TEST_LEGACY_PYTHON, env.ZOD_TEST_LEGACY_PYTHON);
-  assert.equal(selected.env.ZOD_TEST_PRELEASE_PYTHON, env.ZOD_TEST_PRELEASE_PYTHON);
-  assert.equal(selected.env.ZOD_RUNTIME_TOKEN, undefined);
+  assert.equal(selected.env.CAIRNLY_TEST_LEGACY_PACKAGE, env.CAIRNLY_TEST_LEGACY_PACKAGE);
+  assert.equal(selected.env.CAIRNLY_TEST_LEGACY_PYTHON, env.CAIRNLY_TEST_LEGACY_PYTHON);
+  assert.equal(selected.env.CAIRNLY_TEST_PRELEASE_PYTHON, env.CAIRNLY_TEST_PRELEASE_PYTHON);
+  assert.equal(selected.env.CAIRNLY_RUNTIME_TOKEN, undefined);
   await assert.rejects(exec(process.execPath, [runner, '--group=python'], { env }), error => {
     assert.match(error.stderr, /Missing test fixture/);
     return error.code !== 0;
   });
   const interpreterOnly = { ...env };
-  delete interpreterOnly.ZOD_TEST_LEGACY_PACKAGE;
-  delete interpreterOnly.ZOD_TEST_PRELEASE_PYTHON;
+  delete interpreterOnly.CAIRNLY_TEST_LEGACY_PACKAGE;
+  delete interpreterOnly.CAIRNLY_TEST_PRELEASE_PYTHON;
   await assert.rejects(exec(process.execPath, [runner, '--group=python'], { env: interpreterOnly }), error => {
-    assert.match(error.stderr, /Missing test fixture: ZOD_TEST_LEGACY_PYTHON/);
+    assert.match(error.stderr, /Missing test fixture: CAIRNLY_TEST_LEGACY_PYTHON/);
     return error.code !== 0;
   });
 });
@@ -372,26 +372,26 @@ test('worker budget parallelizes isolated contracts and keeps lifecycle suites s
   assert.ok(!serial.python.args.includes('-n'));
   assert.ok(serial.bindings.args.includes('--test-concurrency=1'));
   const native = JSON.parse((await exec(process.execPath, [runner, '--list', '--workers=3'],
-    { env: { ...process.env, ZOD_RUN_STARTUP_E2E: '1' } })).stdout);
+    { env: { ...process.env, CAIRNLY_RUN_STARTUP_E2E: '1' } })).stdout);
   assert.ok(native.desktop.args.includes('--test-concurrency=1'));
 });
 
 test('parallel runs stretch lifecycle deadlines unless CI pins the scale', async () => {
   const env = { ...process.env };
-  delete env.ZOD_TEST_TIMEOUT_SCALE;
+  delete env.CAIRNLY_TEST_TIMEOUT_SCALE;
   const list = async (args, extra = {}) => JSON.parse((await exec(process.execPath,
     [runner, '--group=python', '--list', ...args], { env: { ...env, ...extra } })).stdout).python.env;
-  assert.equal((await list(['--workers=2', '--jobs=1'])).ZOD_TEST_TIMEOUT_SCALE, '3');
-  assert.equal((await list(['--workers=1', '--jobs=4'])).ZOD_TEST_TIMEOUT_SCALE, '3');
-  assert.equal((await list(['--workers=1', '--jobs=1'])).ZOD_TEST_TIMEOUT_SCALE, undefined);
-  assert.equal((await list(['--workers=1', '--jobs=1'], { ZOD_TEST_TIMEOUT_SCALE: '5' })).ZOD_TEST_TIMEOUT_SCALE, '5');
+  assert.equal((await list(['--workers=2', '--jobs=1'])).CAIRNLY_TEST_TIMEOUT_SCALE, '3');
+  assert.equal((await list(['--workers=1', '--jobs=4'])).CAIRNLY_TEST_TIMEOUT_SCALE, '3');
+  assert.equal((await list(['--workers=1', '--jobs=1'])).CAIRNLY_TEST_TIMEOUT_SCALE, undefined);
+  assert.equal((await list(['--workers=1', '--jobs=1'], { CAIRNLY_TEST_TIMEOUT_SCALE: '5' })).CAIRNLY_TEST_TIMEOUT_SCALE, '5');
   // Every group whose tests boot a Runtime reads the same scale; others never see it.
   const all = JSON.parse((await exec(process.execPath, [runner, '--list', '--workers=2'], { env })).stdout);
   for (const name of ['python', 'api', 'storage', 'reconnect', 'reconnect-stall', 'process', 'installation']) {
-    assert.equal(all[name].env.ZOD_TEST_TIMEOUT_SCALE, '3', name);
+    assert.equal(all[name].env.CAIRNLY_TEST_TIMEOUT_SCALE, '3', name);
   }
   for (const name of ['events', 'bindings', 'desktop', 'ssh']) {
-    assert.equal(all[name].env.ZOD_TEST_TIMEOUT_SCALE, undefined, name);
+    assert.equal(all[name].env.CAIRNLY_TEST_TIMEOUT_SCALE, undefined, name);
   }
 });
 
@@ -463,7 +463,7 @@ test('worker budget accepts CI override and rejects unbounded or invalid values'
 
 
 test('real Python workers isolate default stores before collection and report failures', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-worker-contract-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-worker-contract-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const suites = JSON.parse((await exec(process.execPath, [runner, '--list', '--workers=2'])).stdout);
   // Use the runner's selected parallel flags with a tiny real pytest suite.
@@ -473,11 +473,11 @@ from pathlib import Path
 root = Path(os.environ["RUNTIME_TEST_ROOT"])
 worker = os.environ["PYTEST_XDIST_WORKER"]
 # Collection must already see private roots, before Runtime settings imports.
-for key, leaf in [("ZOD_HOME", "home"), ("ZOD_RUNTIME_HOME", "runtime"), ("ZOD_DATA_DIR", "data"), ("ZOD_LOG_DIR", "logs"), ("ZOD_RUNTIME_LOG_DIR", "runtime-logs")]:
+for key, leaf in [("CAIRNLY_HOME", "home"), ("CAIRNLY_RUNTIME_HOME", "runtime"), ("CAIRNLY_DATA_DIR", "data"), ("CAIRNLY_LOG_DIR", "logs"), ("CAIRNLY_RUNTIME_LOG_DIR", "runtime-logs")]:
     assert Path(os.environ[key]) == root / "workers" / worker / leaf
 
 def test_parallel_store():
-    data = Path(os.environ["ZOD_DATA_DIR"])
+    data = Path(os.environ["CAIRNLY_DATA_DIR"])
     data.mkdir(parents=True, exist_ok=True)
     with (data / "owner").open("x") as f:
         f.write(worker)
@@ -508,7 +508,7 @@ def test_parallel_store():
 });
 
 test('a pytest test that outlives the hang budget dumps its stack into the suite log', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-hang-dump-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-hang-dump-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const python = JSON.parse((await exec(process.execPath, [runner, '--group=events', '--list'])).stdout).events.command;
   await writeFile(join(root, 'test_slow.py'), 'import time\n\ndef test_waits_past_the_budget():\n    time.sleep(3)\n');

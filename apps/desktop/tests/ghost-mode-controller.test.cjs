@@ -66,7 +66,7 @@ const unavailableShortcuts = new Set();
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'electron') return {
-    app: { getAppPath: () => '/test/zod' },
+    app: { getAppPath: () => '/test/cairnly' },
     BrowserWindow: FakeWindow,
     globalShortcut: {
       register: (accelerator, callback) => {
@@ -84,14 +84,14 @@ Module._load = function (request, parent, isMain) {
     },
   };
   if (request === 'electron-log/main.js') return { info() {}, warn() {} };
-  if (request === 'zod-runtime-bindings/node') return { fetchRuntimeActivity: async () => null };
-  if (request === 'zod-runtime-bindings/api') return {
+  if (request === 'cairnly-runtime-bindings/node') return { fetchRuntimeActivity: async () => null };
+  if (request === 'cairnly-runtime-bindings/api') return {
     fetchLatestChat: (...args) => latestChat(...args),
     createChat: (...args) => createChatImpl(...args),
   };
   if (parent?.filename.endsWith('/app/ghost-mode.ts')) {
     if (request === 'node:fs/promises') return { mkdir: async () => {} };
-    if (request.endsWith('/runtime-paths.js')) return { runtimeHomePaths: () => ({ zodHome: '/test/zod' }) };
+    if (request.endsWith('/runtime-paths.js')) return { runtimeHomePaths: () => ({ cairnlyHome: '/test/cairnly' }) };
   }
   return originalLoad.call(this, request, parent, isMain);
 };
@@ -318,7 +318,7 @@ test('no-project selection prepares Pet storage without opening a panel or creat
   assert.equal(typeof f.controller.ensureNoProjectWorkspace, 'function');
   const session = await f.controller.ensureNoProjectWorkspace();
   assert.equal(session.workspaceId, 'workspace-user-a');
-  assert.deepEqual(f.workspaceRequests[0], ['/test/zod/ghost-workspace', 'No project', { isProjectless: true }]);
+  assert.deepEqual(f.workspaceRequests[0], ['/test/cairnly/ghost-workspace', 'No project', { isProjectless: true }]);
   assert.equal(createCalls, 0);
   assert.equal(windows.length, 1, 'only the hidden companion host exists');
   assert.equal(windows[0].isVisible(), false);
@@ -552,7 +552,7 @@ test('Ghost is an auxiliary overlay and cannot enter native fullscreen', async (
   const f = fixture(t);
   const win = await f.ready();
   assert.equal(win.options.fullscreenable, false,
-    'fullscreen-primary behavior makes a borderless Ghost panel crash AppKit above fullscreen Zod');
+    'fullscreen-primary behavior makes a borderless Ghost panel crash AppKit above fullscreen Cairnly');
 });
 
 for (const dismiss of ['hide', 'blur', 'continue']) {

@@ -20,8 +20,8 @@ from local_runtime.persistence.chat.history_codec import load_for_ui
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
-from zod_sdk.client.session import StreamStatus
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.session import StreamStatus
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,

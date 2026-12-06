@@ -1,9 +1,9 @@
-import type { ContentPart, StructuredMessage } from 'zod-runtime-bindings';
+import type { ContentPart, StructuredMessage } from 'cairnly-runtime-bindings';
 import {
 	findSubAgentTaskForToolCall,
 	formatSubAgentTaskPreviewLines,
 	type SubAgentTaskMap,
-} from 'zod-runtime-bindings/sub-agent';
+} from 'cairnly-runtime-bindings/sub-agent';
 import { renderMarkdownToTerminal } from './markdown.js';
 
 export type RenderedLine = {

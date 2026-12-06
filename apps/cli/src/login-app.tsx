@@ -112,7 +112,7 @@ export function LoginApp({
 	return (
 		<Box flexDirection="column">
 			<Box borderStyle="round" flexDirection="column" paddingX={1} paddingY={1}>
-				<Text color="cyanBright">Zod CLI Login</Text>
+				<Text color="cyanBright">Cairnly CLI Login</Text>
 				<Text color="gray">{footer}</Text>
 			</Box>
 			<Box flexDirection="column" marginTop={1}>

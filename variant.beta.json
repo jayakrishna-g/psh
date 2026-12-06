@@ -1,10 +1,10 @@
 {
   "variant": "beta",
-  "appName": "ZodBeta",
-  "appId": "com.zod.beta",
-  "dataDir": "zod-beta",
-  "runtimeCommand": "zod-local-runtime-beta",
-  "cliCommand": "zod-beta",
-  "cliPackageName": "zod-cli-beta",
+  "appName": "CairnlyBeta",
+  "appId": "com.cairnly.beta",
+  "dataDir": "cairnly-beta",
+  "runtimeCommand": "cairnly-local-runtime-beta",
+  "cliCommand": "cairnly-beta",
+  "cliPackageName": "cairnly-cli-beta",
   "electronUpdateChannel": "beta"
 }

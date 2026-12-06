@@ -29,8 +29,8 @@ function installLocalStorage(initial: Record<string, string>) {
 
 test('legacy interface defaults migrate existing users to Geist', () => {
   const storage = installLocalStorage({
-    'zod-desktop-font-sans': 'plus-jakarta-sans',
-    'zod-desktop-font-mono': 'geist-mono',
+    'cairnly-desktop-font-sans': 'plus-jakarta-sans',
+    'cairnly-desktop-font-mono': 'geist-mono',
   });
 
   assert.deepEqual(getSavedFontPrefs(), {
@@ -38,13 +38,13 @@ test('legacy interface defaults migrate existing users to Geist', () => {
     monoFont: 'geist-mono',
     cjkFont: 'system-cjk',
   });
-  assert.equal(storage.get('zod-desktop-font-sans'), 'geist');
+  assert.equal(storage.get('cairnly-desktop-font-sans'), 'geist');
 });
 
 test('legacy code default migrates existing users to Geist Mono', () => {
   const storage = installLocalStorage({
-    'zod-desktop-font-sans': 'inter',
-    'zod-desktop-font-mono': 'jetbrains-mono',
+    'cairnly-desktop-font-sans': 'inter',
+    'cairnly-desktop-font-mono': 'jetbrains-mono',
   });
 
   assert.deepEqual(getSavedFontPrefs(), {
@@ -52,24 +52,24 @@ test('legacy code default migrates existing users to Geist Mono', () => {
     monoFont: 'geist-mono',
     cjkFont: 'system-cjk',
   });
-  assert.equal(storage.get('zod-desktop-font-mono'), 'geist-mono');
+  assert.equal(storage.get('cairnly-desktop-font-mono'), 'geist-mono');
 });
 
 test('non-legacy font choices remain unchanged', () => {
   const storage = installLocalStorage({
-    'zod-desktop-font-sans': 'geist',
+    'cairnly-desktop-font-sans': 'geist',
   });
 
   assert.equal(getSavedFontPrefs().sansFont, 'geist');
-  assert.equal(storage.get('zod-desktop-font-sans'), 'geist');
+  assert.equal(storage.get('cairnly-desktop-font-sans'), 'geist');
 });
 
 test('the move off earlier defaults runs once, so every later choice sticks', () => {
-  const storage = installLocalStorage({ 'zod-desktop-font-sans': 'plus-jakarta-sans' });
+  const storage = installLocalStorage({ 'cairnly-desktop-font-sans': 'plus-jakarta-sans' });
   assert.equal(getSavedFontPrefs().sansFont, 'geist');
   // The user picks Plus Jakarta Sans (or JetBrains Mono) on purpose afterwards.
-  storage.set('zod-desktop-font-sans', 'plus-jakarta-sans');
-  storage.set('zod-desktop-font-mono', 'jetbrains-mono');
+  storage.set('cairnly-desktop-font-sans', 'plus-jakarta-sans');
+  storage.set('cairnly-desktop-font-mono', 'jetbrains-mono');
   assert.deepEqual(getSavedFontPrefs(), {
     sansFont: 'plus-jakarta-sans',
     monoFont: 'jetbrains-mono',

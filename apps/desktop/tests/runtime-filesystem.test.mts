@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { configureRuntimeAuthToken } from 'zod-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
 import { RuntimeFileSystemProvider } from '../src/main/services/filesystem/runtime.ts';
 import { FsRangeNotSatisfiableError } from '../src/main/services/filesystem/errors.ts';
 import { isIssueReported } from '../src/main/issues/reported-error.ts';
@@ -99,7 +99,7 @@ test('Runtime provider resolves each endpoint and uses its own auth token', asyn
     new URL(requests[0].url).pathname,
     '/api/workspaces/ws_transport/filesystem/preview',
   );
-  assert.ok(requests[0].headers.has('X-Zod-Client-Version'));
+  assert.ok(requests[0].headers.has('X-Cairnly-Client-Version'));
 });
 
 test('disconnected workspaces never fall back to native files', async (t) => {
@@ -132,7 +132,7 @@ test('binary saves preserve bytes and pass the expected revision', async (t) => 
   const bytes = new Uint8Array([0, 255, 13, 10, 128]);
   t.mock.method(globalThis, 'fetch', async (request: Request) => {
     assert.equal(request.method, 'PUT');
-    assert.equal(request.headers.get('X-Zod-File-Revision'), 'sha256:old');
+    assert.equal(request.headers.get('X-Cairnly-File-Revision'), 'sha256:old');
     assert.deepEqual(new Uint8Array(await request.arrayBuffer()), bytes);
     return json({
       status: 'saved',

@@ -31,7 +31,7 @@ import {
   SearchXIcon,
   Trash2Icon,
 } from 'lucide-react';
-import type { ArtifactLibraryItem, PublicArtifact } from 'zod-runtime-bindings/types';
+import type { ArtifactLibraryItem, PublicArtifact } from 'cairnly-runtime-bindings/types';
 
 import { notify } from '@/features/notifications/notification-toast';
 import { useWorkspaces } from '@/features/workspace/hooks/use-workspaces';
@@ -122,12 +122,12 @@ export function ArtifactsPage() {
   const [scope, setScope] = useState<LibraryScope>('mine');
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [search, setSearch] = useState('');
-  const [mineSort, setMineSort] = useRememberedChoice<LibrarySort>('zod.artifacts.sort', LIBRARY_SORTS, 'updated');
+  const [mineSort, setMineSort] = useRememberedChoice<LibrarySort>('cairnly.artifacts.sort', LIBRARY_SORTS, 'updated');
   // The public gallery opens most popular first, and remembers its own order.
-  const [publicSort, setPublicSort] = useRememberedChoice<LibrarySort>('zod.artifacts.publicSort', PUBLIC_SORTS, 'popular');
+  const [publicSort, setPublicSort] = useRememberedChoice<LibrarySort>('cairnly.artifacts.publicSort', PUBLIC_SORTS, 'popular');
   const sort = scope === 'mine' ? mineSort : publicSort;
   const setSort = scope === 'mine' ? setMineSort : setPublicSort;
-  const [view, setView] = useRememberedChoice<LibraryView>('zod.artifacts.view.v2', ['grid', 'list'], 'list');
+  const [view, setView] = useRememberedChoice<LibraryView>('cairnly.artifacts.view.v2', ['grid', 'list'], 'list');
   const copies = useCopySharedArtifact();
   const copyShared = copies.copy;
   const votes = useVoteOnSharedArtifact();

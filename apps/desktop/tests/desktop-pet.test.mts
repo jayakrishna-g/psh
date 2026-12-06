@@ -62,7 +62,7 @@ test("preferences normalize legacy, corrupt and out-of-range records", () => {
       position: { x: 0, y: 1 },
       animations: true,
       displayMode: 'shortcut',
-      petKey: 'zodling',
+      petKey: 'cairnling',
     },
   );
 });
@@ -239,7 +239,7 @@ test("Lottie pack is vector-only with valid parents, contiguous segments and all
   const data = JSON.parse(
     readFileSync(
       new URL(
-        "../src/renderer/src/features/desktop-pet/assets/zodling.json",
+        "../src/renderer/src/features/desktop-pet/assets/cairnling.json",
         import.meta.url,
       ),
       "utf8",

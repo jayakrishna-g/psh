@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { formatToolLabel, resolveToolLabelLocale } from 'zod-runtime-bindings/tool-labels';
+import { formatToolLabel, resolveToolLabelLocale } from 'cairnly-runtime-bindings/tool-labels';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';

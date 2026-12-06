@@ -16,14 +16,14 @@
 #
 # Usage:
 #   scripts/build-win-remote.sh user@host
-#   ZOD_BUILD_HOST=user@host scripts/build-win-remote.sh
+#   CAIRNLY_BUILD_HOST=user@host scripts/build-win-remote.sh
 #
 # Config (env vars, all optional except the host):
-#   ZOD_BUILD_HOST          user@host of the x86_64 Linux runner (or pass as $1)
-#   ZOD_REMOTE_DIR          remote build dir name under $HOME (default: zod-build)
-#   ZOD_DESKTOP_PLATFORMS   default: win   (use "win,linux" to also build linux there)
-#   ZOD_WIN_ARCH            default: x64
-#   ZOD_LINUX_ARCH          default: x64,arm64   (only used if linux is requested)
+#   CAIRNLY_BUILD_HOST          user@host of the x86_64 Linux runner (or pass as $1)
+#   CAIRNLY_REMOTE_DIR          remote build dir name under $HOME (default: cairnly-build)
+#   CAIRNLY_DESKTOP_PLATFORMS   default: win   (use "win,linux" to also build linux there)
+#   CAIRNLY_WIN_ARCH            default: x64
+#   CAIRNLY_LINUX_ARCH          default: x64,arm64   (only used if linux is requested)
 #   RELEASE_CHANNEL         default: beta   (stable|beta)
 #   RELEASE_SIGNING_REQUIRED default: 0   (1 = require signing; needs certs on the runner)
 #   BUILDER_IMAGE           default: electronuserland/builder:wine
@@ -43,17 +43,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── Config ───────────────────────────────────────────────────────────────────
-HOST="${1:-${ZOD_BUILD_HOST:-}}"
-REMOTE_DIR="${ZOD_REMOTE_DIR:-zod-build}"
-PLATFORMS="${ZOD_DESKTOP_PLATFORMS:-win}"
-WIN_ARCH="${ZOD_WIN_ARCH:-x64}"
-LINUX_ARCH="${ZOD_LINUX_ARCH:-x64,arm64}"
+HOST="${1:-${CAIRNLY_BUILD_HOST:-}}"
+REMOTE_DIR="${CAIRNLY_REMOTE_DIR:-cairnly-build}"
+PLATFORMS="${CAIRNLY_DESKTOP_PLATFORMS:-win}"
+WIN_ARCH="${CAIRNLY_WIN_ARCH:-x64}"
+LINUX_ARCH="${CAIRNLY_LINUX_ARCH:-x64,arm64}"
 CHANNEL="${RELEASE_CHANNEL:-beta}"
 SIGNING="${RELEASE_SIGNING_REQUIRED:-0}"
 BUILDER_IMAGE="${BUILDER_IMAGE:-electronuserland/builder:wine}"
 
 if [[ -z "$HOST" ]]; then
-  echo "ERROR: no runner host. Pass user@host as the first arg or set ZOD_BUILD_HOST." >&2
+  echo "ERROR: no runner host. Pass user@host as the first arg or set CAIRNLY_BUILD_HOST." >&2
   echo "Usage: scripts/build-win-remote.sh user@host" >&2
   exit 2
 fi
@@ -114,13 +114,13 @@ fi
 # assemble the whole `docker run` as a single string and hand it to ssh as one
 # argument. The inner build command is single-quoted so `&&` stays inside it.
 log "Building on $HOST (Wine image: $BUILDER_IMAGE)"
-VOLS="-v $REMOTE_BASE:/project -v zod-build-cache:/root/.cache"
+VOLS="-v $REMOTE_BASE:/project -v cairnly-build-cache:/root/.cache"
 for w in root apps/cli packages/runtime-bindings apps/desktop apps/vscode-extension; do
   if [[ "$w" == "root" ]]; then sub=""; else sub="/$w"; fi
-  VOLS="$VOLS -v zod-build-nm-${w//\//-}:/project$sub/node_modules"
+  VOLS="$VOLS -v cairnly-build-nm-${w//\//-}:/project$sub/node_modules"
 done
-ENVS="-e ZOD_IN_BUILD_CONTAINER=1 -e ZOD_DESKTOP_PLATFORMS=$PLATFORMS -e RELEASE_SIGNING_REQUIRED=$SIGNING"
-ENVS="$ENVS -e ZOD_WIN_ARCH=$WIN_ARCH -e ZOD_LINUX_ARCH=$LINUX_ARCH -e ZOD_ALLOW_DEFAULT_RELEASE_ENV=1"
+ENVS="-e CAIRNLY_IN_BUILD_CONTAINER=1 -e CAIRNLY_DESKTOP_PLATFORMS=$PLATFORMS -e RELEASE_SIGNING_REQUIRED=$SIGNING"
+ENVS="$ENVS -e CAIRNLY_WIN_ARCH=$WIN_ARCH -e CAIRNLY_LINUX_ARCH=$LINUX_ARCH -e CAIRNLY_ALLOW_DEFAULT_RELEASE_ENV=1"
 # Clean release/ inside the container (its files are root-owned, so the non-root
 # SSH user can't remove them host-side): a prior build's artifacts would collide
 # with normalizeDesktopReleaseArtifacts, which refuses to overwrite.

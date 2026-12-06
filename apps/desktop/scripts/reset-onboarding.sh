@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Zod Desktop — Full Onboarding Reset ==="
+echo "=== Cairnly Desktop — Full Onboarding Reset ==="
 echo ""
 
 echo "Removing runtime directories..."
-rm -rf ~/.zod-runtime ~/.zod-runtime-beta ~/.zod-runtime-dev
-echo "  Removed ~/.zod-runtime, ~/.zod-runtime-beta, and ~/.zod-runtime-dev"
+rm -rf ~/.cairnly-runtime ~/.cairnly-runtime-beta ~/.cairnly-runtime-dev
+echo "  Removed ~/.cairnly-runtime, ~/.cairnly-runtime-beta, and ~/.cairnly-runtime-dev"
 
 echo ""
 echo "Removing app data..."
-rm -rf ~/Library/Application\ Support/zod-desktop-client
-rm -rf ~/Library/Application\ Support/Zod
-rm -rf ~/Library/Application\ Support/ZodBeta
-rm -rf ~/Library/Application\ Support/Zod\ Beta
-rm -rf ~/Library/Application\ Support/Zod\ Dev
+rm -rf ~/Library/Application\ Support/cairnly-desktop-client
+rm -rf ~/Library/Application\ Support/Cairnly
+rm -rf ~/Library/Application\ Support/CairnlyBeta
+rm -rf ~/Library/Application\ Support/Cairnly\ Beta
+rm -rf ~/Library/Application\ Support/Cairnly\ Dev
 echo "  Removed app data directories"
 
 echo ""

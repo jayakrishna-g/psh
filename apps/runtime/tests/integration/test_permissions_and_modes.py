@@ -18,9 +18,9 @@ async def test_denied_execute_command_does_not_run(
     seeded: SeededStore, tmp_path: Path
 ) -> None:
     ws = tmp_path / "wsroot"
-    (ws / ".zod").mkdir(parents=True)
+    (ws / ".cairnly").mkdir(parents=True)
     (ws / "target.txt").write_text("keep me")
-    (ws / ".zod" / "permissions.json").write_text(
+    (ws / ".cairnly" / "permissions.json").write_text(
         json.dumps({"rules": [{"tool": "execute", "pattern": "rm *", "action": "deny"}]})
     )
 

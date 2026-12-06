@@ -35,7 +35,7 @@ OLD_DAYS = BACKUP_RETENTION_DAYS + 10
 
 @pytest.fixture
 def db(tmp_path) -> Path:
-    path = tmp_path / "zod.db"
+    path = tmp_path / "cairnly.db"
     with sqlite3.connect(path) as conn:
         conn.execute("CREATE TABLE chat (id INTEGER PRIMARY KEY)")
     return path
@@ -128,12 +128,12 @@ def test_nothing_but_the_live_databases_backups_is_touched(db):
     untouchable = [
         db.with_name(raw_name),  # salvage bundle of a corrupt database
         db.with_name(raw_name + "-wal"),
-        db.with_name("zod.db-wal"),
-        db.with_name("zod.db.stale-0003.bak"),
-        db.with_name("zod.db.cleaned-20260804-131516.bak"),
-        db.with_name(".zod.db.migration.tmp"),
-        db.with_name("zod.db.pre-migration-20200101T000000Z-zzzzzzzz.bak"),  # not hex
-        db.with_name("zod.db.pre-migration-20200101T000000Z-abcd1234.bak.old"),
+        db.with_name("cairnly.db-wal"),
+        db.with_name("cairnly.db.stale-0003.bak"),
+        db.with_name("cairnly.db.cleaned-20260804-131516.bak"),
+        db.with_name(".cairnly.db.migration.tmp"),
+        db.with_name("cairnly.db.pre-migration-20200101T000000Z-zzzzzzzz.bak"),  # not hex
+        db.with_name("cairnly.db.pre-migration-20200101T000000Z-abcd1234.bak.old"),
         db.with_name("other.db.pre-migration-20200101T000000Z-abcd1234.bak"),
     ]
     old = time.time() - (OLD_DAYS + 400) * DAY
@@ -151,7 +151,7 @@ def test_nothing_but_the_live_databases_backups_is_touched(db):
 def test_a_backup_shaped_directory_is_left_alone(db):
     for i in range(BACKUPS_KEPT):
         _backup(db, "pre-migration", days_ago=OLD_DAYS + i)
-    folder = db.with_name("zod.db.pre-migration-20200101T000000Z-abcd1234.bak")
+    folder = db.with_name("cairnly.db.pre-migration-20200101T000000Z-abcd1234.bak")
     folder.mkdir()
     (folder / "inside").write_text("keep")
 
@@ -167,7 +167,7 @@ def test_symlinks_are_never_followed(tmp_path, db):
     target.write_bytes(b"keep")
     old = time.time() - (OLD_DAYS + 400) * DAY
     os.utime(target, (old, old))
-    link = db.with_name("zod.db.pre-migration-20200101T000000Z-abcd1234.bak")
+    link = db.with_name("cairnly.db.pre-migration-20200101T000000Z-abcd1234.bak")
     try:
         link.symlink_to(target)
     except OSError:
@@ -214,7 +214,7 @@ def test_a_run_with_nothing_to_delete_still_says_so(db):
 
 def test_a_disabled_run_says_why(tmp_path):
     with capture_logs() as logs:
-        _prune(tmp_path / "missing" / "zod.db")
+        _prune(tmp_path / "missing" / "cairnly.db")
 
     assert [entry["reason"] for entry in logs if entry["event"] == "db_backup_prune_disabled"] == [
         "no_data_folder"
@@ -227,9 +227,9 @@ def test_a_data_folder_behind_a_junction_is_left_alone(tmp_path):
 
     real = tmp_path / "real"
     real.mkdir()
-    with sqlite3.connect(real / "zod.db") as conn:
+    with sqlite3.connect(real / "cairnly.db") as conn:
         conn.execute("CREATE TABLE chat (id INTEGER PRIMARY KEY)")
-    old = [_backup(real / "zod.db", "pre-migration", days_ago=OLD_DAYS + i) for i in range(5)]
+    old = [_backup(real / "cairnly.db", "pre-migration", days_ago=OLD_DAYS + i) for i in range(5)]
     link = tmp_path / "linked"
     made = subprocess.run(
         ["cmd", "/c", "mklink", "/J", str(link), str(real)], capture_output=True, check=False
@@ -238,7 +238,7 @@ def test_a_data_folder_behind_a_junction_is_left_alone(tmp_path):
         pytest.skip(f"cannot create a junction here: {made.stderr!r}")
 
     with capture_logs() as logs:
-        _prune(link / "zod.db")
+        _prune(link / "cairnly.db")
 
     assert all(path.exists() for path in old)
     assert any(
@@ -280,7 +280,7 @@ def test_a_backup_name_with_an_impossible_time_is_kept_and_noted(db):
 
 
 def test_a_missing_folder_is_not_an_error(tmp_path):
-    _prune(tmp_path / "gone" / "zod.db")
+    _prune(tmp_path / "gone" / "cairnly.db")
 
 
 def test_it_is_declared_daily():

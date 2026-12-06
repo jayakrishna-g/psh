@@ -62,7 +62,7 @@ def test_cli_streams_a_prompt_and_reports_its_terminal_response(tmp_path: Path) 
 
 
 def test_cli_reports_missing_executable_with_a_nonzero_exit_code() -> None:
-    result = run_cli("probe", "--command", "zod-acp-missing-executable")
+    result = run_cli("probe", "--command", "cairnly-acp-missing-executable")
     assert result.returncode == 1
     error = json.loads(result.stderr.strip())
     assert error["type"] == "error"

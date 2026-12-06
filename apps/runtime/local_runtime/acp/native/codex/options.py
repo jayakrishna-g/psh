@@ -4,10 +4,10 @@ They are presented as :class:`~local_runtime.acp.options.HarnessOption` so the
 composer's mode and model pickers draw them as they draw any agent's, and
 the chat stores the picks in ``harness_options``. Codex takes them per turn
 (``turn/start``): the model and effort directly, the mode as its approval
-policy, approval reviewer and sandbox. The modes mirror Zod's own: asking the
-user (in Zod's approval sheet, whatever ``approvals_reviewer`` the user's Codex
+policy, approval reviewer and sandbox. The modes mirror Cairnly's own: asking the
+user (in Cairnly's approval sheet, whatever ``approvals_reviewer`` the user's Codex
 config names), Codex's auto reviewer, Plan, and full access. A ``plan`` mode
-makes Zod's Plan mode map onto it.
+makes Cairnly's Plan mode map onto it.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ TIER_OPTION = "service_tier"
 STANDARD_TIER = "default"
 
 DEFAULT_MODE = "default"
-# Codex's auto reviewer: what a chat starts in, as a Zod chat starts in Auto.
+# Codex's auto reviewer: what a chat starts in, as a Cairnly chat starts in Auto.
 AUTO_MODE = "auto-review"
 # The mode each way of accepting a plan carries on in.
 ACCEPT_MODES = {"edit": DEFAULT_MODE, "auto": AUTO_MODE, "dangerous-edit": "full-access"}
@@ -204,7 +204,7 @@ def turn_settings(options: Sequence[HarnessOption]) -> dict[str, Any]:
         "approvalPolicy": approval,
         "approvalsReviewer": reviewer,
         "sandboxPolicy": sandbox,
-        # Its reasoning in full, as T3 Code asks: it streams as Zod's thoughts.
+        # Its reasoning in full, as T3 Code asks: it streams as Cairnly's thoughts.
         "summary": "detailed",
     }
     if isinstance(current.get(MODEL_OPTION), str):
@@ -212,7 +212,7 @@ def turn_settings(options: Sequence[HarnessOption]) -> dict[str, Any]:
     if isinstance(current.get(EFFORT_OPTION), str):
         settings["effort"] = current[EFFORT_OPTION]
     if "model" in settings:
-        # Codex's own Plan mode, whose plan Zod shows in its plan card; sent on
+        # Codex's own Plan mode, whose plan Cairnly shows in its plan card; sent on
         # every turn so leaving Plan mode ends it.
         settings["collaborationMode"] = {
             "mode": "plan" if mode == "plan" else "default",

@@ -96,7 +96,7 @@ def worktree_id(repo: GitRepository) -> str:
     Preserve the prior digest when enrolling existing worktrees. Git removes this
     marker together with the administrative directory when a worktree is removed.
     """
-    marker = repo.git_dir / "zod-worktree-id"
+    marker = repo.git_dir / "cairnly-worktree-id"
 
     try:
         return read_worktree_id(marker)
@@ -110,7 +110,7 @@ def worktree_id(repo: GitRepository) -> str:
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", dir=repo.git_dir, prefix="zod-id-", delete=False
+            mode="w", dir=repo.git_dir, prefix="cairnly-id-", delete=False
         ) as file:
             temporary = Path(file.name)
             file.write(legacy)
@@ -130,8 +130,8 @@ def worktree_id(repo: GitRepository) -> str:
 
 
 def managed_worktrees_root(home: Path) -> Path:
-    """Where Zod makes worktrees, one folder per repository: ``~/.zod-workspaces/worktrees``."""
-    return home / ".zod-workspaces" / "worktrees"
+    """Where Cairnly makes worktrees, one folder per repository: ``~/.cairnly-workspaces/worktrees``."""
+    return home / ".cairnly-workspaces" / "worktrees"
 
 class GitWorktrees:
     def __init__(self, repository: GitRepository, home: Path | None = None) -> None:
@@ -184,7 +184,7 @@ class GitWorktrees:
         ``worktree add`` refuses a path that is still registered even once the
         folder it names has been deleted -- "a missing but already registered
         worktree" -- and nothing here cleared that, so a checkout removed
-        outside Zod made its own path unusable for good.
+        outside Cairnly made its own path unusable for good.
 
         Safe by construction rather than by care: git prunes only what it has
         itself marked prunable, which is exactly the registrations whose
@@ -333,7 +333,7 @@ class GitWorktrees:
         if target.common_dir != self.repo.common_dir or target.root != destination:
             raise GitError("Worktree ownership changed during checkout; preserving it")
         with tempfile.TemporaryDirectory(
-            prefix=".zod-checkout-", dir=destination.parent
+            prefix=".cairnly-checkout-", dir=destination.parent
         ) as temporary:
             completed = Path(temporary)
             # read-tree populates index/files without resetting an attached or
@@ -499,7 +499,7 @@ class GitWorktrees:
                 path.parent.mkdir(exist_ok=True)
                 if not path.parent.resolve().is_relative_to(managed_root.resolve()):
                     raise ValueError("Managed worktree path escapes the managed directory")
-            reason = f"zod-worktree-create:{uuid.uuid4()}"
+            reason = f"cairnly-worktree-create:{uuid.uuid4()}"
             tree = self.create(
                 str(path), branch, commit, existing_branch=exists, lock=True, lock_reason=reason
             )

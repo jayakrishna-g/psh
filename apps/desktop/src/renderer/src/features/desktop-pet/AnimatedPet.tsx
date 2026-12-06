@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lottie, { type LottieRefCurrentProps } from "lottie-react";
-import animation from "./assets/zodling.json";
+import animation from "./assets/cairnling.json";
 import segments from "./assets/segments.json";
 import { PetStill, type PetArtProps } from "./PetArt";
 import { petAnimationSegments } from "./pet-animation";
@@ -49,7 +49,7 @@ export default function AnimatedPet({ motion, paused = false }: PetArtProps) {
         startSegment();
       }}
       onDataFailed={() => setFailed(true)}
-      className="zodling-art"
+      className="cairnling-art"
       aria-hidden="true"
       rendererSettings={rendererSettings}
     />

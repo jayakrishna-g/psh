@@ -16,7 +16,7 @@ anywhere (chat preview, browser, email):
 A *stall window* is a sample whose preceding window stretched past
 ``STALL_FACTOR x interval``: the turn loop blocked on something that is not
 CPU (measured CPU drops to ~0 — waiting, not computing). Stalls are
-env-attributed anomalies in the zod-testkit sense: they say nothing about
+env-attributed anomalies in the cairnly-testkit sense: they say nothing about
 either mode's CPU cost, so the dense-window stats exclude them, the weighted
 average keeps them (they are real elapsed time), and the report lists them
 separately instead of hiding them.
@@ -408,9 +408,9 @@ def render_report(run: dict[str, Any]) -> str:
 </table>
 <p class="note">
   停顿窗口 = 相邻采样间隔超过 {STALL_FACTOR:.0f}× 采样间隔且 CPU 掉到接近 0 的时段：
-  turn 循环阻塞在等待（IO/环境抖动）而非计算，按 zod-testkit 的归因惯例记为环境异常。
+  turn 循环阻塞在等待（IO/环境抖动）而非计算，按 cairnly-testkit 的归因惯例记为环境异常。
   密集窗口 = 剔除停顿窗口后的采样区间，密集平均 / p50 / p95 / 峰值 / turns/s 均基于该口径，加权平均仍如实计入全程。
-  采样间隔可通过 ZOD_CPU_SAMPLE_INTERVAL 配置（1–60 秒，默认 10）。
+  采样间隔可通过 CAIRNLY_CPU_SAMPLE_INTERVAL 配置（1–60 秒，默认 10）。
 </p>
 </body>
 </html>
@@ -422,7 +422,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Render a CPU-engagement profile run as a self-contained HTML report."
     )
     parser.add_argument(
-        "--report-dir", required=True, help="the profile test's ZOD_CPU_REPORT_DIR"
+        "--report-dir", required=True, help="the profile test's CAIRNLY_CPU_REPORT_DIR"
     )
     parser.add_argument(
         "--out", default=None, help="output html (default <report-dir>/cpu-engagement-report.html)"

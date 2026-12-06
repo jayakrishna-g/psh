@@ -20,7 +20,7 @@ import {
   fetchArtifacts,
   fetchPublicArtifacts,
   fetchSharedArtifact,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 import type {
   ArtifactDetail,
   ArtifactKind,
@@ -28,7 +28,7 @@ import type {
   PublicArtifact,
   PublicArtifactDetail,
   PublicArtifactPage,
-} from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/types';
 
 import { useRuntimeUrl } from '@/providers/host-state-provider';
 import { withReactions } from './artifact-reactions';

@@ -56,7 +56,7 @@ class GitShip:
                     files = request.get("files")
                     all_files = request.get("all")
                     sha = self.repo.commit(
-                        request.get("commitMessage") or "Update from Zod Desktop",
+                        request.get("commitMessage") or "Update from Cairnly Desktop",
                         files,
                         all_files if all_files is not None else not files,
                     )

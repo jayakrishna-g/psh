@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { runtimeJson } from 'zod-runtime-bindings/node';
+import { runtimeJson } from 'cairnly-runtime-bindings/node';
 import { IPC } from '../../shared/channels.js';
 import type { SpaceRuntimeOwner } from '../../shared/space-types.js';
 import {
@@ -19,7 +19,7 @@ import { writeExplorationWorkspaceTemplate } from '../workspace-templates/explor
 import { installWorkspaceTemplateSkills } from '../workspace-templates/exploration/skills.js';
 import type { Orchestrator } from '../workspaces/orchestrator.js';
 
-const DEFAULT_WORKSPACE_ROOT = join(homedir(), '.zod-workspaces');
+const DEFAULT_WORKSPACE_ROOT = join(homedir(), '.cairnly-workspaces');
 
 function rememberRecentFolder(store: Store<DesktopStoreSchema>, folder: string): void {
   const recent = store.get('recentFolders') ?? [];

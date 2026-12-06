@@ -12,10 +12,10 @@ import type {
 } from '../../../shared/desktop-mcp-types.js';
 import {
   DESKTOP_MCP_PATH,
-  ZOD_DESKTOP_MCP_HOST_ENV,
-  ZOD_DESKTOP_MCP_PORT_ENV,
-  ZOD_DESKTOP_MCP_TOKEN_ENV,
-  ZOD_DESKTOP_MCP_URL_ENV,
+  CAIRNLY_DESKTOP_MCP_HOST_ENV,
+  CAIRNLY_DESKTOP_MCP_PORT_ENV,
+  CAIRNLY_DESKTOP_MCP_TOKEN_ENV,
+  CAIRNLY_DESKTOP_MCP_URL_ENV,
 } from '../../../shared/desktop-mcp-types.js';
 import type { DesktopMcpToolRouter } from './DesktopMcpToolRouter.js';
 import { isRecord } from '../../../shared/object-guards.js';
@@ -64,8 +64,8 @@ export class DesktopMcpProcessHost {
   stop(): void {
     this.startPromise = null;
     this.connectionInfo = null;
-    delete process.env[ZOD_DESKTOP_MCP_URL_ENV];
-    delete process.env[ZOD_DESKTOP_MCP_TOKEN_ENV];
+    delete process.env[CAIRNLY_DESKTOP_MCP_URL_ENV];
+    delete process.env[CAIRNLY_DESKTOP_MCP_TOKEN_ENV];
     const child = this.child;
     this.child = null;
     if (!child || child.killed) return;
@@ -81,9 +81,9 @@ export class DesktopMcpProcessHost {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
-        [ZOD_DESKTOP_MCP_HOST_ENV]: this.host,
-        [ZOD_DESKTOP_MCP_PORT_ENV]: String(port),
-        [ZOD_DESKTOP_MCP_TOKEN_ENV]: token,
+        [CAIRNLY_DESKTOP_MCP_HOST_ENV]: this.host,
+        [CAIRNLY_DESKTOP_MCP_PORT_ENV]: String(port),
+        [CAIRNLY_DESKTOP_MCP_TOKEN_ENV]: token,
       },
       execArgv: [],
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
@@ -106,8 +106,8 @@ export class DesktopMcpProcessHost {
       token,
     };
     this.connectionInfo = info;
-    process.env[ZOD_DESKTOP_MCP_URL_ENV] = info.url;
-    process.env[ZOD_DESKTOP_MCP_TOKEN_ENV] = info.token;
+    process.env[CAIRNLY_DESKTOP_MCP_URL_ENV] = info.url;
+    process.env[CAIRNLY_DESKTOP_MCP_TOKEN_ENV] = info.token;
     child.on('message', (message) => {
       void this.handleChildMessage(message);
     });
@@ -116,8 +116,8 @@ export class DesktopMcpProcessHost {
         this.child = null;
         this.connectionInfo = null;
         this.startPromise = null;
-        delete process.env[ZOD_DESKTOP_MCP_URL_ENV];
-        delete process.env[ZOD_DESKTOP_MCP_TOKEN_ENV];
+        delete process.env[CAIRNLY_DESKTOP_MCP_URL_ENV];
+        delete process.env[CAIRNLY_DESKTOP_MCP_TOKEN_ENV];
       }
       log.warn('[desktop-mcp] process exited', { code, signal });
     });

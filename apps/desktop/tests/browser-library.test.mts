@@ -470,7 +470,7 @@ test('clearing history preserves bookmarks and internal new tabs are not history
     title: 'Example',
   });
   library.recordVisit('about:blank');
-  library.recordVisit('zod://new-tab');
+  library.recordVisit('cairnly://new-tab');
   assert.deepEqual(library.snapshot().history, []);
   library.recordVisit('https://example.com');
   library.update({ type: 'clearHistory' });

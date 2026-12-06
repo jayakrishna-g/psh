@@ -16,27 +16,27 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'C2 premature stop' {
 
-    It 'reports an empty completion without inventing content' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario premature_stop
+    It 'reports an empty completion without inventing content' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario premature_stop
 
-        (Get-ZodToolCallCount -Result $result) | Should -Be 0
+        (Get-CairnlyToolCallCount -Result $result) | Should -Be 0
         $result.text | Should -BeNullOrEmpty
     }
 
-    It 'does not execute anything for an empty turn' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario premature_stop
+    It 'does not execute anything for an empty turn' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario premature_stop
 
         $result.ledger.executions | Should -Be 0
     }
 
-    It 'stops rather than looping when an agent turn yields nothing' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode agent -Scenario agent_premature_stop
+    It 'stops rather than looping when an agent turn yields nothing' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario agent_premature_stop
 
         # The Agent cannot produce an output_type=str from an empty message; it
         # raises rather than looping forever. Either way, no tool ran.

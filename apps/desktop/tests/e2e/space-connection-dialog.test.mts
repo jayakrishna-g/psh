@@ -16,7 +16,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('The Space connection dialog stays up while a switch connects', { timeout: 180_000 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-spaces-ui-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-spaces-ui-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');
@@ -177,7 +177,7 @@ test('The Space connection dialog stays up while a switch connects', { timeout: 
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
   child = spawn(require('electron'), [join(root, 'main.cjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
-  child.stdout?.on('data', (value) => { output += value; if (process.env.ZOD_SPACES_UI_PROGRESS) process.stdout.write(value); });
+  child.stdout?.on('data', (value) => { output += value; if (process.env.CAIRNLY_SPACES_UI_PROGRESS) process.stdout.write(value); });
   child.stderr?.on('data', (value) => { output += value; });
   const [code] = await once(child, 'exit');
   assert.equal(code, 0, output);

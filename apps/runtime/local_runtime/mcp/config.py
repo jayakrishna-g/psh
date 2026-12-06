@@ -1,6 +1,6 @@
 """MCP config parsing for the local runtime.
 
-Vendored from `zod_sdk.mcp.config`. Each direct entry becomes a pydantic-ai
+Vendored from `cairnly_sdk.mcp.config`. Each direct entry becomes a pydantic-ai
 ``MCPToolset`` on a FastMCP transport; the servers are held by
 `local_runtime.mcp.connections.McpConnections`.
 """
@@ -55,7 +55,7 @@ class ParsedMCPConfig:
 def workspace_mcp_paths(root: Path, explicit: Path | None = None) -> tuple[Path, ...]:
     """All sources, lowest precedence first, including files not yet created."""
     root = root.resolve()
-    paths = [root / "mcp.json", root / ".mcp.json", root / ".zod" / "mcp.json"]
+    paths = [root / "mcp.json", root / ".mcp.json", root / ".cairnly" / "mcp.json"]
     if explicit is not None:
         explicit = (root / explicit).resolve()
         # Client discovery passes a standard filename too. That must not change

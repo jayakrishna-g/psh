@@ -6,7 +6,7 @@ import json
 import httpx2
 import pytest
 from local_runtime.llm.retry_transport import LlmRequestAttemptBudget, bind_llm_attempt_budget
-from zod_sdk.request_delta import (
+from cairnly_sdk.request_delta import (
     DELTA_BASE_HEADER,
     DELTA_CACHE_HEADER,
     DELTA_CONVERSATION_HEADER,
@@ -34,7 +34,7 @@ class Clock:
         return self.now
 
 
-def transcript(steps, *, system="You are Zod. 你好", trace="turn-1", tool_output=1000, chat=None):
+def transcript(steps, *, system="You are Cairnly. 你好", trace="turn-1", tool_output=1000, chat=None):
     messages = [{"role": "system", "content": system}]
     if chat is not None:
         messages.append({"role": "user", "content": f"Chat {chat}: look at the code."})
@@ -55,10 +55,10 @@ def transcript(steps, *, system="You are Zod. 你好", trace="turn-1", tool_outp
         ]
     return {
         "messages": messages,
-        "model": "zod-coding",
+        "model": "cairnly-coding",
         "stream": True,
         "tools": [{"type": "function", "function": {"name": "read", "parameters": {"type": "object"}}}],
-        "metadata": {"trace_id": trace, "app_source": "zod-desktop"},
+        "metadata": {"trace_id": trace, "app_source": "cairnly-desktop"},
     }
 
 
@@ -80,7 +80,7 @@ class Gateway:
         self.old_replica = False
 
     def headers(self):
-        headers = {"X-Zod-Request-Gzip": "max_encoded_bytes=16777216; max_decoded_bytes=67108864"}
+        headers = {"X-Cairnly-Request-Gzip": "max_encoded_bytes=16777216; max_decoded_bytes=67108864"}
         if self.advertise is not None:  # None: a gateway from before deltas
             headers[DELTA_HEADER] = (
                 f"v1; ttl_seconds=600; max_bases={self.max_bases}" if self.advertise else "disabled"
@@ -131,7 +131,7 @@ class Gateway:
                 error = "delta_invalid"
             if error:
                 return httpx2.Response(
-                    409, headers={**self.headers(), "X-Zod-Error-Type": error}, request=request
+                    409, headers={**self.headers(), "X-Cairnly-Error-Type": error}, request=request
                 )
         self.received.append(content)
         headers = self.headers()
@@ -153,9 +153,9 @@ def client_for(gateway, *, clock=None, enabled=True, cache=False):
 
     clock = clock or Clock()
     compression = GatewayGzipPolicy(enabled=enabled)
-    compression.update({"zod_capabilities": GZIP}, ttl_seconds=300)
+    compression.update({"cairnly_capabilities": GZIP}, ttl_seconds=300)
     delta = GatewayDeltaPolicy(enabled=enabled, clock=clock)
-    delta.update({"zod_capabilities": CACHED if cache else DELTA})
+    delta.update({"cairnly_capabilities": CACHED if cache else DELTA})
     client = make_gateway_http_client(
         gateway_url="https://gateway.test",
         compression=compression,
@@ -313,11 +313,11 @@ async def test_history_rewrites_and_system_changes_keep_what_still_matches():
         await post(client, changed_system)
     assert modes(gateway) == ["base", "v1", "v1"]
     assert gateway.received[1:] == [canonical_json(rewritten), canonical_json(changed_system)]
-    assert json.loads(gateway.sent[1].content)["zod_delta"]["keep"] == [0, 14]
+    assert json.loads(gateway.sent[1].content)["cairnly_delta"]["keep"] == [0, 14]
     # The older base shares more: everything but the system message.
     system = json.loads(gateway.sent[2].content)
-    assert system["zod_delta"]["keep"] == [1, 17]
-    assert system["zod_delta"]["messages"][0] == {"role": "system", "content": "New instructions"}
+    assert system["cairnly_delta"]["keep"] == [1, 17]
+    assert system["cairnly_delta"]["messages"][0] == {"role": "system", "content": "New instructions"}
 
 
 @pytest.mark.asyncio
@@ -331,7 +331,7 @@ async def test_compaction_that_leaves_little_to_reuse_sends_the_full_body():
         await post(client, compacted)
         await post(client, {**compacted, "messages": [*compacted["messages"], *transcript(2)["messages"][1:]]})
     assert modes(gateway) == ["base", "base", "v1"]
-    assert json.loads(gateway.sent[2].content)["zod_delta"]["keep"] == [0, 8]
+    assert json.loads(gateway.sent[2].content)["cairnly_delta"]["keep"] == [0, 8]
 
 
 @pytest.mark.asyncio
@@ -405,7 +405,7 @@ async def test_bases_kept_while_support_was_unknown_follow_the_gateways_count():
         assert len(client._transport._bases) == 2
         await post(client, transcript(8))
     assert modes(gateway) == ["base", "v1", "v1", "base", "v1"]
-    assert json.loads(gateway.sent[-1].content)["zod_delta"]["base"] == body_sha256(
+    assert json.loads(gateway.sent[-1].content)["cairnly_delta"]["base"] == body_sha256(
         canonical_json(transcript(7))
     )
 
@@ -472,7 +472,7 @@ async def test_no_envelope_when_the_budget_cannot_afford_a_resend(budget):
         await post(client, transcript(6))
     # The full body is still kept, so the next step can build on it.
     assert modes(gateway) == ["base", "base", "v1"]
-    assert json.loads(gateway.sent[2].content)["zod_delta"]["base"] == body_sha256(canonical_json(transcript(5)))
+    assert json.loads(gateway.sent[2].content)["cairnly_delta"]["base"] == body_sha256(canonical_json(transcript(5)))
 
 
 @pytest.mark.asyncio
@@ -610,7 +610,7 @@ async def test_a_new_replicas_own_422_is_not_mistaken_for_an_old_one():
 
 
 def envelope_base(request):
-    return json.loads(request.content)["zod_delta"]["base"]
+    return json.loads(request.content)["cairnly_delta"]["base"]
 
 
 def sha(value):
@@ -727,7 +727,7 @@ async def test_late_missing_base_does_not_forget_a_new_confirmation_for_another_
             started.set()
             await release.wait()
             return httpx2.Response(409, request=request, headers={
-                **gateway.headers(), "X-Zod-Error-Type": "delta_base_missing",
+                **gateway.headers(), "X-Cairnly-Error-Type": "delta_base_missing",
             })
         return gateway(request)
 
@@ -752,7 +752,7 @@ async def test_late_missing_base_does_not_forget_a_new_confirmation_for_another_
         # A v1 replica can still use the newly confirmed copy after the stale
         # in-flight request has recovered without confirming a replacement.
         gateway.cache, gateway.confirm = False, True
-        policy.update({"zod_capabilities": DELTA})
+        policy.update({"cairnly_capabilities": DELTA})
         await post(client, transcript(5), conversation="new")
     assert modes(gateway)[-1] == "v1"
     assert envelope_base(gateway.sent[-1]) == sha(shared)
@@ -792,9 +792,9 @@ def test_cache_support_is_learned_with_delta_support():
     from local_runtime.gateway.request_delta import GatewayDeltaPolicy
 
     policy = GatewayDeltaPolicy()
-    policy.update({"zod_capabilities": CACHED})
+    policy.update({"cairnly_capabilities": CACHED})
     assert policy.per_conversation()
-    policy.update({"zod_capabilities": DELTA})
+    policy.update({"cairnly_capabilities": DELTA})
     assert not policy.per_conversation()
     policy.update_from_header("v1; ttl_seconds=600; max_bases=8", "v2")
     assert policy.per_conversation() and policy.limits() == (600, 8)
@@ -823,9 +823,9 @@ async def test_v1_catalog_refresh_does_not_shrink_legacy_retention_on_a_v2_proxy
         for n in range(8):
             # Catalog refreshes can still come from an old replica during
             # rollout. Each body has the same opening, but different history.
-            policy.update({"zod_capabilities": DELTA})
+            policy.update({"cairnly_capabilities": DELTA})
             await post(client, transcript(4, trace=f"rewrite-{n}", tool_output=1000 - n * 100))
-        policy.update({"zod_capabilities": DELTA})
+        policy.update({"cairnly_capabilities": DELTA})
         await post(client, transcript(5, trace="continued", tool_output=1000))
     assert len(gateway.sent) == 9  # no missing-base response/full resend
     assert envelope_base(gateway.sent[-1]) == sha(transcript(4, trace="rewrite-0"))

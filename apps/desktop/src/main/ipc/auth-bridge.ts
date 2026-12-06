@@ -43,10 +43,10 @@ export function registerAuthBridgeIpc(orchestrator: Orchestrator): void {
       if (!requestedOrigin) {
         return { ok: false, error: 'Invalid web-client URL.' };
       }
-      // The web client is a Zod Cloud feature; it gets a session cookie only
-      // while the user is connected to Zod Cloud.
+      // The web client is a Cairnly Cloud feature; it gets a session cookie only
+      // while the user is connected to Cairnly Cloud.
       if (!orchestrator.isCloudConnected()) {
-        return { ok: false, error: 'Connect to Zod Cloud to use the web client.' };
+        return { ok: false, error: 'Connect to Cairnly Cloud to use the web client.' };
       }
 
       const configuredWebClientUrl = orchestrator.getWebClientUrl();
@@ -61,7 +61,7 @@ export function registerAuthBridgeIpc(orchestrator: Orchestrator): void {
       }
 
       const token = await orchestrator.getSessionToken();
-      if (!token) return { ok: false, error: 'Zod Cloud session is unavailable.' };
+      if (!token) return { ok: false, error: 'Cairnly Cloud session is unavailable.' };
 
       try {
         const cookie = buildWebClientAuthCookie(configuredWebClientUrl, token);

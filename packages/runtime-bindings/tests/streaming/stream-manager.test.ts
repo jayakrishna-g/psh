@@ -2281,7 +2281,7 @@ test('a snapshot carrying a child approval does not retire the parent approval',
 		chat_id: 'chat-pc', elicitation_id: 'child-e', runtime_source: 'subagent', server_alias: 'subagents',
 		requested_schema: {
 			properties: { approved: { type: 'boolean' } },
-			'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+			'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
 		},
 	};
 	const base = {
@@ -2332,7 +2332,7 @@ test('a parent terminal does not retire a detached child approval', async () => 
 		chat_id: 'chat-child', elicitation_id: 'child-a', runtime_source: 'subagent', server_alias: 'subagents',
 		requested_schema: {
 			properties: { approved: { type: 'boolean' } },
-			'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+			'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
 		},
 	};
 	dispatch('background_tasks', { chat_id: 'chat-child', tasks: [], task_elicitations: [childRequest] });
@@ -2444,7 +2444,7 @@ test('a terminal snapshot naming a child approval keeps the parent approval pend
 		chat_id: 'chat-tc', elicitation_id: 'child-t', runtime_source: 'subagent', server_alias: 'subagents',
 		requested_schema: {
 			properties: { approved: { type: 'boolean' } },
-			'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+			'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
 		},
 	};
 	const base = {
@@ -2655,7 +2655,7 @@ test('a terminal snapshot never retires an approval its stream delivered', () =>
 		chat_id: 'chat-ts', elicitation_id: 'child-ts', runtime_source: 'subagent', server_alias: 'subagents',
 		requested_schema: {
 			properties: { approved: { type: 'boolean' } },
-			'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+			'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
 		},
 	};
 	const base = {
@@ -3031,10 +3031,10 @@ test('fallback countdown updates the selected model and survives reconnect', asy
  (manager as any).patchState('fallback', { chat: chatSummary('fallback', {}) });
  await manager.send('fallback', 'hello', COMPOSER_PREFS);
  const dispatch = handlers.get('fallback')!;
- const status = { status: 'switching_model', message: 'Switching to zod-work as zod-coding is not reachable', from_model: 'zod-coding', to_model: 'zod-work', wait_seconds: 5 };
+ const status = { status: 'switching_model', message: 'Switching to cairnly-work as cairnly-coding is not reachable', from_model: 'cairnly-coding', to_model: 'cairnly-work', wait_seconds: 5 };
  dispatch('status', { chat_id: 'fallback', stream_id: 'stream-1', ...status });
- assert.equal(manager.getState('fallback').llmRetryStatus?.switchingModel?.to, 'zod-work');
- assert.equal(manager.getState('fallback').chat?.composer_preferences.llm_id, 'zod-work');
+ assert.equal(manager.getState('fallback').llmRetryStatus?.switchingModel?.to, 'cairnly-work');
+ assert.equal(manager.getState('fallback').chat?.composer_preferences.llm_id, 'cairnly-work');
  dispatch('status', { chat_id: 'fallback', stream_id: 'stream-1', ...status, wait_seconds: 4 });
  assert.equal(manager.getState('fallback').llmRetryStatus?.waitSeconds, 4);
  assert.equal(manager.getState('fallback').llmRetryStatus?.messages.length, 1);
@@ -3066,7 +3066,7 @@ test('a rate-limit wait shows its countdown, survives a snapshot and clears when
     used: 10_600_000, limit: 10_000_000, promptTokens: 1000, cachedTokens: 980, cooldownUntil: 1_800_000_042_000,
   }]);
   // A provider may name the model a limit holds back.
-  assert.deepEqual(rateLimitsFromEvent([{ model: 'glm-5.3', label: 'Zod Work', rule: 'token_limit' }])[0]?.label, 'Zod Work');
+  assert.deepEqual(rateLimitsFromEvent([{ model: 'glm-5.3', label: 'Cairnly Work', rule: 'token_limit' }])[0]?.label, 'Cairnly Work');
   // The rate limit replaces any retry text: it is the one thing happening now.
   assert.equal(waiting?.messages.length, 1);
   assert.equal(waiting?.switchingModel, undefined);
@@ -3276,7 +3276,7 @@ test('child approvals queued while a window load is in flight stay queued', asyn
 		message: 'Run it?',
 		requested_schema: {
 			properties: { approved: { type: 'boolean' } },
-			'x-zod-subagent-approval': { tool_call_id: `call-${id}`, tool_name: 'execute', args: { command: 'ls' } },
+			'x-cairnly-subagent-approval': { tool_call_id: `call-${id}`, tool_name: 'execute', args: { command: 'ls' } },
 		},
 	});
 	handlers.get(chatId)!('elicitation_request', child('child-1'));

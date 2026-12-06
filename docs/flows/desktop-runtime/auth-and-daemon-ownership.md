@@ -214,7 +214,7 @@ it after two minutes. Closing a monitor never stops the daemon.
 Launcher discovery, packaged binary staging, PyApp extraction/restore, and
 prerequisite installation remain outside Python because the interpreter may not
 yet be runnable. Runtime output goes to `runtime.log`, which Desktop already
-tails. Explicit `ZOD_RUNTIME_URL` attachments remain externally managed: their
+tails. Explicit `CAIRNLY_RUNTIME_URL` attachments remain externally managed: their
 adapter probes HTTP and never stops the attached process. Desktop's historical
 Runtime inventory is read-only diagnostics. SSH still owns remote installation,
 credential transport, and tunneling; Runtime owns the daemon lifecycle. Legacy
@@ -311,7 +311,7 @@ without syncing dependencies, isolated temporary paths, and closed loopback URLs
 for external services. From `packages/runtime-bindings`, run:
 
 ```bash
-ZOD_RUN_RUNTIME_CLI_E2E=1 node --import tsx --test tests/node-runtime/runtime-cli-process-e2e.test.ts
+CAIRNLY_RUN_RUNTIME_CLI_E2E=1 node --import tsx --test tests/node-runtime/runtime-cli-process-e2e.test.ts
 node --import tsx --test tests/streaming/socket-transport-e2e.test.ts
 ```
 
@@ -322,7 +322,7 @@ this does not exercise a rendered browser surface. Build Desktop first, then run
 from `apps/desktop`:
 
 ```bash
-ZOD_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1 node --import tsx --test tests/desktop-mcp-runtime-consumption.test.mts
+CAIRNLY_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1 node --import tsx --test tests/desktop-mcp-runtime-consumption.test.mts
 ```
 
 These checks ran on macOS. Native Windows/Linux startup, packaged Desktop, hosted

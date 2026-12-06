@@ -17,7 +17,7 @@ Windows PowerShell invocation is skipped explicitly if powershell.exe is absent.
 Git and taskkill are required rather than silently omitted.
 
 The runner sets isolated Runtime home/data/log paths and a temporary pytest
-workspace whose path contains spaces. Tests do not launch or stop installed Zod
+workspace whose path contains spaces. Tests do not launch or stop installed Cairnly
 daemons, read real credentials, or make hosted requests. Cleanup targets only
 synthetic test processes. The optional JUnit report survives temporary cleanup.
 Run this from a separate checkout when validating over SSH.
@@ -64,7 +64,7 @@ guard fail. The tests remain part of the existing root `make test` shell gate;
 native Windows CI scheduling remains a separate follow-up.
 
 Native validation on 2026-10-08 (background-first shells and Windows job
-objects): Windows 11 build 26200, x64, Python 3.12.14 from the Zod-managed
+objects): Windows 11 build 26200, x64, Python 3.12.14 from the Cairnly-managed
 toolchain, uv 0.11.11, Git 2.53.0:
 
 - **302 passed, 6 skipped, 0 failed** (308 cases), on two consecutive runs. The

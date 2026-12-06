@@ -37,7 +37,7 @@ export function buildRemotePlatformProbeCommand(): string {
     'uname -m',
     '(getconf GNU_LIBC_VERSION 2>/dev/null || ldd --version 2>&1 | head -n 1 || true)',
     '(ls /lib/ld-musl-* /lib64/ld-musl-* /usr/lib/ld-musl-* 2>/dev/null || true)',
-    `printf '__ZOD_SHELL__=%s\\n' "\${SHELL:-}"`,
+    `printf '__CAIRNLY_SHELL__=%s\\n' "\${SHELL:-}"`,
   ].join('; ');
 }
 
@@ -63,10 +63,10 @@ function glibcBelowFloor(version: string): boolean {
 export function parseRemotePlatformProbe(stdout: string): RemotePlatformProbe {
   const lines = stdout.split('\n').map((line) => line.trim()).filter(Boolean);
   const [osLine = '', archLine = ''] = lines;
-  const shellMarker = lines.find((line) => line.startsWith('__ZOD_SHELL__='));
-  const shellValue = shellMarker?.slice('__ZOD_SHELL__='.length).trim() ?? '';
+  const shellMarker = lines.find((line) => line.startsWith('__CAIRNLY_SHELL__='));
+  const shellValue = shellMarker?.slice('__CAIRNLY_SHELL__='.length).trim() ?? '';
   const shell = shellValue || null;
-  const rest = lines.slice(2).filter((line) => !line.startsWith('__ZOD_SHELL__='));
+  const rest = lines.slice(2).filter((line) => !line.startsWith('__CAIRNLY_SHELL__='));
   const glibcLine = rest.find((line) => /(?:glibc|gnu\s+libc)/i.test(line)) ?? '';
   const muslMarker = rest.some((line) => /(?:ld-musl|musl\s+libc)/i.test(line));
 
@@ -104,7 +104,7 @@ export function parseRemotePlatformProbe(stdout: string): RemotePlatformProbe {
       return {
         ok: false,
         reason: 'musl',
-        detail: `Remote host uses musl libc (e.g. Alpine); the Zod runtime requires glibc >= ${MIN_REMOTE_GLIBC} Linux or macOS remotes.`,
+        detail: `Remote host uses musl libc (e.g. Alpine); the Cairnly runtime requires glibc >= ${MIN_REMOTE_GLIBC} Linux or macOS remotes.`,
       };
     }
     if (glibcVersion && glibcBelowFloor(glibcVersion)) {

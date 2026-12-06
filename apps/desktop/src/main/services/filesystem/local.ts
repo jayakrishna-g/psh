@@ -20,7 +20,7 @@ import type {
   WorkspaceFileWriteRequest,
   WorkspaceFileWriteResult,
 } from '../../../shared/fs-types.js';
-import type { ByteRangeSpec } from '../../../shared/zod-file-url.js';
+import type { ByteRangeSpec } from '../../../shared/cairnly-file-url.js';
 import {
   FsIsDirectoryError,
   FsNotFoundError,
@@ -179,7 +179,7 @@ export class LocalFileSystemProvider implements FileSystemProvider {
       return { path: publicPath, kind: 'directory', sizeBytes: fileStat.size };
     }
     // Media (image/pdf/audio/video/pptx) is classified by extension and served
-    // via zod-file://, so don't read its bytes here (and don't mislabel a large
+    // via cairnly-file://, so don't read its bytes here (and don't mislabel a large
     // image as 'large'). Markdown still reads inline content (size-capped).
     const media = classifyByExtension(publicPath);
     if (media && media.kind !== 'markdown') {

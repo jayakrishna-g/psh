@@ -1,8 +1,8 @@
 import { replaceEqualDeep } from '@tanstack/react-query';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { ContentPart } from 'zod-runtime-bindings/structured';
-import { buildTimeline } from 'zod-runtime-bindings/timeline';
+import type { ContentPart } from 'cairnly-runtime-bindings/structured';
+import { buildTimeline } from 'cairnly-runtime-bindings/timeline';
 
 test('a streamed chunk leaves the timeline items it did not touch alone', () => {
 

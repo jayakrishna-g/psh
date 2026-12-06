@@ -39,7 +39,7 @@ import {
   scratchpadDropKind,
 } from '@/features/chat/scratchpad/drag-and-drop';
 
-const ZOD_THEME: DockviewTheme = { name: 'zod', className: 'zod-chat-dock', gap: 8 };
+const CAIRNLY_THEME: DockviewTheme = { name: 'cairnly', className: 'cairnly-chat-dock', gap: 8 };
 
 const COMPONENTS = {
   'chat-pane': ChatPanel,
@@ -291,7 +291,7 @@ export function ChatDock({ spaceId, visible, workspaceIds }: {
         style={{ display: visible ? undefined : 'none' }}
         className="relative flex h-full min-h-0 flex-1 flex-col bg-background">
         <DockviewReact
-          theme={ZOD_THEME}
+          theme={CAIRNLY_THEME}
           components={COMPONENTS}
           rightHeaderActionsComponent={NewChatAction}
           onReady={handleReady}

@@ -1558,7 +1558,7 @@ async def test_a_fire_missed_inside_the_grace_window_is_caught_up_at_boot(schedu
 async def test_one_unexpected_error_does_not_abort_the_whole_boot_sweep(scheduler_env):
     """start() is awaited bare by the runtime's lifespan, so anything that
     escapes it stops the runtime from starting at all -- a machine with one bad
-    task row would have no Zod, rather than Zod without that schedule."""
+    task row would have no Cairnly, rather than Cairnly without that schedule."""
     env = scheduler_env
     broken = await _make_task(env)
     healthy = await _make_task(env)

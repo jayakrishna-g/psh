@@ -124,7 +124,7 @@ def with_install_approval(toolset: AbstractToolset[Any], *, interactive: bool = 
 class _NoInstall(WrapperToolset[Any]):
     async def call_tool(self, name: str, tool_args: dict[str, Any], ctx: Any, tool: Any) -> Any:
         if is_find_skills_install(name, tool_args):
-            return "Not installed: installing needs the user's approval. Install it from the Marketplace in the Zod app."
+            return "Not installed: installing needs the user's approval. Install it from the Marketplace in the Cairnly app."
         return await super().call_tool(name, tool_args, ctx, tool)
 
 

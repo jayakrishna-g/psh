@@ -10,8 +10,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { RuntimeGitClient } from "zod-runtime-bindings/git";
-import type { GitFile, GitGraphCommit, GitShipAction } from "zod-runtime-bindings/git";
+import { RuntimeGitClient } from "cairnly-runtime-bindings/git";
+import type { GitFile, GitGraphCommit, GitShipAction } from "cairnly-runtime-bindings/git";
 import { useRuntimeUrlForWorkspace } from "@/providers/host-state-provider";
 import { useConversationVisible } from "@/chat-dock/conversation-visibility";
 import {

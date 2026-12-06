@@ -2,14 +2,14 @@
 
 One app-server process per chat, and one Codex thread per chat, saved in the
 chat's metadata and resumed by id in a later process. The thread starts with
-Zod's guidance as developer instructions and Zod's tools as dynamic tools;
+Cairnly's guidance as developer instructions and Cairnly's tools as dynamic tools;
 both are fixed for a thread (a resumed thread keeps its tools), so a chat
 whose tools changed starts a new thread and hands it the conversation.
 
-Codex's requests are answered in Zod's own sheets: command and file-change
-approvals through Zod's permission policy and the approval sheet, questions
+Codex's requests are answered in Cairnly's own sheets: command and file-change
+approvals through Cairnly's permission policy and the approval sheet, questions
 (``item/tool/requestUserInput``, MCP elicitations) through the question sheet,
-and Zod's tools in-process.
+and Cairnly's tools in-process.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from typing import Any
 
 import structlog
 from mcp import types
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 from local_runtime.acp.external import ExternalChatAgent, PromptOutcome, serving_tool_call
 from local_runtime.acp.native.codex.client import CodexAppServer
@@ -35,7 +35,7 @@ from local_runtime.acp.native.jsonrpc import METHOD_NOT_FOUND, JsonRpcError
 from local_runtime.acp.options import HarnessOption
 from local_runtime.acp.projection import TurnProjection
 from local_runtime.acp.questions import form_content, form_questions
-from local_runtime.acp.toolkit import ToolOutcome, ZodToolkit
+from local_runtime.acp.toolkit import ToolOutcome, CairnlyToolkit
 from local_runtime.chat.history_records import _records_from_lines
 from local_runtime.persistence.chat.chat_turns import _sanitize_error_for_history
 from local_runtime.scratchpad.schema import ScratchResolvedRef
@@ -49,7 +49,7 @@ COMPACT_TIMEOUT_SECONDS = 300.0
 
 
 def dynamic_tool_output(outcome: ToolOutcome) -> dict[str, Any]:
-    """A served Zod tool's result as Codex's ``DynamicToolCallResponse``."""
+    """A served Cairnly tool's result as Codex's ``DynamicToolCallResponse``."""
     items: list[dict[str, Any]] = []
     for block in outcome.content:
         if isinstance(block, types.TextContent):
@@ -90,7 +90,7 @@ class CodexChatAgent(ExternalChatAgent):
     def _connected(self) -> bool:
         return self._server is not None and self._server.alive and self._thread_id is not None
 
-    def _offer_tools(self, toolkit: ZodToolkit) -> bool:
+    def _offer_tools(self, toolkit: CairnlyToolkit) -> bool:
         # Served in-process as dynamic tools once the thread starts.
         return True
 
@@ -124,7 +124,7 @@ class CodexChatAgent(ExternalChatAgent):
         ]
         # A thread's tools and instructions are fixed when it starts.
         setup = hashlib.sha256(
-            json.dumps([tools, self._zod_guidance], sort_keys=True).encode()
+            json.dumps([tools, self._cairnly_guidance], sort_keys=True).encode()
         ).hexdigest()
         self._thread_cwd, self._tools = cwd, tools
         thread = await self._open_thread(cwd, fingerprint, owner, tools, setup)
@@ -156,7 +156,7 @@ class CodexChatAgent(ExternalChatAgent):
                     {
                         "threadId": binding["session_id"],
                         "cwd": str(cwd),
-                        "developerInstructions": self._zod_guidance or None,
+                        "developerInstructions": self._cairnly_guidance or None,
                     }
                 )
                 self._current_model = resumed.get("model")
@@ -169,11 +169,11 @@ class CodexChatAgent(ExternalChatAgent):
         started = await self._server.start_thread(
             {
                 "cwd": str(cwd),
-                "developerInstructions": self._zod_guidance or None,
+                "developerInstructions": self._cairnly_guidance or None,
                 "dynamicTools": tools,
                 "approvalPolicy": "on-request",
                 "sandbox": "workspace-write",
-                "serviceName": "zod",
+                "serviceName": "cairnly",
             }
         )
         self._current_model = started.get("model")
@@ -216,7 +216,7 @@ class CodexChatAgent(ExternalChatAgent):
             if self._projection is not None:
                 self._compacted_in_turn.append(None)
         if method == "item/completed" and (params.get("item") or {}).get("type") == "plan":
-            # The plan Codex proposes in its Plan mode: Zod's plan card.
+            # The plan Codex proposes in its Plan mode: Cairnly's plan card.
             text = str(params["item"].get("text") or "")
             if text.strip():
                 await self._show_plan(text)
@@ -242,7 +242,7 @@ class CodexChatAgent(ExternalChatAgent):
             return await self._answer_user_input(params)
         if method == "mcpServer/elicitation/request":
             return await self._answer_elicitation(params)
-        raise JsonRpcError(METHOD_NOT_FOUND, f"Zod does not handle {method}")
+        raise JsonRpcError(METHOD_NOT_FOUND, f"Cairnly does not handle {method}")
 
     async def _serve_tool(self, params: dict[str, Any]) -> dict[str, Any]:
         assert self._toolkit is not None
@@ -332,7 +332,7 @@ class CodexChatAgent(ExternalChatAgent):
         }
 
     async def _answer_elicitation(self, params: dict[str, Any]) -> dict[str, Any]:
-        """A form from one of Codex's MCP servers, asked in Zod's question sheet."""
+        """A form from one of Codex's MCP servers, asked in Cairnly's question sheet."""
         schema = params.get("requestedSchema")
         projection = self._projection
         if projection is None or not isinstance(schema, dict):
@@ -432,7 +432,7 @@ class CodexChatAgent(ExternalChatAgent):
                         "threadId": thread_id,
                         "lastTurnId": turn_id,
                         "cwd": cwd,
-                        "developerInstructions": self._zod_guidance or None,
+                        "developerInstructions": self._cairnly_guidance or None,
                     },
                 )
                 forked_id = str((forked or {})["thread"]["id"])
@@ -447,11 +447,11 @@ class CodexChatAgent(ExternalChatAgent):
             started = await server.start_thread(
                 {
                     "cwd": cwd,
-                    "developerInstructions": self._zod_guidance or None,
+                    "developerInstructions": self._cairnly_guidance or None,
                     "dynamicTools": self._tools,
                     "approvalPolicy": "on-request",
                     "sandbox": "workspace-write",
-                    "serviceName": "zod",
+                    "serviceName": "cairnly",
                 }
             )
             self._thread_id = str(started["thread"]["id"])

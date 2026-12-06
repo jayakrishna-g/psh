@@ -1,4 +1,4 @@
-"""Auth domain router: losing Zod Cloud never pauses local work; re-auth resumes."""
+"""Auth domain router: losing Cairnly Cloud never pauses local work; re-auth resumes."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ async def _drain_until(predicate, *, ticks: int = 50) -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("lost", [AuthState.EXPIRED, AuthState.UNAUTHENTICATED])
-async def test_losing_zod_cloud_neither_pauses_nor_holds_turns(lost: AuthState) -> None:
+async def test_losing_cairnly_cloud_neither_pauses_nor_holds_turns(lost: AuthState) -> None:
     mgr = FakeManager()
     pub = AuthPublisher(_app(mgr))
     pub.transitioned(from_state=AuthState.AUTHENTICATED, to_state=lost)

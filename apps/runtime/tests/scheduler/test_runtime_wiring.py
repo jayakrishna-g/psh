@@ -48,8 +48,8 @@ def test_the_schedulers_lines_go_to_scheduler_log_beside_runtime_log(
     scheduler, so its first lines already land in scheduler.log."""
     folder = tmp_path / "logs"
     folder.mkdir()
-    # The launcher creates the folder; never the real one under ~/.zod.
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(folder))
+    # The launcher creates the folder; never the real one under ~/.cairnly.
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(folder))
     assert runtime_settings.runtime_log_path.parent == folder
     app = create_runtime_app(runtime_settings)
 

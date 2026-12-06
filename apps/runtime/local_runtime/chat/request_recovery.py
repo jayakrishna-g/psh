@@ -19,7 +19,7 @@ from pydantic_ai.messages import (
     NativeToolReturnPart,
     PartStartEvent,
 )
-from zod_sdk.core.errors import find_exception, primary_leaf
+from cairnly_sdk.core.errors import find_exception, primary_leaf
 
 from local_runtime.chat.connection_wait import ModelConnectionWait
 from local_runtime.chat.durable_model_request import DurableModelRequest, RecoveryAborted

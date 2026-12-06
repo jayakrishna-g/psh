@@ -1,6 +1,6 @@
 """Narrowing the allowlist when auto mode starts.
 
-A user's ``.zod/permissions.json`` is written for a session they are watching.
+A user's ``.cairnly/permissions.json`` is written for a session they are watching.
 ``execute: npm run* → allow`` is a reasonable thing to have there: they are at
 the keyboard, they see what runs. Carrying that rule into an unattended run
 means every ``npm run <anything>`` — including a script the agent just wrote

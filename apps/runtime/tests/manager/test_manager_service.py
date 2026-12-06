@@ -27,7 +27,7 @@ async def test_flag_defaults_off_and_session_is_persistent(runtime):
     assert first == second
     assert await runtime.workspace_store.list() == []
     chat = await runtime.store.get_chat_by_id(first["chat_id"])
-    assert chat.metadata["zod_internal_purpose"] == "manager"
+    assert chat.metadata["cairnly_internal_purpose"] == "manager"
     assert chat.metadata["composer_preferences"]["auto_mode"] is True
     assert chat.metadata["composer_preferences"]["mode"] == "edit"
     await runtime.chat_repository.update_chat(
@@ -422,7 +422,7 @@ async def test_manager_assignment_enters_the_existing_fifo_queue(runtime, tmp_pa
 
     from local_runtime.main import RuntimeSocketIOServer
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     service = runtime.manager_thread
     await enable(runtime)
@@ -445,7 +445,7 @@ async def test_manager_assignment_enters_the_existing_fifo_queue(runtime, tmp_pa
 
 async def test_manager_does_not_delete_chats_or_workspaces_with_queued_work(runtime, tmp_path, tmp_session_factory):
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     service = runtime.manager_thread
     await enable(runtime)
@@ -468,7 +468,7 @@ async def test_real_manager_turn_streams_persists_and_reloads_as_read_only_obser
     from types import SimpleNamespace
 
     from pydantic_ai.models.function import FunctionModel
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     service = runtime.manager_thread
     await enable(runtime)

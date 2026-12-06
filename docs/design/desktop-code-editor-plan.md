@@ -2,7 +2,7 @@
 
 Status: initial direction selected; implementation proposed. Inspected on 2026-09-05 at `46e939e129859eee355f7f40e7b9adbb028fe8df`, on `feat/monacco-editor`.
 
-The goal is a dependable code editor inside Zod's existing Files workbench: open a project file, navigate its code, edit with language assistance, inspect changes, save safely, and bring selected code into a conversation. Monaco is the recommended editing engine. Zod must supply the document lifecycle, project services, and integration with the surrounding workbench.
+The goal is a dependable code editor inside Cairnly's existing Files workbench: open a project file, navigate its code, edit with language assistance, inspect changes, save safely, and bring selected code into a conversation. Monaco is the recommended editing engine. Cairnly must supply the document lifecycle, project services, and integration with the surrounding workbench.
 
 This document records the editor baseline, implemented phase-1 boundaries, and the remaining language-service plan. Basic editing supports TypeScript/JavaScript, Python, and C/C++; project intelligence for these languages belongs to phase 2. C/C++ is an explicit user requirement.
 
@@ -33,14 +33,14 @@ Monaco separates document models from editor views and supplies editor commands 
 
 | Capability | Delivery approach |
 | --- | --- |
-| Multiple cursors, rectangular selection, line operations, bracket matching, folding, find/replace, undo/redo, indentation guides | Enable and configure Monaco's editor features; test keybindings and accessibility inside Zod. |
+| Multiple cursors, rectangular selection, line operations, bracket matching, folding, find/replace, undo/redo, indentation guides | Enable and configure Monaco's editor features; test keybindings and accessibility inside Cairnly. |
 | Syntax coloring | Load relevant language contributions and map extensions/special filenames to language IDs. |
 | Completion, hover, validation, formatting | Depend on a language provider. Monaco's bundled JS/TS, JSON, CSS, and HTML services can provide an initial subset; project correctness requires project files/configuration. |
 | Cross-file definitions, references, rename, code actions, Python and C/C++ intelligence | Language servers with access to the actual workspace, build/environment configuration, and unsaved document content. |
-| Quick Open, workspace search, tabs, filesystem operations, Git, chat context, recovery | Zod features using Monaco APIs where appropriate. |
+| Quick Open, workspace search, tabs, filesystem operations, Git, chat context, recovery | Cairnly features using Monaco APIs where appropriate. |
 | Extension marketplace, full debugger, notebook execution | Separate product and architecture work; excluded from this initial program. |
 
-Use Monaco for editable source, retain Pierre for current Git review surfaces, and retain Dockview for the workbench. A full VS Code workbench embedding would require a larger decision about extensions, filesystem services, commands, layout, and compatibility. The current request can be met incrementally within Zod's existing shell.
+Use Monaco for editable source, retain Pierre for current Git review surfaces, and retain Dockview for the workbench. A full VS Code workbench embedding would require a larger decision about extensions, filesystem services, commands, layout, and compatibility. The current request can be met incrementally within Cairnly's existing shell.
 
 Closing the last workbench tab reveals the same picker used by New tab as the default home screen. Home is an empty-workbench view, with no synthetic tab to recreate on close; saved empty layouts stay empty when restored. Opening an empty side panel or reopening one containing only an unused chooser shows Home without a tab strip. Explicit Add panel and Cmd+T still create chooser tabs in the active workbench group. The side panel now has two independent regions. The workbench contains a nested Dockview grid with a tab strip per editor group. The secondary sidebar is a normal, resizable column outside that grid; Explorer, Search, and Git switch through its icon strip. Splitting, moving, or maximizing workbench groups does not move or resize this sidebar. Git selections open patch tabs in the workbench. The Memory icon opens its navigation without creating or focusing a workbench tab; selecting an index or entry opens the Memory document tab. Closing that tab keeps the navigator available. The Shells navigator groups agent-created Background Shells and user-created Terminals. Selecting an agent shell opens its command, status, and output in the shared Background shells tab; selecting a terminal focuses its existing workbench tab. Sub-agents opens a complete workbench tab without changing the secondary sidebar. The Memory navigator owns its runtime queries and local selection state in the secondary sidebar, and renders document content through a pane-scoped portal only while the Memory tab is open; standalone Memory settings retain their own tree. Clicking an entry or pressing Enter or Space opens its document, including an already-selected entry whose tab was closed. The containing conversation layout owns the chat/side-panel divider and whole-panel expansion, while each chat stores its tool layout, sidebar view, visibility, and preferred width.
 
@@ -110,7 +110,7 @@ Extend the existing FastAPI application and typed runtime bindings. Normal file 
 | Read document | Complete text, content revision, byte size, encoding/BOM/EOL, and explicit completeness/editability. |
 | Write document | Text, expected disk revision, and mutation ID; saved revision or structured conflict/error. Serialize by canonical file identity and replace atomically. |
 | Subscribe to changes | Workspace subscription and generation; changed/deleted paths and revisions where known. Reconnect triggers revalidation when history cannot be replayed. |
-| Read media | Authenticated streaming and Range support, initially proxied by Electron's existing `zod-file://` protocol. |
+| Read media | Authenticated streaming and Range support, initially proxied by Electron's existing `cairnly-file://` protocol. |
 | Language session | Open/close session, initialize capabilities, ordered document versions, requests/responses/notifications, cancellation, and bounded errors. |
 | Language tools | List compatible catalog entries and installed versions; start installation/update/repair/removal jobs, read/cancel jobs, and select managed or existing executables. Scope requests to the selected Runtime and authenticated owner. |
 
@@ -183,7 +183,7 @@ Start with a small curated manifest shipped with Runtime. Each server descriptor
 
 For Node-based servers, use pinned package trees prepared from locked dependencies and a compatible managed Node executable. Reuse an existing managed Node version if compatible; otherwise install an isolated language-tool prerequisite without changing the system Node version. The managed TypeScript version is a fallback; preserve support for compatible project TypeScript versions. Native clangd/Ruff artifacts include required runtime resources and declare supported targets. Unsupported platforms offer a configured executable or a clear unavailable state, rather than claiming a universal binary.
 
-Support Use existing for a user-selected executable on the selected host. Validate it with a bounded version/LSP handshake and show its source. Use explicit precedence: workspace selection, Runtime selection, then recommended managed version. Detected installations are candidates, not permission to change system packages. Zod only updates/removes artifacts it owns. Installing Pyright does not create the project's Python environment; installing clangd does not install the project's compiler, SDK, or generate its compilation database. The upstream tools have their own installation formats: [Pyright package](https://github.com/microsoft/pyright/blob/main/packages/pyright/package.json), [TypeScript Language Server package](https://github.com/typescript-language-server/typescript-language-server/blob/master/package.json), [clangd releases](https://clangd.llvm.org/installation), and [Ruff installation](https://docs.astral.sh/ruff/installation/).
+Support Use existing for a user-selected executable on the selected host. Validate it with a bounded version/LSP handshake and show its source. Use explicit precedence: workspace selection, Runtime selection, then recommended managed version. Detected installations are candidates, not permission to change system packages. Cairnly only updates/removes artifacts it owns. Installing Pyright does not create the project's Python environment; installing clangd does not install the project's compiler, SDK, or generate its compilation database. The upstream tools have their own installation formats: [Pyright package](https://github.com/microsoft/pyright/blob/main/packages/pyright/package.json), [TypeScript Language Server package](https://github.com/typescript-language-server/typescript-language-server/blob/master/package.json), [clangd releases](https://clangd.llvm.org/installation), and [Ruff installation](https://docs.astral.sh/ruff/installation/).
 
 #### Installation and update lifecycle
 
@@ -231,7 +231,7 @@ Filesystem v1 endpoints under `/api/workspaces/{workspace_id}/filesystem`:
 | `GET /resolve` | Validated host path for native launch/reveal. |
 | `POST /directories` | Create a child directory within the workspace. |
 | `GET /content` | Stream file bytes, including single HTTP ranges. |
-| `PUT /content` | Raw text/binary bytes with `X-Zod-File-Revision`; return saved or conflict. |
+| `PUT /content` | Raw text/binary bytes with `X-Cairnly-File-Revision`; return saved or conflict. |
 
 Text previews retain the 256 KiB default limit and 5 MiB maximum write limit. Invalid UTF-8 is treated as binary to prevent lossy saves. Basic C/C++ and Python editing includes syntax and normal editor commands. Project diagnostics/completion require phase 2.
 
@@ -243,7 +243,7 @@ Deployment requires Desktop and its owning Runtime to include filesystem v1 toge
 
 ### Phase 2: installable language services
 
-The detailed [Zod-managed language services plan](zod-managed-lsp-plan.md) defines
+The detailed [Cairnly-managed language services plan](cairnly-managed-lsp-plan.md) defines
 the implementation slices, current OpenCode source comparison, mixed-language
 session ownership, protocol/installation contracts, and acceptance gates. It
 refines this phase's design; it does not mark Phase 2 as implemented.

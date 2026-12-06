@@ -1,4 +1,4 @@
-"""``~/.zod`` data-dir resolution + legacy migration."""
+"""``~/.cairnly`` data-dir resolution + legacy migration."""
 
 from __future__ import annotations
 
@@ -31,58 +31,112 @@ def _clear_runtime_service_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "REGISTRY_URL",
         "SUPABASE_URL",
         "SUPABASE_ANON_KEY",
-        "ZOD_MESH_SECRET",
+        "CAIRNLY_MESH_SECRET",
     ):
         monkeypatch.delenv(name, raising=False)
 
 
-def test_data_dir_uses_dot_zod_under_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_data_dir_uses_dot_cairnly_under_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     fake_home = tmp_path / "home"
     fake_home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
-    monkeypatch.delenv("ZOD_DATA_DIR", raising=False)
-    monkeypatch.delenv("ZOD_HOME", raising=False)
+    monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+    monkeypatch.delenv("CAIRNLY_HOME", raising=False)
 
     settings = _fresh_settings_module()
     resolved = settings.data_dir()
-    # Variant suffix may be "zod" or "zod-dev" depending on how variant was
+    # Variant suffix may be "cairnly" or "cairnly-dev" depending on how variant was
     # detected; either way the path is a dotfile under home.
     assert resolved.parent == fake_home
-    assert resolved.name.startswith(".zod")
+    assert resolved.name.startswith(".cairnly")
 
 
-def test_zod_data_dir_env_overrides(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def _home_with_zod_data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, object]:
+    fake_home = tmp_path / "home"
+    fake_home.mkdir()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
+    monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+    monkeypatch.delenv("CAIRNLY_HOME", raising=False)
+    settings = _fresh_settings_module()
+    old = fake_home / settings.cairnly_home().name.replace("cairnly", "zod")
+    (old / "user-1").mkdir(parents=True)
+    (old / "zod.db").write_text("root db")
+    (old / "zod.db-wal").write_text("wal")
+    (old / "user-1" / "zod.db").write_text("scoped db")
+    (old / "config.toml").write_text("[plugins]")
+    return fake_home, settings
+
+
+def test_a_zod_data_folder_moves_to_cairnly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+
+    new = settings.data_dir()
+
+    assert (new / "cairnly.db").read_text() == "root db"
+    assert (new / "cairnly.db-wal").read_text() == "wal"
+    assert (new / "user-1" / "cairnly.db").read_text() == "scoped db"
+    assert (new / "config.toml").read_text() == "[plugins]"
+    assert [p.name for p in fake_home.iterdir()] == [new.name]
+
+
+def test_the_move_keeps_what_the_new_folder_already_has(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+    new = settings.cairnly_home()
+    (new / "ssh-cm").mkdir(parents=True)  # the desktop got there first
+    (new / "config.toml").write_text("[plugins]\ndisabled = []")
+
+    settings.data_dir()
+
+    assert (new / "cairnly.db").read_text() == "root db"
+    assert (new / "config.toml").read_text() == "[plugins]\ndisabled = []"
+    assert (new / "ssh-cm").is_dir()
+
+
+def test_a_cairnly_database_stops_the_move(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+    new = settings.cairnly_home()
+    new.mkdir()
+    (new / "cairnly.db").write_text("already cairnly")
+
+    settings.data_dir()
+
+    assert (new / "cairnly.db").read_text() == "already cairnly"
+    old = fake_home / new.name.replace("cairnly", "zod")
+    assert (old / "zod.db").read_text() == "root db"
+
+
+def test_cairnly_data_dir_env_overrides(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     override = tmp_path / "data"
-    monkeypatch.setenv("ZOD_DATA_DIR", str(override))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(override))
 
     settings = _fresh_settings_module()
     assert settings.data_dir() == override
 
 
-def test_zod_data_dir_env_override_is_not_cached(
+def test_cairnly_data_dir_env_override_is_not_cached(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     first = tmp_path / "first-data"
     second = tmp_path / "second-data"
-    monkeypatch.setenv("ZOD_DATA_DIR", str(first))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(first))
 
     settings = _fresh_settings_module()
     assert settings.data_dir() == first
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(second))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(second))
     assert settings.data_dir() == second
 
 
 def _beta_variant_payload() -> dict[str, str]:
     return {
         "variant": "beta",
-        "appName": "ZodBeta",
-        "appId": "com.zod.beta",
-        "dataDir": "zod-beta",
-        "runtimeCommand": "zod-local-runtime-beta",
-        "cliCommand": "zod-beta",
-        "cliPackageName": "zod-cli-beta",
+        "appName": "CairnlyBeta",
+        "appId": "com.cairnly.beta",
+        "dataDir": "cairnly-beta",
+        "runtimeCommand": "cairnly-local-runtime-beta",
+        "cliCommand": "cairnly-beta",
+        "cliPackageName": "cairnly-cli-beta",
         "electronUpdateChannel": "beta",
     }
 
@@ -91,11 +145,11 @@ def test_beta_variant_uses_isolated_runtime_and_data_dirs(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Selecting beta via ``ZOD_VARIANT_FILE`` isolates the runtime + data
-    dirs from stable (``~/.zod-beta`` / ``~/.zod-beta/runtime``).
+    """Selecting beta via ``CAIRNLY_VARIANT_FILE`` isolates the runtime + data
+    dirs from stable (``~/.cairnly-beta`` / ``~/.cairnly-beta/runtime``).
 
-    Tests use the explicit ``ZOD_VARIANT_FILE`` path rather than the
-    ``ZOD_VARIANT`` env-name fallback because the env-name fallback runs
+    Tests use the explicit ``CAIRNLY_VARIANT_FILE`` path rather than the
+    ``CAIRNLY_VARIANT`` env-name fallback because the env-name fallback runs
     AFTER the bundled-variant.json lookup — a stale generated variant.json
     in the source tree would otherwise shadow the test's intent.
     """
@@ -104,20 +158,20 @@ def test_beta_variant_uses_isolated_runtime_and_data_dirs(
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
     beta_file = tmp_path / "variant.beta.json"
     beta_file.write_text(json.dumps(_beta_variant_payload()))
-    monkeypatch.setenv("ZOD_VARIANT_FILE", str(beta_file))
-    monkeypatch.delenv("ZOD_VARIANT", raising=False)
-    monkeypatch.delenv("ZOD_HOME", raising=False)
-    monkeypatch.delenv("ZOD_DATA_DIR", raising=False)
-    monkeypatch.delenv("ZOD_RUNTIME_HOME", raising=False)
-    monkeypatch.delenv("ZOD_LOG_DIR", raising=False)
+    monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(beta_file))
+    monkeypatch.delenv("CAIRNLY_VARIANT", raising=False)
+    monkeypatch.delenv("CAIRNLY_HOME", raising=False)
+    monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_HOME", raising=False)
+    monkeypatch.delenv("CAIRNLY_LOG_DIR", raising=False)
 
     settings = _fresh_settings_module()
 
     assert settings.VARIANT["variant"] == "beta"
-    assert settings.VARIANT["runtimeCommand"] == "zod-local-runtime-beta"
-    assert settings.VARIANT.get("cliPackageName") == "zod-cli-beta"
-    assert settings.data_dir() == fake_home / ".zod-beta"
-    assert settings._runtime_install_root() == fake_home / ".zod-beta" / "runtime"
+    assert settings.VARIANT["runtimeCommand"] == "cairnly-local-runtime-beta"
+    assert settings.VARIANT.get("cliPackageName") == "cairnly-cli-beta"
+    assert settings.data_dir() == fake_home / ".cairnly-beta"
+    assert settings._runtime_install_root() == fake_home / ".cairnly-beta" / "runtime"
 
 
 def test_runtime_instance_dir_is_flat_by_client_platform_version_profile_and_scope(
@@ -125,10 +179,10 @@ def test_runtime_instance_dir_is_flat_by_client_platform_version_profile_and_sco
     tmp_path: Path,
 ) -> None:
     runtime_home = tmp_path / "runtime-home"
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_home))
-    monkeypatch.setenv("ZOD_RUNTIME_VERSION", "1.2.3")
-    monkeypatch.setenv("ZOD_RUNTIME_INSTANCE", "desktop")
-    monkeypatch.setenv("ZOD_RUNTIME_PLATFORM_KEY", "darwin-arm64")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_home))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "1.2.3")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_INSTANCE", "desktop")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_PLATFORM_KEY", "darwin-arm64")
 
     settings = _fresh_settings_module()
     instance_id = settings.runtime_instance_log_id()
@@ -146,36 +200,36 @@ def test_runtime_lock_and_log_use_runtime_instance_dir(
     data_dir = tmp_path / "data"
     runtime_home = tmp_path / "runtime-home"
     log_root = tmp_path / "logs"
-    monkeypatch.setenv("ZOD_DATA_DIR", str(data_dir))
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_home))
-    monkeypatch.setenv("ZOD_LOG_DIR", str(log_root))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_home))
+    monkeypatch.setenv("CAIRNLY_LOG_DIR", str(log_root))
     # The derived default is under test, not an inherited (e.g. per-worker) override.
-    monkeypatch.delenv("ZOD_RUNTIME_LOG_DIR", raising=False)
-    monkeypatch.setenv("ZOD_RUNTIME_VERSION", "1.2.3")
-    monkeypatch.setenv("ZOD_RUNTIME_INSTANCE", "desktop")
-    monkeypatch.setenv("ZOD_RUNTIME_PLATFORM_KEY", "darwin-arm64")
+    monkeypatch.delenv("CAIRNLY_RUNTIME_LOG_DIR", raising=False)
+    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "1.2.3")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_INSTANCE", "desktop")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_PLATFORM_KEY", "darwin-arm64")
 
     settings = _fresh_settings_module()
     runtime_settings = settings.RuntimeSettings(scope_user_id="user@example.com")
 
     instance_dir = runtime_home / "instances" / settings.runtime_instance_log_id("user@example.com")
     logs_dir = log_root / "runtime" / settings.runtime_instance_log_id("user@example.com")
-    assert runtime_settings.db_path == data_dir / "user@example.com" / "zod.db"
+    assert runtime_settings.db_path == data_dir / "user@example.com" / "cairnly.db"
     assert runtime_settings.lock_path == instance_dir / "runtime.lock"
     assert runtime_settings.runtime_logs_dir == logs_dir
     assert runtime_settings.runtime_log_path == logs_dir / "runtime.log"
 
 
-def test_zod_variant_file_overrides_bundled_variant_json(
+def test_cairnly_variant_file_overrides_bundled_variant_json(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """``ZOD_VARIANT_FILE`` must win over a bundled ``variant.json`` next
+    """``CAIRNLY_VARIANT_FILE`` must win over a bundled ``variant.json`` next
     to the package — a leftover from a previous ``release-cli generate``
     run cannot silently shadow an explicit file selection.
 
     This is the load-bearing assertion for tests: anyone selecting a
-    non-prod variant should pass ``ZOD_VARIANT_FILE`` so the bundled file
+    non-prod variant should pass ``CAIRNLY_VARIANT_FILE`` so the bundled file
     (which a packaged production build relies on as the source of truth)
     can stay second in the precedence list without breaking dev/test
     workflows.
@@ -193,29 +247,29 @@ def test_zod_variant_file_overrides_bundled_variant_json(
     original = bundled.read_bytes() if bundled.exists() else None
     bundled.write_text(json.dumps({
         "variant": "prod",
-        "appName": "Zod",
-        "appId": "com.zod",
-        "dataDir": "zod",
-        "runtimeCommand": "zod-local-runtime",
-        "cliCommand": "zod",
+        "appName": "Cairnly",
+        "appId": "com.cairnly",
+        "dataDir": "cairnly",
+        "runtimeCommand": "cairnly-local-runtime",
+        "cliCommand": "cairnly",
     }))
 
     beta_file = tmp_path / "variant.beta.json"
     beta_file.write_text(json.dumps(_beta_variant_payload()))
 
     try:
-        monkeypatch.setenv("ZOD_VARIANT_FILE", str(beta_file))
-        monkeypatch.delenv("ZOD_VARIANT", raising=False)
-        monkeypatch.delenv("ZOD_HOME", raising=False)
-        monkeypatch.delenv("ZOD_DATA_DIR", raising=False)
-        monkeypatch.delenv("ZOD_RUNTIME_HOME", raising=False)
+        monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(beta_file))
+        monkeypatch.delenv("CAIRNLY_VARIANT", raising=False)
+        monkeypatch.delenv("CAIRNLY_HOME", raising=False)
+        monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+        monkeypatch.delenv("CAIRNLY_RUNTIME_HOME", raising=False)
 
         settings = _fresh_settings_module()
 
         # Explicit file path wins over the stale prod bundled.
         assert settings.VARIANT["variant"] == "beta"
-        assert settings.data_dir() == fake_home / ".zod-beta"
-        assert settings._runtime_install_root() == fake_home / ".zod-beta" / "runtime"
+        assert settings.data_dir() == fake_home / ".cairnly-beta"
+        assert settings._runtime_install_root() == fake_home / ".cairnly-beta" / "runtime"
     finally:
         if original is None:
             bundled.unlink(missing_ok=True)
@@ -253,15 +307,15 @@ def test_packaged_prod_runtime_has_no_hosted_defaults_when_service_config_is_mis
         json.dumps(
             {
                 "variant": "prod",
-                "appName": "Zod",
-                "appId": "com.zod",
-                "dataDir": "zod",
-                "runtimeCommand": "zod-local-runtime",
-                "cliCommand": "zod",
+                "appName": "Cairnly",
+                "appId": "com.cairnly",
+                "dataDir": "cairnly",
+                "runtimeCommand": "cairnly-local-runtime",
+                "cliCommand": "cairnly",
             }
         )
     )
-    monkeypatch.setenv("ZOD_VARIANT_FILE", str(variant_file))
+    monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(variant_file))
     _clear_runtime_service_env(monkeypatch)
 
     settings = _fresh_settings_module()
@@ -288,15 +342,15 @@ def test_packaged_runtime_uses_release_embedded_service_config_and_secret(
         json.dumps(
             {
                 "variant": variant,
-                "appName": "Zod",
-                "appId": "com.zod",
-                "dataDir": "zod",
-                "runtimeCommand": "zod-local-runtime",
-                "cliCommand": "zod",
+                "appName": "Cairnly",
+                "appId": "com.cairnly",
+                "dataDir": "cairnly",
+                "runtimeCommand": "cairnly-local-runtime",
+                "cliCommand": "cairnly",
             }
         )
     )
-    monkeypatch.setenv("ZOD_VARIANT_FILE", str(variant_file))
+    monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(variant_file))
     monkeypatch.delenv("DEV_MODE", raising=False)
     _clear_runtime_service_env(monkeypatch)
     monkeypatch.setattr(
@@ -308,7 +362,7 @@ def test_packaged_runtime_uses_release_embedded_service_config_and_secret(
             "supabase_url": "https://supabase.embedded.example",
             "supabase_anon_key": "embedded-anon-key",
             "web_client_bff_url": "https://bff.embedded.example",
-            "zod_mesh_secret": "embedded-mesh-secret-for-test",
+            "cairnly_mesh_secret": "embedded-mesh-secret-for-test",
         },
     )
 
@@ -321,7 +375,7 @@ def test_packaged_runtime_uses_release_embedded_service_config_and_secret(
     assert runtime_settings.supabase_url == "https://supabase.embedded.example"
     assert runtime_settings.supabase_anon_key == "embedded-anon-key"
     assert runtime_settings.web_client_bff_url == "https://bff.embedded.example"
-    assert runtime_settings.zod_mesh_secret == "embedded-mesh-secret-for-test"
+    assert runtime_settings.cairnly_mesh_secret == "embedded-mesh-secret-for-test"
     assert "embedded-mesh-secret-for-test" not in repr(runtime_settings)
 
 
@@ -369,7 +423,7 @@ def test_release_runtime_starts_without_any_cloud_config(monkeypatch: pytest.Mon
 
     assert runtime_settings.supabase_url is None
     assert runtime_settings.supabase_anon_key is None
-    assert not runtime_settings.zod_mesh_secret
+    assert not runtime_settings.cairnly_mesh_secret
 
 
 def test_packaged_dev_partial_service_config_does_not_invent_hosted_defaults(
@@ -402,19 +456,19 @@ def test_packaged_runtime_prefers_embedded_variant_over_environment(
         json.dumps(
             {
                 "variant": "dev",
-                "appName": "Zod Dev",
-                "appId": "com.zod.dev",
-                "dataDir": "zod-dev",
-                "runtimeCommand": "zod-local-runtime-dev",
-                "cliCommand": "zod-dev",
-                "cliPackageName": "zod-cli-dev",
+                "appName": "Cairnly Dev",
+                "appId": "com.cairnly.dev",
+                "dataDir": "cairnly-dev",
+                "runtimeCommand": "cairnly-local-runtime-dev",
+                "cliCommand": "cairnly-dev",
+                "cliPackageName": "cairnly-cli-dev",
                 "electronUpdateChannel": "latest",
             }
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZOD_VARIANT", "dev")
-    monkeypatch.setenv("ZOD_VARIANT_FILE", str(ambient_variant))
+    monkeypatch.setenv("CAIRNLY_VARIANT", "dev")
+    monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(ambient_variant))
     monkeypatch.setattr(
         embedded_release,
         "EMBEDDED_VARIANT",
@@ -424,8 +478,8 @@ def test_packaged_runtime_prefers_embedded_variant_over_environment(
     settings = _fresh_settings_module()
 
     assert settings.VARIANT["variant"] == "beta"
-    assert settings.VARIANT["dataDir"] == "zod-beta"
-    assert settings.VARIANT["runtimeCommand"] == "zod-local-runtime-beta"
+    assert settings.VARIANT["dataDir"] == "cairnly-beta"
+    assert settings.VARIANT["runtimeCommand"] == "cairnly-local-runtime-beta"
 
 
 def test_environment_overrides_release_embedded_secret(
@@ -433,21 +487,21 @@ def test_environment_overrides_release_embedded_secret(
 ) -> None:
     import local_runtime.embedded_release as embedded_release
 
-    monkeypatch.delenv("ZOD_MESH_SECRET", raising=False)
+    monkeypatch.delenv("CAIRNLY_MESH_SECRET", raising=False)
     monkeypatch.setattr(
         embedded_release,
         "EMBEDDED_RELEASE_CONFIG",
-        {"zod_mesh_secret": "embedded-mesh-secret-for-test"},
+        {"cairnly_mesh_secret": "embedded-mesh-secret-for-test"},
     )
 
     settings = _fresh_settings_module()
-    assert settings.RuntimeSettings(_env_file=None).zod_mesh_secret == (
+    assert settings.RuntimeSettings(_env_file=None).cairnly_mesh_secret == (
         "embedded-mesh-secret-for-test"
     )
 
-    monkeypatch.setenv("ZOD_MESH_SECRET", "mesh-secret-from-env")
+    monkeypatch.setenv("CAIRNLY_MESH_SECRET", "mesh-secret-from-env")
     settings = _fresh_settings_module()
-    assert settings.RuntimeSettings(_env_file=None).zod_mesh_secret == "mesh-secret-from-env"
+    assert settings.RuntimeSettings(_env_file=None).cairnly_mesh_secret == "mesh-secret-from-env"
     assert "mesh-secret-from-env" not in repr(settings.RuntimeSettings(_env_file=None))
 
 
@@ -462,20 +516,20 @@ def test_stale_runtime_config_is_ignored(
     config_path.parent.mkdir(parents=True)
     config_path.write_text(
         '{"registry_url": "http://127.0.0.1:8001", '
-        '"zod_mesh_secret": "stale-mesh-secret"}'
+        '"cairnly_mesh_secret": "stale-mesh-secret"}'
     )
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_root))
-    monkeypatch.setenv("ZOD_RUNTIME_VERSION", "1.2.3")
-    monkeypatch.delenv("ZOD_MESH_SECRET", raising=False)
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "1.2.3")
+    monkeypatch.delenv("CAIRNLY_MESH_SECRET", raising=False)
     monkeypatch.setattr(
         embedded_release,
         "EMBEDDED_RELEASE_CONFIG",
-        {"zod_mesh_secret": "embedded-mesh-secret-for-test"},
+        {"cairnly_mesh_secret": "embedded-mesh-secret-for-test"},
     )
 
     settings = _fresh_settings_module()
 
-    assert settings.RuntimeSettings(_env_file=None).zod_mesh_secret == (
+    assert settings.RuntimeSettings(_env_file=None).cairnly_mesh_secret == (
         "embedded-mesh-secret-for-test"
     )
     # The stale file's registry URL is not picked up either.
@@ -491,15 +545,15 @@ def test_source_dev_runtime_does_not_fall_back_to_production_dns(
         json.dumps(
             {
                 "variant": "dev",
-                "appName": "Zod Dev",
-                "appId": "com.zod.dev",
-                "dataDir": "zod-dev",
-                "runtimeCommand": "zod-local-runtime-dev",
-                "cliCommand": "zod-dev",
+                "appName": "Cairnly Dev",
+                "appId": "com.cairnly.dev",
+                "dataDir": "cairnly-dev",
+                "runtimeCommand": "cairnly-local-runtime-dev",
+                "cliCommand": "cairnly-dev",
             }
         )
     )
-    monkeypatch.setenv("ZOD_VARIANT_FILE", str(variant_file))
+    monkeypatch.setenv("CAIRNLY_VARIANT_FILE", str(variant_file))
     _clear_runtime_service_env(monkeypatch)
 
     settings = _fresh_settings_module()
@@ -521,10 +575,10 @@ def test_aif_gitlab_pat_is_unset_by_default_and_read_from_env_aliases(
         "AIF_CATALOG_GITLAB_PAT",
         "GITLAB_PRIVATE_TOKEN",
         "GITLAB_TOKEN",
-        "ZOD_RELEASE_FEED_TOKEN",
+        "CAIRNLY_RELEASE_FEED_TOKEN",
     ):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime-home"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime-home"))
 
     # 1. No env var -> no token.
     settings_mod = _fresh_settings_module()
@@ -557,20 +611,20 @@ def test_runtime_config_file_cannot_override_runtime_settings(
     config_path = runtime_root / "versions" / "1.2.3" / "config.json"
     config_path.parent.mkdir(parents=True)
     config_path.write_text(
-        '{"registry_url": "https://registry.example.test", "zod_mesh_secret": "mesh-secret-from-install"}',
+        '{"registry_url": "https://registry.example.test", "cairnly_mesh_secret": "mesh-secret-from-install"}',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_root))
-    monkeypatch.setenv("ZOD_RUNTIME_VERSION", "1.2.3")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "1.2.3")
     monkeypatch.delenv("RUNTIME_REGISTRY_URL", raising=False)
     monkeypatch.delenv("REGISTRY_URL", raising=False)
-    monkeypatch.delenv("ZOD_MESH_SECRET", raising=False)
+    monkeypatch.delenv("CAIRNLY_MESH_SECRET", raising=False)
     monkeypatch.setattr(
         embedded_release,
         "EMBEDDED_RELEASE_CONFIG",
         {
             "registry_url": "https://registry.embedded.example",
-            "zod_mesh_secret": "embedded-mesh-secret-for-test",
+            "cairnly_mesh_secret": "embedded-mesh-secret-for-test",
         },
     )
 
@@ -579,13 +633,13 @@ def test_runtime_config_file_cannot_override_runtime_settings(
     assert settings.RuntimeSettings(_env_file=None).registry_url == (
         "https://registry.embedded.example"
     )
-    assert settings.RuntimeSettings(_env_file=None).zod_mesh_secret == (
+    assert settings.RuntimeSettings(_env_file=None).cairnly_mesh_secret == (
         "embedded-mesh-secret-for-test"
     )
 
 
 def test_get_settings_uses_ttl_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime-home"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime-home"))
     settings = _fresh_settings_module()
 
     assert settings.get_settings.cache.ttl == settings._SETTINGS_CACHE_TTL_SECONDS
@@ -601,22 +655,22 @@ def test_public_secrets_env_aliases_are_ignored_by_runtime(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime-home"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime-home"))
     for name in (
-        "ZOD_DESKTOP_SECRETS_URL",
+        "CAIRNLY_DESKTOP_SECRETS_URL",
         "DESKTOP_SECRETS_URL",
-        "ZOD_DESKTOP_UPDATE_SECRETS_URL",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_URL",
         "DESKTOP_UPDATE_SECRETS_URL",
-        "ZOD_DESKTOP_SECRETS_KEY",
+        "CAIRNLY_DESKTOP_SECRETS_KEY",
         "DESKTOP_SECRETS_KEY",
-        "ZOD_DESKTOP_UPDATE_SECRETS_KEY",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_KEY",
         "DESKTOP_UPDATE_SECRETS_KEY",
         "SECRETS_KEY",
     ):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("ZOD_PUBLIC_SECRETS_URL", "https://public.example.test/secrets.json")
-    monkeypatch.setenv("ZOD_PUBLIC_SECRETS_KEY", "public-secret-key")
-    monkeypatch.setenv("ZOD_PUBLIC_SECRETS_KEY_ENCODING", "base64url")
+    monkeypatch.setenv("CAIRNLY_PUBLIC_SECRETS_URL", "https://public.example.test/secrets.json")
+    monkeypatch.setenv("CAIRNLY_PUBLIC_SECRETS_KEY", "public-secret-key")
+    monkeypatch.setenv("CAIRNLY_PUBLIC_SECRETS_KEY_ENCODING", "base64url")
 
     settings = _fresh_settings_module()
     runtime_settings = settings.RuntimeSettings(_env_file=None)
@@ -630,21 +684,21 @@ def test_desktop_packaging_public_secrets_aliases_are_ignored_by_runtime(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime-home"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime-home"))
     for name in (
-        "ZOD_PUBLIC_SECRETS_URL",
+        "CAIRNLY_PUBLIC_SECRETS_URL",
         "DESKTOP_SECRETS_URL",
-        "ZOD_DESKTOP_UPDATE_SECRETS_URL",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_URL",
         "DESKTOP_UPDATE_SECRETS_URL",
-        "ZOD_PUBLIC_SECRETS_KEY",
+        "CAIRNLY_PUBLIC_SECRETS_KEY",
         "DESKTOP_SECRETS_KEY",
-        "ZOD_DESKTOP_UPDATE_SECRETS_KEY",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_KEY",
         "DESKTOP_UPDATE_SECRETS_KEY",
         "SECRETS_KEY",
     ):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("ZOD_DESKTOP_SECRETS_URL", "https://public.example.test/secrets.json")
-    monkeypatch.setenv("ZOD_DESKTOP_SECRETS_KEY", "desktop-secret-key")
+    monkeypatch.setenv("CAIRNLY_DESKTOP_SECRETS_URL", "https://public.example.test/secrets.json")
+    monkeypatch.setenv("CAIRNLY_DESKTOP_SECRETS_KEY", "desktop-secret-key")
 
     settings = _fresh_settings_module()
     runtime_settings = settings.RuntimeSettings(_env_file=None)
@@ -669,20 +723,20 @@ def test_stale_runtime_config_ignores_public_secret_pointer(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_root))
     for name in (
-        "ZOD_PUBLIC_SECRETS_URL",
-        "ZOD_DESKTOP_SECRETS_URL",
+        "CAIRNLY_PUBLIC_SECRETS_URL",
+        "CAIRNLY_DESKTOP_SECRETS_URL",
         "DESKTOP_SECRETS_URL",
-        "ZOD_DESKTOP_UPDATE_SECRETS_URL",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_URL",
         "DESKTOP_UPDATE_SECRETS_URL",
-        "ZOD_PUBLIC_SECRETS_KEY",
-        "ZOD_DESKTOP_SECRETS_KEY",
+        "CAIRNLY_PUBLIC_SECRETS_KEY",
+        "CAIRNLY_DESKTOP_SECRETS_KEY",
         "DESKTOP_SECRETS_KEY",
-        "ZOD_DESKTOP_UPDATE_SECRETS_KEY",
+        "CAIRNLY_DESKTOP_UPDATE_SECRETS_KEY",
         "DESKTOP_UPDATE_SECRETS_KEY",
         "SECRETS_KEY",
-        "ZOD_PUBLIC_SECRETS_KEY_ENCODING",
+        "CAIRNLY_PUBLIC_SECRETS_KEY_ENCODING",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -713,7 +767,7 @@ def test_stale_runtime_config_ignores_oss_settings(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(runtime_root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(runtime_root))
     for name in (
         "OSS_ACCESS_KEY_ID",
         "OSS_ACCESS_KEY_SECRET",
@@ -761,18 +815,18 @@ def test_gitlab_pat_is_empty_and_hidden_when_env_absent(
 def test_legacy_dir_migrated_on_first_call(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    # Set up a fake darwin layout: legacy data lives at ~/Library/Application Support/zod*
+    # Set up a fake darwin layout: legacy data lives at ~/Library/Application Support/cairnly*
     fake_home = tmp_path / "home"
     fake_home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
-    monkeypatch.delenv("ZOD_DATA_DIR", raising=False)
-    monkeypatch.delenv("ZOD_HOME", raising=False)
+    monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+    monkeypatch.delenv("CAIRNLY_HOME", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setattr(sys, "platform", "darwin")
 
     # Pre-create the legacy path with a marker file.
     settings = _fresh_settings_module()
-    app_name = settings.VARIANT.get("dataDir", "zod")
+    app_name = settings.VARIANT.get("dataDir", "cairnly")
     legacy = fake_home / "Library" / "Application Support" / app_name
     legacy.mkdir(parents=True)
     (legacy / "marker.txt").write_text("hello")
@@ -795,12 +849,12 @@ def test_no_migration_when_new_path_exists(
     fake_home = tmp_path / "home"
     fake_home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
-    monkeypatch.delenv("ZOD_DATA_DIR", raising=False)
-    monkeypatch.delenv("ZOD_HOME", raising=False)
+    monkeypatch.delenv("CAIRNLY_DATA_DIR", raising=False)
+    monkeypatch.delenv("CAIRNLY_HOME", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
 
     settings = _fresh_settings_module()
-    app_name = settings.VARIANT.get("dataDir", "zod")
+    app_name = settings.VARIANT.get("dataDir", "cairnly")
 
     # Both old and new exist; migration must not clobber new.
     legacy = fake_home / "Library" / "Application Support" / app_name
@@ -824,18 +878,18 @@ def test_no_migration_when_new_path_exists(
 @pytest.mark.parametrize("scope", [None, "signed-in-user"])
 def test_historical_instance_fingerprint_ignores_current_desktop_log_override(monkeypatch, platform_key, scope):
     settings = _fresh_settings_module()
-    monkeypatch.setenv("ZOD_RUNTIME_INSTANCE", "desktop")
-    monkeypatch.setenv("ZOD_RUNTIME_CLIENT_UID", "persistent-desktop-client")
-    monkeypatch.setenv("ZOD_RUNTIME_PLATFORM_KEY", platform_key)
-    monkeypatch.setenv("ZOD_RUNTIME_VERSION", "26.910.0-beta.16")
-    monkeypatch.delenv("ZOD_RUNTIME_LOG_ID", raising=False)
+    monkeypatch.setenv("CAIRNLY_RUNTIME_INSTANCE", "desktop")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_UID", "persistent-desktop-client")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_PLATFORM_KEY", platform_key)
+    monkeypatch.setenv("CAIRNLY_RUNTIME_VERSION", "26.910.0-beta.16")
+    monkeypatch.delenv("CAIRNLY_RUNTIME_LOG_ID", raising=False)
     older = settings.runtime_instance_log_id(scope, runtime_version="26.909.0-beta.30")
     current = settings.runtime_instance_log_id(scope)
     assert older != current
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_ID", current)
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_ID", current)
     assert settings.runtime_instance_log_id(scope) == current
     assert settings.runtime_instance_log_id(scope, runtime_version="26.909.0-beta.30") == older
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_ID", "custom-current-id")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_ID", "custom-current-id")
     assert settings.runtime_instance_log_id(scope) == "custom-current-id"
     assert settings.runtime_instance_log_id(scope, runtime_version="26.909.0-beta.30") == older
 

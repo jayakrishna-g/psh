@@ -674,7 +674,7 @@ function sshBaseArgs(options: CliOptions, controlPath: string | null): string[] 
 
 async function benchmarkSsh(options: CliOptions): Promise<Record<string, unknown> | null> {
   if (!options.target) return null;
-  const controlPath = `/tmp/zod-ssh-benchmark-${process.pid}-%C`;
+  const controlPath = `/tmp/cairnly-ssh-benchmark-${process.pid}-%C`;
   const coldArgs = sshBaseArgs(options, null);
   const warmArgs = sshBaseArgs(options, controlPath);
   const runRemote = (args: string[], command: string, timeoutMs = 30_000) =>

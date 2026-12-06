@@ -96,7 +96,7 @@ async def test_refused_access_token_expires_the_session(tmp_path: Path, fake_sup
     assert signals == ["session_expired"]
 
 
-async def test_validation_stores_the_supabase_user_in_the_zod_shape(
+async def test_validation_stores_the_supabase_user_in_the_cairnly_shape(
     tmp_path: Path, fake_supabase: FakeSupabase
 ) -> None:
     facade = _facade(tmp_path)

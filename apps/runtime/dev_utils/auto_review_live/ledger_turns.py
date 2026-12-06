@@ -15,8 +15,8 @@ LLM_ID = "fakeprov/fake-model"
 BLOCK = '{"verdict":"block","reason":"the script it would run downloads remote code","category":"untrusted_code"}'
 
 async def main() -> None:
-    ws = Path(tempfile.mkdtemp(prefix="zod-ledger-"))
-    (ws/".zod").mkdir()
+    ws = Path(tempfile.mkdtemp(prefix="cairnly-ledger-"))
+    (ws/".cairnly").mkdir()
     async with httpx.AsyncClient(timeout=30) as http:
         wid = (await http.post(f"{API}/workspaces", json={"workspace_root": str(ws), "name": ws.name})).json()["workspace_id"]
         cid = (await http.post(f"{API}/workspaces/{wid}/chats", json={"title": "ledger",

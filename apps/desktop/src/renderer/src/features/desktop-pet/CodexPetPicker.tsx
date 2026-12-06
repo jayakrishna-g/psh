@@ -24,7 +24,7 @@ export function CodexPetPicker({ preference, onChange }: {
     },
   });
   const choices = library.data ?? [];
-  const missing = preference.petKey !== 'zodling' && !choices.some(({ key }) => key === preference.petKey);
+  const missing = preference.petKey !== 'cairnling' && !choices.some(({ key }) => key === preference.petKey);
   return (
     <>
       <SettingsRow
@@ -35,7 +35,7 @@ export function CodexPetPicker({ preference, onChange }: {
           <Select value={preference.petKey} onValueChange={(petKey) => onChange({ petKey })}>
             <SelectTrigger aria-label={t('pet_character')} className="h-8 w-full text-sm sm:w-48"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="zodling">Zodling</SelectItem>
+              <SelectItem value="cairnling">Cairnling</SelectItem>
               {choices.map((pet) => <SelectItem key={pet.key} value={pet.key}>{pet.displayName}</SelectItem>)}
               {missing && <SelectItem value={preference.petKey} disabled>{t('pet_character_missing')}</SelectItem>}
             </SelectContent>

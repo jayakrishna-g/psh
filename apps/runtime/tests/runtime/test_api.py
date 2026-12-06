@@ -47,7 +47,7 @@ def _isolate_api_dependencies(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda _cls: home))
 
     # Both stacks: the runtime's own (httpx2) and the httpx one MCP's SDK and
-    # zod_sdk still use. TestClient's ASGI transport and explicit provider
+    # cairnly_sdk still use. TestClient's ASGI transport and explicit provider
     # MockTransports still run.
     for lib in (httpx, httpx2):
 
@@ -226,7 +226,7 @@ def test_mcp_config_marks_runtime_default_unavailable_without_auth(runtime_setti
     assert [server["server_id"] for server in runtime_servers] == [MR_HUB_SERVER_ID]
     assert runtime_servers[0]["enabled"] is False
     assert runtime_servers[0]["enabled_by_default"] is False
-    assert runtime_servers[0]["unavailable_reason"] == "Sign in to Zod to enable this MCP server."
+    assert runtime_servers[0]["unavailable_reason"] == "Sign in to Cairnly to enable this MCP server."
     assert body["enabled_mcp_servers"] == []
 
 
@@ -284,11 +284,11 @@ def test_llm_models_route_proxies_gateway_catalog(runtime_settings, monkeypatch)
             "display_name": "Kimi K2.6",
             "model_name": "kimi-k2.6",
             "context_length": 200_000,
-            "provider_id": "zod_gateway",
+            "provider_id": "cairnly_gateway",
             "upstream_provider_id": None,
             "execution_route": "llm_proxy",
-            "provider_kind": "zod_gateway",
-            "provider_label": "Hosted Models through Zod Gateway",
+            "provider_kind": "cairnly_gateway",
+            "provider_label": "Hosted Models through Cairnly Gateway",
             "readonly": True,
             "runtime_managed": True,
             "incognito": False,
@@ -340,8 +340,8 @@ def test_incognito_catalog_uses_authenticated_gateway_and_only_incognito_profile
             ],
         }
 
-    async def fail_zod_gateway(self, *, method, path, gateway_url=None, json_body=None):
-        raise AssertionError("Incognito catalog must not call Zod Gateway")
+    async def fail_cairnly_gateway(self, *, method, path, gateway_url=None, json_body=None):
+        raise AssertionError("Incognito catalog must not call Cairnly Gateway")
 
     monkeypatch.setattr(
         llm_registry_base_module.Marketplacer,
@@ -366,7 +366,7 @@ def test_incognito_catalog_uses_authenticated_gateway_and_only_incognito_profile
         "private-mimo",
         "private-glm",
     ]
-    assert {model["provider_kind"] for model in models} == {"zod_gateway"}
+    assert {model["provider_kind"] for model in models} == {"cairnly_gateway"}
     assert all(model["incognito"] is True for model in models)
     assert {model["id"]: model["context_length"] for model in models} == {
         "private-mimo": 64_000,
@@ -375,7 +375,7 @@ def test_incognito_catalog_uses_authenticated_gateway_and_only_incognito_profile
 
     assert providers_response.status_code == 200
     providers = providers_response.json()
-    assert [provider["kind"] for provider in providers] == ["zod_gateway"]
+    assert [provider["kind"] for provider in providers] == ["cairnly_gateway"]
     assert providers[0]["has_api_key"] is True
     assert "api_key" not in providers[0]
     assert {model["id"]: model["context_length"] for model in providers[0]["models"]} == {
@@ -440,8 +440,8 @@ def test_llm_models_route_caches_gateway_catalog_changes(runtime_settings, monke
         (model["id"], model["display_name"], model["context_length"], model["provider_id"])
         for model in first.json()["data"]
     ] == [
-        ("kimi-k2.6", "Kimi K2.6", 200_000, "zod_gateway"),
-        ("gpt-5", "GPT-5", 400_000, "zod_gateway"),
+        ("kimi-k2.6", "Kimi K2.6", 200_000, "cairnly_gateway"),
+        ("gpt-5", "GPT-5", 400_000, "cairnly_gateway"),
     ]
     assert second.status_code == 200
     assert second.json()["object"] == "list"
@@ -449,8 +449,8 @@ def test_llm_models_route_caches_gateway_catalog_changes(runtime_settings, monke
         (model["id"], model["display_name"], model["context_length"], model["provider_id"])
         for model in second.json()["data"]
     ] == [
-        ("kimi-k2.6", "Kimi K2.6", 200_000, "zod_gateway"),
-        ("gpt-5", "GPT-5", 400_000, "zod_gateway"),
+        ("kimi-k2.6", "Kimi K2.6", 200_000, "cairnly_gateway"),
+        ("gpt-5", "GPT-5", 400_000, "cairnly_gateway"),
     ]
     assert calls == ["/llm/v1/models"]
 
@@ -474,7 +474,7 @@ def test_llm_provider_presets_include_known_providers(runtime_settings) -> None:
     payload = response.json()
     kinds = [provider["kind"] for provider in payload["providers"]]
     assert kinds == [
-        "zod_gateway",
+        "cairnly_gateway",
         "openai",
         "anthropic",
         "google_gla",
@@ -986,11 +986,11 @@ def test_gateway_provider_is_readonly_and_visible(runtime_settings, monkeypatch)
 
     with TestClient(app) as client:
         providers = client.get("/api/llm/providers")
-        delete_gateway = client.delete("/api/llm/providers/zod_gateway")
+        delete_gateway = client.delete("/api/llm/providers/cairnly_gateway")
 
     assert providers.status_code == 200
     gateway = providers.json()[0]
-    assert gateway["id"] == "zod_gateway"
+    assert gateway["id"] == "cairnly_gateway"
     assert gateway["readonly"] is True
     assert gateway["runtime_managed"] is True
     assert gateway["models"][0]["readonly"] is True
@@ -1006,7 +1006,7 @@ def test_store_proxy_preserves_gateway_unreachable_envelope(runtime_settings, mo
             code="gateway_unreachable",
             message="Could not reach the gateway.",
             method=method,
-            url="https://zod-gateway.example.com/v1/store/mcp-servers",
+            url="https://cairnly-gateway.example.com/v1/store/mcp-servers",
         )
 
     monkeypatch.setattr(GatewayProxy, "request_json", fake_request_json)
@@ -1028,9 +1028,9 @@ def test_store_proxy_surfaces_confirmed_session_expiry(runtime_settings, monkeyp
         raise GatewayProxyError(
             status_code=401,
             code="session_expired",
-            message="Your Zod session expired. Sign in again.",
+            message="Your Cairnly session expired. Sign in again.",
             method=method,
-            url="https://zod-gateway.example.com/v1/store/mcp-servers",
+            url="https://cairnly-gateway.example.com/v1/store/mcp-servers",
         )
 
     monkeypatch.setattr(GatewayProxy, "request_json", fake_request_json)
@@ -1042,7 +1042,7 @@ def test_store_proxy_surfaces_confirmed_session_expiry(runtime_settings, monkeyp
     assert response.status_code == 401
     body = response.json()
     assert body["code"] == "session_expired"
-    assert body["message"] == "Your Zod session expired. Sign in again."
+    assert body["message"] == "Your Cairnly session expired. Sign in again."
 
 
 def test_store_composer_resolve_uses_marketplace_catalog(runtime_settings, monkeypatch) -> None:
@@ -1052,7 +1052,7 @@ def test_store_composer_resolve_uses_marketplace_catalog(runtime_settings, monke
         assert method == "POST"
         assert path == "/v1/store/composer/resolve"
         assert json_body == {
-            "harness_id": "zod",
+            "harness_id": "cairnly",
             "mode": "edit",
             "llm_id": "llm-a",
             "incognito": False,
@@ -1160,7 +1160,7 @@ def test_runtime_routes_create_chat_and_patch_composer(runtime_settings, monkeyp
                 },
                 "client_context": {
                     "host_client": "cli",
-                    "client_name": "zod-cli",
+                    "client_name": "cairnly-cli",
                     "platform": "darwin",
                     "shell": "/bin/zsh",
                 },
@@ -1189,7 +1189,7 @@ def test_runtime_routes_create_chat_and_patch_composer(runtime_settings, monkeyp
         )
         assert patch_response.status_code == 200
         assert patch_response.json()["composer_preferences"] == {
-            "harness_id": "zod",
+            "harness_id": "cairnly",
             "mode": None,
             "llm_id": "llm-b",
             "incognito": True,
@@ -1736,8 +1736,8 @@ def test_client_version_mismatch_returns_structured_error(
             json={"workspace_root": str(runtime_settings.default_cwd)},
             headers={
                 "Origin": "http://localhost:5173",
-                "X-Zod-Client-Name": "desktop",
-                "X-Zod-Client-Version": "0.2.4",
+                "X-Cairnly-Client-Name": "desktop",
+                "X-Cairnly-Client-Version": "0.2.4",
             },
         )
     assert response.status_code == 409
@@ -1748,7 +1748,7 @@ def test_client_version_mismatch_returns_structured_error(
         "client_version": "0.2.4",
         "runtime_version": "0.2.5",
         "required": "0.2.5",
-        "message": "Your Zod desktop app is out of date. Update to continue.",
+        "message": "Your Cairnly desktop app is out of date. Update to continue.",
     }
 
 
@@ -1763,8 +1763,8 @@ def test_runtime_shutdown_is_exempt_from_version_middleware(
         response = client.post(
             "/api/runtime/shutdown",
             headers={
-                "X-Zod-Client-Name": "desktop",
-                "X-Zod-Client-Version": "0.2.4",
+                "X-Cairnly-Client-Name": "desktop",
+                "X-Cairnly-Client-Version": "0.2.4",
             },
         )
 
@@ -1780,7 +1780,7 @@ def test_runtime_cors_preflight_allows_vite_renderer(runtime_settings) -> None:
             headers={
                 "Origin": "http://localhost:5173",
                 "Access-Control-Request-Method": "GET",
-                "Access-Control-Request-Headers": "x-zod-client-name,x-zod-client-version",
+                "Access-Control-Request-Headers": "x-cairnly-client-name,x-cairnly-client-version",
             },
         )
     assert response.status_code == 200
@@ -1798,8 +1798,8 @@ def test_client_version_match_allows_request(
             "/api/workspaces",
             json={"workspace_root": str(runtime_settings.default_cwd)},
             headers={
-                "X-Zod-Client-Name": "desktop",
-                "X-Zod-Client-Version": "0.2.5",
+                "X-Cairnly-Client-Name": "desktop",
+                "X-Cairnly-Client-Version": "0.2.5",
             },
         )
     assert response.status_code == 200
@@ -1815,8 +1815,8 @@ def test_client_version_match_accepts_python_normalized_beta(
             "/api/workspaces",
             json={"workspace_root": str(runtime_settings.default_cwd)},
             headers={
-                "X-Zod-Client-Name": "desktop",
-                "X-Zod-Client-Version": "26.515.0-beta.1",
+                "X-Cairnly-Client-Name": "desktop",
+                "X-Cairnly-Client-Version": "26.515.0-beta.1",
             },
         )
     assert response.status_code == 200
@@ -1833,9 +1833,9 @@ def test_client_variant_mismatch_returns_structured_error(
             "/api/workspaces",
             json={"workspace_root": str(runtime_settings.default_cwd)},
             headers={
-                "X-Zod-Client-Name": "desktop",
-                "X-Zod-Client-Version": "0.2.5",
-                "X-Zod-Client-Variant": "beta",
+                "X-Cairnly-Client-Name": "desktop",
+                "X-Cairnly-Client-Version": "0.2.5",
+                "X-Cairnly-Client-Variant": "beta",
             },
         )
     assert response.status_code == 409
@@ -2255,7 +2255,7 @@ def test_recycle_bin_leaves_out_the_runtimes_internal_chats(runtime_settings, mo
             "/api/workspaces",
             json={
                 "workspace_root": str(Path(runtime_settings.default_cwd) / "brief"),
-                "workspace_key": "zod-internal:daily-brief",
+                "workspace_key": "cairnly-internal:daily-brief",
             },
         ).json()["workspace_id"]
         ws = _create_workspace(client, runtime_settings, "a")

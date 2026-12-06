@@ -1,13 +1,13 @@
 ---
 name: find-skills
-description: Find and install Official skills from the Zod Marketplace when the user asks "is there a skill for X", "find a skill that can…", or wants to extend what you can do. Only Marketplace skills may be offered or installed.
+description: Find and install Official skills from the Cairnly Marketplace when the user asks "is there a skill for X", "find a skill that can…", or wants to extend what you can do. Only Marketplace skills may be offered or installed.
 ---
 
 # Find Skills
 
 Skills are packages of instructions, scripts and references that extend what
-you can do. Official skills in the Zod Marketplace are our own or reviewed
-and approved by the Zod team.
+you can do. Official skills in the Cairnly Marketplace are our own or reviewed
+and approved by the Cairnly team.
 
 ## When to use this
 
@@ -44,7 +44,7 @@ hyphens, with no leading `--`.
      `"workspace"`).
 
    The user approves the install before it runs. For a skill marked
-   "Store only", tell the user to install it from the Marketplace in the Zod
+   "Store only", tell the user to install it from the Marketplace in the Cairnly
    app.
 4. Relay the script's one-line result. `Installed …` means it's available from
    the user's next message; `Not installed: …` explains why.
@@ -56,7 +56,7 @@ hyphens, with no leading `--`.
   downloading or copying skill folders from GitHub or other sites. Those
   skills haven't been reviewed.
 - If the user wants a skill that isn't in the Marketplace, suggest they ask
-  the Zod admins to review and add it.
+  the Cairnly admins to review and add it.
 - If a search or install fails, pass on the message you get back; don't retry
   in a loop. If `run_skill_script` isn't available, tell the user to find
-  skills in the Marketplace in the Zod app.
+  skills in the Marketplace in the Cairnly app.

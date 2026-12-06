@@ -17,9 +17,9 @@ function runtimeIdentity(): RuntimeClientIdentity {
   const context = runtimeProcessContext();
   if (!context.clientIdentity) {
     context.clientIdentity = {
-      name: envValue('ZOD_CLIENT_NAME') || 'zod-client',
-      version: envValue('ZOD_CLIENT_VERSION') || '0.1.0',
-      variant: envValue('ZOD_CLIENT_VARIANT') || envValue('ZOD_VARIANT') || 'prod',
+      name: envValue('CAIRNLY_CLIENT_NAME') || 'cairnly-client',
+      version: envValue('CAIRNLY_CLIENT_VERSION') || '0.1.0',
+      variant: envValue('CAIRNLY_CLIENT_VARIANT') || envValue('CAIRNLY_VARIANT') || 'prod',
     };
   }
   return context.clientIdentity;

@@ -15,7 +15,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('Space docks retain split panes without leaking focus or native surfaces across routes, Spaces and accounts', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-docks-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-docks-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => {
     if (child && child.exitCode === null) child.kill('SIGKILL');

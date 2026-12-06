@@ -104,7 +104,7 @@ test('the bootstrap goes first in the real head', () => {
 	const page = '<!doctype html><html><head><!-- <head> --><script>var s="<head>";</script></head><body></body></html>';
 	const injected = injectInlineHtmlBootstrap(page, DARK);
 
-	const at = injected.indexOf('<meta charset="utf-8"><style id="zod-inline-theme">');
+	const at = injected.indexOf('<meta charset="utf-8"><style id="cairnly-inline-theme">');
 	assert.equal(injected.slice(0, at), '<!doctype html><html><head>');
 	assert.ok(injected.endsWith('<!-- <head> --><script>var s="<head>";</script></head><body></body></html>'));
 	assert.match(injected, /:root\{color-scheme:dark;--background:hsl\(240 10% 4%\);--chart-1:red;\}/);
@@ -155,7 +155,7 @@ function runBootstrap(theme?: InlineHtmlTheme, { topLevel = false } = {}) {
 	const injected = injectInlineHtmlBootstrap(PAGE, theme);
 	const script = /<script>(\(function\(\)\{var P=window\.parent[\s\S]*?)<\/script>/.exec(injected)?.[1];
 	assert.ok(script);
-	const sheet = { textContent: /<style id="zod-inline-theme">([\s\S]*?)<\/style>/.exec(injected)?.[1] ?? '' };
+	const sheet = { textContent: /<style id="cairnly-inline-theme">([\s\S]*?)<\/style>/.exec(injected)?.[1] ?? '' };
 	const posted: unknown[] = [];
 	// The script runs in another realm: copy what it posts into this one.
 	const parent = { postMessage: (message: unknown) => posted.push(JSON.parse(JSON.stringify(message))) };
@@ -209,13 +209,13 @@ function runBootstrap(theme?: InlineHtmlTheme, { topLevel = false } = {}) {
 	};
 	const context = vm.createContext({
 		window,
-		location: { href: 'app://zod/artifact-sandbox.html' },
+		location: { href: 'app://cairnly/artifact-sandbox.html' },
 		document: {
-			getElementById: (id: string) => (id === 'zod-inline-theme' ? sheet : null),
+			getElementById: (id: string) => (id === 'cairnly-inline-theme' ? sheet : null),
 			addEventListener: on,
 			createElement: (tag: string) => (tag === 'canvas' ? canvas : null),
 			documentElement: root,
-			baseURI: 'app://zod/artifact-sandbox.html',
+			baseURI: 'app://cairnly/artifact-sandbox.html',
 		},
 		getComputedStyle: () => ({ color: 'rgb(250, 250, 250)', getPropertyValue: (name: string) => computed[name] ?? '' }),
 		Event: class {
@@ -262,34 +262,34 @@ test('the page restyles itself from the host theme only', () => {
 	assert.deepEqual(page.dispatched, [INLINE_HTML_THEME_EVENT]);
 });
 
-test('outside a frame the page still gets zod and its theme, and posts nowhere', () => {
+test('outside a frame the page still gets cairnly and its theme, and posts nowhere', () => {
 	const page = runBootstrap(DARK, { topLevel: true });
-	const zod = page.window.zod as { color: (name: string) => string; sendPrompt: (text: string) => boolean };
+	const cairnly = page.window.cairnly as { color: (name: string) => string; sendPrompt: (text: string) => boolean };
 
-	assert.equal(zod.color('--chart-1'), '#3c83f6');
+	assert.equal(cairnly.color('--chart-1'), '#3c83f6');
 	page.activation.isActive = true;
-	assert.equal(zod.sendPrompt('Explain'), true);
+	assert.equal(cairnly.sendPrompt('Explain'), true);
 	assert.deepEqual(page.posted, []);
 });
 
 test('a page reads theme colours a canvas can draw with', () => {
 	const page = runBootstrap(DARK);
-	const zod = page.window.zod as { color: (name: unknown, alpha?: number) => string };
+	const cairnly = page.window.cairnly as { color: (name: unknown, alpha?: number) => string };
 
 	// Plain hex whatever syntax the theme uses, so any chart library parses it.
-	assert.equal(zod.color('--chart-1'), '#3c83f6');
-	assert.equal(zod.color('chart-1'), '#3c83f6');
-	assert.equal(zod.color('--chart-1', 0.2), 'rgba(60,131,246,0.2)');
-	assert.equal(zod.color('--border'), 'rgba(255,255,255,0.102)');
+	assert.equal(cairnly.color('--chart-1'), '#3c83f6');
+	assert.equal(cairnly.color('chart-1'), '#3c83f6');
+	assert.equal(cairnly.color('--chart-1', 0.2), 'rgba(60,131,246,0.2)');
+	assert.equal(cairnly.color('--border'), 'rgba(255,255,255,0.102)');
 	// A real colour that happens to equal a sentinel still gets its opacity.
-	assert.equal(zod.color('--sentinel', 0.5), 'rgba(1,2,3,0.5)');
+	assert.equal(cairnly.color('--sentinel', 0.5), 'rgba(1,2,3,0.5)');
 	// currentColor is the page's text colour, not a detached canvas's black.
-	assert.equal(zod.color('--ink'), '#fafafa');
+	assert.equal(cairnly.color('--ink'), '#fafafa');
 	// Not a colour: the value as it is. Unknown or malformed: nothing.
-	assert.equal(zod.color('--radius'), '8px');
-	assert.equal(zod.color('--missing'), '');
-	assert.equal(zod.color('--x;}body{'), '');
-	assert.equal(zod.color(7), '');
+	assert.equal(cairnly.color('--radius'), '8px');
+	assert.equal(cairnly.color('--missing'), '');
+	assert.equal(cairnly.color('--x;}body{'), '');
+	assert.equal(cairnly.color(7), '');
 });
 
 test('link clicks become requests to the host and never navigate the frame', () => {
@@ -317,18 +317,18 @@ test('link clicks become requests to the host and never navigate the frame', () 
 test('a page puts a follow-up in the composer only from a user gesture', () => {
 	const page = runBootstrap(DARK);
 	page.posted.length = 0;
-	const zod = page.window.zod as { sendPrompt: (text: unknown) => boolean };
+	const cairnly = page.window.cairnly as { sendPrompt: (text: unknown) => boolean };
 
 	// On load or from a timer: nothing goes out.
-	assert.equal(zod.sendPrompt('Explain eu-west'), false);
+	assert.equal(cairnly.sendPrompt('Explain eu-west'), false);
 	page.activation.isActive = true;
-	assert.equal(zod.sendPrompt('   '), false);
-	assert.equal(zod.sendPrompt('x'.repeat(4001)), false);
-	assert.equal(zod.sendPrompt(42), false);
-	assert.equal(zod.sendPrompt('  Explain eu-west at 240ms  '), true);
+	assert.equal(cairnly.sendPrompt('   '), false);
+	assert.equal(cairnly.sendPrompt('x'.repeat(4001)), false);
+	assert.equal(cairnly.sendPrompt(42), false);
+	assert.equal(cairnly.sendPrompt('  Explain eu-west at 240ms  '), true);
 
 	assert.deepEqual(page.posted, [{ type: INLINE_HTML_MESSAGES.prompt, text: 'Explain eu-west at 240ms' }]);
-	assert.ok(Object.isFrozen(zod));
+	assert.ok(Object.isFrozen(cairnly));
 });
 
 test('prompt messages are read strictly', () => {
@@ -343,7 +343,7 @@ test('prompt messages are read strictly', () => {
 
 test('pages get the design kit and an import map unless they bring their own', () => {
 	const injected = injectInlineHtmlBootstrap(PAGE, DARK);
-	assert.match(injected, /<style id="zod-inline-kit">[^<]*:root \.c-blue\{--c:var\(--chart-1\)\}/);
+	assert.match(injected, /<style id="cairnly-inline-kit">[^<]*:root \.c-blue\{--c:var\(--chart-1\)\}/);
 	assert.match(injected, /accent-color:var\(--primary\)/);
 	const map = /<script type="importmap">([^<]*)<\/script>/.exec(injected);
 	assert.ok(map);
@@ -355,7 +355,7 @@ test('pages get the design kit and an import map unless they bring their own', (
 	const withOwn = injectInlineHtmlBootstrap(own, DARK);
 	assert.equal(withOwn.match(/type="importmap"/g)?.length, 1);
 	// The kit and bootstrap still come first, so the page's map is still before any module.
-	assert.ok(withOwn.indexOf('zod-inline-kit') < withOwn.indexOf('"x":'));
+	assert.ok(withOwn.indexOf('cairnly-inline-kit') < withOwn.indexOf('"x":'));
 });
 
 /** Selectors-4 specificity [ids, classes, types] of one complex selector. */
@@ -385,7 +385,7 @@ function specificity(selector: string): [number, number, number] {
 }
 
 test('svg helpers beat colour classes, and colour classes beat the default text colour', () => {
-	const rules = designKitSvgCss('.zod-inline-svg').split('}').filter(Boolean).map((rule) => {
+	const rules = designKitSvgCss('.cairnly-inline-svg').split('}').filter(Boolean).map((rule) => {
 		const [selectors, body] = rule.split('{') as [string, string];
 		return { selectors: selectors.split(/,(?![^(]*\))/), body };
 	});
@@ -410,12 +410,12 @@ test('svg helpers beat colour classes, and colour classes beat the default text 
 });
 
 test('svg colour classes are scoped and leave explicitly coloured elements alone', () => {
-	const css = designKitSvgCss('.zod-inline-svg');
-	for (const name of DESIGN_KIT_COLOR_CLASSES) assert.ok(css.includes(`.zod-inline-svg .${name}{--c:`), name);
-	assert.match(css, /\.zod-inline-svg svg text:where\(:not\(\[fill\]\)\)\{fill:var\(--foreground\)\}/);
+	const css = designKitSvgCss('.cairnly-inline-svg');
+	for (const name of DESIGN_KIT_COLOR_CLASSES) assert.ok(css.includes(`.cairnly-inline-svg .${name}{--c:`), name);
+	assert.match(css, /\.cairnly-inline-svg svg text:where\(:not\(\[fill\]\)\)\{fill:var\(--foreground\)\}/);
 	// Text in a box or a coloured group never takes on the group's outline.
-	assert.match(css, /\.zod-inline-svg svg text:not\(\[stroke\]\)\{stroke:none\}/);
-	assert.match(css, /\.zod-inline-svg \.ts\.ts\{[^}]*stroke:none/);
+	assert.match(css, /\.cairnly-inline-svg svg text:not\(\[stroke\]\)\{stroke:none\}/);
+	assert.match(css, /\.cairnly-inline-svg \.ts\.ts\{[^}]*stroke:none/);
 	// A shape's own fill or stroke survives a coloured group or class.
 	const shapeRules = css.split('}').filter((rule) => rule.includes(':is(rect,circle,ellipse,polygon,path)'));
 	assert.ok(shapeRules.length > 0);
@@ -430,6 +430,6 @@ test('svg colour classes are scoped and leave explicitly coloured elements alone
 	// Every rule is under the scope: nothing leaks into the app around the block.
 	for (const rule of css.split('}').filter(Boolean)) {
 		const selectors = rule.split('{')[0]!;
-		for (const selector of selectors.split(/,(?![^(]*\))/)) assert.ok(selector.startsWith('.zod-inline-svg '), selector);
+		for (const selector of selectors.split(/,(?![^(]*\))/)) assert.ok(selector.startsWith('.cairnly-inline-svg '), selector);
 	}
 });

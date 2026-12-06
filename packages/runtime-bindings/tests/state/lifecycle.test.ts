@@ -21,7 +21,7 @@ test('resolveRemoteWorkspaceBinding preserves remote paths and host metadata wit
     remotePort: 22,
     remotePath: '~',
     hostClient: 'desktop',
-    clientName: 'Zod Desktop',
+    clientName: 'Cairnly Desktop',
     platform: 'linux',
     shell: '/bin/bash',
   });
@@ -43,10 +43,10 @@ test('resolveWorkspaceBinding builds workspace-scoped runtime binding for client
     cwd: '/tmp/repo/packages/cli',
     workspaceRoot: '/tmp/repo',
     hostClient: 'cli',
-    clientName: 'zod-cli',
+    clientName: 'cairnly-cli',
     platform: 'darwin',
     shell: '/bin/zsh',
-    skillsPaths: ['/tmp/repo/.zod/skills'],
+    skillsPaths: ['/tmp/repo/.cairnly/skills'],
   });
 
   assert.equal(binding.workspaceRoot, '/tmp/repo');

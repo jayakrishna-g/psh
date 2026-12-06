@@ -9,31 +9,31 @@ import {
   listRuntimeLogFiles,
   readRuntimeManagerLog,
 } from '../src/main/services/runtime-manager.ts';
-import { runtimeInstanceIdHashFromSegments } from 'zod-runtime-bindings/node';
+import { runtimeInstanceIdHashFromSegments } from 'cairnly-runtime-bindings/node';
 
-const originalZodHome = process.env.ZOD_HOME;
-const originalRuntimeHome = process.env.ZOD_RUNTIME_HOME;
+const originalCairnlyHome = process.env.CAIRNLY_HOME;
+const originalRuntimeHome = process.env.CAIRNLY_RUNTIME_HOME;
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
-  if (originalZodHome === undefined) {
-    delete process.env.ZOD_HOME;
+  if (originalCairnlyHome === undefined) {
+    delete process.env.CAIRNLY_HOME;
   } else {
-    process.env.ZOD_HOME = originalZodHome;
+    process.env.CAIRNLY_HOME = originalCairnlyHome;
   }
   if (originalRuntimeHome === undefined) {
-    delete process.env.ZOD_RUNTIME_HOME;
+    delete process.env.CAIRNLY_RUNTIME_HOME;
   } else {
-    process.env.ZOD_RUNTIME_HOME = originalRuntimeHome;
+    process.env.CAIRNLY_RUNTIME_HOME = originalRuntimeHome;
   }
   globalThis.fetch = originalFetch;
 });
 
 test('listRuntimeInstances reports healthy runtime locks as active', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const logId = runtimeInstanceIdHashFromSegments({
     runtimeVersion: '26.626.0-beta.17',
     platformKey: `${process.platform}-${process.arch}`,
@@ -41,7 +41,7 @@ test('listRuntimeInstances reports healthy runtime locks as active', async () =>
     clientUid: 'client-default',
   });
   const instanceDir = join(root, 'instances', logId);
-  const logsDir = join(zodHome, 'logs', 'runtime', logId);
+  const logsDir = join(cairnlyHome, 'logs', 'runtime', logId);
   await mkdir(instanceDir, { recursive: true });
   await mkdir(logsDir, { recursive: true });
   await mkdir(join(root, 'registry', 'instances'), { recursive: true });
@@ -146,17 +146,17 @@ test('listRuntimeInstances reports healthy runtime locks as active', async () =>
   assert.match((await readRuntimeManagerLog(id, 'mcp-pool.log', 'mcp-pool.2026-10-10_01-15-00.log')).text, /earlier start/);
   await assert.rejects(readRuntimeManagerLog(id, 'mcp-pool.log', 'runtime.log'), /not a file of mcp-pool\.log/);
   // Only what the listing found can be read.
-  await assert.rejects(readRuntimeManagerLog(id, '../../zod.db'), /not available/);
+  await assert.rejects(readRuntimeManagerLog(id, '../../cairnly.db'), /not available/);
   await assert.rejects(readRuntimeManagerLog(id, 'lazy-document-tools.json'), /not available/);
 });
 
 test('listRuntimeInstances uses registry records before folder scanning', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const instanceDir = join(root, 'registry-backed', 'desktop');
-  const logsDir = join(zodHome, 'logs', 'runtime', 'registry-record');
+  const logsDir = join(cairnlyHome, 'logs', 'runtime', 'registry-record');
   const lockPath = join(instanceDir, 'runtime.lock');
   await mkdir(instanceDir, { recursive: true });
   await mkdir(logsDir, { recursive: true });
@@ -196,12 +196,12 @@ test('listRuntimeInstances uses registry records before folder scanning', async 
 });
 
 test('listRuntimeInstances still reads legacy flat registry records', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const instanceDir = join(root, 'legacy-registry-backed', 'desktop');
-  const logsDir = join(zodHome, 'logs', 'runtime', 'legacy-registry-record');
+  const logsDir = join(cairnlyHome, 'logs', 'runtime', 'legacy-registry-record');
   const lockPath = join(instanceDir, 'runtime.lock');
   await mkdir(instanceDir, { recursive: true });
   await mkdir(logsDir, { recursive: true });
@@ -240,10 +240,10 @@ test('listRuntimeInstances still reads legacy flat registry records', async () =
 });
 
 test('readRuntimeManagerLog falls back to legacy root runtime log', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const instanceDir = join(root, 'runtime-instances', '26.626.0-beta.17', 'desktop', 'user-default');
   await mkdir(instanceDir, { recursive: true });
   await writeFile(join(instanceDir, 'runtime.log'), 'legacy\n');
@@ -261,10 +261,10 @@ test('readRuntimeManagerLog falls back to legacy root runtime log', async () => 
 });
 
 test('a runtime log lists and reads the files of earlier starts', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const instanceDir = join(root, 'runtime-instances', '26.1009.2', 'desktop', 'user-default');
   await mkdir(instanceDir, { recursive: true });
   await writeFile(join(instanceDir, 'runtime.log'), '2026-10-10 03:38:06 [info     ] Runtime starting               version=26.1009.2 scope=default\n');
@@ -287,14 +287,14 @@ test('a runtime log lists and reads the files of earlier starts', async () => {
   const earlier = await readRuntimeManagerLog(instance.id, 'runtime.log', 'runtime.2026-10-10_01-15-00.log');
   assert.match(earlier.text, /earlier/);
   await assert.rejects(readRuntimeManagerLog(instance.id, 'runtime.log', 'server.2026-10-10_01-15-00.log'), /not a file of runtime\.log/);
-  await assert.rejects(readRuntimeManagerLog(instance.id, 'runtime.log', '../../zod.db'), /not a file of runtime\.log/);
+  await assert.rejects(readRuntimeManagerLog(instance.id, 'runtime.log', '../../cairnly.db'), /not a file of runtime\.log/);
 });
 
 test('listRuntimeInstances treats mismatched health pid as stale', async () => {
-  const zodHome = await mkdtemp(join(tmpdir(), 'zod-runtime-manager-'));
-  const root = join(zodHome, 'runtime');
-  process.env.ZOD_HOME = zodHome;
-  process.env.ZOD_RUNTIME_HOME = root;
+  const cairnlyHome = await mkdtemp(join(tmpdir(), 'cairnly-runtime-manager-'));
+  const root = join(cairnlyHome, 'runtime');
+  process.env.CAIRNLY_HOME = cairnlyHome;
+  process.env.CAIRNLY_RUNTIME_HOME = root;
   const instanceDir = join(root, 'runtime-instances', '26.626.0-beta.17', 'desktop', 'user-default');
   await mkdir(instanceDir, { recursive: true });
   await writeFile(

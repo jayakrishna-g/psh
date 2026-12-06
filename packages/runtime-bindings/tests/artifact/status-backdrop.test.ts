@@ -25,7 +25,7 @@ test('status messages parse, and anything else is ignored', () => {
 		message: '',
 	});
 	assert.equal(parseArtifactStatus({ type: ARTIFACT_STATUS_MESSAGE, state: 'loading' }), null);
-	assert.equal(parseArtifactStatus({ type: 'zod-artifact-sandbox:ready' }), null);
+	assert.equal(parseArtifactStatus({ type: 'cairnly-artifact-sandbox:ready' }), null);
 	assert.equal(parseArtifactStatus('rendered'), null);
 	assert.equal(parseArtifactStatus(null), null);
 });
@@ -54,21 +54,21 @@ test('an HTML artifact reports rendered once loaded, before its closing body tag
 test('decks and posters sit on the host backdrop when given one', () => {
 	const backdrop = { background: 'rgb(250, 250, 250)', foreground: 'oklch(0.2 0 0)' };
 	const poster = posterArtifactDocument(COMPONENT, 'T', { backdrop });
-	assert.match(poster, /--zod-backdrop: rgb\(250, 250, 250\); --zod-backdrop-fg: oklch\(0\.2 0 0\);/);
-	assert.match(poster, /body \{ background: var\(--zod-backdrop, #d4d4d8\); \}/);
-	assert.match(poster, /box-shadow: var\(--zod-stage-shadow, /);
+	assert.match(poster, /--cairnly-backdrop: rgb\(250, 250, 250\); --cairnly-backdrop-fg: oklch\(0\.2 0 0\);/);
+	assert.match(poster, /body \{ background: var\(--cairnly-backdrop, #d4d4d8\); \}/);
+	assert.match(poster, /box-shadow: var\(--cairnly-stage-shadow, /);
 
 	const deck = slidesArtifactDocument(COMPONENT, 'T', { backdrop });
-	assert.match(deck, /body \{ background: var\(--zod-backdrop, #0b0d12\); color: var\(--zod-backdrop-fg, #e5e7eb\); \}/);
+	assert.match(deck, /body \{ background: var\(--cairnly-backdrop, #0b0d12\); color: var\(--cairnly-backdrop-fg, #e5e7eb\); \}/);
 	assert.match(deck, /html:fullscreen, html:fullscreen body \{ background: #000; \}/);
 
 	// Without one, the page keeps its own backdrop.
-	assert.doesNotMatch(posterArtifactDocument(COMPONENT, 'T'), /--zod-backdrop:/);
+	assert.doesNotMatch(posterArtifactDocument(COMPONENT, 'T'), /--cairnly-backdrop:/);
 });
 
 test('a backdrop that is not a plain colour is dropped, so it cannot break out of the style', () => {
 	assert.equal(backdropStyle({ background: 'red; } body { display: none', foreground: '#000' }), '');
 	assert.equal(backdropStyle({ background: '#fff', foreground: 'url(https://example.com/x.png)' }), '');
 	assert.equal(backdropStyle({ background: '</style><script>alert(1)</script>', foreground: '#000' }), '');
-	assert.match(backdropStyle({ background: '#fafafa', foreground: 'rgb(9 9 11)' }), /--zod-backdrop: #fafafa;/);
+	assert.match(backdropStyle({ background: '#fafafa', foreground: 'rgb(9 9 11)' }), /--cairnly-backdrop: #fafafa;/);
 });

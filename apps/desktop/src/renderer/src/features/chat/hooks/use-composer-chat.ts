@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { ChatSummary } from 'zod-runtime-bindings';
+import type { ChatSummary } from 'cairnly-runtime-bindings';
 
 /** The fields of a chat record the composer and its Tools dialog read. */
 export type ComposerChat = Pick<
@@ -19,7 +19,7 @@ export function useComposerChat(chat: ChatSummary | null): ComposerChat | null {
   const workspaceRoot = chat?.workspace_root;
   const preferences = chat?.composer_preferences;
   const localTools = chat?.local_tools;
-  const internalPurpose = chat?.metadata?.zod_internal_purpose;
+  const internalPurpose = chat?.metadata?.cairnly_internal_purpose;
   return useMemo(() => {
     if (chatId === undefined || preferences === undefined || localTools === undefined) return null;
     return {
@@ -28,7 +28,7 @@ export function useComposerChat(chat: ChatSummary | null): ComposerChat | null {
       workspace_root: workspaceRoot,
       composer_preferences: preferences,
       local_tools: localTools,
-      metadata: internalPurpose === undefined ? undefined : { zod_internal_purpose: internalPurpose },
+      metadata: internalPurpose === undefined ? undefined : { cairnly_internal_purpose: internalPurpose },
     };
   }, [chatId, internalPurpose, localTools, preferences, workspaceId, workspaceRoot]);
 }

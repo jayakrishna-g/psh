@@ -15,7 +15,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('a drawer hosts a working select and dismisses by swipe or outside click', { timeout: 60_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-drawer-select-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-drawer-select-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await build({
     configFile: false, root: fileURLToPath(desktop), logLevel: 'warn',

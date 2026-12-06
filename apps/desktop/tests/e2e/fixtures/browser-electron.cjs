@@ -27,7 +27,7 @@ process.on('unhandledRejection', (error) => {
 });
 
 const [root, scenario] = process.argv.slice(2);
-app.setName('Zod Browser Regression Test');
+app.setName('Cairnly Browser Regression Test');
 app.setPath('userData', join(root, `profile-${scenario}-${process.pid}`));
 app.disableHardwareAcceleration();
 // Keep the fixture alive until asynchronous close-during-read assertions finish.
@@ -62,7 +62,7 @@ app
     const base = `http://127.0.0.1:${port}`;
     // No external requests, real profiles or imported cookies in this fixture.
     session
-      .fromPartition('persist:zod-browser')
+      .fromPartition('persist:cairnly-browser')
       .webRequest.onBeforeRequest((details, callback) => {
         const url = new URL(details.url);
         callback({
@@ -73,7 +73,7 @@ app
         });
       });
     const win = new BrowserWindow({
-      show: scenario === 'keyboard' || process.env.ZOD_FIXTURE_SHOW === '1',
+      show: scenario === 'keyboard' || process.env.CAIRNLY_FIXTURE_SHOW === '1',
       width: 1000,
       height: 720,
       webPreferences: {
@@ -326,13 +326,13 @@ app
           };
         })()`);
         const saveShot = (name, dataUrl) => {
-          if (!process.env.ZOD_BROWSER_ARTIFACTS_DIR) return;
-          mkdirSync(process.env.ZOD_BROWSER_ARTIFACTS_DIR, { recursive: true });
-          writeFileSync(join(process.env.ZOD_BROWSER_ARTIFACTS_DIR, `${name}.png`),
+          if (!process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR) return;
+          mkdirSync(process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR, { recursive: true });
+          writeFileSync(join(process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR, `${name}.png`),
             Buffer.from(dataUrl.split(',')[1], 'base64'));
         };
         const appShot = async (name) => {
-          if (!process.env.ZOD_BROWSER_ARTIFACTS_DIR) return;
+          if (!process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR) return;
           await new Promise((resolve) => setTimeout(resolve, 150));
           saveShot(name, (await win.webContents.capturePage()).toDataURL());
         };
@@ -518,11 +518,11 @@ app
             `document.querySelector(${JSON.stringify(selector)})${expression}`,
           );
         const screenshot = async (name) => {
-          if (!process.env.ZOD_BROWSER_ARTIFACTS_DIR) return;
-          mkdirSync(process.env.ZOD_BROWSER_ARTIFACTS_DIR, { recursive: true });
+          if (!process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR) return;
+          mkdirSync(process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR, { recursive: true });
           await new Promise((resolve) => setTimeout(resolve, 100));
           writeFileSync(
-            join(process.env.ZOD_BROWSER_ARTIFACTS_DIR, `${name}.png`),
+            join(process.env.CAIRNLY_BROWSER_ARTIFACTS_DIR, `${name}.png`),
             (await win.webContents.capturePage()).toPNG(),
           );
         };

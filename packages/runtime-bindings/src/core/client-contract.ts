@@ -54,7 +54,7 @@ export const runtimeFeatureContracts: RuntimeFeatureContract[] = [
   },
   {
     id: 'runtime.auth',
-    label: 'Optional Zod Cloud sign-in: login, logout, connected account',
+    label: 'Optional Cairnly Cloud sign-in: login, logout, connected account',
     runtimeRoutes: ['/api/auth/login-url', '/api/auth/whoami', '/api/auth/logout'],
     clients: { desktop: true, cli: true, vscode: true },
   },

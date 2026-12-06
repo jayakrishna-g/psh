@@ -15,8 +15,8 @@ from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueSt
 from pydantic_ai.messages import ModelResponse, TextPart
 from sqlalchemy import event, select
 from tests.manager import test_manager_worker_controls as fixtures
-from zod_sdk.client.session import StreamSessionState, StreamStatus
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.session import StreamSessionState, StreamStatus
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 pytestmark = pytest.mark.asyncio
 USER = "test-user"

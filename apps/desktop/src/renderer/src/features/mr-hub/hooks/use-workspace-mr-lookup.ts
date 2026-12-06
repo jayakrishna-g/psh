@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { RuntimeGitClient } from 'zod-runtime-bindings/git';
+import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 
 import { getHostStateSnapshot } from '@/providers/host-state-provider';
 import { useActiveSpace } from '@/providers/space-provider';

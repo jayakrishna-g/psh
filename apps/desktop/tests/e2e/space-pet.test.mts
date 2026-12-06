@@ -15,7 +15,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('Pet chat stays local while the main window has an SSH Space selected', { timeout: 120_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-pet-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-pet-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({

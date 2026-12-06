@@ -30,8 +30,8 @@ import {
   formatSubAgentTaskStatus,
   subAgentTasksArray,
   type SubAgentTaskMap,
-} from 'zod-runtime-bindings/sub-agent';
-import type { SubAgentTask, SubAgentToolCall } from 'zod-runtime-bindings/structured';
+} from 'cairnly-runtime-bindings/sub-agent';
+import type { SubAgentTask, SubAgentToolCall } from 'cairnly-runtime-bindings/structured';
 import {
   useCatalogAifPlugins,
   useCatalogMcpServers,
@@ -46,7 +46,7 @@ import {
   useRuntimeChatTodos,
   useRuntimeWorkspaceMemoryFile,
   useRuntimeWorkspaceMemoryIndex,
-} from 'zod-runtime-bindings/react';
+} from 'cairnly-runtime-bindings/react';
 import {
   catalogItemToRuntimeInstallInput,
   catalogSkillInstalledKeys,
@@ -66,8 +66,8 @@ import {
   type CatalogSkillItem,
   type CatalogStatusFilter,
   type InstalledCatalogItem,
-} from 'zod-runtime-bindings/catalog';
-import type { RuntimeInstallDestination } from 'zod-runtime-bindings/runtime-mutations';
+} from 'cairnly-runtime-bindings/catalog';
+import type { RuntimeInstallDestination } from 'cairnly-runtime-bindings/runtime-mutations';
 import type {
   Todo,
   TodoStatus,
@@ -75,7 +75,7 @@ import type {
   WorkspaceMemoryFileItem,
   SkillInfo,
   StoreMcpServer,
-} from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/types';
 
 import { cn } from '@/lib/utils';
 import { MarkdownResponse } from '../chat/MarkdownResponse';
@@ -518,7 +518,7 @@ function PlansRuntimeView({
     if (plansQuery.error) {
       return <PanelEmpty icon={CircleAlert} title="Could not load plans" detail={errorText(plansQuery.error, 'Runtime plan request failed.')} />;
     }
-    return <PanelEmpty icon={ClipboardList} title="No plans yet" detail="Ask Zod to plan a change and the latest plan will stay available here." />;
+    return <PanelEmpty icon={ClipboardList} title="No plans yet" detail="Ask Cairnly to plan a change and the latest plan will stay available here." />;
   }
 
   return (

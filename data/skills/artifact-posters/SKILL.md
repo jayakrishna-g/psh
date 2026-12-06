@@ -9,7 +9,7 @@ metadata:
 # Posters as artifacts
 
 A poster is one `poster` artifact: a single JSX (or TSX) file in the user's
-Zod artifacts folder (`<title>.poster.jsx`) whose default export is a
+Cairnly artifacts folder (`<title>.poster.jsx`) whose default export is a
 component, drawn on a fixed canvas that the viewer scales to fit.
 `export const size` picks the canvas.
 

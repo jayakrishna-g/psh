@@ -86,8 +86,8 @@ test('date sections: today, yesterday, each recent day, then each month, newest 
 
 test('thumbnails hide deck controls and keep HTML pages in standards mode', () => {
   const deck = artifactThumbnailPage('slides', 'export default [() => <div/>];', 'Deck')!;
-  assert.match(deck, /<style data-zod-thumbnail>\.zod-bar,\.zod-notes\{display:none!important\}/);
-  assert.ok(deck.indexOf('data-zod-thumbnail') < deck.indexOf('</head>'), 'inside the head, after the page styles');
+  assert.match(deck, /<style data-cairnly-thumbnail>\.cairnly-bar,\.cairnly-notes\{display:none!important\}/);
+  assert.ok(deck.indexOf('data-cairnly-thumbnail') < deck.indexOf('</head>'), 'inside the head, after the page styles');
 
   const bare = artifactThumbnailPage('html', '<!doctype html><p>hi</p>', 'Page')!;
   assert.ok(bare.startsWith('<!doctype html>'), 'nothing goes before the doctype');

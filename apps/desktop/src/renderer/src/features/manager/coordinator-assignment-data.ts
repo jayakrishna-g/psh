@@ -1,4 +1,4 @@
-import type { ContentPart } from 'zod-runtime-bindings/structured';
+import type { ContentPart } from 'cairnly-runtime-bindings/structured';
 import { isManagerChat, parseChatDeepLink } from '../../../../shared/chat-route';
 import { managerUserMessage } from './manager-message-data';
 
@@ -21,7 +21,7 @@ export function coordinatorChatIds(parts: readonly ContentPart[], fallback: stri
       && !isManagerChat(value) && ids.size < 50) ids.add(value);
   };
   const links = (text: string) => {
-    for (const match of text.matchAll(/zod:\/\/workspace\/[^\s<>)]+/g)) add(parseChatDeepLink(match[0])?.chatId);
+    for (const match of text.matchAll(/cairnly:\/\/workspace\/[^\s<>)]+/g)) add(parseChatDeepLink(match[0])?.chatId);
   };
   for (const part of parts) {
     const published = managerUserMessage(part);

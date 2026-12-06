@@ -10,8 +10,8 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { inlineArtifactAssets } from 'zod-runtime-bindings/artifact';
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import { inlineArtifactAssets } from 'cairnly-runtime-bindings/artifact';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import { MarkdownResponse } from '@/features/chat/components/message-bubble/markdown-response';
 import { cn } from '@/lib/utils';

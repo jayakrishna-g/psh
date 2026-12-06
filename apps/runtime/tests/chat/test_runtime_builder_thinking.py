@@ -87,10 +87,10 @@ def test_catalog_effort_default_and_user_override() -> None:
 
 
 def test_unsupported_effort_uses_target_model_default():
-    cap = _reasoning_capability('max', llm_id='zod-work', incognito=False,
+    cap = _reasoning_capability('max', llm_id='cairnly-work', incognito=False,
         default_reasoning_effort='xhigh', reasoning_levels=['low','medium','xhigh'])
     assert cap.effort == 'xhigh'
-    cap = _reasoning_capability('low', llm_id='zod-work', incognito=False,
+    cap = _reasoning_capability('low', llm_id='cairnly-work', incognito=False,
         default_reasoning_effort='xhigh', reasoning_levels=['low','medium','xhigh'])
     assert cap.effort == 'low'
 

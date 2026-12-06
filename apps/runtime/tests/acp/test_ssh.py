@@ -1,4 +1,4 @@
-"""Opt-in ACP acceptance on an SSH host, isolated from installed Zod state."""
+"""Opt-in ACP acceptance on an SSH host, isolated from installed Cairnly state."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("ZOD_RUN_ACP_SSH") != "1", reason="Set ZOD_RUN_ACP_SSH=1 and an SSH target"
+    os.environ.get("CAIRNLY_RUN_ACP_SSH") != "1", reason="Set CAIRNLY_RUN_ACP_SSH=1 and an SSH target"
 )
 RUNTIME = Path(__file__).resolve().parents[2]
 
@@ -29,10 +29,10 @@ class Remote:
         environment = [f"PYTHONPATH={self.root}", "LOAD_INFRA_ENV=0"]
         for setting, remote_name in (
             ("PATH", "PATH"),
-            ("TS_SDK", "ZOD_ACP_TS_SDK"),
-            ("QODER_BIN", "ZOD_ACP_QODER_BIN"),
+            ("TS_SDK", "CAIRNLY_ACP_TS_SDK"),
+            ("QODER_BIN", "CAIRNLY_ACP_QODER_BIN"),
         ):
-            value = os.environ.get(f"ZOD_ACP_SSH_{setting}")
+            value = os.environ.get(f"CAIRNLY_ACP_SSH_{setting}")
             if value:
                 environment.append(f"{remote_name}={value}")
         command = f"cd {shlex.quote(self.root)} && exec " + shlex.join(
@@ -64,10 +64,10 @@ class Remote:
 
 @pytest.fixture(scope="module")
 def remote():
-    target = os.environ["ZOD_ACP_SSH_TARGET"]
-    python = os.environ["ZOD_ACP_SSH_PYTHON"]
+    target = os.environ["CAIRNLY_ACP_SSH_TARGET"]
+    python = os.environ["CAIRNLY_ACP_SSH_PYTHON"]
     assert target and not target.startswith("-"), "Expected an SSH target or config alias"
-    assert python.startswith("/"), "ZOD_ACP_SSH_PYTHON must be an absolute remote path"
+    assert python.startswith("/"), "CAIRNLY_ACP_SSH_PYTHON must be an absolute remote path"
     ssh = [
         "ssh",
         "-T",
@@ -82,13 +82,13 @@ def remote():
         "-o",
         "ConnectTimeout=10",
     ]
-    if identity := os.environ.get("ZOD_ACP_SSH_IDENTITY"):
+    if identity := os.environ.get("CAIRNLY_ACP_SSH_IDENTITY"):
         assert Path(identity).is_file(), "Missing local SSH identity file"
         ssh.extend(["-o", "IdentitiesOnly=yes", "-i", identity])
-    if port := os.environ.get("ZOD_ACP_SSH_PORT"):
+    if port := os.environ.get("CAIRNLY_ACP_SSH_PORT"):
         assert 1 <= int(port) <= 65535, "Invalid SSH port"
         ssh.extend(["-p", port])
-    if known_hosts := os.environ.get("ZOD_ACP_SSH_KNOWN_HOSTS"):
+    if known_hosts := os.environ.get("CAIRNLY_ACP_SSH_KNOWN_HOSTS"):
         ssh.extend(["-o", f"UserKnownHostsFile={known_hosts}"])
     ssh.append(target)
 
@@ -112,9 +112,9 @@ def remote():
         *sorted((RUNTIME / "tests/acp/fixtures").glob("*.py")),
         RUNTIME / "tests/acp/fixtures/typescript_agent.mjs",
     ]
-    sdk = RUNTIME.parents[1] / "sdk/zod_sdk"
+    sdk = RUNTIME.parents[1] / "sdk/cairnly_sdk"
     prepared_bundle = None
-    if os.environ.get("ZOD_ACP_SSH_FULL_RUNTIME") == "1":
+    if os.environ.get("CAIRNLY_ACP_SSH_FULL_RUNTIME") == "1":
         from runtime_bundle_build import prepare_runtime_bundle
 
         prepared_bundle = prepare_runtime_bundle(RUNTIME.parents[1] / "data")
@@ -151,7 +151,7 @@ def remote():
                 bundle.write(payload.source, f"{prefix}/{payload.destination}")
         bundle.writestr("pytest.ini", "[pytest]\nasyncio_mode = auto\n")
     deploy = """import io,pathlib,sys,tempfile,zipfile
-root=pathlib.Path(tempfile.mkdtemp(prefix='zod-acp-ssh-'))
+root=pathlib.Path(tempfile.mkdtemp(prefix='cairnly-acp-ssh-'))
 with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as bundle:
     assert all((root/name).resolve().is_relative_to(root) for name in bundle.namelist())
     bundle.extractall(root)
@@ -166,7 +166,7 @@ print(root)
     )
     assert deployed.returncode == 0, deployed.stderr.decode(errors="replace")
     root = deployed.stdout.decode().strip()
-    assert Path(root).name.startswith("zod-acp-ssh-") and "\n" not in root
+    assert Path(root).name.startswith("cairnly-acp-ssh-") and "\n" not in root
     peer = Remote(ssh, python, root)
     try:
         provenance = peer.run("-c", "import local_runtime.acp; print(local_runtime.acp.__file__)")
@@ -179,7 +179,7 @@ print(root)
             "-c",
             """import json,os,pathlib,psutil,shutil
 root=pathlib.Path.cwd()
-assert root.name.startswith('zod-acp-ssh-')
+assert root.name.startswith('cairnly-acp-ssh-')
 leaked=[]
 for process in psutil.process_iter():
     if process.pid == os.getpid(): continue

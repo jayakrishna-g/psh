@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { MessageSquareText, ClipboardIcon, FileIcon, FolderIcon } from 'lucide-react';
-import type { ScratchType } from 'zod-runtime-bindings/scratchpad';
+import type { ScratchType } from 'cairnly-runtime-bindings/scratchpad';
 
 import { AnnotationIcon } from '../annotations/annotation-icon';
 

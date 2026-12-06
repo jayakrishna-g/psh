@@ -106,8 +106,8 @@ function harness({
 test('custom picker lists bounded external windows with previews and icons', async () => {
   const external = source('window:20:0', '  Browser – docs  ');
   const externalTab = source('window:21:1', 'Browser tab');
-  const ownById = source('window:10:0', 'Zod');
-  const ownByTopLevelWindow = source('window:10:1', 'Zod dialog');
+  const ownById = source('window:10:0', 'Cairnly');
+  const ownByTopLevelWindow = source('window:10:1', 'Cairnly dialog');
   const subject = harness({
     sources: [ownById, external, externalTab, ownByTopLevelWindow],
   });

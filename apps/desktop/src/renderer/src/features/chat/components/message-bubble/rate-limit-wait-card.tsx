@@ -3,7 +3,7 @@
 // runtime (see model-fallback-card.tsx).
 import React, { useEffect, useState } from 'react';
 import { HourglassIcon } from 'lucide-react';
-import type { RateLimitInfo } from 'zod-runtime-bindings/stream-manager';
+import type { RateLimitInfo } from 'cairnly-runtime-bindings/stream-manager';
 import { describeRateLimit, formatCountdown, type Translate } from '../../lib/rate-limit-format';
 import { ComposerBanner } from '../composer-banner';
 

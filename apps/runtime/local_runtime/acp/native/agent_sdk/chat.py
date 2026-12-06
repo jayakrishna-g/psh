@@ -2,10 +2,10 @@
 
 As T3 Code runs Claude: the SDK starts the user's own CLI (signed in as they
 signed it in), one process and one session per chat, saved in the chat's
-metadata and resumed by id. Zod's guidance is appended to the agent's own
-system prompt and Zod's tools are an in-process MCP server (``zod``). The
-agent's permission requests go through Zod's policy and approval sheet, its
-AskUserQuestion through Zod's question sheet, and ExitPlanMode's plan to Zod's
+metadata and resumed by id. Cairnly's guidance is appended to the agent's own
+system prompt and Cairnly's tools are an in-process MCP server (``cairnly``). The
+agent's permission requests go through Cairnly's policy and approval sheet, its
+AskUserQuestion through Cairnly's question sheet, and ExitPlanMode's plan to Cairnly's
 plan card (accepting it there takes the chat out of Plan mode). Edit and retry fork the session back to the last reply
 that stays (``fork_session`` with ``resume_session_at``).
 
@@ -15,7 +15,7 @@ background, as T3 Code does: their Task calls return at once, the steer is
 taken, and the turn stays open until they report and the agent answers them.
 
 The two SDKs share their API, so a subclass only says which SDK it is: how
-it builds a client and Zod's tools server, its permission results, and its
+it builds a client and Cairnly's tools server, its permission results, and its
 composer settings.
 """
 
@@ -30,7 +30,7 @@ from typing import Any, ClassVar
 
 import structlog
 from mcp import types
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 from local_runtime.acp.external import ExternalChatAgent, PromptOutcome
 from local_runtime.acp.native.agent_sdk.options import (
@@ -39,14 +39,14 @@ from local_runtime.acp.native.agent_sdk.options import (
     current,
 )
 from local_runtime.acp.native.agent_sdk.projection import (
-    ZOD_PREFIX,
+    CAIRNLY_PREFIX,
     AgentSdkTurnProjection,
     tool_view,
 )
 from local_runtime.acp.options import HarnessCommand, HarnessOption
 from local_runtime.acp.plans import PLAN_SHOWN, exit_plan_text, plan_file
 from local_runtime.acp.projection import TurnProjection
-from local_runtime.acp.toolkit import ToolSpec, ZodToolkit
+from local_runtime.acp.toolkit import ToolSpec, CairnlyToolkit
 from local_runtime.chat.history_records import _records_from_lines
 from local_runtime.persistence.chat.chat_turns import _sanitize_error_for_history
 from local_runtime.scratchpad.schema import ScratchResolvedRef
@@ -70,7 +70,7 @@ _EDITS = {"Edit", "MultiEdit", "Write", "NotebookEdit"}
 
 
 def policy_fields(name: str, args: dict[str, Any]) -> dict[str, Any]:
-    """A tool call (named as Claude Code names them) as Zod's policy reads one (ACP's fields)."""
+    """A tool call (named as Claude Code names them) as Cairnly's policy reads one (ACP's fields)."""
     path = args.get("file_path") or args.get("notebook_path") or args.get("path")
     if name in _READS:
         return {"kind": "read", "locations": [{"path": path}] if path else []}
@@ -87,7 +87,7 @@ def policy_fields(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
 
 def mcp_content(outcome: Any) -> dict[str, Any]:
-    """A served Zod tool's result as an SDK MCP tool's return value."""
+    """A served Cairnly tool's result as an SDK MCP tool's return value."""
     content: list[dict[str, Any]] = []
     for block in outcome.content:
         if isinstance(block, types.TextContent):
@@ -112,7 +112,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
     compacts = True
     # "Claude", "Qoder": in logs and errors, and the ids' scope (lowercased).
     agent_label: ClassVar[str]
-    # The SDK's preset for the agent's own system prompt, which Zod's guidance extends.
+    # The SDK's preset for the agent's own system prompt, which Cairnly's guidance extends.
     system_prompt_preset: ClassVar[str]
 
     # -- What a subclass provides --------------------------------------------
@@ -121,8 +121,8 @@ class AgentSdkChatAgent(ExternalChatAgent):
         """A client (not connected) for these options fields."""
         raise NotImplementedError
 
-    def _zod_server(self, specs: list[ToolSpec]) -> Any:
-        """The SDK's in-process MCP server config serving Zod's tools."""
+    def _cairnly_server(self, specs: list[ToolSpec]) -> Any:
+        """The SDK's in-process MCP server config serving Cairnly's tools."""
         raise NotImplementedError
 
     def _allow(
@@ -172,7 +172,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
         self._plan_file: str | None = None
         # The agent's task list, as its task tools left it (shown in the todo panel).
         self._todos: dict[str, dict[str, Any]] = {}
-        self._zod_tools_server: Any = None
+        self._cairnly_tools_server: Any = None
         self._session_cwd: Path | None = None
 
     # -- Connection ----------------------------------------------------------
@@ -180,7 +180,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
     def _connected(self) -> bool:
         return self._client is not None and self._pump is not None and not self._pump.done()
 
-    def _offer_tools(self, toolkit: ZodToolkit) -> bool:
+    def _offer_tools(self, toolkit: CairnlyToolkit) -> bool:
         return True
 
     async def _disconnect(self) -> None:
@@ -196,7 +196,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
     async def _connect(self, *, cwd: Path, fingerprint: str, owner: str) -> None:
         self._session_cwd = cwd
         assert self._toolkit is not None
-        self._zod_tools_server = self._zod_server(await self._toolkit.specs())
+        self._cairnly_tools_server = self._cairnly_server(await self._toolkit.specs())
         binding = self._binding
         resumable = binding.get("session_id") and (
             binding.get("fingerprint"),
@@ -232,12 +232,12 @@ class AgentSdkChatAgent(ExternalChatAgent):
             system_prompt={
                 "type": "preset",
                 "preset": self.system_prompt_preset,
-                "append": self._zod_guidance,
+                "append": self._cairnly_guidance,
             },
-            mcp_servers={"zod": self._zod_tools_server} if self._zod_tools_server else {},
+            mcp_servers={"cairnly": self._cairnly_tools_server} if self._cairnly_tools_server else {},
             can_use_tool=self._can_use_tool,
             include_partial_messages=True,
-            # Each message from Zod comes back once the agent takes it: the
+            # Each message from Cairnly comes back once the agent takes it: the
             # turn's prompt (with the uuid a rewind names), and each steered one.
             extra_args={"replay-user-messages": None},
             resume=resume,
@@ -319,7 +319,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
                             STEER_TAKEN_GRACE_SECONDS, self._end_unless_steered, done, message
                         )
 
-    # -- Zod's tools and the agent's requests --------------------------------
+    # -- Cairnly's tools and the agent's requests --------------------------------
 
     async def _serve_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         assert self._toolkit is not None
@@ -340,12 +340,12 @@ class AgentSdkChatAgent(ExternalChatAgent):
         if name == "AskUserQuestion":
             return await self._ask_questions(args, call_id)
         if name == "ExitPlanMode":
-            # The plan goes to Zod's plan card; accepting it there ends Plan mode.
+            # The plan goes to Cairnly's plan card; accepting it there ends Plan mode.
             plan = await asyncio.to_thread(exit_plan_text, args, self._plan_file)
             if plan.strip():
                 await self._show_plan(plan)
             return self._deny(PLAN_SHOWN)
-        bridged = name.removeprefix(ZOD_PREFIX) if name.startswith(ZOD_PREFIX) else None
+        bridged = name.removeprefix(CAIRNLY_PREFIX) if name.startswith(CAIRNLY_PREFIX) else None
         allowed = await self._authorize(
             policy_fields(name, args),
             call_id=call_id,
@@ -685,7 +685,7 @@ class AgentSdkChatAgent(ExternalChatAgent):
 
 
 def _prompt_text(message: Any) -> str | None:
-    """A user message's text, when it is a prompt from Zod rather than tool results."""
+    """A user message's text, when it is a prompt from Cairnly rather than tool results."""
     if getattr(message, "parent_tool_use_id", None):
         return None
     content = getattr(message, "content", None)

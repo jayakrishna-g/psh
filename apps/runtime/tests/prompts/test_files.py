@@ -3,7 +3,7 @@ from local_runtime.prompts.files import expand_prompt, load_prompts
 
 
 def write(root, name="review.prompt.md", text="Review the changes."):
-    path = root / ".zod/prompts" / name
+    path = root / ".cairnly/prompts" / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
     return path
@@ -22,7 +22,7 @@ def test_discovery_and_arguments(tmp_path):
     )
     expanded = expand_prompt(tmp_path, "/review-code src/main.py")
     assert "Review [rules](../../rules.md)." in expanded
-    assert ".zod/prompts/review.prompt.md" in expanded
+    assert ".cairnly/prompts/review.prompt.md" in expanded
     assert "Additional user input:\nsrc/main.py" in expanded
     assert "argument-hint:" not in expanded
 
@@ -62,7 +62,7 @@ def test_suffix_containment_and_duplicate_names(tmp_path):
     write(tmp_path, "duplicate.prompt.md", "---\nname: review\n---\nDuplicate")
     outside = tmp_path / "outside.prompt.md"
     outside.write_text("Outside")
-    (tmp_path / ".zod/prompts/link.prompt.md").symlink_to(outside)
+    (tmp_path / ".cairnly/prompts/link.prompt.md").symlink_to(outside)
     assert len(load_prompts(tmp_path)) == 1
 
 

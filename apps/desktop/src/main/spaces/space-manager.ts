@@ -185,7 +185,7 @@ export class SpaceManager extends EventEmitter {
     const pending = this.connections.get(spaceId);
     if (pending?.isCurrent()) return pending.promise;
     const accountId = this.store.get('authenticatedUserId');
-    if (!accountId) throw new Error('The Zod runtime must be ready before connecting a Space.');
+    if (!accountId) throw new Error('The Cairnly runtime must be ready before connecting a Space.');
     const accountIsCurrent = this.orchestrator.captureWorkspaceAttachmentScope('ssh', accountId);
     const epoch = (this.connectionEpochs.get(spaceId) ?? 0) + 1;
     this.connectionEpochs.set(spaceId, epoch);

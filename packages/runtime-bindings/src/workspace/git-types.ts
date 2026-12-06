@@ -266,7 +266,7 @@ export type GitMrCheckoutListRequest = { cloneUrl?: string; legacyRoot?: string 
 export type GitMrCheckoutRemoveRequest = { checkoutId: string; legacyRoot?: string };
 
 /**
- * What removing a worktree Zod made under `~/.zod-workspaces/worktrees` loses:
+ * What removing a worktree Cairnly made under `~/.cairnly-workspaces/worktrees` loses:
  * its changed and untracked files (the first few of each, with full counts)
  * and how many ignored ones. Its commits stay in the repository.
  */

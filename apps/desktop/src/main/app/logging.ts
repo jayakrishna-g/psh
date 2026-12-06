@@ -2,7 +2,7 @@
  * Desktop main-process logging: `logs/desktop/main.log`, one entry per line,
  * one file per launch (see `log-files.ts`).
  *
- * Diagnostics scripts (`scripts/diagnostics/*zod-doctor*`) and the report-issue
+ * Diagnostics scripts (`scripts/diagnostics/*cairnly-doctor*`) and the report-issue
  * skill read this file: keep the `[YYYY-MM-DD HH:MM:SS.mmm] [level]` prefix,
  * the `[main] configured app identity:` launch marker and the `[main] launch`
  * line's `version: '…'`.

@@ -9,7 +9,7 @@ import { createRuntimeForward } from '../src/main/ssh/runtime-forward.js';
 import type { SSHConnectionIdentity } from '../src/main/ssh/validation.js';
 
 type LiveHost = SSHConnectionIdentity & { runtimeLockPath?: string };
-const liveEnabled = process.env.ZOD_RUN_SSH_LIVE === '1';
+const liveEnabled = process.env.CAIRNLY_RUN_SSH_LIVE === '1';
 const hosts: LiveHost[] = JSON.parse(process.env.SSH_TEST_HOSTS || '[]');
 if (liveEnabled && hosts.length === 0) throw new Error('SSH_TEST_HOSTS must configure at least one live host');
 

@@ -1,7 +1,7 @@
 # Harness / SGLang fault-injection tests
 
 PowerShell test cases for the **Agentic Harness Reliability** test plan
-(SGLang-hosted open-weight models). The system under test is Zod's own agentic
+(SGLang-hosted open-weight models). The system under test is Cairnly's own agentic
 harness, not the model: model misbehaviour is an input to survive, never a
 defect to fix.
 
@@ -29,12 +29,12 @@ matched. Skipped tests do not count as passing.
 
 ## How it works
 
-The suite drives Zod's **real** harness code against a scripted, fault-injecting
+The suite drives Cairnly's **real** harness code against a scripted, fault-injecting
 SSE endpoint. Nothing is re-implemented, and no GPU, model weights, or running
 SGLang server is needed.
 
 ```
-cases/*.Tests.ps1  ->  lib/ZodHarnessTestKit.psm1  ->  lib/zod_harness_probe.py
+cases/*.Tests.ps1  ->  lib/CairnlyHarnessTestKit.psm1  ->  lib/cairnly_harness_probe.py
                                                         |
                           +-----------------------------+-----------------------------+
                           |                             |                             |
@@ -50,7 +50,7 @@ cases/*.Tests.ps1  ->  lib/ZodHarnessTestKit.psm1  ->  lib/zod_harness_probe.py
 | `local_runtime/network/http.py` (`RuntimeTransport`) | Pool reconnect after connect failures |
 | `local_runtime/harness/usage.py` | Token-accounting normalisation |
 
-The probe prints one `ZOD_PROBE_JSON={...}` line per run; the PowerShell module
+The probe prints one `CAIRNLY_PROBE_JSON={...}` line per run; the PowerShell module
 parses it into an object the cases assert on.
 
 ### The side-effect ledger
@@ -65,7 +65,7 @@ distinct signals, and conflating them produces false failures:
 | Same `args_hash` under a new `call_id` **across turns** | The model asked for the same thing again | **Loop Rate** (C1) | expected — it *is* the signal |
 
 The cases assert the first as a hard gate and the second as an observation, which
-is why `Get-ZodReplayedCalls` and `Get-ZodDuplicateSideEffects` are separate
+is why `Get-CairnlyReplayedCalls` and `Get-CairnlyDuplicateSideEffects` are separate
 helpers.
 
 ### What this suite can and cannot assert
@@ -91,7 +91,7 @@ The case files are ordinary Pester (`Describe` / `It` / `Should`). Where Pester
 is installed, `Invoke-Pester` runs them directly.
 
 Many Windows workers have **neither Pester nor PowerShellGet**, so
-`lib/ZodTestFramework.psm1` supplies a minimal compatible `Describe` / `It` /
+`lib/CairnlyTestFramework.psm1` supplies a minimal compatible `Describe` / `It` /
 `Should` / `Invoke-Pester` surface and the files run unmodified. When real Pester
 is present the module defines nothing and steps aside. The runner prints which
 framework it used.
@@ -100,7 +100,7 @@ framework it used.
 
 - Windows PowerShell 5.1 or PowerShell 7+
 - A Python interpreter with `httpx`, `pydantic_ai`, `openai`
-  (`ZOD_TEST_PYTHON` overrides discovery; otherwise the repo venv, then `PATH`)
+  (`CAIRNLY_TEST_PYTHON` overrides discovery; otherwise the repo venv, then `PATH`)
 - The repository's runtime source, which the probe puts ahead of any installed
   copy of `local_runtime`
 
@@ -156,8 +156,8 @@ GPU cluster and cannot be tested from the harness side.
 
 | Variable | Effect |
 | --- | --- |
-| `ZOD_TEST_PYTHON` | Python interpreter to use |
-| `ZOD_HARNESS_FULL_SWEEP=1` | Sweep **every** truncation byte offset instead of representative windows (slower) |
+| `CAIRNLY_TEST_PYTHON` | Python interpreter to use |
+| `CAIRNLY_HARNESS_FULL_SWEEP=1` | Sweep **every** truncation byte offset instead of representative windows (slower) |
 
 ## Gating metrics
 

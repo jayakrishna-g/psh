@@ -1,12 +1,12 @@
-"""Zod's own tools for ACP agents: one loopback MCP server, scoped per chat.
+"""Cairnly's own tools for ACP agents: one loopback MCP server, scoped per chat.
 
 An ACP agent such as Qoder brings its own model and tools, but the desktop
-browser tools, inline HTML pages (``show_html``/``preview_html``) and Zod's
-skills are Zod's. T3 Code hands its agents the same kind of thing as an
+browser tools, inline HTML pages (``show_html``/``preview_html``) and Cairnly's
+skills are Cairnly's. T3 Code hands its agents the same kind of thing as an
 authenticated MCP server; this is ours. ``session/new`` and ``session/load``
-name it in ``mcpServers`` as an HTTP server called ``zod`` with a bearer token
+name it in ``mcpServers`` as an HTTP server called ``cairnly`` with a bearer token
 minted for that chat, so the agent's calls arrive here tagged with the chat
-they belong to, and are served by the same pydantic-ai toolsets a native Zod
+they belong to, and are served by the same pydantic-ai toolsets a native Cairnly
 run uses.
 
 The endpoint is mounted outside the runtime's bearer-token dependency: the
@@ -31,7 +31,7 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 
 # The toolkit's names, kept importable from here for the ACP modules.
-from local_runtime.acp.toolkit import QUIET_TOOLS, BridgeCall, ZodToolkit, tool_context
+from local_runtime.acp.toolkit import QUIET_TOOLS, BridgeCall, CairnlyToolkit, tool_context
 
 __all__ = [
     "QUIET_TOOLS",
@@ -44,8 +44,8 @@ __all__ = [
 
 logger = structlog.get_logger(__name__)
 
-# The name agents see; Qoder reports calls as ``mcp__zod__<tool>``.
-TOOL_BRIDGE_SERVER_NAME = "zod"
+# The name agents see; Qoder reports calls as ``mcp__cairnly__<tool>``.
+TOOL_BRIDGE_SERVER_NAME = "cairnly"
 TOOL_BRIDGE_PATH = "/api/acp/mcp"
 
 
@@ -56,7 +56,7 @@ class AcpToolBridge:
         # Agents run on the runtime's machine, so they reach it on loopback.
         # Without a known port (an embedded app) no grant is offered.
         self.url = f"http://127.0.0.1:{runtime_port}{TOOL_BRIDGE_PATH}/" if runtime_port else None
-        self._grants: dict[str, ZodToolkit] = {}
+        self._grants: dict[str, CairnlyToolkit] = {}
         self._server = Server(
             TOOL_BRIDGE_SERVER_NAME,
             on_list_tools=self._list_tools,
@@ -88,11 +88,11 @@ class AcpToolBridge:
         if scope["type"] != "http":
             return
         if not self._running:
-            await self._refuse(send, 503, "Zod tools are not available")
+            await self._refuse(send, 503, "Cairnly tools are not available")
             return
         headers = dict(scope.get("headers") or [])
         if self._token(headers.get(b"authorization", b"").decode("latin-1")) not in self._grants:
-            await self._refuse(send, 401, "This Zod tools grant is not valid")
+            await self._refuse(send, 401, "This Cairnly tools grant is not valid")
             return
         await self._manager.handle_request(scope, receive, send)
 
@@ -115,7 +115,7 @@ class AcpToolBridge:
         scheme, _, token = header.partition(" ")
         return token if scheme.lower() == "bearer" else ""
 
-    def grant(self, toolkit: ZodToolkit) -> HttpMcpServer | None:
+    def grant(self, toolkit: CairnlyToolkit) -> HttpMcpServer | None:
         """The ``mcpServers`` entry giving one chat's agent these tools, if served."""
         url = self.url
         if not url or not self._running or not toolkit.toolsets:
@@ -146,8 +146,8 @@ class AcpToolBridge:
             command=sys.executable,
             args=["-I", str(Path(__file__).with_name("stdio_relay.py"))],
             env=[
-                EnvVariable(name="ZOD_ACP_MCP_URL", value=server.url),
-                EnvVariable(name="ZOD_ACP_MCP_TOKEN", value=token),
+                EnvVariable(name="CAIRNLY_ACP_MCP_URL", value=server.url),
+                EnvVariable(name="CAIRNLY_ACP_MCP_TOKEN", value=token),
             ],
         )
 
@@ -158,12 +158,12 @@ class AcpToolBridge:
             if header.name == "Authorization":
                 self._grants.pop(header.value.removeprefix("Bearer "), None)
 
-    def _grant(self, ctx: Any) -> ZodToolkit:
+    def _grant(self, ctx: Any) -> CairnlyToolkit:
         request = ctx.request
         header = request.headers.get("authorization", "") if request is not None else ""
         toolkit = self._grants.get(self._token(header))
         if toolkit is None:
-            raise PermissionError("This Zod tools grant is not valid")
+            raise PermissionError("This Cairnly tools grant is not valid")
         return toolkit
 
     async def _list_tools(self, ctx: Any, params: Any) -> types.ListToolsResult:

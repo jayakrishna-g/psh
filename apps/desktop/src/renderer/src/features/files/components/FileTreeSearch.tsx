@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { RuntimeFilesystemClient } from 'zod-runtime-bindings/filesystem';
+import { RuntimeFilesystemClient } from 'cairnly-runtime-bindings/filesystem';
 import { CaseSensitiveIcon, RefreshCwIcon, WholeWordIcon, XIcon } from 'lucide-react';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { Input } from '@/ui/input';

@@ -72,20 +72,20 @@ async def test_a_provider_sdk_loads_off_the_event_loop(tmp_path, monkeypatch) ->
 
     from local_runtime.llm.registry import LlmRegistry
 
-    (tmp_path / "zod_fake_provider_sdk.py").write_text(
+    (tmp_path / "cairnly_fake_provider_sdk.py").write_text(
         "import threading\nIMPORTED_ON = threading.current_thread()\n", encoding="utf-8"
     )
     monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.delitem(sys.modules, "zod_fake_provider_sdk", raising=False)
+    monkeypatch.delitem(sys.modules, "cairnly_fake_provider_sdk", raising=False)
 
     class Client:
-        sdk_modules = ("zod_fake_provider_sdk",)
+        sdk_modules = ("cairnly_fake_provider_sdk",)
 
         def build_model(self, provider, model, preset):
-            return sys.modules["zod_fake_provider_sdk"].IMPORTED_ON
+            return sys.modules["cairnly_fake_provider_sdk"].IMPORTED_ON
 
     registry = LlmRegistry.__new__(LlmRegistry)
     monkeypatch.setattr(registry, "_client_for_provider", lambda provider, preset: Client())
     imported_on = await registry._build_model(None, None, None)
     assert imported_on is not threading.main_thread()
-    monkeypatch.delitem(sys.modules, "zod_fake_provider_sdk")
+    monkeypatch.delitem(sys.modules, "cairnly_fake_provider_sdk")

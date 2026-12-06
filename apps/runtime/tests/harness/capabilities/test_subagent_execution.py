@@ -14,7 +14,7 @@ from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.tools import RunContext
 from pydantic_ai.usage import RunUsage
-from zod_sdk.mcp.elicitation import (
+from cairnly_sdk.mcp.elicitation import (
     _GLOBAL_HANDLERS,
     reset_current_elicitation_emitter,
     set_current_elicitation_emitter,
@@ -180,14 +180,14 @@ async def test_named_child_runs_command_through_delegation(tmp_path, mode, auto)
         HarnessCapabilityBuilder,
     )
 
-    profile = tmp_path / ".zod/agents/Test_Runner.agent.md"
+    profile = tmp_path / ".cairnly/agents/Test_Runner.agent.md"
     profile.parent.mkdir(parents=True)
     profile.write_text("---\ndescription: Runs tests\n---\nRun the requested command.")
     # Both the delegation and the child's own command are meant to be reviewed
     # here. A command that cannot leave the project is trusted by default, so
     # the project asks for the stricter behaviour to keep the child's call in
     # the pipeline this test is about.
-    (tmp_path / ".zod" / "auto-review.json").write_text(
+    (tmp_path / ".cairnly" / "auto-review.json").write_text(
         '{"trust_workspace_commands": false}'
     )
 

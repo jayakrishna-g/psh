@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:zod:schemas:runtime-bundle",
-  "title": "Zod Runtime Bundle",
+  "$id": "urn:cairnly:schemas:runtime-bundle",
+  "title": "Cairnly Runtime Bundle",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "items"],

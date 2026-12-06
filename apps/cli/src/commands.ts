@@ -4,12 +4,12 @@ import {
 	buildLlmComposerPreferences,
 	buildNextComposerPreferences,
 	getComposerOverrideBlockReason,
-} from 'zod-runtime-bindings/composer-preferences';
+} from 'cairnly-runtime-bindings/composer-preferences';
 import {
 	DEFAULT_RUNTIME_MODE_ID,
 	labelForRuntimeMode,
 	normalizeRuntimeModeId,
-} from 'zod-runtime-bindings/composer-modes';
+} from 'cairnly-runtime-bindings/composer-modes';
 
 export type SlashCommand =
 	| { kind: 'help' }
@@ -262,12 +262,12 @@ export function buildLlmPreferences(
 /**
  * Whether auto mode (approve-for-me) starts on. On by default: a CLI run has
  * no other way to enable it, and the runtime's safety floor still forces a
- * human decision for destructive or exfiltrating commands. ZOD_AUTO_MODE=0
+ * human decision for destructive or exfiltrating commands. CAIRNLY_AUTO_MODE=0
  * (or off/false/no) turns it off; an unrecognized value keeps the default
  * rather than silently narrowing the user's expectation.
  */
 export function defaultAutoMode(env: Record<string, string | undefined> = process.env): boolean {
-	const raw = (env.ZOD_AUTO_MODE ?? '').trim().toLowerCase();
+	const raw = (env.CAIRNLY_AUTO_MODE ?? '').trim().toLowerCase();
 	if (!raw) return true;
 	if (['0', 'false', 'no', 'off', 'disable', 'disabled'].includes(raw)) return false;
 	return true;

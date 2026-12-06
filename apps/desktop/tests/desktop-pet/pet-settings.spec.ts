@@ -32,8 +32,8 @@ test('Pet settings keep relevant controls and configure a persistent toggle shor
   await page.goto('/');
   await expect(shortcut(page)).toBeVisible();
   await expect(settings(page).getByText('Press once to open Pet, again to dismiss it.')).toBeVisible();
-  await expect(settings(page).getByRole('heading', { name: 'Zodling · Desktop pet' })).toHaveCount(0);
-  await expect(settings(page).getByRole('switch', { name: 'Let Zodling wander' })).toHaveCount(0);
+  await expect(settings(page).getByRole('heading', { name: 'Cairnling · Desktop pet' })).toHaveCount(0);
+  await expect(settings(page).getByRole('switch', { name: 'Let Cairnling wander' })).toHaveCount(0);
   await shortcut(page).click();
   await expect(shortcut(page)).toHaveText('Press keys…');
   await page.keyboard.press('Control+Shift+Y');

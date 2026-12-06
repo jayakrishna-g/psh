@@ -1,10 +1,10 @@
 {
   "variant": "dev",
-  "appName": "Zod Dev",
-  "appId": "com.zod.dev",
-  "dataDir": "zod-dev",
-  "runtimeCommand": "zod-local-runtime-dev",
-  "cliCommand": "zod-dev",
-  "cliPackageName": "zod-cli-dev",
+  "appName": "Cairnly Dev",
+  "appId": "com.cairnly.dev",
+  "dataDir": "cairnly-dev",
+  "runtimeCommand": "cairnly-local-runtime-dev",
+  "cliCommand": "cairnly-dev",
+  "cliPackageName": "cairnly-cli-dev",
   "electronUpdateChannel": "latest"
 }

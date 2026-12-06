@@ -14,7 +14,7 @@ const VARIANT_TS = join(PACKAGE_ROOT, 'src', 'node-runtime', 'variant.ts');
 // verified by importing a COPY of variant.ts staged in a fake package layout
 // (a re-export would keep import.meta.url pointing at the source tree, whose
 // own variant.json would shadow the staged layout; a /tmp layout cannot
-// resolve the zod dependency, so stage inside the package's dist/ which
+// resolve the cairnly dependency, so stage inside the package's dist/ which
 // shares this package's node_modules).
 // npm installs ship variant.json at the package root (dist/index.js +
 // ../variant.json), which is the only layout the loader has to serve.
@@ -38,12 +38,12 @@ function importVariantFrom(moduleDir: string): { variant: string } {
 
 const BETA_VARIANT_JSON = JSON.stringify({
   variant: 'beta',
-  appName: 'ZodBeta',
-  appId: 'com.zod.beta',
-  dataDir: 'zod-beta',
-  runtimeCommand: 'zod-local-runtime-beta',
-  cliCommand: 'zod-beta',
-  cliPackageName: 'zod-cli-beta',
+  appName: 'CairnlyBeta',
+  appId: 'com.cairnly.beta',
+  dataDir: 'cairnly-beta',
+  runtimeCommand: 'cairnly-local-runtime-beta',
+  cliCommand: 'cairnly-beta',
+  cliPackageName: 'cairnly-cli-beta',
   electronUpdateChannel: 'beta',
 });
 
@@ -75,13 +75,13 @@ test('variant loader falls back to prod without any bundled variant.json', () =>
   rmSync(root, { recursive: true, force: true });
   try {
     stageVariantModule(join(root, 'empty'));
-    const previous = process.env.ZOD_VARIANT;
-    delete process.env.ZOD_VARIANT;
+    const previous = process.env.CAIRNLY_VARIANT;
+    delete process.env.CAIRNLY_VARIANT;
     try {
       const parsed = importVariantFrom(join(root, 'empty'));
       assert.equal(parsed.variant, 'prod');
     } finally {
-      if (previous !== undefined) process.env.ZOD_VARIANT = previous;
+      if (previous !== undefined) process.env.CAIRNLY_VARIANT = previous;
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

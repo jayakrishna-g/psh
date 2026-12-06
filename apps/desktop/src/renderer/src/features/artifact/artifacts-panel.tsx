@@ -1,7 +1,7 @@
 /**
  * The Artifacts side panel: the artifacts made in this workspace (documents,
  * decks, posters, dashboards, pages, plans) rendered as they are on disk, with
- * a Share control that publishes one as a read-only link on Zod web. Each is
+ * a Share control that publishes one as a read-only link on Cairnly web. Each is
  * a file in the runtime data dir's `artifacts/` folder, so it outlives the
  * workspace; the Artifacts page lists all of them.
  *
@@ -31,9 +31,9 @@ import {
   Maximize2Icon,
   SquarePenIcon,
 } from 'lucide-react';
-import { fetchArtifactArchive } from 'zod-runtime-bindings/api';
-import { inlineArtifactAssets, type ArtifactElementPick } from 'zod-runtime-bindings/artifact';
-import type { ArtifactSummary } from 'zod-runtime-bindings/types';
+import { fetchArtifactArchive } from 'cairnly-runtime-bindings/api';
+import { inlineArtifactAssets, type ArtifactElementPick } from 'cairnly-runtime-bindings/artifact';
+import type { ArtifactSummary } from 'cairnly-runtime-bindings/types';
 
 import { fillComposer } from '@/chat-dock/dock-actions';
 import { copyText } from '@/hooks/use-clipboard';

@@ -45,9 +45,9 @@ from local_runtime.version import RUNTIME_API_VERSION, get_runtime_version
 
 @pytest.fixture(autouse=True)
 def _isolate_runtime_logs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(tmp_path / "runtime-logs"))
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime-home"))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(tmp_path / "runtime-logs"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime-home"))
 
 
 def _make_settings(tmp_path: Path, *, scope_user_id: str = "test-user") -> RuntimeSettings:
@@ -226,13 +226,13 @@ def test_runtime_status_removes_stale_lock(monkeypatch: pytest.MonkeyPatch, tmp_
 
 def test_write_lock_includes_runtime_client_identity(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     lock_path = tmp_path / "runtime.lock"
-    monkeypatch.setenv("ZOD_RUNTIME_CLIENT_ID", "desktop")
-    monkeypatch.setenv("ZOD_RUNTIME_CLIENT_UID", "desktop-profile-123")
-    monkeypatch.setenv("ZOD_RUNTIME_CLIENT_UID_HASH", "abc123def4567890")
-    monkeypatch.setenv("ZOD_RUNTIME_INSTANCE_ID", "instance123")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_ID", "desktop")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_UID", "desktop-profile-123")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_CLIENT_UID_HASH", "abc123def4567890")
+    monkeypatch.setenv("CAIRNLY_RUNTIME_INSTANCE_ID", "instance123")
     monkeypatch.setenv("PYAPP", "/tmp/staged-runtime")
 
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     lock_records._write_lock(
         lock_path,
         4242,
@@ -741,7 +741,7 @@ def test_rebuild_database_cli_forwards_confirmed_manifest(
     class FakeResult:
         def model_dump(self, **_kwargs: object) -> dict[str, object]:
             return {
-                "preserved_database_path": str(tmp_path / "zod.db.bak"),
+                "preserved_database_path": str(tmp_path / "cairnly.db.bak"),
                 "recovered_workspace_count": 1,
                 "recovered_chat_count": 2,
                 "recovered_segment_count": 3,
@@ -828,7 +828,7 @@ def test_stage_auth_persists_token_in_scoped_store_without_echoing_it(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     runner = CliRunner()
     result = runner.invoke(
         commands.app,
@@ -848,7 +848,7 @@ def test_stage_auth_persists_token_in_scoped_store_without_echoing_it(
         assert stat.S_IMODE(scoped_dir.stat().st_mode) == 0o700
 
     async def load_payload() -> dict[str, object] | None:
-        engine = await create_engine(tmp_path / "scoped-user" / "zod.db")
+        engine = await create_engine(tmp_path / "scoped-user" / "cairnly.db")
         try:
             store = AuthTokenStore(create_session_factory(engine))
             return await store.load()
@@ -869,7 +869,7 @@ def test_stage_auth_reloads_a_running_scoped_daemon(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(
         discovery,
         "_runtime_status",
@@ -924,7 +924,7 @@ def test_stage_auth_stops_legacy_daemon_when_reload_route_is_missing(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(
         discovery,
         "_runtime_status",
@@ -981,7 +981,7 @@ def test_stage_auth_preserves_terminal_runtime_readiness_failure(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     settings = RuntimeSettings(scope_user_id="scoped-user")
     settings.runtime_logs_dir.mkdir(parents=True, exist_ok=True)
     log_content = f"migration traceback{newline}"
@@ -1044,7 +1044,7 @@ def test_stage_auth_preserves_terminal_failure_from_reload_session(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(discovery, "_runtime_status", lambda _settings: _healthy_status())
     monkeypatch.setattr(
         lock_records,
@@ -1095,7 +1095,7 @@ def test_stage_auth_replaces_running_daemon_without_transport_auth(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(
         discovery,
         "_runtime_status",
@@ -1131,7 +1131,7 @@ def test_stage_auth_replaces_running_daemon_with_incompatible_runtime_identity(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(
         discovery,
         "_runtime_status",
@@ -1166,7 +1166,7 @@ def test_stage_auth_replaces_same_version_daemon_with_legacy_api(
 ) -> None:
     from typer.testing import CliRunner
 
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     legacy = _healthy_status()
     legacy["api_version"] = RUNTIME_API_VERSION - 1
     monkeypatch.setattr(discovery, "_runtime_status", lambda _settings: legacy)
@@ -1372,7 +1372,7 @@ def test_remote_up_reports_terminal_readiness_failure_without_claiming_success(
             {
                 "ok": False,
                 "error": "runtime_too_old_for_data",
-                "message": "This data directory requires a newer Zod runtime.",
+                "message": "This data directory requires a newer Cairnly runtime.",
                 "retryable": False,
                 "request_id": "request-456",
             },
@@ -1388,7 +1388,7 @@ def test_remote_up_reports_terminal_readiness_failure_without_claiming_success(
     assert json.loads(result.stderr) == {
         "ok": False,
         "error": "runtime_too_old_for_data",
-        "message": "This data directory requires a newer Zod runtime.",
+        "message": "This data directory requires a newer Cairnly runtime.",
         "retryable": False,
         "request_id": "request-456",
     }
@@ -1414,7 +1414,7 @@ def test_remote_up_attaches_runtime_diagnostics_to_failure(
             {
                 "ok": False,
                 "error": "runtime_too_old_for_data",
-                "message": "This data directory requires a newer Zod runtime.",
+                "message": "This data directory requires a newer Cairnly runtime.",
                 "retryable": False,
             },
         ),
@@ -1436,22 +1436,22 @@ def test_remote_up_attaches_runtime_diagnostics_to_failure(
 
 
 def test_remote_up_command_resolution_prefers_variant_command(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND_PATH", raising=False)
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND_PATH", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND", raising=False)
     monkeypatch.setattr(sys, "argv", ["pytest"])
-    monkeypatch.setitem(VARIANT, "runtimeCommand", "zod-local-runtime-beta")
+    monkeypatch.setitem(VARIANT, "runtimeCommand", "cairnly-local-runtime-beta")
     monkeypatch.setattr(
         shutil,
         "which",
-        lambda name: f"/mock/bin/{name}" if name == "zod-local-runtime-beta" else None,
+        lambda name: f"/mock/bin/{name}" if name == "cairnly-local-runtime-beta" else None,
     )
 
-    assert launching._runtime_command_args() == ["/mock/bin/zod-local-runtime-beta"]
+    assert launching._runtime_command_args() == ["/mock/bin/cairnly-local-runtime-beta"]
 
 
 def test_remote_up_command_resolution_falls_back_to_python_module(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND_PATH", raising=False)
-    monkeypatch.delenv("ZOD_RUNTIME_COMMAND", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND_PATH", raising=False)
+    monkeypatch.delenv("CAIRNLY_RUNTIME_COMMAND", raising=False)
     monkeypatch.setattr(sys, "argv", ["pytest"])
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     monkeypatch.delenv("PYAPP", raising=False)
@@ -1848,7 +1848,7 @@ def test_spawn_detached_windows_popens_clean_child_and_prints_lock_json(
     wait for the lock, then print the `{port,pid,token,version}` JSON read back
     from the lock (the child generates its own token — nothing crosses the
     process boundary)."""
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     settings = _make_settings(tmp_path, scope_user_id="scoped-user")
 
     captured: dict[str, object] = {}
@@ -1865,7 +1865,7 @@ def test_spawn_detached_windows_popens_clean_child_and_prints_lock_json(
             )
 
     monkeypatch.setattr(subprocess, "Popen", FakePopen)
-    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["zod-local-runtime"])
+    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["cairnly-local-runtime"])
 
     serving._spawn_detached_windows(settings, port=None, require_auth=True)
 
@@ -1873,7 +1873,7 @@ def test_spawn_detached_windows_popens_clean_child_and_prints_lock_json(
     assert payload == {"port": 5599, "pid": 4321, "version": "9.9.9", "token": "tok-abc"}
 
     cmd = captured["cmd"]
-    assert cmd[:2] == ["zod-local-runtime", "serve"]
+    assert cmd[:2] == ["cairnly-local-runtime", "serve"]
     assert "--print-port-and-detach" not in cmd  # the child is a plain foreground serve
     assert "--port" not in cmd  # none given → child binds an OS-assigned port
     assert "--require-auth" in cmd
@@ -1891,7 +1891,7 @@ def test_spawn_detached_windows_errors_when_child_never_writes_lock(
 ) -> None:
     """If the child never publishes a lock within the wait budget, the launcher
     fails loudly (exit 1) instead of printing a half-empty JSON line."""
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path))
     settings = _make_settings(tmp_path)
 
     class FakePopen:
@@ -1899,7 +1899,7 @@ def test_spawn_detached_windows_errors_when_child_never_writes_lock(
             self.pid = 9999  # never writes a lock
 
     monkeypatch.setattr(subprocess, "Popen", FakePopen)
-    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["zod-local-runtime"])
+    monkeypatch.setattr(launching, "_runtime_command_args", lambda: ["cairnly-local-runtime"])
     # Don't actually poll for 30s — return immediately with no lock present.
     monkeypatch.setattr(serving, "_wait_for_runtime_lock", lambda lock_path, timeout=5.0: None)
 

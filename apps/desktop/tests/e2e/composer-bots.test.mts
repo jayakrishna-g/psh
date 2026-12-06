@@ -17,7 +17,7 @@ test(
   { timeout: 90_000 },
   async (t) => {
     const desktop = fileURLToPath(new URL('../../', import.meta.url));
-    const root = await mkdtemp(join(tmpdir(), 'zod-bot-composer-'));
+    const root = await mkdtemp(join(tmpdir(), 'cairnly-bot-composer-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     await build({
       configFile: false,
@@ -107,13 +107,13 @@ test(
     await page
       .getByRole('button', { name: 'README.md', exact: true })
       .waitFor();
-    if (process.env.ZOD_BOTS_UI_ARTIFACT_DIR) {
+    if (process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR) {
       await page.evaluate(() => window.botComposerTest.setDark(true));
       const menu = await page.locator('[data-composer-drawer]').boundingBox();
       const card = await page.locator('[data-composer-drawer-host]').boundingBox();
       assert.ok(menu && card);
       const clip = { x: Math.floor(Math.min(menu.x, card.x)), y: Math.floor(menu.y), width: Math.ceil(Math.max(menu.width, card.width)), height: Math.ceil(card.y + card.height - menu.y) };
-      await page.screenshot({ path: join(process.env.ZOD_BOTS_UI_ARTIFACT_DIR, 'bots-mention-picker.png'), clip });
+      await page.screenshot({ path: join(process.env.CAIRNLY_BOTS_UI_ARTIFACT_DIR, 'bots-mention-picker.png'), clip });
     }
     await editor.fill('@failures');
     await page.getByRole('button', { name: /IRON.*job failures/ }).waitFor();

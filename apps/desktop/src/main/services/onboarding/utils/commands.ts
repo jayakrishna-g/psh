@@ -40,16 +40,16 @@ export type CommandCaptureResult = {
   stderr: string;
 };
 
-export const STABLE_CLI_COMMAND = 'zod';
-export const BETA_CLI_COMMAND = 'zod-beta';
-export const DEV_CLI_COMMAND = 'zod-dev';
-export const STABLE_CLI_PACKAGE = 'zod-cli';
-export const BETA_CLI_PACKAGE = 'zod-cli-beta';
-export const DEV_CLI_PACKAGE = 'zod-cli-dev';
+export const STABLE_CLI_COMMAND = 'cairnly';
+export const BETA_CLI_COMMAND = 'cairnly-beta';
+export const DEV_CLI_COMMAND = 'cairnly-dev';
+export const STABLE_CLI_PACKAGE = 'cairnly-cli';
+export const BETA_CLI_PACKAGE = 'cairnly-cli-beta';
+export const DEV_CLI_PACKAGE = 'cairnly-cli-dev';
 
 export function npmRegistry(): string {
   return (
-    process.env.ZOD_NPM_REGISTRY_URL
+    process.env.CAIRNLY_NPM_REGISTRY_URL
     || process.env.NPM_REGISTRY_URL
     || 'https://registry.npmjs.org/'
   );
@@ -127,13 +127,13 @@ export function cliInstallAvailability(
   if (!nodePath) {
     return {
       canInstall: false,
-      installBlockedReason: 'Node.js is required to install the Zod CLI.',
+      installBlockedReason: 'Node.js is required to install the Cairnly CLI.',
     };
   }
   if (!npmPath) {
     return {
       canInstall: false,
-      installBlockedReason: 'npm is required to install the Zod CLI.',
+      installBlockedReason: 'npm is required to install the Cairnly CLI.',
     };
   }
   return { canInstall: true, installBlockedReason: null };

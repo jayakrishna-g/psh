@@ -34,7 +34,7 @@ from local_runtime.schemas.chat_title_events import ChatTitleGenerated
 from local_runtime.settings import RuntimeSettings
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
-from zod_sdk.chat import ChatService
+from cairnly_sdk.chat import ChatService
 
 PREFS = {"llm_id": "model-a", "mode": "edit"}
 
@@ -164,8 +164,8 @@ def test_only_placeholder_titles_are_replaced() -> None:
     placeholder = {TITLE_SOURCE_KEY: "placeholder"}
     assert may_generate_title("Fix the", placeholder)
     assert not may_generate_title("Fix the", {**placeholder, "forked_from_id": "chat-1"})
-    assert not may_generate_title(None, {"zod_internal_purpose": "manager"})
-    assert not may_generate_title(None, {"zod_runtime": {"sdk": True}})
+    assert not may_generate_title(None, {"cairnly_internal_purpose": "manager"})
+    assert not may_generate_title(None, {"cairnly_runtime": {"sdk": True}})
 
 
 @pytest.mark.asyncio

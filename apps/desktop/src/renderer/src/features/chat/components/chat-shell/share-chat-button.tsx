@@ -1,14 +1,14 @@
 /**
  * "Share" control in ChatPanelHeader.
  *
- * Publishes a read-only snapshot of the chat to Zod web through the runtime,
+ * Publishes a read-only snapshot of the chat to Cairnly web through the runtime,
  * which uploads the transcript under the signed-in user and returns the
  * permalink. The popover itself is shared with artifacts (ShareLinkPopover).
  */
 
 import { useTranslation } from 'react-i18next';
 import { Share2Icon } from 'lucide-react';
-import { deleteChatShare, fetchChatShare, shareChat } from 'zod-runtime-bindings/api';
+import { deleteChatShare, fetchChatShare, shareChat } from 'cairnly-runtime-bindings/api';
 
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { useCloudAccount } from '@/providers/cloud-account';
@@ -33,7 +33,7 @@ export function chatShareQueryKey(runtimeUrl: string | null, workspaceId: string
 export function ShareChatButton({ workspaceId, chatId, isStreaming = false, variant = 'button' }: ShareChatButtonProps) {
   const { t, i18n } = useTranslation('chat');
   const runtimeUrl = useRuntimeUrlForWorkspace(workspaceId);
-  // Share links are hosted by Zod Cloud; hide sharing while not connected.
+  // Share links are hosted by Cairnly Cloud; hide sharing while not connected.
   const cloudConnected = Boolean(useCloudAccount());
   if (!cloudConnected) return null;
 

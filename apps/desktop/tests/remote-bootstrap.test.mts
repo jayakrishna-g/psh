@@ -13,7 +13,7 @@ import {
   runtimeInstallRoot,
   runtimeVersionDir,
   variant,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 import {
   bootstrapRemoteRuntime,
   buildRemoteActivateCommand,
@@ -61,11 +61,11 @@ const PACKAGED_ROUTING_ENV_KEYS = [
   'SUPABASE_URL',
   'USER_TIMEZONE',
   'WEB_CLIENT_BFF_URL',
-  'ZOD_MESH_SECRET',
-  'ZOD_RUNTIME_CONFIG',
-  'ZOD_USER_TIMEZONE',
-  'ZOD_VARIANT',
-  'ZOD_VARIANT_FILE',
+  'CAIRNLY_MESH_SECRET',
+  'CAIRNLY_RUNTIME_CONFIG',
+  'CAIRNLY_USER_TIMEZONE',
+  'CAIRNLY_VARIANT',
+  'CAIRNLY_VARIANT_FILE',
 ] as const;
 
 function expectedRemoteRuntimeRoot(): string {
@@ -114,7 +114,7 @@ test('buildRuntimeStatusCommand includes --json and scoped user id', () => {
 
 test('missing remote Python is a terminal prerequisite failure, not a network retry', async (t) => {
   t.mock.method(sshCommands, 'run', async () => ({
-    ok: false, stdout: '', stderr: 'ZOD_SSH_PYTHON_UNAVAILABLE: Install Python 3.', exitCode: 78,
+    ok: false, stdout: '', stderr: 'CAIRNLY_SSH_PYTHON_UNAVAILABLE: Install Python 3.', exitCode: 78,
   }));
   const result = await bootstrapRemoteRuntime({ host: 'example', user: 'alice' });
   assert.equal(result.ok, false);
@@ -232,7 +232,7 @@ test('remote runtime command payload accepts a final JSON line after SSH warning
 test('remote versioned paths match the local runtime-bindings layout contract', () => {
   const options = {
     variant,
-    clientName: 'Zod Desktop',
+    clientName: 'Cairnly Desktop',
     clientVersion: '1.2.3',
     requiredRuntimeVersion: '1.2.3',
     platformKey: REMOTE_PLATFORM,
@@ -319,7 +319,7 @@ test('validated artifact URLs must match the locally verified checksum and size'
     runtimeVersion: '1.2.3',
     platforms: {
       [REMOTE_PLATFORM]: {
-        path: `${REMOTE_PLATFORM}/zod-local-runtime`,
+        path: `${REMOTE_PLATFORM}/cairnly-local-runtime`,
         url,
         sha256,
         size: 4096,
@@ -413,31 +413,31 @@ test('verify command skips the size gate when size is unknown', () => {
 
 test('launcher shim exports the runtime root without touching PATH', () => {
   const shim = buildRemoteLauncherShim();
-  assert.match(shim, /^ROOT="\$ZOD_HOME\/runtime"$/m);
-  assert.match(shim, /ZOD_RUNTIME_HOME="\$ROOT"/);
+  assert.match(shim, /^ROOT="\$CAIRNLY_HOME\/runtime"$/m);
+  assert.match(shim, /CAIRNLY_RUNTIME_HOME="\$ROOT"/);
   assert.doesNotMatch(shim, /PATH=/);
 });
 
 test('launcher shim uses the atomic SSH activation pointer and local versioned paths', () => {
   const shim = buildRemoteLauncherShim();
-  // `PYAPP_INSTALL_DIR_ZOD-LOCAL-RUNTIME` contains hyphens — POSIX `export`
+  // `PYAPP_INSTALL_DIR_CAIRNLY-LOCAL-RUNTIME` contains hyphens — POSIX `export`
   // cannot set it, so the shim must go through `exec env "K=V"`.
   assert.match(shim, new RegExp(`exec env "${escapeRegExp(PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY)}=\\$VERSION_ROOT/pyapp/\\$PLATFORM/pyapp"`));
-  assert.match(shim, new RegExp(`^ZOD_HOME="\\$HOME/\\.${escapeRegExp(variant.dataDir)}"$`, 'm'));
-  assert.match(shim, /^ROOT="\$ZOD_HOME\/runtime"$/m);
+  assert.match(shim, new RegExp(`^CAIRNLY_HOME="\\$HOME/\\.${escapeRegExp(variant.dataDir)}"$`, 'm'));
+  assert.match(shim, /^ROOT="\$CAIRNLY_HOME\/runtime"$/m);
   assert.match(shim, /^IFS=" " read -r VERSION PLATFORM < "\$ROOT\/current-runtime"$/m);
   assert.match(shim, /^VERSION_ROOT="\$ROOT\/versions\/\$VERSION"$/m);
   for (const key of PACKAGED_ROUTING_ENV_KEYS) {
     assert.match(shim, new RegExp(`^unset [^\\n]*\\b${key}\\b`, 'm'));
   }
-  assert.match(shim, /ZOD_DATA_DIR="\$ZOD_HOME"/);
-  assert.match(shim, /ZOD_RUNTIME_HOME="\$ROOT"/);
-  assert.match(shim, /ZOD_LOG_DIR="\$ZOD_HOME\/logs"/);
-  assert.match(shim, /ZOD_RUNTIME_VERSION="\$VERSION"/);
-  assert.match(shim, /ZOD_RUNTIME_PLATFORM_KEY="\$PLATFORM"/);
-  assert.doesNotMatch(shim, /ZOD_VARIANT(?:_FILE)?=/);
+  assert.match(shim, /CAIRNLY_DATA_DIR="\$CAIRNLY_HOME"/);
+  assert.match(shim, /CAIRNLY_RUNTIME_HOME="\$ROOT"/);
+  assert.match(shim, /CAIRNLY_LOG_DIR="\$CAIRNLY_HOME\/logs"/);
+  assert.match(shim, /CAIRNLY_RUNTIME_VERSION="\$VERSION"/);
+  assert.match(shim, /CAIRNLY_RUNTIME_PLATFORM_KEY="\$PLATFORM"/);
+  assert.doesNotMatch(shim, /CAIRNLY_VARIANT(?:_FILE)?=/);
   assert.doesNotMatch(shim, /RUNTIME_USER_TIMEZONE=/);
-  assert.doesNotMatch(shim, /ZOD_RUNTIME_CONFIG=/);
+  assert.doesNotMatch(shim, /CAIRNLY_RUNTIME_CONFIG=/);
   assert.match(shim, /"\$VERSION_ROOT\/packaged\/\$PLATFORM\/runtime" "\$@"/);
   assert.match(shim, /^#!\/usr\/bin\/env sh/);
   assertPosixShellClean(shim, 'launcher shim');
@@ -557,9 +557,9 @@ test('configure command writes metadata + shim atomically and clears obsolete co
   assert.ok(command.includes(`rm -rf "${versionRoot}/pyapp/${REMOTE_PLATFORM}/pyapp"`));
   assert.ok(command.includes('rm -f "$ROOT/config.json" "$VERSION_ROOT/config.json"'));
   assert.doesNotMatch(command, /versions\/\*\/config\.json/);
-  assert.doesNotMatch(command, /__ZOD_REMOTE_CONFIG__/);
-  assert.doesNotMatch(command, /variant\.json|__ZOD_REMOTE_VARIANT__/);
-  assert.match(command, new RegExp(`cat > "\\$ROOT/bin/${escapeRegExp(variant.runtimeCommand)}\\.next" <<'__ZOD_REMOTE_SHIM__'`));
+  assert.doesNotMatch(command, /__CAIRNLY_REMOTE_CONFIG__/);
+  assert.doesNotMatch(command, /variant\.json|__CAIRNLY_REMOTE_VARIANT__/);
+  assert.match(command, new RegExp(`cat > "\\$ROOT/bin/${escapeRegExp(variant.runtimeCommand)}\\.next" <<'__CAIRNLY_REMOTE_SHIM__'`));
   assert.match(command, new RegExp(`chmod 755 "\\$ROOT/bin/${escapeRegExp(variant.runtimeCommand)}\\.next"`));
   assert.doesNotMatch(command, new RegExp(`mv -f "\\$ROOT/bin/${escapeRegExp(variant.runtimeCommand)}\\.next"`));
   // The pyapp install dir must never be pre-created — PyApp treats its
@@ -576,13 +576,13 @@ test('warm command targets the explicit new version, not the shim', () => {
     assert.match(command, new RegExp(`^unset [^;]*\\b${key}\\b`));
   }
   assert.match(command, new RegExp(`; env "${escapeRegExp(PACKAGED_RUNTIME_INSTALL_DIR_ENV_KEY)}=${escapeRegExp(versionRoot)}/pyapp/${REMOTE_PLATFORM}/pyapp"`));
-  assert.match(command, new RegExp(`ZOD_HOME="\\$HOME/\\.${escapeRegExp(variant.dataDir)}"`));
-  assert.match(command, new RegExp(`ZOD_RUNTIME_HOME="${escapeRegExp(root)}"`));
-  assert.match(command, new RegExp(`ZOD_RUNTIME_VERSION="1\\.2\\.3"`));
-  assert.match(command, new RegExp(`ZOD_RUNTIME_PLATFORM_KEY="${REMOTE_PLATFORM}"`));
-  assert.doesNotMatch(command, /ZOD_VARIANT(?:_FILE)?=/);
+  assert.match(command, new RegExp(`CAIRNLY_HOME="\\$HOME/\\.${escapeRegExp(variant.dataDir)}"`));
+  assert.match(command, new RegExp(`CAIRNLY_RUNTIME_HOME="${escapeRegExp(root)}"`));
+  assert.match(command, new RegExp(`CAIRNLY_RUNTIME_VERSION="1\\.2\\.3"`));
+  assert.match(command, new RegExp(`CAIRNLY_RUNTIME_PLATFORM_KEY="${REMOTE_PLATFORM}"`));
+  assert.doesNotMatch(command, /CAIRNLY_VARIANT(?:_FILE)?=/);
   assert.match(command, /RUNTIME_USER_TIMEZONE='[^']+'/);
-  assert.doesNotMatch(command, /ZOD_RUNTIME_CONFIG=/);
+  assert.doesNotMatch(command, /CAIRNLY_RUNTIME_CONFIG=/);
   assert.match(command, new RegExp(`"${escapeRegExp(versionRoot)}/packaged/${REMOTE_PLATFORM}/runtime" --version$`));
   assert.doesNotMatch(command, /\/bin\//);
 
@@ -707,7 +707,7 @@ test('runtime release identity is exact, including prerelease labels', () => {
 });
 
 test('runtime artifact cache reuse requires matching size and sha256', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'zod-remote-runtime-artifact-'));
+  const root = mkdtempSync(join(tmpdir(), 'cairnly-remote-runtime-artifact-'));
   const binary = join(root, 'runtime');
   const bytes = Buffer.from('verified runtime bytes');
   const sha256 = createHash('sha256').update(bytes).digest('hex');

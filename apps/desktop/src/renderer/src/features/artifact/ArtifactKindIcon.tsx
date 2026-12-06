@@ -12,7 +12,7 @@
  */
 
 import { useId, type ReactNode } from 'react';
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import { cn } from '@/lib/utils';
 import { ARTIFACT_CATEGORY_COLORS } from './artifact-icons';
@@ -210,7 +210,7 @@ const TILE_SIZES = {
 
 /**
  * The kind's icon on its own tile, tinted with the kind's colour: the app's
- * glossy icon tile (`zod-glossy-icon`), so the
+ * glossy icon tile (`cairnly-glossy-icon`), so the
  * Artifacts page, panel and cards read as one family with the rest of the app.
  */
 export function ArtifactKindTile({
@@ -228,7 +228,7 @@ export function ArtifactKindTile({
     <span
       aria-hidden
       className={cn(
-        'zod-glossy-icon flex shrink-0 items-center justify-center',
+        'cairnly-glossy-icon flex shrink-0 items-center justify-center',
         muted ? 'text-muted-foreground' : ARTIFACT_CATEGORY_COLORS[artifactCategory(kind)].text,
         TILE_SIZES[size],
         className,

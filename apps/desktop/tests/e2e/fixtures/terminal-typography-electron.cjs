@@ -5,7 +5,7 @@ const { app, BrowserWindow, session } = require("electron");
 
 const root = process.argv[2];
 const command = 'echo "=== live theme ==="; node --eval "() => 1 !== 2"';
-app.setName("Zod Terminal Typography Test");
+app.setName("Cairnly Terminal Typography Test");
 app.setPath("userData", join(root, "profile"));
 app.disableHardwareAcceleration();
 app
@@ -186,11 +186,11 @@ app
           "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
         );
         if (
-          process.env.ZOD_TERMINAL_SCREENSHOT &&
+          process.env.CAIRNLY_TERMINAL_SCREENSHOT &&
           font.name === "jetbrains-mono"
         ) {
           await writeFile(
-            process.env.ZOD_TERMINAL_SCREENSHOT,
+            process.env.CAIRNLY_TERMINAL_SCREENSHOT,
             (await win.webContents.capturePage()).toPNG(),
           );
         }

@@ -25,7 +25,7 @@ export class DesktopMcpAttachedRuntimePublisher {
   private publishedOnce = false;
 
   constructor(options: DesktopMcpAttachedRuntimePublisherOptions = {}) {
-    this.runtimeUrl = normalized(options.runtimeUrl ?? process.env.ZOD_RUNTIME_URL);
+    this.runtimeUrl = normalized(options.runtimeUrl ?? process.env.CAIRNLY_RUNTIME_URL);
     this.intervalMs = options.intervalMs ?? DEFAULT_INTERVAL_MS;
     this.maxInitialAttempts = options.maxInitialAttempts ?? DEFAULT_MAX_INITIAL_ATTEMPTS;
     this.retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS;

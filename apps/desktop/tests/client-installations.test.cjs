@@ -11,9 +11,9 @@ function provider(id) {
   };
 }
 Module._load = function (request, parent, isMain) {
-  if (request === 'zod-runtime-bindings/node') return { variant };
+  if (request === 'cairnly-runtime-bindings/node') return { variant };
   if (request.endsWith('/extensions/orchestrator.js')) return { createExtensionContext: (x) => x };
-  if (request.endsWith('/extensions/zod-cli.js')) return { zodCliExtension: provider('zod-cli') };
+  if (request.endsWith('/extensions/cairnly-cli.js')) return { cairnlyCliExtension: provider('cairnly-cli') };
   if (request.endsWith('/extensions/vscode-extension.js')) return { vscodeExtension: provider('vscode-extension') };
   return originalLoad.call(this, request, parent, isMain);
 };
@@ -24,7 +24,7 @@ Module._load = originalLoad;
 test('Nightly omits unpublished companion clients and refuses direct install requests', async () => {
   variant.variant = 'nightly'; variant.electronUpdateChannel = 'nightly'; calls.length = 0;
   assert.deepEqual(await listClientInstallations(), []);
-  for (const id of ['zod-cli', 'vscode-extension']) {
+  for (const id of ['cairnly-cli', 'vscode-extension']) {
     assert.equal((await installClientInstallation(id)).ok, false);
   }
   assert.deepEqual(calls, []);
@@ -33,8 +33,8 @@ test('Nightly omits unpublished companion clients and refuses direct install req
 test('stable and beta retain their companion client detection and installs', async () => {
   for (const channel of ['prod', 'beta']) {
     variant.variant = channel; variant.electronUpdateChannel = channel === 'beta' ? 'beta' : 'latest'; calls.length = 0;
-    assert.deepEqual((await listClientInstallations()).map(x => x.id), ['zod-cli', 'vscode-extension']);
-    assert.equal((await installClientInstallation('zod-cli')).ok, true);
+    assert.deepEqual((await listClientInstallations()).map(x => x.id), ['cairnly-cli', 'vscode-extension']);
+    assert.equal((await installClientInstallation('cairnly-cli')).ok, true);
     assert.ok(calls.some(x => x[0] === 'install'));
   }
 });

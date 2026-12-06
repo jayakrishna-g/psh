@@ -9,7 +9,7 @@ ProviderKind = str
 
 AuthType = Literal["none", "api_key", "optional_api_key"]
 DiscoveryStrategy = Literal[
-    "zod_gateway",
+    "cairnly_gateway",
     "openai_models",
     "anthropic_models",
     "gemini_models",

@@ -46,7 +46,7 @@ export class RouteService {
     const requestedRoute = this.nextInitialRoute;
     this.nextInitialRoute = null;
     if (!this.deps.isOnboardingComplete()) return '/onboarding';
-    // Zod Cloud sign-in is optional, so it never decides the entry route.
+    // Cairnly Cloud sign-in is optional, so it never decides the entry route.
     return requestedRoute ?? '/workspace';
   }
 

@@ -8,7 +8,7 @@ from typing import Any
 
 import structlog
 from pydantic_ai.messages import ModelResponse
-from zod_sdk.chat.content_parts import ScratchRefPart
+from cairnly_sdk.chat.content_parts import ScratchRefPart
 
 from local_runtime.chatlifecycle.controller import ChatLifecycleController
 from local_runtime.chatlifecycle.states import ChatLifecycleState

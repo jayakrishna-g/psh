@@ -4,7 +4,7 @@ const { createServer } = require('node:http');
 const { Server } = require('socket.io');
 const { app, BrowserWindow, session } = require('electron');
 const [root, scenario] = process.argv.slice(2);
-app.setName('Zod Coordinator lifecycle test');
+app.setName('Cairnly Coordinator lifecycle test');
 app.setPath('userData', join(root, `profile-${scenario}`));
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {

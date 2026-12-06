@@ -22,15 +22,15 @@ export const FIXED_STAGE_SCRIPT = `
       observer.observe(element);
       return () => observer.disconnect();
     }, [width, height, padding]);
-    return h('div', { ref: frame, className: 'zod-stage' },
-      h('div', { className: 'zod-stage-box', style: { width: width * scale, height: height * scale } },
-        h('div', { className: 'zod-canvas', style: { width, height, transform: 'scale(' + scale + ')' } }, children)));
+    return h('div', { ref: frame, className: 'cairnly-stage' },
+      h('div', { className: 'cairnly-stage-box', style: { width: width * scale, height: height * scale } },
+        h('div', { className: 'cairnly-canvas', style: { width, height, transform: 'scale(' + scale + ')' } }, children)));
   }
 `;
 
 export const FIXED_STAGE_STYLE = `
   html, body, #root { height: 100%; overflow: hidden; }
-  .zod-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .zod-stage-box { position: relative; flex: none; box-shadow: var(--zod-stage-shadow, 0 10px 40px rgb(0 0 0 / 0.35)); }
-  .zod-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #fff; }
+  .cairnly-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .cairnly-stage-box { position: relative; flex: none; box-shadow: var(--cairnly-stage-shadow, 0 10px 40px rgb(0 0 0 / 0.35)); }
+  .cairnly-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #fff; }
 `;

@@ -6,7 +6,7 @@ const { join, resolve } = require('node:path');
 const { app } = require('electron');
 require('tsx/cjs');
 
-const root = process.env.ZOD_DESKTOP_MCP_SMOKE_ROOT;
+const root = process.env.CAIRNLY_DESKTOP_MCP_SMOKE_ROOT;
 assert.ok(root, 'An isolated smoke root is required');
 mkdirSync(join(root, 'profile'), { recursive: true });
 app.setPath('userData', join(root, 'profile'));
@@ -25,14 +25,14 @@ async function main() {
       browsers: { listByChat(chatId) { listCalls.push(chatId); return []; } },
     }), { processEntry: join(desktopRoot, 'out/main/desktopMcpProcess.js') });
     const info = await host.ensureStarted();
-    python = spawn(process.env.ZOD_DESKTOP_MCP_SMOKE_PYTHON, [join(__dirname, 'desktop_mcp_consumer.py')], {
+    python = spawn(process.env.CAIRNLY_DESKTOP_MCP_SMOKE_PYTHON, [join(__dirname, 'desktop_mcp_consumer.py')], {
       env: {
         ...process.env,
-        PYTHONPATH: [resolve(desktopRoot, '../runtime'), resolve(desktopRoot, '../../packages/zod-sdk')].join(require('node:path').delimiter),
-        ZOD_DATA_DIR: join(root, 'data'),
-        ZOD_RUNTIME_HOME: join(root, 'runtime'),
-        ZOD_DESKTOP_MCP_URL: info.url,
-        ZOD_DESKTOP_MCP_TOKEN: info.token,
+        PYTHONPATH: [resolve(desktopRoot, '../runtime'), resolve(desktopRoot, '../../packages/cairnly-sdk')].join(require('node:path').delimiter),
+        CAIRNLY_DATA_DIR: join(root, 'data'),
+        CAIRNLY_RUNTIME_HOME: join(root, 'runtime'),
+        CAIRNLY_DESKTOP_MCP_URL: info.url,
+        CAIRNLY_DESKTOP_MCP_TOKEN: info.token,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     });

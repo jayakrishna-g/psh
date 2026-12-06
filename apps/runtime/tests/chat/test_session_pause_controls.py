@@ -14,7 +14,7 @@ from local_runtime.settings import RuntimeSettings
 
 @pytest.fixture(autouse=True)
 def isolated_runtime_data(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
 
 
 def _manager(tmp_path) -> SessionManager:
@@ -126,7 +126,7 @@ async def test_resume_lifts_hold(tmp_path) -> None:
 
 @pytest.mark.parametrize("auth_first", [False, True])
 @pytest.mark.parametrize("recover_auth_first", [False, True])
-async def test_losing_zod_cloud_or_network_never_holds_new_turns(
+async def test_losing_cairnly_cloud_or_network_never_holds_new_turns(
     tmp_path, auth_first, recover_auth_first,
 ) -> None:
     from local_runtime.auth.events_router import on_auth_transitioned

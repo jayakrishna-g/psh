@@ -33,41 +33,41 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _BUILTIN_VARIANTS: dict[str, dict[str, str]] = {
     "prod": {
         "variant": "prod",
-        "appName": "Zod",
-        "appId": "com.zod",
-        "dataDir": "zod",
-        "runtimeCommand": "zod-local-runtime",
-        "cliCommand": "zod",
-        "cliPackageName": "zod-cli",
+        "appName": "Cairnly",
+        "appId": "com.cairnly",
+        "dataDir": "cairnly",
+        "runtimeCommand": "cairnly-local-runtime",
+        "cliCommand": "cairnly",
+        "cliPackageName": "cairnly-cli",
     },
     "beta": {
         "variant": "beta",
-        "appName": "ZodBeta",
-        "appId": "com.zod.beta",
-        "dataDir": "zod-beta",
-        "runtimeCommand": "zod-local-runtime-beta",
-        "cliCommand": "zod-beta",
-        "cliPackageName": "zod-cli-beta",
+        "appName": "CairnlyBeta",
+        "appId": "com.cairnly.beta",
+        "dataDir": "cairnly-beta",
+        "runtimeCommand": "cairnly-local-runtime-beta",
+        "cliCommand": "cairnly-beta",
+        "cliPackageName": "cairnly-cli-beta",
         "electronUpdateChannel": "beta",
     },
     "nightly": {
         "variant": "nightly",
-        "appName": "Zod Nightly",
-        "appId": "com.zod.nightly",
-        "dataDir": "zod-nightly",
-        "runtimeCommand": "zod-local-runtime-nightly",
-        "cliCommand": "zod-nightly",
-        "cliPackageName": "zod-cli-nightly",
+        "appName": "Cairnly Nightly",
+        "appId": "com.cairnly.nightly",
+        "dataDir": "cairnly-nightly",
+        "runtimeCommand": "cairnly-local-runtime-nightly",
+        "cliCommand": "cairnly-nightly",
+        "cliPackageName": "cairnly-cli-nightly",
         "electronUpdateChannel": "nightly",
     },
     "dev": {
         "variant": "dev",
-        "appName": "Zod Dev",
-        "appId": "com.zod.dev",
-        "dataDir": "zod-dev",
-        "runtimeCommand": "zod-local-runtime-dev",
-        "cliCommand": "zod-dev",
-        "cliPackageName": "zod-cli-dev",
+        "appName": "Cairnly Dev",
+        "appId": "com.cairnly.dev",
+        "dataDir": "cairnly-dev",
+        "runtimeCommand": "cairnly-local-runtime-dev",
+        "cliCommand": "cairnly-dev",
+        "cliPackageName": "cairnly-cli-dev",
         "electronUpdateChannel": "latest",
     },
 }
@@ -84,14 +84,14 @@ def _load_variant() -> dict[str, str]:
     Resolution order:
     1. Variant embedded in the packaged runtime wheel. This is authoritative
        for shipped runtimes and cannot be redirected by ambient environment.
-    2. ``ZOD_VARIANT_FILE`` env var for editable source development and tests.
+    2. ``CAIRNLY_VARIANT_FILE`` env var for editable source development and tests.
     3. Bundled ``variant.json`` next to an unpackaged source installation.
-    4. ``ZOD_VARIANT`` env var (fallback when no bundled file is present —
+    4. ``CAIRNLY_VARIANT`` env var (fallback when no bundled file is present —
        typical for unpackaged dev shells before any ``release-cli generate``
        run).
     5. Default prod values.
 
-    Tests should prefer ``ZOD_VARIANT_FILE`` over ``ZOD_VARIANT`` so a
+    Tests should prefer ``CAIRNLY_VARIANT_FILE`` over ``CAIRNLY_VARIANT`` so a
     stale generated ``variant.json`` in the source tree does not shadow
     the requested variant.
     """
@@ -99,7 +99,7 @@ def _load_variant() -> dict[str, str]:
     if embedded_variant:
         return {**_BUILTIN_VARIANTS["prod"], **embedded_variant}
 
-    env_path = os.environ.get("ZOD_VARIANT_FILE")
+    env_path = os.environ.get("CAIRNLY_VARIANT_FILE")
     if env_path:
         p = Path(env_path)
         if p.exists():
@@ -112,7 +112,7 @@ def _load_variant() -> dict[str, str]:
         if bundled.exists():
             return {**_BUILTIN_VARIANTS["prod"], **json.loads(bundled.read_text(encoding="utf-8"))}
 
-    variant_name = os.environ.get("ZOD_VARIANT")
+    variant_name = os.environ.get("CAIRNLY_VARIANT")
     if variant_name and variant_name in _BUILTIN_VARIANTS:
         return _BUILTIN_VARIANTS[variant_name]
 
@@ -133,24 +133,24 @@ _PROD_REGISTRY_URL = embedded_release_value("registry_url") or None
 _PROD_SUPABASE_URL = embedded_release_value("supabase_url") or None
 _PROD_SUPABASE_ANON_KEY = embedded_release_value("supabase_anon_key") or None
 PROD_WEB_CLIENT_BFF_URL = embedded_release_value("web_client_bff_url") or None
-_EMBEDDED_ZOD_MESH_SECRET = embedded_release_value("zod_mesh_secret")
+_EMBEDDED_CAIRNLY_MESH_SECRET = embedded_release_value("cairnly_mesh_secret")
 
 
-def _zod_home() -> Path:
-    if override := os.getenv("ZOD_HOME"):
+def _cairnly_home() -> Path:
+    if override := os.getenv("CAIRNLY_HOME"):
         return Path(override).expanduser()
-    return Path.home() / f".{VARIANT.get('dataDir', 'zod')}"
+    return Path.home() / f".{VARIANT.get('dataDir', 'cairnly')}"
 
 
-def zod_home() -> Path:
-    """The variant's data folder (``~/.zod``, ``~/.zod-beta``…), before any user scope."""
-    return _zod_home()
+def cairnly_home() -> Path:
+    """The variant's data folder (``~/.cairnly``, ``~/.cairnly-beta``…), before any user scope."""
+    return _cairnly_home()
 
 
 def _runtime_install_root() -> Path:
-    if override := os.getenv("ZOD_RUNTIME_HOME"):
+    if override := os.getenv("CAIRNLY_RUNTIME_HOME"):
         return Path(override).expanduser()
-    return _zod_home() / "runtime"
+    return _cairnly_home() / "runtime"
 
 
 def runtime_install_root() -> Path:
@@ -160,9 +160,9 @@ def runtime_install_root() -> Path:
 
 
 def _runtime_log_root() -> Path:
-    if override := os.getenv("ZOD_LOG_DIR"):
+    if override := os.getenv("CAIRNLY_LOG_DIR"):
         return Path(override).expanduser()
-    return _zod_home() / "logs"
+    return _cairnly_home() / "logs"
 
 
 _RUNTIME_PATH_SEGMENT_RE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -176,17 +176,17 @@ def _runtime_path_segment(value: str | None, fallback: str) -> str:
 
 
 def runtime_instance_name() -> str:
-    return _runtime_path_segment(os.getenv("ZOD_RUNTIME_INSTANCE"), "default")
+    return _runtime_path_segment(os.getenv("CAIRNLY_RUNTIME_INSTANCE"), "default")
 
 
 def runtime_location() -> Literal["local", "remote"]:
     return (
-        "remote" if os.getenv("ZOD_RUNTIME_LOCATION", "").strip().lower() == "remote" else "local"
+        "remote" if os.getenv("CAIRNLY_RUNTIME_LOCATION", "").strip().lower() == "remote" else "local"
     )
 
 
 def runtime_host_name() -> str | None:
-    explicit = os.getenv("ZOD_RUNTIME_HOST_LABEL", "").strip()
+    explicit = os.getenv("CAIRNLY_RUNTIME_HOST_LABEL", "").strip()
     value = explicit or platform.node().strip()
     return value[:128] or None
 
@@ -196,14 +196,14 @@ def runtime_instance_scope(user_id: str | None = None) -> str:
 
 
 def runtime_instance_client_uid() -> str:
-    uid = os.getenv("ZOD_RUNTIME_CLIENT_UID", "").strip()
+    uid = os.getenv("CAIRNLY_RUNTIME_CLIENT_UID", "").strip()
     if not uid:
         return "client-default"
     return hashlib.sha256(uid.encode("utf-8")).hexdigest()[:16]
 
 
 def runtime_platform_key() -> str:
-    explicit = os.getenv("ZOD_RUNTIME_PLATFORM_KEY")
+    explicit = os.getenv("CAIRNLY_RUNTIME_PLATFORM_KEY")
     if explicit:
         return _runtime_path_segment(explicit, "unknown-platform")
     machine = platform.machine().lower()
@@ -217,19 +217,19 @@ def runtime_platform_key() -> str:
 
 def _runtime_instance_version() -> str:
     return _runtime_path_segment(
-        os.getenv("ZOD_RUNTIME_VERSION") or get_runtime_version(),
+        os.getenv("CAIRNLY_RUNTIME_VERSION") or get_runtime_version(),
         "unknown-version",
     )
 
 
 def runtime_instance_dir(user_id: str | None = None) -> Path:
-    if override := os.getenv("ZOD_RUNTIME_INSTANCE_DIR"):
+    if override := os.getenv("CAIRNLY_RUNTIME_INSTANCE_DIR"):
         return Path(override).expanduser()
     return _runtime_install_root() / "instances" / runtime_instance_log_id(user_id)
 
 
 def runtime_instance_log_id(user_id: str | None = None, *, runtime_version: str | None = None) -> str:
-    explicit = os.getenv("ZOD_RUNTIME_LOG_ID")
+    explicit = os.getenv("CAIRNLY_RUNTIME_LOG_ID")
     # Desktop pins the current instance ID in its launch environment. An
     # explicit version asks for a fingerprint (e.g. a legacy upgrade owner),
     # so the current instance override must not replace that calculation.
@@ -257,7 +257,7 @@ def runtime_instance_log_id(user_id: str | None = None, *, runtime_version: str 
 def runtime_instance_logs_root() -> Path:
     """The folder holding one log directory per runtime instance.
 
-    Always ``<log root>/runtime``, whatever ``ZOD_RUNTIME_LOG_DIR`` says: that
+    Always ``<log root>/runtime``, whatever ``CAIRNLY_RUNTIME_LOG_DIR`` says: that
     override moves only the current instance's directory, possibly to any path
     at all, so its parent is not a folder this runtime owns.
     """
@@ -265,7 +265,7 @@ def runtime_instance_logs_root() -> Path:
 
 
 def runtime_logs_dir(user_id: str | None = None) -> Path:
-    if override := os.getenv("ZOD_RUNTIME_LOG_DIR"):
+    if override := os.getenv("CAIRNLY_RUNTIME_LOG_DIR"):
         return Path(override).expanduser()
     return runtime_instance_logs_root() / runtime_instance_log_id(user_id)
 
@@ -278,22 +278,61 @@ def runtime_logs_dir(user_id: str | None = None) -> Path:
 def _base_data_dir() -> Path:
     """Return the runtime data directory.
 
-    Uniform across platforms — ``~/.zod`` (prod), ``~/.zod-beta`` (beta), or
-    ``~/.zod-dev`` (dev).
+    Uniform across platforms — ``~/.cairnly`` (prod), ``~/.cairnly-beta`` (beta), or
+    ``~/.cairnly-dev`` (dev).
     Matches how dev-tool agents typically store data (``~/.claude``,
     ``~/.opencode``, etc.).
 
-    The ``ZOD_DATA_DIR`` env var, when set, overrides the path entirely —
+    The ``CAIRNLY_DATA_DIR`` env var, when set, overrides the path entirely —
     used by tests (and containerized environments that want to put data
     under a managed mount). One-shot migration from the legacy
     per-platform location runs the first time the default path is missing.
     """
-    if override := os.getenv("ZOD_DATA_DIR"):
+    if override := os.getenv("CAIRNLY_DATA_DIR"):
         return Path(override)
-    app_name = VARIANT.get("dataDir", "zod")
-    new_path = _zod_home()
+    app_name = VARIANT.get("dataDir", "cairnly")
+    new_path = _cairnly_home()
     _migrate_legacy_data_dir(new_path, app_name)
+    if not os.getenv("CAIRNLY_HOME"):
+        _migrate_pre_rename_data_dir(new_path)
     return new_path
+
+
+# Before the app was Cairnly it was Zod: ``~/.zod``, ``~/.zod-dev``…, each
+# holding ``zod.db`` (and one per user-scoped folder).
+_PRE_RENAME_DB_NAMES = {"zod.db": "cairnly.db", "zod.db-wal": "cairnly.db-wal", "zod.db-shm": "cairnly.db-shm"}
+
+
+def _migrate_pre_rename_data_dir(new_path: Path) -> None:
+    """Move a Zod data folder into this Cairnly one, once.
+
+    Runs while the new folder has no database of its own, so it still works
+    when the desktop has already created the folder. What the new folder
+    already holds is kept; the rest moves across. The old folder is removed
+    once empty.
+    """
+    old_path = new_path.with_name(new_path.name.replace("cairnly", "zod"))
+    if old_path == new_path or not old_path.is_dir():
+        return
+    if (new_path / "cairnly.db").exists():
+        return
+    try:
+        new_path.mkdir(parents=True, exist_ok=True)
+        for entry in list(old_path.iterdir()):
+            target = new_path / _PRE_RENAME_DB_NAMES.get(entry.name, entry.name)
+            if not target.exists():
+                shutil.move(str(entry), str(target))
+        for scoped in new_path.iterdir():
+            if not scoped.is_dir():
+                continue
+            for old_name, new_name in _PRE_RENAME_DB_NAMES.items():
+                old_db, new_db = scoped / old_name, scoped / new_name
+                if old_db.exists() and not new_db.exists():
+                    old_db.rename(new_db)
+        if not any(old_path.iterdir()):
+            old_path.rmdir()
+    except OSError:
+        return
 
 
 _LEGACY_MIGRATION_DONE: set[str] = set()
@@ -396,7 +435,7 @@ class RuntimeSettings(BaseSettings):
     user_timezone: str | None = Field(
         default=None,
         validation_alias=AliasChoices(
-            "runtime_user_timezone", "user_timezone", "ZOD_USER_TIMEZONE"
+            "runtime_user_timezone", "user_timezone", "CAIRNLY_USER_TIMEZONE"
         ),
     )
     # Scheduler knobs (see local_runtime/scheduled_tasks/service.py). Defaults
@@ -408,7 +447,7 @@ class RuntimeSettings(BaseSettings):
     scheduler_startup_grace_seconds: int = Field(default=120, ge=0)
     #: How long a run may last while waiting for background work it started.
     scheduler_max_run_seconds: int = Field(default=3 * 60 * 60, ge=60)
-    zod_mesh_secret: str = Field(default=_EMBEDDED_ZOD_MESH_SECRET, repr=False)
+    cairnly_mesh_secret: str = Field(default=_EMBEDDED_CAIRNLY_MESH_SECRET, repr=False)
     # GitLab token for skill-catalog and workspace-template downloads. Nothing
     # is embedded: unset means those downloads go unauthenticated.
     gitlab_pat: str = Field(
@@ -427,7 +466,7 @@ class RuntimeSettings(BaseSettings):
     default_cwd: Path = Field(default_factory=Path.cwd)
     non_interactive: bool = Field(default=False)
     acp_harnesses: dict[str, AcpHarnessConfig] = Field(
-        default_factory=dict, validation_alias="zod_acp_harnesses"
+        default_factory=dict, validation_alias="cairnly_acp_harnesses"
     )
     # Model the auto-mode reviewer runs on. Unset means it follows the chat's
     # own model, which is what shipped first — a large reasoning model grading
@@ -440,7 +479,7 @@ class RuntimeSettings(BaseSettings):
     scope_user_id: str | None = Field(default=None)
     # Unset, these follow the user's data and instance directories.
     db_path: Path = Field(
-        default_factory=lambda data: data_dir(data["scope_user_id"]) / "zod.db"
+        default_factory=lambda data: data_dir(data["scope_user_id"]) / "cairnly.db"
     )
     lock_path: Path = Field(
         default_factory=lambda data: runtime_instance_dir(data["scope_user_id"]) / "runtime.lock"
@@ -452,12 +491,12 @@ class RuntimeSettings(BaseSettings):
     # validators that fail on missing required vars in non-dev shipped runtimes.
     environment: str = Field(default="development")
 
-    @field_validator("zod_mesh_secret", mode="before")
+    @field_validator("cairnly_mesh_secret", mode="before")
     @classmethod
     def _use_embedded_mesh_secret_when_blank(cls, value: object) -> object:
         if isinstance(value, str) and value.strip():
             return value
-        return _EMBEDDED_ZOD_MESH_SECRET
+        return _EMBEDDED_CAIRNLY_MESH_SECRET
 
     def model_post_init(self, __context: object) -> None:
         if self.scope_user_id and "default_user_id" not in self.model_fields_set and not os.getenv("CLI_USER_ID"):

@@ -25,7 +25,7 @@ import { Button } from '@/ui/button';
 import { useConfirmDialog } from '@/ui/confirm-dialog';
 import { getElectronAPI } from '@/lib/rpc';
 import { useGitFilePatch } from '@/features/git/hooks/use-git-file-patch';
-import { RuntimeGitClient } from 'zod-runtime-bindings/git';
+import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 import { useRuntimeUrlForWorkspace } from '@/providers/host-state-provider';
 import { invalidateGitWorkspace } from '@/features/git/state/git-queries';
 import { notify } from '@/features/notifications/notification-toast';

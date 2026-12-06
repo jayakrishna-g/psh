@@ -6,7 +6,7 @@
  * Pure (no React, no aliases) so node:test can import it directly.
  */
 
-import type { ArtifactKind } from 'zod-runtime-bindings/types';
+import type { ArtifactKind } from 'cairnly-runtime-bindings/types';
 
 import { ARTIFACT_CATEGORIES, ARTIFACT_CATEGORY_ORDER, type ArtifactCategory } from '../artifact-kinds';
 

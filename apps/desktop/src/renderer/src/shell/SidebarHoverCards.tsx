@@ -26,7 +26,7 @@ import {
   SquareTerminal,
   SplitIcon,
 } from 'lucide-react';
-import type { ChatSummary } from 'zod-runtime-bindings/types';
+import type { ChatSummary } from 'cairnly-runtime-bindings/types';
 import type { WorkspaceAppearance } from '@shared/workspace-appearance';
 import type { WorkspaceGitIdentity, WorkspaceGitRemote } from '@shared/workspace-types';
 import type { GitStatus } from '@shared/git-types';

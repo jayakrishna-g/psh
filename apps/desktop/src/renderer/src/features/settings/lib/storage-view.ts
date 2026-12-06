@@ -1,6 +1,6 @@
 /**
  * Renderer-side reading of a storage report: find nodes, name the entries
- * people don't recognise, and sum what Zod no longer uses. Paths come from the
+ * people don't recognise, and sum what Cairnly no longer uses. Paths come from the
  * main process with the platform's own separators; nothing here joins paths.
  */
 
@@ -10,7 +10,7 @@ import type {
   StorageNode,
   StorageRemovableReason,
   StorageUsageReport,
-} from 'zod-runtime-bindings/storage';
+} from 'cairnly-runtime-bindings/storage';
 
 /** `path` is `parent` or inside it, on either separator. */
 export function isSameOrInside(parent: string, path: string): boolean {
@@ -52,7 +52,7 @@ const KNOWN_ENTRIES: Readonly<Record<string, string>> = {
   'auth-store': 'storage_item_auth',
   'model-recovery.db': 'storage_item_model_recovery',
   'stream-sessions.db': 'storage_item_stream_sessions',
-  'zod.db': 'storage_item_database',
+  'cairnly.db': 'storage_item_database',
   'llm-registry.sqlite3': 'storage_item_llm_registry',
   'permissions.json': 'storage_item_permissions',
 };
@@ -106,7 +106,7 @@ export function removableReason(annotation: StorageAnnotation | undefined): Stor
 }
 
 /**
- * Space taken by entries Zod no longer uses, by reason. Rotated logs inside a
+ * Space taken by entries Cairnly no longer uses, by reason. Rotated logs inside a
  * folder already counted as inactive are not counted twice.
  */
 export function summarizeUnused(report: StorageUsageReport): UnusedSummary[] {

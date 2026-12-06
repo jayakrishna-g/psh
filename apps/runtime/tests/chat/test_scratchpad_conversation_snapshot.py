@@ -54,7 +54,7 @@ async def test_session_manager_builds_conversation_snapshot_from_authenticated_u
     assert b'- Started at: "2026-08-20T11:55:00+00:00"' in snapshot.content
     assert b'- Last message at: "2026-08-20T12:05:00+00:00"' in snapshot.content
     assert b'- Workspace path: "/projects/roadmap"' in snapshot.content
-    assert b"## Zod\n\nDone" in snapshot.content
+    assert b"## Cairnly\n\nDone" in snapshot.content
 
 
 @pytest.mark.asyncio

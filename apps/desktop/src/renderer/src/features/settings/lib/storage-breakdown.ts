@@ -1,10 +1,10 @@
 /**
- * Settings → Storage's "This device": what Zod keeps on this computer by what
+ * Settings → Storage's "This device": what Cairnly keeps on this computer by what
  * it is (chats by where they belong, worktrees, the runtime, logs) and which
  * chats a person can clean up. Pure: the page fetches the facts.
  */
 
-import type { ChatFolderUsage, StorageUsageReport, WorktreeFolderUsage } from 'zod-runtime-bindings/storage';
+import type { ChatFolderUsage, StorageUsageReport, WorktreeFolderUsage } from 'cairnly-runtime-bindings/storage';
 
 export type DeviceSegmentId =
   | 'chats'
@@ -37,7 +37,7 @@ export type ChatFacts = {
   /** Projects in the Recycle bin. */
   removedWorkspaceIds: ReadonlySet<string>;
   /**
-   * Projects the runtime lists chats for. Zod's own never are,
+   * Projects the runtime lists chats for. Cairnly's own never are,
    * so one known here but not listed is a project the app no longer shows.
    */
   knownWorkspaceIds: ReadonlySet<string>;
@@ -53,7 +53,7 @@ export function chatPlace(chat: Pick<ChatFolderUsage, 'workspaceId' | 'chatId'>,
   if (facts.removedWorkspaceIds.has(chat.workspaceId) || facts.knownWorkspaceIds.has(chat.workspaceId)) {
     return 'removed-project';
   }
-  // Zod's own chats, and folders the runtime keeps no record of.
+  // Cairnly's own chats, and folders the runtime keeps no record of.
   return 'active';
 }
 
@@ -170,7 +170,7 @@ export type ChatStorage = {
 /**
  * Where each measured chat belongs. The runtime's report says which chats are
  * archived and which projects it knows; the app says which it still shows.
- * Chats in Zod's own workspaces stay Zod's: never archived, never
+ * Chats in Cairnly's own workspaces stay Cairnly's: never archived, never
  * offered for cleanup, whatever status the runtime keeps them in.
  */
 export function chatStorage(report: StorageUsageReport | undefined, projects: SpaceProjects): ChatStorage {

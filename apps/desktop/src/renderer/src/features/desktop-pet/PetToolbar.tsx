@@ -16,7 +16,7 @@ export const PetToolbar = memo(function PetToolbar({ notificationCount, notifica
   const { t } = useTranslation('settings');
   const notificationsLabel = notificationCount > 0
     ? t('pet_notifications_count', { count: notificationCount }) : t('pet_notifications');
-  return <div className={cn(MENU_SURFACE_CLASS, 'zodling-hover-bar rounded-full')} role="group" aria-label={t('pet_actions')}>
+  return <div className={cn(MENU_SURFACE_CLASS, 'cairnling-hover-bar rounded-full')} role="group" aria-label={t('pet_actions')}>
       <Button type="button" variant="ghost" size="icon" aria-label={t('pet_start_chat')}
         title={t('pet_start_chat')} onClick={onOpenChat}><SquarePen data-icon aria-hidden /></Button>
       <Separator orientation="vertical" />

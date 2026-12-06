@@ -1,15 +1,15 @@
 {
-  "name": "zod-local-runtime",
+  "name": "cairnly-local-runtime",
   "version": "0.1.0",
   "private": true,
   "description": "Workspace wrapper for the Python local runtime (a uv project). Python dependencies live in pyproject.toml and uv.lock.",
   "scripts": {
-    "dev": "ZOD_VARIANT_FILE=../../variant.dev.json uv run python -m local_runtime serve --reload",
+    "dev": "CAIRNLY_VARIANT_FILE=../../variant.dev.json uv run python -m local_runtime serve --reload",
     "sync": "uv sync",
     "test:py": "uv run pytest -q tests",
     "test:py:auth": "uv run pytest -q tests/auth",
-    "lint:py": "uv run ruff check local_runtime zod_runtime",
+    "lint:py": "uv run ruff check local_runtime cairnly_runtime",
     "build:wheel": "uv build --wheel --out-dir ../../artifacts",
-    "generate:runtime-types": "uv run --extra typegen zod-local-runtime-types"
+    "generate:runtime-types": "uv run --extra typegen cairnly-local-runtime-types"
   }
 }

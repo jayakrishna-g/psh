@@ -11,8 +11,8 @@ import {
   type RuntimeBootstrapEvent,
   type RuntimeCliAdapter,
   variant,
-} from 'zod-runtime-bindings/node';
-import { configureRuntimeAuthToken } from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
 
 /** Adopt the daemon's transport bearer token after ensure/discovery so HTTP
  * calls (whoami, update checks, chat APIs) pass the runtime's bearer gate. */
@@ -43,11 +43,11 @@ function repoRuntimeDir(): string {
  * bundled runtime.
  */
 export function bundledCliRuntimeResourceRoot(): string | null {
-  if (process.env.ZOD_BUNDLED_CLI !== '1') return null;
+  if (process.env.CAIRNLY_BUNDLED_CLI !== '1') return null;
 
   // Test hook: staged Resources/cli layout for the package's unit tests,
   // which run from src/ and would otherwise short-circuit as a dev-source run.
-  const stagedEntryDir = process.env.ZOD_TEST_CLI_ENTRY_DIR?.trim() || null;
+  const stagedEntryDir = process.env.CAIRNLY_TEST_CLI_ENTRY_DIR?.trim() || null;
   if (stagedEntryDir) {
     const resourcesRoot = join(stagedEntryDir, '..');
     return existsSync(join(resourcesRoot, 'runtime-bin', 'manifest.json'))
@@ -68,14 +68,14 @@ export function bundledCliRuntimeResourceRoot(): string | null {
 
 function cliVersion(): string {
   // Bundled mode: package.json is absent next to the packaged entry;
-  // ZOD_APP_VERSION is baked by build.mjs --standalone.
-  if (process.env.ZOD_BUNDLED_CLI === '1' && process.env.ZOD_APP_VERSION) {
-    return String(process.env.ZOD_APP_VERSION);
+  // CAIRNLY_APP_VERSION is baked by build.mjs --standalone.
+  if (process.env.CAIRNLY_BUNDLED_CLI === '1' && process.env.CAIRNLY_APP_VERSION) {
+    return String(process.env.CAIRNLY_APP_VERSION);
   }
   try {
-    return String(require('../package.json').version || process.env.ZOD_CLIENT_VERSION || '0.1.0');
+    return String(require('../package.json').version || process.env.CAIRNLY_CLIENT_VERSION || '0.1.0');
   } catch {
-    return process.env.ZOD_CLIENT_VERSION || '0.1.0';
+    return process.env.CAIRNLY_CLIENT_VERSION || '0.1.0';
   }
 }
 
@@ -89,7 +89,7 @@ export type RuntimeCliAdapterDeps = {
   /**
    * Slow-startup progress. The very first launch downloads the runtime
    * launcher and unpacks its Python dependencies, which takes minutes; with no
-   * listener the terminal stays blank and `zod` looks hung.
+   * listener the terminal stays blank and `cairnly` looks hung.
    */
   onProgress?: (event: RuntimeBootstrapEvent) => void;
 };
@@ -98,7 +98,7 @@ export async function createRuntimeCliAdapter(
   scopeUserId?: string,
   deps: RuntimeCliAdapterDeps = {},
 ): Promise<RuntimeCliAdapter> {
-  const attachedRuntimeUrl = process.env.ZOD_RUNTIME_URL?.trim();
+  const attachedRuntimeUrl = process.env.CAIRNLY_RUNTIME_URL?.trim();
   if (attachedRuntimeUrl) {
     return createAttachedRuntimeCliAdapter(attachedRuntimeUrl);
   }
@@ -109,7 +109,7 @@ export async function createRuntimeCliAdapter(
   const baseOptions = {
     clientName: 'cli' as const,
     clientVersion: cliVersion(),
-    requiredRuntimeVersion: process.env.ZOD_REQUIRED_RUNTIME_VERSION || cliVersion(),
+    requiredRuntimeVersion: process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION || cliVersion(),
     variant,
     channel: variant.electronUpdateChannel,
     scopeUserId,
@@ -134,7 +134,7 @@ export async function createRuntimeCliAdapter(
     // from the manifest's public URL into the shared runtime cache (sha256 +
     // size verified) and treat that cache as the packaged resource root, so
     // startup never needs the uv/PyPI wheel path — a CLI-only release
-    // (cli-npm-release) never publishes zod-local-runtime wheels. A manifest
+    // (cli-npm-release) never publishes cairnly-local-runtime wheels. A manifest
     // without a download entry (older packages) keeps the legacy uv fallback.
     const ensurePackaged = deps.ensurePackagedRuntimeBinaryResourceRoot
       ?? ensurePackagedRuntimeBinaryResourceRoot;

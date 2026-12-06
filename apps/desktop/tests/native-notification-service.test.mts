@@ -263,7 +263,7 @@ test('notification routes are consumed once by a recreated renderer window', () 
   assert.equal(routeService.getInitialRoute(), '/workspace');
 });
 
-test('the initial route never sends a user without Zod Cloud to /login', () => {
+test('the initial route never sends a user without Cairnly Cloud to /login', () => {
   const routeService = new RouteService({
     store: { get: () => null } as never,
     isOnboardingComplete: () => true,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as chatRoutes from '../src/shared/chat-route.ts';
 
-const link = 'zod://workspace/ws_aaaaaaaaaaaa/chat/chat_bbbbbbbbbbbb';
+const link = 'cairnly://workspace/ws_aaaaaaaaaaaa/chat/chat_bbbbbbbbbbbb';
 
 test('chat deep links preserve the workspace and chat identities independently of titles', () => {
   assert.equal(chatRoutes.buildChatDeepLink?.('ws_aaaaaaaaaaaa', 'chat_bbbbbbbbbbbb'), link);
@@ -12,17 +12,17 @@ test('chat deep links preserve the workspace and chat identities independently o
 });
 
 for (const href of [
-  'zod://workspace/chat',
-  'zod://workspace/ws_a/chat/',
-  'zod://workspace/ws_a/chat/chat_b/extra',
-  'zod://workspace/ws_a/chat/chat_b?runtimeUrl=https://outside.test',
-  'zod://workspace/ws_a/chat/chat_b#run',
-  'zod://user:password@workspace/ws_a/chat/chat_b',
-  'zod://workspace:123/ws_a/chat/chat_b',
-  'zod://outside.test/ws_a/chat/chat_b',
-  'zod://workspace/ws_a/chat/%2Fsettings',
-  'zod://workspace/ws_a/chat/%252Fsettings',
-  'zod://workspace/ws_a/chat/..',
+  'cairnly://workspace/chat',
+  'cairnly://workspace/ws_a/chat/',
+  'cairnly://workspace/ws_a/chat/chat_b/extra',
+  'cairnly://workspace/ws_a/chat/chat_b?runtimeUrl=https://outside.test',
+  'cairnly://workspace/ws_a/chat/chat_b#run',
+  'cairnly://user:password@workspace/ws_a/chat/chat_b',
+  'cairnly://workspace:123/ws_a/chat/chat_b',
+  'cairnly://outside.test/ws_a/chat/chat_b',
+  'cairnly://workspace/ws_a/chat/%2Fsettings',
+  'cairnly://workspace/ws_a/chat/%252Fsettings',
+  'cairnly://workspace/ws_a/chat/..',
   'javascript:alert(1)',
   'https://outside.test/workspace/ws_a/chat/chat_b',
 ]) {

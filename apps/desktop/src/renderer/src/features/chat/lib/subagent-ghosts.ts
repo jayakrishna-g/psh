@@ -1,4 +1,4 @@
-import type { SubAgentTask } from 'zod-runtime-bindings/structured';
+import type { SubAgentTask } from 'cairnly-runtime-bindings/structured';
 
 /**
  * A subagent the runtime started asynchronously is announced under two ids:

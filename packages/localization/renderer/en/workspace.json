@@ -6,7 +6,7 @@
   "gitlab_cache_failed": "Could not refresh repositories for {{name}}. Saved data stays visible; retry before importing.",
   "gitlab_cache_refreshing": "Showing saved data for {{name}}. Its GitLab connection and repositories must be verified before importing.",
   "templates": "Templates",
-  "$comment": "Zod desktop localization - workspace namespace (en)",
+  "$comment": "Cairnly desktop localization - workspace namespace (en)",
   "add_workspace": "Add project",
   "exploration_type": "Starter packs",
   "create_or_connect_workspace": "Create or connect a project",
@@ -143,7 +143,7 @@
   "ssh_authenticating": "Authenticating",
   "ssh_authenticated": "Authenticated",
   "ssh_connect_title": "Connecting to {{host}}",
-  "ssh_connect_description": "Complete any SSH prompts below. Zod does not save your credentials.",
+  "ssh_connect_description": "Complete any SSH prompts below. Cairnly does not save your credentials.",
   "ssh_terminal_connecting": "Connecting to {{host}}...",
   "ssh_terminal_authenticated": "Authentication succeeded. Loading folders...",
   "ssh_terminal_ready": "Connection ready.",
@@ -157,8 +157,8 @@
   "ssh_password_title": "{{host}} needs a password",
   "ssh_password_help": "This host does not accept your SSH key, so every operation — browsing folders, git, reading files — signs in separately. It is the same password you would type in a terminal.",
   "ssh_password_placeholder": "SSH password",
-  "ssh_password_memory_only": "Kept in memory until you quit zod. Never written to disk.",
+  "ssh_password_memory_only": "Kept in memory until you quit cairnly. Never written to disk.",
   "template_skills_unavailable": "{{count}} skill from this template isn't available: {{names}}",
   "template_skills_unavailable_plural": "{{count}} skills from this template aren't available: {{names}}",
-  "template_skills_upgrade_required": "Update Zod to install these skills from this template: {{names}}"
+  "template_skills_upgrade_required": "Update Cairnly to install these skills from this template: {{names}}"
 }

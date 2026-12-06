@@ -90,7 +90,7 @@ class AddPersonalA2ABot(BaseModel):
 async def _personal_account(auth: AuthFacade, account_id: str) -> AuthenticatedAccount:
     account = await auth.capture_authenticated_account(expected_user_id=account_id)
     if account is None:
-        raise HTTPException(412, "Sign in to Zod again to manage bots.")
+        raise HTTPException(412, "Sign in to Cairnly again to manage bots.")
     return account
 
 
@@ -183,7 +183,7 @@ async def _completion_target(
     try:
         account = await auth.capture_authenticated_account(expected_user_id=account_id)
         if account is None:
-            raise BotError(412, "bots_sign_in_required", "Sign in to Zod again to access bots.")
+            raise BotError(412, "bots_sign_in_required", "Sign in to Cairnly again to access bots.")
         config = await load_bot_catalog(settings, auth, account)
         bot = config.find(bot_id, account_id)
         if bot is None:
@@ -314,7 +314,7 @@ async def list_bots(
     try:
         account = await auth.capture_authenticated_account(expected_user_id=account_id)
         if account is None:
-            raise HTTPException(412, "Sign in to Zod again to access bots.")
+            raise HTTPException(412, "Sign in to Cairnly again to access bots.")
         config = await load_bot_catalog(settings, auth, account)
         if not await auth.authenticated_account_is_current(account):
             raise HTTPException(409, "Your account changed. Refresh the bot list.")
@@ -340,7 +340,7 @@ async def bot_metadata(
 ) -> dict[str, Any]:
     account = await auth.capture_authenticated_account(expected_user_id=account_id)
     if account is None:
-        raise HTTPException(412, "Sign in to Zod again to access bots.")
+        raise HTTPException(412, "Sign in to Cairnly again to access bots.")
     try:
         config = await load_bot_catalog(settings, auth, account)
     except BotsConfigError as error:

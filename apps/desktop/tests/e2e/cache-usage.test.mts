@@ -13,7 +13,7 @@ const desktop = new URL('../../', import.meta.url);
 let root: string;
 
 test.before(async () => {
-  root = await mkdtemp(join(tmpdir(), 'zod-cache-usage-'));
+  root = await mkdtemp(join(tmpdir(), 'cairnly-cache-usage-'));
   await build({
     configFile: false, root: fileURLToPath(desktop), logLevel: 'error',
     resolve: { alias: {

@@ -2,22 +2,22 @@
 
 Status: proposal, for review before any code changes.
 
-Zod is split into two repositories:
+Cairnly is split into two repositories:
 
-- `zod`: this repository, holding the desktop app, the CLI, the VS Code extension and the Python runtime.
-- `zod-cloud`: the hosted services.
+- `cairnly`: this repository, holding the desktop app, the CLI, the VS Code extension and the Python runtime.
+- `cairnly-cloud`: the hosted services.
 
 The direction:
 
 - **The desktop is an independent application**, like VS Code or t3code. It works fully with no account and no hosted service.
-- **Zod Cloud is optional.** Users who want hosted models, sharing or a catalog can connect to it.
+- **Cairnly Cloud is optional.** Users who want hosted models, sharing or a catalog can connect to it.
 - **The runtime becomes a pure-Python agent harness built on pydantic-ai.** Everything is a plugin, in the spirit of the pi harness and DeepSeek's harness. A plugin is a pydantic-ai capability shipped as a pip package.
 
 The work comes in two stages. Stage 1 can ship by itself. Stage 2 builds on the seams Stage 1 creates.
 
 ---
 
-## Stage 1: the desktop works without Zod Cloud
+## Stage 1: the desktop works without Cairnly Cloud
 
 ### What ties the desktop to the cloud today
 
@@ -25,7 +25,7 @@ The work comes in two stages. Stage 1 can ship by itself. Stage 2 builds on the 
 
 - `SUPABASE_URL`;
 - the anon key;
-- `ZOD_MESH_SECRET`.
+- `CAIRNLY_MESH_SECRET`.
 
 **The UI is gated on sign-in:**
 
@@ -70,12 +70,12 @@ These already work without an account:
 
 - your own provider keys (BYO keys);
 - ACP agents;
-- the local runtime itself, which is unscoped under `~/.zod`.
+- the local runtime itself, which is unscoped under `~/.cairnly`.
 
 ### Changes
 
 1. **Local profile.**
-   - On first run, create `~/.zod/profile.json` holding a stable random `id`, a display name (default: the OS user name) and an optional avatar.
+   - On first run, create `~/.cairnly/profile.json` holding a stable random `id`, a display name (default: the OS user name) and an optional avatar.
    - This profile is the identity for everything local: chat ownership, ghost mode, the pet, the tray and query-cache keys.
    - `effective_identity()` returns the local profile, never `$USER` and never the cloud UUID.
 
@@ -83,17 +83,17 @@ These already work without an account:
    - Remove `<LoginPage/>` from the layout.
    - Remove the signed-out rejection from `_dispatchMessage`.
    - Replace `applyLoginRequiredState` with a per-feature check, `cloudFeatureAvailable(feature)`.
-   - "Signed out" is no longer an app state. "Not connected to Zod Cloud" is a state of individual features.
+   - "Signed out" is no longer an app state. "Not connected to Cairnly Cloud" is a state of individual features.
 
-3. **Connect to Zod Cloud, optionally.**
-   - Supabase sign-in moves under Settings → Accounts → Zod Cloud, and into inline "Connect" prompts on cloud-only features.
+3. **Connect to Cairnly Cloud, optionally.**
+   - Supabase sign-in moves under Settings → Accounts → Cairnly Cloud, and into inline "Connect" prompts on cloud-only features.
    - The cloud session is stored apart from the local profile and is linked to it.
    - A 401 from a cloud call disconnects only the cloud account. It never logs the user out of the app.
 
 4. **Release builds need no secrets.**
    - Drop the required-settings check.
    - `SUPABASE_URL` and the anon key become an optional default cloud endpoint, which users can override.
-   - Stop embedding `ZOD_MESH_SECRET` in the desktop entirely. Mesh signing is a service-to-service concern, so the cloud must authenticate desktop calls with the user's access token instead (a `zod-cloud` change).
+   - Stop embedding `CAIRNLY_MESH_SECRET` in the desktop entirely. Mesh signing is a service-to-service concern, so the cloud must authenticate desktop calls with the user's access token instead (a `cairnly-cloud` change).
 
 5. **Model access without the cloud.**
    - BYO keys and local providers (Ollama, LM Studio, any OpenAI-compatible endpoint) are first-class options in onboarding.
@@ -117,14 +117,14 @@ These already work without an account:
    - It runs on startup, once per data directory (`profile/owner.py`). A failed move is rolled back and retried on the next start.
 
 10. **Clean-up.**
-    - Remove the MR Hub client, or hide it behind the cloud flag until `zod-cloud` routes it.
+    - Remove the MR Hub client, or hide it behind the cloud flag until `cairnly-cloud` routes it.
     - Remove the `/client-manifest` calls.
     - The services banner shows only when connected.
 
 ### How we will know Stage 1 is done
 
 - A release build with no environment variables starts, chats with a BYO-key or local model, and uses SSH, scheduled tasks, skills and MCP, all without ever showing a sign-in screen.
-- Connecting to Zod Cloud adds hosted models, sharing, feedback and the store. Disconnecting removes only those.
+- Connecting to Cairnly Cloud adds hosted models, sharing, feedback and the store. Disconnecting removes only those.
 - The existing chats of a previously signed-in user are still visible after the upgrade.
 - Tests drive these paths through the IPC handlers and runtime HTTP routes. There are no source-text assertions; see `AGENTS.md`.
 
@@ -149,7 +149,7 @@ Plugins load in two ways.
 1. **Any pydantic-ai capability, directly.** Community packages such as `pydantic-ai-todo`, `pydantic-ai-skills` and the other `pydantic-ai-*` capabilities load by import path or serialization name in config:
 
    ```toml
-   # ~/.zod/config.toml
+   # ~/.cairnly/config.toml
    [plugins]
    capabilities = [
      "some_package:SomeCapability",
@@ -157,21 +157,21 @@ Plugins load in two ways.
    ]
    ```
 
-   A project's own `.zod/config.toml` is not read: naming a capability runs code, so opening a checked-out repository must not be able to do it. `pydantic_ai_todo:TodoCapability` loads, but its tools are left out unless the built-in `todo` plugin is disabled.
+   A project's own `.cairnly/config.toml` is not read: naming a capability runs code, so opening a checked-out repository must not be able to do it. `pydantic_ai_todo:TodoCapability` loads, but its tools are left out unless the built-in `todo` plugin is disabled.
 
    Spec names resolve through pydantic-ai's `get_serialization_name()` / `from_spec()`, the same mechanism as `custom_capability_types=`.
 
-2. **Zod plugins, through an optional entry point.** A package that needs more than a capability declares a `zod.plugins` entry point. Examples of "more": settings, HTTP routes, desktop UI contributions, background jobs or services.
+2. **Cairnly plugins, through an optional entry point.** A package that needs more than a capability declares a `cairnly.plugins` entry point. Examples of "more": settings, HTTP routes, desktop UI contributions, background jobs or services.
 
    ```toml
-   [project.entry-points."zod.plugins"]
-   cloud = "zod_cloud_plugin:plugin"
+   [project.entry-points."cairnly.plugins"]
+   cloud = "cairnly_cloud_plugin:plugin"
    ```
 
-   The entry point exposes a `ZodPlugin` object:
+   The entry point exposes a `CairnlyPlugin` object:
 
    ```python
-   class ZodPlugin(Protocol):
+   class CairnlyPlugin(Protocol):
        name: str
        provides: tuple[str, ...]  # services this plugin offers, e.g. "session_store"
        requires: tuple[str, ...]  # services it needs; this decides load order
@@ -181,7 +181,7 @@ Plugins load in two ways.
        async def start(self, ctx: PluginContext) -> AsyncExitStack: ...  # disposers for unload
    ```
 
-   Entry points come from the standard pip mechanism (`importlib.metadata.entry_points(group="zod.plugins")`), so `pip install zod-plugin-foo` (or `uv add`) is the whole install story.
+   Entry points come from the standard pip mechanism (`importlib.metadata.entry_points(group="cairnly.plugins")`), so `pip install cairnly-plugin-foo` (or `uv add`) is the whole install story.
 
 The ideas taken from DeepSeek's harness:
 
@@ -208,19 +208,19 @@ Each of these is a named service with one default plugin, and another plugin can
 | `desktop` | The default services, AG-UI transport, desktop routes, and every built-in capability |
 | `headless` | CLI and JSON-RPC transport, no desktop routes |
 | `sdk` | Embeddable in Python; no transport |
-| `cloud` | `desktop` plus the Zod Cloud plugin (hosted models, shares, store) |
+| `cloud` | `desktop` plus the Cairnly Cloud plugin (hosted models, shares, store) |
 
 ### Migration
 
 1. **Formalise the existing registry.** Done; see `docs/flows/plugins.md`.
    - `local_runtime/harness/capabilities/registry.py` (`harness_capability`) and `builder.py` (`HarnessCapabilityBuilder`) already treat capabilities as plugins.
-   - Add config-driven loading of import paths and spec names, the `zod.plugins` entry-point group, and `requires`/`provides` ordering.
+   - Add config-driven loading of import paths and spec names, the `cairnly.plugins` entry-point group, and `requires`/`provides` ordering.
 2. **Move the built-ins behind the same interface,** one at a time. Done: time, todo, web, memory, plan, inline_html, transcript and personalization. Left: artifact, console, image, subagent, runtime_mcp and bots. Scratchpad stays in the runtime: it carries the user's attachments, so it is not optional. Use community packages where they exist, as todo does with `pydantic-ai-todo`.
-3. **Move the subsystems to plugins:** skills, MCP, scheduled tasks, bots, the marketplace client, MR Hub, and Zod Cloud (connected account, hosted models, shares). After this step, Stage 1's "connected" checks become "is the cloud plugin loaded and connected".
+3. **Move the subsystems to plugins:** skills, MCP, scheduled tasks, bots, the marketplace client, MR Hub, and Cairnly Cloud (connected account, hosted models, shares). After this step, Stage 1's "connected" checks become "is the cloud plugin loaded and connected".
 4. **Make the services swappable:** `session_store`, `model_registry`, `sandbox`, `approvals`, `credentials`.
 5. **Move the desktop to AG-UI.**
    - pydantic-ai supports AG-UI. The desktop's chat types move to AG-UI events.
-   - The vendored `zod_sdk` chat types and `packages/runtime-bindings` shrink to what is left.
+   - The vendored `cairnly_sdk` chat types and `packages/runtime-bindings` shrink to what is left.
    - ACP stays for interop with other agents.
 6. **Add a plugin manager in the desktop.**
    - Settings → Plugins lists installed packages and their settings, and installs or removes packages into the runtime's environment with `uv`.
@@ -228,7 +228,7 @@ Each of these is a named service with one default plugin, and another plugin can
 
 ### How we will know Stage 2 is done
 
-- `pip install pydantic-ai-<something>` plus one line of config adds a capability, with no Zod code changes.
+- `pip install pydantic-ai-<something>` plus one line of config adds a capability, with no Cairnly code changes.
 - Removing a built-in plugin from the profile removes its tools and routes, and nothing else breaks.
 - The `headless` profile runs a turn from the CLI without the desktop routes loaded.
 
@@ -238,4 +238,4 @@ Each of these is a named service with one default plugin, and another plugin can
 
 - **Isolation:** should plugins run in the runtime's own virtualenv, or in a separate plugins venv layered on top? A separate venv protects the runtime's pinned dependencies, at the cost of resolution complexity.
 - **Desktop UI contributions:** do plugins get renderer UI (panels, settings forms), and if so through what boundary? Settings could be generated from `settings_model()` JSON Schema at first.
-- **Cloud authentication:** what replaces the mesh secret for desktop → cloud calls? This is decided in `zod-cloud`.
+- **Cloud authentication:** what replaces the mesh secret for desktop → cloud calls? This is decided in `cairnly-cloud`.

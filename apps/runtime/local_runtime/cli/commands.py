@@ -22,8 +22,8 @@ from local_runtime.settings import RuntimeSettings
 from local_runtime.version import get_runtime_version
 
 app = typer.Typer(
-    name="zod-local-runtime",
-    help="Zod Local Runtime Daemon",
+    name="cairnly-local-runtime",
+    help="Cairnly Local Runtime Daemon",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -42,7 +42,7 @@ def _global_options(
         typer.Option("--version", callback=_version_callback, is_eager=True, help="Print version and exit."),
     ] = False,
 ) -> None:
-    """Zod Local Runtime Daemon."""
+    """Cairnly Local Runtime Daemon."""
 
 
 @app.command(name="ensure")
@@ -138,7 +138,7 @@ def _observe_runtime_startup(
             try:
                 daemon_ops._assert_configured_owner(current)
                 if not current.get("running"):
-                    raise daemon_ops.DaemonCommandError("runtime_start_failed", "Zod stopped before it finished starting. Please try again.", retryable=True)
+                    raise daemon_ops.DaemonCommandError("runtime_start_failed", "Cairnly stopped before it finished starting. Please try again.", retryable=True)
                 failure = current.get("ready_error")
                 if isinstance(failure, dict) and failure.get("retryable") is not True:
                     return {**current, **failure}
@@ -310,8 +310,8 @@ def rebuild_database_cmd(
                 "ok": False,
                 "error": "runtime_still_running",
                 "message": (
-                    "One or more Zod runtime processes still own this database. "
-                    "Close every Zod window and retry."
+                    "One or more Cairnly runtime processes still own this database. "
+                    "Close every Cairnly window and retry."
                 ),
                 "lock_paths": [str(path) for path in failed_locks],
             },

@@ -103,7 +103,7 @@ test('a signed-out runtime leaves the existing cookie alone', async () => {
   assert.deepEqual(jar.cookies.map((entry) => entry.value), ['access-token-1']);
 });
 
-test('the web-client cookie is left alone while Zod Cloud is not connected', async () => {
+test('the web-client cookie is left alone while Cairnly Cloud is not connected', async () => {
   const jar = webClientJar();
   jar.cookies.push({ url: ORIGIN, name: AUTH_COOKIE_NAME, value: 'access-token-1' });
 

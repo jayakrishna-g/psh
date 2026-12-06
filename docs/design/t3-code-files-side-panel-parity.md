@@ -1,4 +1,4 @@
-# T3 Code Files Side Panel Comparison and Zod Parity Plan
+# T3 Code Files Side Panel Comparison and Cairnly Parity Plan
 
 > **Status:** Research complete / editing and multi-file panel slices implemented
 >
@@ -8,7 +8,7 @@
 
 ## 1. Executive summary
 
-Zod already has a capable filesystem foundation and, in several areas, a richer
+Cairnly already has a capable filesystem foundation and, in several areas, a richer
 preview surface than T3 Code. The main gap is not the tree component or syntax
 renderer: both products use `@pierre/trees` and `@pierre/diffs`. The gap is the
 product model wrapped around those primitives.
@@ -20,8 +20,8 @@ views all converge on that same `openFile(path, line?)` action. Inside the file
 surface, users can edit, see unsaved state, select line ranges, add review
 comments to the chat composer, toggle the explorer, and reopen a precise line.
 
-At the audited baseline, Zod treats Files as one read-only tool panel. Opening another file
-replaces `selectedPath` inside that panel. Zod does already provide capabilities
+At the audited baseline, Cairnly treats Files as one read-only tool panel. Opening another file
+replaces `selectedPath` inside that panel. Cairnly does already provide capabilities
 that should be preserved:
 
 - local and direct OpenSSH filesystem providers behind one contract;
@@ -43,12 +43,12 @@ The recommended direction is therefore **selective parity**:
 4. Add tree-to-composer context actions and drag/drop mentions.
 5. Add line reveal, text editing, dirty state, and review comments with
    conflict-safe local and SSH writes.
-6. Preserve Zod's richer media viewers, Git decoration, translations, and
+6. Preserve Cairnly's richer media viewers, Git decoration, translations, and
    provider abstraction rather than replacing them with T3 Code's narrower
    text/image implementation.
 
 This reaches experiential parity without importing T3 Code's separate right
-panel store or weakening Zod's existing state-ownership rules.
+panel store or weakening Cairnly's existing state-ownership rules.
 
 Implementation update (2026-08-03): this worktree now includes the first focused
 slice—editable text and Markdown source using `@pierre/diffs/edit`, 500 ms
@@ -83,15 +83,15 @@ tests. It does not compare the global workspace/thread sidebar.
 
 Source snapshots:
 
-- **Zod:** commit `90b63b0af3fd2d1a0e9d6c60f88419e341ee786e`
+- **Cairnly:** commit `90b63b0af3fd2d1a0e9d6c60f88419e341ee786e`
   (`2026-07-31`, detached checkout in this worktree).
 - **T3 Code:** commit
   [`30c96228067bcd3a49e432ec898e52d4acb04297`](https://github.com/pingdotgg/t3code/tree/30c96228067bcd3a49e432ec898e52d4acb04297)
   (`2026-08-02`). T3 Code is MIT licensed, but copied source still needs the
   license notice required by that license.
 
-The findings are source- and test-backed. Eleven focused Zod wiring tests for
-the chat dock, HTML/PPTX viewers, composer attachment bridge, and `zod-file://`
+The findings are source- and test-backed. Eleven focused Cairnly wiring tests for
+the chat dock, HTML/PPTX viewers, composer attachment bridge, and `cairnly-file://`
 protocol passed during this review. T3 Code was inspected at the pinned commit;
 its app was not installed or launched, so interaction descriptions are derived
 from its implementation and focused tests rather than a live UI session.
@@ -112,9 +112,9 @@ Evidence:
 - [file-surface upsert behavior](https://github.com/pingdotgg/t3code/blob/30c96228067bcd3a49e432ec898e52d4acb04297/apps/web/src/rightPanelStore.ts#L262-L290)
 - [scrollable tabs, dirty markers, close actions, and surface menu](https://github.com/pingdotgg/t3code/blob/30c96228067bcd3a49e432ec898e52d4acb04297/apps/web/src/components/RightPanelTabs.tsx#L272-L498)
 
-### Zod
+### Cairnly
 
-Zod already has the more general layout engine: every chat owns a nested
+Cairnly already has the more general layout engine: every chat owns a nested
 Dockview with terminal, Git, browser, plan, todo, memory, subagent, background,
 files, and MCP app tools. Browser and terminal can have multiple panels, while
 Files is hard-coded to the singleton `tool-files` panel. Its last path is stored
@@ -130,34 +130,34 @@ Evidence:
 ### Consequence
 
 T3 Code feels like a small IDE because files participate in the same tab model
-as every other work surface. Zod feels like a feature-rich previewer because
+as every other work surface. Cairnly feels like a feature-rich previewer because
 file navigation remains state inside one tool tab. The highest-leverage change
 is to promote a file path from internal component state to a Dockview panel
 descriptor.
 
 ## 4. Capability comparison
 
-| Area | T3 Code at the pinned commit | Zod today | Assessment |
+| Area | T3 Code at the pinned commit | Cairnly today | Assessment |
 | --- | --- | --- | --- |
-| Workbench surfaces | Ordered, persisted browser/terminal/diff/plan/files/file surfaces per thread; one tab per file; close, close others, close right, close all; middle-click close; empty-surface launcher | Persisted per-chat Dockview with more tool kinds and flexible splits, but one singleton Files panel and one remembered path | **T3 leads for file multitasking. Zod has the better host layout to build on.** |
+| Workbench surfaces | Ordered, persisted browser/terminal/diff/plan/files/file surfaces per thread; one tab per file; close, close others, close right, close all; middle-click close; empty-surface launcher | Persisted per-chat Dockview with more tool kinds and flexible splits, but one singleton Files panel and one remembered path | **T3 leads for file multitasking. Cairnly has the better host layout to build on.** |
 | Explorer layout | Explorer is full-width when no file is selected and a collapsible right-side aside when a file is open | Explorer is a collapsible left-side column; file preview occupies the remainder | Different, not inherently a gap. Preserve left-side placement unless design testing favors T3's right-side explorer. |
-| Tree behavior | Compact `@pierre/trees`, empty-directory flattening, built-in hide-non-matches search, initial expansion, external selection reveal with ancestor expansion, refresh | Same tree library, lazy directory loading, Git status/decorations, and all filesystem entries visible by default | **Near parity.** T3 has stronger selection/reveal polish; Zod has stronger repository context and avoids eager whole-workspace enumeration. |
-| Tree actions | Right-click: Copy mention and Add to chat; multi-selection drag creates composer mentions | Three-dot menu: Preview, Open in editor, Reveal, Copy relative path | **Complementary.** Zod should add mention actions and drag/drop without losing its OS/editor actions. |
+| Tree behavior | Compact `@pierre/trees`, empty-directory flattening, built-in hide-non-matches search, initial expansion, external selection reveal with ancestor expansion, refresh | Same tree library, lazy directory loading, Git status/decorations, and all filesystem entries visible by default | **Near parity.** T3 has stronger selection/reveal polish; Cairnly has stronger repository context and avoids eager whole-workspace enumeration. |
+| Tree actions | Right-click: Copy mention and Add to chat; multi-selection drag creates composer mentions | Three-dot menu: Preview, Open in editor, Reveal, Copy relative path | **Complementary.** Cairnly should add mention actions and drag/drop without losing its OS/editor actions. |
 | File tabs | Every file has a filename/icon tab and persistent active state | Selected file replaces the current file inside Files | **High-priority T3 advantage.** |
-| Go to File | Dedicated `mod+p`, server-backed bounded fuzzy/frecency picker, filename/path highlights | `@path` composer picker uses client FZF over the shared 25K index; no standalone Go to File command | **High-priority T3 advantage.** Most Zod primitives already exist. |
+| Go to File | Dedicated `mod+p`, server-backed bounded fuzzy/frecency picker, filename/path highlights | `@path` composer picker uses client FZF over the shared 25K index; no standalone Go to File command | **High-priority T3 advantage.** Most Cairnly primitives already exist. |
 | Content search | Dedicated `mod+shift+f`; server-backed file-content search with case, whole-word, regex, grouped results, line numbers, result counts, bounded incremental rendering | No filesystem content-search contract or UI | **Largest navigation gap.** |
 | File links | Markdown links call `openFile(path, line?)`; repeated opens update and re-run line reveal | Markdown links activate Files and open a relative path, but do not carry a line target into the viewer | **T3 leads.** Add canonical line-aware routing. |
 | Text preview | Virtualized `@pierre/diffs` viewer; syntax highlighting; 1 MB partial preview warning; word-wrap preference | `@pierre/diffs` viewer; syntax highlighting; 256 KB files become an unavailable large-file state; per-preview wrap toggle | **T3 leads for large text and virtualization behavior.** |
-| Editing | Text files are content-editable; 500 ms debounced optimistic saves; tab shows pending/dirty state | Read-only; no write contract in the provider interface | **Major T3 advantage.** Zod should add conflict detection rather than copy blind last-write-wins behavior. |
+| Editing | Text files are content-editable; 500 ms debounced optimistic saves; tab shows pending/dirty state | Read-only; no write contract in the provider interface | **Major T3 advantage.** Cairnly should add conflict detection rather than copy blind last-write-wins behavior. |
 | Markdown | Source/rendered toggle; rendered task checkboxes write back; preference persists | Source/rendered toggle; rendered Markdown is read-only; source/wrap preferences are component-local | **T3 leads for editing and preference continuity.** |
 | Review comments | Line/range selection opens annotations; submitted comments become structured review context in the composer | No line selection, annotation, or review-comment bridge from Files | **Major T3 advantage.** |
-| Media | Text, Markdown, images, and supported browser-preview files | Text, Markdown, images, PDF, sandboxed HTML, audio, video, PPT/PPTX; byte streaming and local range support | **Zod leads materially. Preserve this.** |
-| External open | Open-in picker for configured editors on the primary environment; selected browser-previewable files can open in the browser surface | Detect preferred editor, open local or SSH target in VS Code/Cursor/Zed/Sublime, reveal local file in OS file manager | **Zod leads for direct SSH editor targets and reveal.** |
-| Git context | Changed files appear as rich cards in the transcript and open the diff surface; file tree is sourced from a Git-aware index | Workspace tree decorates changed paths with Git status; separate Git panel supports stage/unstage/discard and diffs | **Different strengths.** Route all Zod Git file clicks through the new file-surface action where preview is intended. |
+| Media | Text, Markdown, images, and supported browser-preview files | Text, Markdown, images, PDF, sandboxed HTML, audio, video, PPT/PPTX; byte streaming and local range support | **Cairnly leads materially. Preserve this.** |
+| External open | Open-in picker for configured editors on the primary environment; selected browser-previewable files can open in the browser surface | Detect preferred editor, open local or SSH target in VS Code/Cursor/Zed/Sublime, reveal local file in OS file manager | **Cairnly leads for direct SSH editor targets and reveal.** |
+| Git context | Changed files appear as rich cards in the transcript and open the diff surface; file tree is sourced from a Git-aware index | Workspace tree decorates changed paths with Git status; separate Git panel supports stage/unstage/discard and diffs | **Different strengths.** Route all Cairnly Git file clicks through the new file-surface action where preview is intended. |
 | Composer integration | Tree context action, copy mention, single/multi-row drag/drop, file review comments | `@path` typeahead with directory drill-down; markdown file links; PPT slide image attachment | **Complementary.** Combine both sets. |
-| Remote behavior | Filesystem operations are typed environment RPCs over the same WebSocket used by web/desktop remote clients | One Electron-main provider interface selects local or OpenSSH implementations; media streams over `zod-file://` | **Both are remote-capable.** Zod must implement every new search/write method in both local and OpenSSH providers. |
+| Remote behavior | Filesystem operations are typed environment RPCs over the same WebSocket used by web/desktop remote clients | One Electron-main provider interface selects local or OpenSSH implementations; media streams over `cairnly-file://` | **Both are remote-capable.** Cairnly must implement every new search/write method in both local and OpenSSH providers. |
 | Freshness | Manual tree refresh; index refresh after writes; query atoms and optimistic file cache | 15 s React Query freshness and main-process index cache; `@` invalidates index; manual refresh; no watcher | **Near parity.** Writes will require explicit cache and Git invalidation. |
-| Error states | Structured RPC failures, stale-search guards, invalid-regex state, save pending state, partial-preview banner | Loading skeletons, missing/directory/binary/large/media states, provider errors, notifications for open/reveal failures | **Complementary.** Zod needs structured search/write errors and dirty-save failures. |
+| Error states | Structured RPC failures, stale-search guards, invalid-regex state, save pending state, partial-preview banner | Loading skeletons, missing/directory/binary/large/media states, provider errors, notifications for open/reveal failures | **Complementary.** Cairnly needs structured search/write errors and dirty-save failures. |
 | Test posture | Focused tests for surface persistence, save coordination, optimistic revision state, line reveal, file-tree drag mentions, file picker matching, query state, server indexing/search/read/write, and containment | Strong provider/protocol/media tests; many UI wiring checks are source-regex tests; no behavior test for Files selection, search, context menu, or multi-file state | **T3 leads for interaction logic coverage.** |
 
 ## 5. What makes T3 Code feel richer
@@ -168,7 +168,7 @@ The tree, Go to File picker, project content search, and markdown renderer all
 ultimately invoke the right-panel store's line-aware `openFile`. This removes
 surface-specific navigation behavior and makes each entry point predictable.
 
-Zod has two useful but separate paths today:
+Cairnly has two useful but separate paths today:
 
 - `openFileInFilesPane` for rendered chat links; and
 - `useWorkspacePathIndex` / `derivePathSuggestions` for `@path` composer input.
@@ -221,9 +221,9 @@ in a virtualized file.
 No one detail creates the perceived richness. The experience comes from every
 entry point landing in the same persistent, stateful model.
 
-## 6. Zod advantages to preserve
+## 6. Cairnly advantages to preserve
 
-Parity should not regress the parts where Zod is already ahead.
+Parity should not regress the parts where Cairnly is already ahead.
 
 ### 6.1 Provider-neutral local and SSH support
 
@@ -241,20 +241,20 @@ from the renderer.
 [`WorkspaceFilesPanel`](../../apps/desktop/src/renderer/src/features/files/components/WorkspaceFilesPanel.tsx)
 routes files to dedicated Markdown, image, PDF, sandboxed HTML, video, audio,
 and PowerPoint viewers. The
-[`zod-file://` protocol](../../apps/desktop/src/main/app/protocol.ts)
+[`cairnly-file://` protocol](../../apps/desktop/src/main/app/protocol.ts)
 streams local or SSH bytes, with range support for local files. This should
 remain a first-class part of the new file surface.
 
 ### 6.3 Repository-aware explorer
 
-Zod overlays Git status on the workspace tree while lazy directory reads keep
+Cairnly overlays Git status on the workspace tree while lazy directory reads keep
 dot-prefixed and Git-ignored entries visible. T3 Code's tree has better mention
-and selection interaction, but those features do not require removing Zod's
+and selection interaction, but those features do not require removing Cairnly's
 repository decorations or filesystem-complete visibility.
 
 ### 6.4 Existing composer primitives
 
-Zod already has a 25,000-path shared index, FZF matching, directory drill-down,
+Cairnly already has a 25,000-path shared index, FZF matching, directory drill-down,
 and a typed Lexical path chip. The new tree and Go to File interactions should
 reuse the same mention serialization and query key instead of inventing a
 second file-reference format.
@@ -298,7 +298,7 @@ Expected behaviors:
 10. Existing media types continue using their specialized viewers and stay
     read-only unless a format-specific editor is deliberately added later.
 
-## 8. Architecture that fits Zod
+## 8. Architecture that fits Cairnly
 
 ```mermaid
 flowchart LR
@@ -421,7 +421,7 @@ agent or external edits.
   content hash, plus bounded partial-read metadata.
 - Add `writeTextFile({ path, contents, expectedRevision })`. Reject a stale
   revision instead of overwriting a file changed by the agent, terminal, editor,
-  or another Zod pane.
+  or another Cairnly pane.
 - Use containment and realpath checks on writes as rigorously as on reads.
   Local writes should be atomic where practical; SSH writes should use a
   sandbox-checked temporary path and rename when the remote platform supports
@@ -492,7 +492,7 @@ rerender loop appears in performance profiling.
 - Git status decoration;
 - filesystem-complete visibility with bounded lazy directory reads;
 - external editor/reveal behavior;
-- PDF/HTML/audio/video/PPTX viewers and `zod-file://` safety;
+- PDF/HTML/audio/video/PPTX viewers and `cairnly-file://` safety;
 - i18n and current theme behavior.
 
 ## 11. Risks and mitigations
@@ -582,7 +582,7 @@ for an editor that will not lose user work.
 
 ## 14. Bottom line
 
-Zod does not need a new tree library or a wholesale T3 Code panel rewrite. It
+Cairnly does not need a new tree library or a wholesale T3 Code panel rewrite. It
 needs to elevate files into the workbench model it already uses for terminals
 and browsers, then connect navigation, search, editing, and chat context to one
 canonical file-surface action.
@@ -592,4 +592,4 @@ multi-file tabs will change the perceived richness immediately and establish
 the architecture needed by every later feature. Full T3-level parity requires
 content search and editable/reviewable files, but those should land only with
 provider-neutral SSH support and revision-safe writes. That route preserves
-Zod's existing advantages while closing the interaction gaps users notice most.
+Cairnly's existing advantages while closing the interaction gaps users notice most.

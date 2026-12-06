@@ -1,6 +1,6 @@
 """SchedulerService — trigger management + task execution for scheduled tasks.
 
-Design (see the Zod Scheduler TDD):
+Design (see the Cairnly Scheduler TDD):
 
 - APScheduler's ``AsyncIOScheduler`` is used as a *trigger engine only*: its
   job store stays in-memory and the ``scheduled_task`` table is the single
@@ -33,9 +33,9 @@ from apscheduler.schedulers.base import STATE_STOPPED
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from apscheduler.triggers.interval import IntervalTrigger
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
-from zod_sdk.elicitation import ElicitationResponse
-from zod_sdk.mcp.elicitation import find_handler as find_elicitation_handler
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.elicitation import ElicitationResponse
+from cairnly_sdk.mcp.elicitation import find_handler as find_elicitation_handler
 
 from local_runtime.chat.steering import steering_wakeup
 from local_runtime.harness.tools.approval import is_approval_pending, resolve_approval

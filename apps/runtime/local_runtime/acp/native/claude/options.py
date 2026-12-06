@@ -70,7 +70,7 @@ def launch_settings(options: Sequence[HarnessOption]) -> dict[str, Any]:
     if isinstance(effort, str):
         settings["effort"] = effort
     # Newer models omit their thinking (a signature only) unless summaries are
-    # asked for, as T3 Code asks: the reasoning then streams as Zod's thoughts.
+    # asked for, as T3 Code asks: the reasoning then streams as Cairnly's thoughts.
     settings["thinking"] = {"type": "adaptive", "display": "summarized"}
     flags: dict[str, Any] = {"showThinkingSummaries": True}
     fast = current(options, FAST_OPTION)

@@ -1,5 +1,5 @@
 /**
- * Share an artifact as a read-only link on Zod web (`/share/artifact/<id>`).
+ * Share an artifact as a read-only link on Cairnly web (`/share/artifact/<id>`).
  * Who can find it is the owner's choice, made when sharing and changeable
  * after: anyone with the link, or anyone with the link and everyone browsing
  * the Public page (where people like and copy it).
@@ -19,8 +19,8 @@ import {
   fetchArtifactShare,
   setArtifactShareVisibility,
   shareArtifact,
-} from 'zod-runtime-bindings/api';
-import type { ArtifactShare, ArtifactVisibility } from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/api';
+import type { ArtifactShare, ArtifactVisibility } from 'cairnly-runtime-bindings/types';
 
 import { notify } from '@/features/notifications/notification-toast';
 import { useCloudAccount } from '@/providers/cloud-account';
@@ -44,7 +44,7 @@ export function ShareArtifactButton({ runtimeUrl, artifactId, compact = false }:
   const queryKey = artifactShareQueryKey(runtimeUrl, artifactId);
   // The choice for a link that does not exist yet; an existing link's switch changes it directly.
   const [listFirst, setListFirst] = useState(false);
-  // Share links are hosted by Zod Cloud; hide sharing while not connected.
+  // Share links are hosted by Cairnly Cloud; hide sharing while not connected.
   const cloudConnected = Boolean(useCloudAccount());
   if (!cloudConnected) return null;
 

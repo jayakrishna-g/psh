@@ -364,7 +364,7 @@ class SyncShellLoop:
                     loop.call_soon(ready.set)
                     loop.run_forever()
 
-                threading.Thread(target=run, name="zod-shell-loop", daemon=True).start()
+                threading.Thread(target=run, name="cairnly-shell-loop", daemon=True).start()
                 ready.wait()
                 self._loop = loop
             return self._loop

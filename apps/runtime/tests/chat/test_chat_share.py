@@ -23,9 +23,9 @@ from local_runtime.chat.share import (
 )
 from local_runtime.errors import install_error_handlers
 from local_runtime.schemas.chat import ChatMessageRecord
-from zod_sdk.chat import Chat
+from cairnly_sdk.chat import Chat
 
-WEB = "https://zod.example"
+WEB = "https://cairnly.example"
 EXPORTED_AT = datetime(2026, 10, 2, 9, 30, tzinfo=UTC)
 
 
@@ -47,7 +47,7 @@ def test_transcript_has_a_header_and_one_line_per_visible_record() -> None:
         _record(
             "assistant",
             content="Fixed it.",
-            model_name="zod-coding",
+            model_name="cairnly-coding",
             metadata={"trace_id": "trace-1", "request_id": "req-1"},
             content_parts=[
                 {"type": "reasoning", "text": "Look at the log", "order": 1},
@@ -58,7 +58,7 @@ def test_transcript_has_a_header_and_one_line_per_visible_record() -> None:
         ),
         _record("system", content="[compacted] ...", metadata={"kind": "compaction", "summary": "Earlier work", "segment_seq": 0}),
         _record("system", content="internal", metadata={"kind": "something_else"}),
-        _record("status", content="Switched model to zod-work", metadata={"kind": "model_switch", "to_model": "zod-work"}),
+        _record("status", content="Switched model to cairnly-work", metadata={"kind": "model_switch", "to_model": "cairnly-work"}),
         _record("plan", content="# Plan", metadata={"kind": "plan_saved", "slug": "fix-ci", "name": "Fix CI", "is_active": True}),
     ]
 
@@ -80,11 +80,11 @@ def test_transcript_has_a_header_and_one_line_per_visible_record() -> None:
     assert user["created_at"] == "2026-10-02T09:30:00+00:00"
     # Tracing ids are not shared; tool calls are normalized to string args.
     assert assistant["metadata"] == {}
-    assert assistant["model_name"] == "zod-coding"
+    assert assistant["model_name"] == "cairnly-coding"
     assert [part["type"] for part in assistant["content_parts"]] == ["reasoning", "tool-call", "tool-result", "text"]
     assert assistant["content_parts"][1]["args"] == '{"command": "make test"}'
     assert compaction["metadata"] == {"kind": "compaction", "summary": "Earlier work"}
-    assert status["metadata"] == {"kind": "model_switch", "to_model": "zod-work"}
+    assert status["metadata"] == {"kind": "model_switch", "to_model": "cairnly-work"}
     assert plan["metadata"] == {"kind": "plan_saved", "slug": "fix-ci", "name": "Fix CI"}
 
 
@@ -344,7 +344,7 @@ UI_LINES = [
         "ts": "2026-10-02T09:00:06+00:00",
         "ui": {
             "content": "A flaky test.",
-            "model_name": "zod-coding",
+            "model_name": "cairnly-coding",
             "content_parts": [{"type": "text", "text": "A flaky test.", "order": 1}],
         },
     },
@@ -391,6 +391,6 @@ async def test_share_routes_enforce_the_workspace_and_surface_typed_errors(web: 
     assert wrong_workspace.status_code == 403
     assert (empty.status_code, empty.json()["code"]) == (422, "chat_share_empty")
     assert (unconfigured.status_code, unconfigured.json()["code"]) == (503, "chat_share_unconfigured")
-    # Incognito promises its prompts never reach Zod servers; nothing is uploaded.
+    # Incognito promises its prompts never reach Cairnly servers; nothing is uploaded.
     assert (incognito.status_code, incognito.json()["code"]) == (403, "chat_share_incognito")
     assert web.requests == []

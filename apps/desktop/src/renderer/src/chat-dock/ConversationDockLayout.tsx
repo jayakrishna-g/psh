@@ -69,7 +69,7 @@ function Tools(props: IDockviewPanelProps) {
   );
 }
 const COMPONENTS = { chat: Chat, tools: Tools };
-const THEME = { name: "zod-conversation", className: "" };
+const THEME = { name: "cairnly-conversation", className: "" };
 
 /** Only chat and one tools container belong in this grid. All tool splits are nested. */
 export function ConversationDockLayout({
@@ -182,7 +182,7 @@ export function ConversationDockLayout({
     <Content.Provider value={content}>
       <div
         ref={elementRef}
-        className="zod-conversation-layout h-full min-h-0"
+        className="cairnly-conversation-layout h-full min-h-0"
         data-conversation-layout
       >
         <DockviewReact

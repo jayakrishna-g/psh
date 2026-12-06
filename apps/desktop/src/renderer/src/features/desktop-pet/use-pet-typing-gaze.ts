@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 const EDITOR =
-  '.zodling-quick-form textarea, .zodling-conversation textarea, .zodling-conversation [data-composer-editor] [contenteditable="true"]';
+  '.cairnling-quick-form textarea, .cairnling-conversation textarea, .cairnling-conversation [data-composer-editor] [contenteditable="true"]';
 const CARET_KEYS = new Set([
   "ArrowLeft",
   "ArrowRight",
@@ -70,7 +70,7 @@ export function usePetTypingGaze(
     let frame: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const eyes = () =>
-      root.querySelectorAll<SVGElement>(".zodling-pet .zodling-eye-gaze");
+      root.querySelectorAll<SVGElement>(".cairnling-pet .cairnling-eye-gaze");
     const reset = () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
       if (timer !== undefined) clearTimeout(timer);

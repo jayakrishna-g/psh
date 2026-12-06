@@ -1,6 +1,6 @@
 # Runtime Client Parity
 
-`zod-runtime-bindings` owns the runtime-linked contract for Desktop, CLI, and
+`cairnly-runtime-bindings` owns the runtime-linked contract for Desktop, CLI, and
 VS Code. A feature belongs in this contract when its source of truth is the
 local runtime HTTP or socket API.
 
@@ -12,46 +12,46 @@ The parity contract deliberately excludes host features:
 
 ## Shared Core Surface
 
-- `zod-runtime-bindings/client-contract` lists the runtime feature ids all
+- `cairnly-runtime-bindings/client-contract` lists the runtime feature ids all
   three clients are expected to support.
-- `zod-runtime-bindings/query-keys` owns runtime-backed React Query keys.
-- `zod-runtime-bindings/runtime-queries` owns runtime query fetchers and cache
+- `cairnly-runtime-bindings/query-keys` owns runtime-backed React Query keys.
+- `cairnly-runtime-bindings/runtime-queries` owns runtime query fetchers and cache
   constants without importing React.
-- `zod-runtime-bindings/runtime-mutations` owns runtime write helpers for
+- `cairnly-runtime-bindings/runtime-mutations` owns runtime write helpers for
   installs and store refreshes without importing React.
-- `zod-runtime-bindings/catalog` owns shared marketplace/catalog item
+- `cairnly-runtime-bindings/catalog` owns shared marketplace/catalog item
   normalization, filtering, installed-state shaping, and install payload
   conversion for clients adopting the shared runtime catalog contract.
-- `zod-runtime-bindings/lifecycle` owns the shared workspace registration and
+- `cairnly-runtime-bindings/lifecycle` owns the shared workspace registration and
   chat-session restore/create handshake used by CLI and VS Code. Host clients
   provide a `WorkspaceBinding`; the runtime returns the stable `workspace_id`.
-- `zod-runtime-bindings/workspace-session` owns shared workspace/session
+- `cairnly-runtime-bindings/workspace-session` owns shared workspace/session
   identity labels, tooltips, command availability, and compact status text so
   CLI and VS Code answer the active workspace/chat question consistently.
-- `zod-runtime-bindings/chat-history` owns shared workspace chat-history page
+- `cairnly-runtime-bindings/chat-history` owns shared workspace chat-history page
   sizing and limit progression for clients adopting the shared runtime chat
   history contract.
-- `zod-runtime-bindings/sub-agent` owns delegated task stream reduction and
+- `cairnly-runtime-bindings/sub-agent` owns delegated task stream reduction and
   compact task preview formatting for non-Desktop clients.
-- `zod-runtime-bindings/runtime-utility-commands` owns the shared runtime
+- `cairnly-runtime-bindings/runtime-utility-commands` owns the shared runtime
   utility grammar, text formatters, and executor for todo, plan,
   workspace/session status, installed skills, MCP config, workspace memory,
   catalog, and runtime install surfaces. VS Code uses these commands for its
   runtime panels; the CLI keeps a smaller renderer-equivalent slash surface.
-- `zod-runtime-bindings/approval` owns approval-request normalization,
+- `cairnly-runtime-bindings/approval` owns approval-request normalization,
   ask-user-question parsing, compact approval summaries, and response payload
   shaping so clients send the same `approval_response` contract.
-- `zod-runtime-bindings/react-query` owns the shared React Query provider,
+- `cairnly-runtime-bindings/react-query` owns the shared React Query provider,
   hooks, and cache policy for React clients, including runtime reads, plan
   actions, catalog installs, and chat lifecycle mutation wrappers. VS Code uses
   these hooks now; Desktop adoption is staged so the delivered app can keep its
   existing query layer until it moves over deliberately.
-- `zod-runtime-bindings/view-state` owns `ClientViewState` normalization,
+- `cairnly-runtime-bindings/view-state` owns `ClientViewState` normalization,
   host-message reduction, pending approval state, and composer-preference
   patching for clients that use a host/webview split. VS Code keeps
   host-synced runtime state in `ClientViewStateStore`; Desktop retains its
   current delivered stores until it adopts this layer.
-- `zod-runtime-bindings/react-state` adapts the shared view-state store to
+- `cairnly-runtime-bindings/react-state` adapts the shared view-state store to
   React via `useSyncExternalStore`.
 
 ## Adoption Rules
@@ -110,7 +110,7 @@ implementation adoption.
   small active-chat action menu. It also mirrors Desktop's prompt-history recall
   and installed skills in both slash suggestions and the Tools popover.
   VS Code and CLI share the same runtime context-window/token indicator
-  formatting from `zod-runtime-bindings/context-indicator`; Desktop keeps its delivered component until
+  formatting from `cairnly-runtime-bindings/context-indicator`; Desktop keeps its delivered component until
   the staged adoption pass.
 - Runtime interrupts: approvals, ask-user-question, elicitations, delegated
   task progress, todos, plans, workspace memory, installed skills, catalog,
@@ -124,7 +124,7 @@ implementation adoption.
   Runtime views menu; todos, plans,
   delegated tasks, memory, installed skills, MCP config, and catalog browse/install open
   persistent VS Code-style side panel tabs backed by shared `react-query`
-  hooks, `zod-runtime-bindings/sub-agent` stream reduction, and `zod-runtime-bindings/catalog`
+  hooks, `cairnly-runtime-bindings/sub-agent` stream reduction, and `cairnly-runtime-bindings/catalog`
   shaping. VS Code saves the selected runtime
   panel tab in webview-local state alongside the shared view snapshot, so
   runtime panels survive normal webview refreshes without making Desktop/CLI

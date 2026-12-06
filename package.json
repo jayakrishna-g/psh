@@ -1,5 +1,5 @@
 {
-  "name": "zod",
+  "name": "cairnly",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.34.9",
@@ -7,12 +7,12 @@
     "node": ">=22"
   },
   "bin": {
-    "zod-release": "scripts/release-cli.mjs"
+    "cairnly-release": "scripts/release-cli.mjs"
   },
   "scripts": {
-    "dev": "ZOD_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=zod-local-runtime --filter=zod-desktop-client",
-    "dev:desktop": "ZOD_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=zod-desktop-client",
-    "dev:runtime": "turbo run dev --filter=zod-local-runtime",
+    "dev": "CAIRNLY_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=cairnly-local-runtime --filter=cairnly-desktop-client",
+    "dev:desktop": "CAIRNLY_VARIANT_FILE=../../variant.dev.json turbo run dev --filter=cairnly-desktop-client",
+    "dev:runtime": "turbo run dev --filter=cairnly-local-runtime",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
@@ -25,11 +25,11 @@
     "test:desktop-reconnect": "node --import tsx --test tests/desktop-reconnect.e2e.test.mts",
     "test:handoff": "node --import tsx --test tests/handoff.e2e.test.mts",
     "test:reconnect": "node --import tsx --test --test-concurrency=1 tests/*.test.mts",
-    "dev:runtime:attached": "cd apps/runtime && ZOD_VARIANT_FILE=../../variant.dev.json uv run python -m local_runtime serve --reload --port 54321",
-    "dev:cli": "pnpm --filter zod-runtime-bindings run build && cd apps/cli && ZOD_VARIANT_FILE=../../variant.dev.json pnpm run dev",
-    "dev:desktop:updater": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_DEV_UPDATER_SIMULATOR=1 pnpm run dev",
-    "dev:desktop:attached": "pnpm --filter zod-runtime-bindings run build && cd apps/desktop && ZOD_VARIANT_FILE=../../variant.dev.json ZOD_RUNTIME_URL=http://127.0.0.1:54321 VITE_ZOD_FORCE_CHAT_MODE=code pnpm run dev",
-    "build:ripgrep-wheels": "python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep",
+    "dev:runtime:attached": "cd apps/runtime && CAIRNLY_VARIANT_FILE=../../variant.dev.json uv run python -m local_runtime serve --reload --port 54321",
+    "dev:cli": "pnpm --filter cairnly-runtime-bindings run build && cd apps/cli && CAIRNLY_VARIANT_FILE=../../variant.dev.json pnpm run dev",
+    "dev:desktop:updater": "pnpm --filter cairnly-runtime-bindings run build && cd apps/desktop && CAIRNLY_VARIANT_FILE=../../variant.dev.json CAIRNLY_DEV_UPDATER_SIMULATOR=1 pnpm run dev",
+    "dev:desktop:attached": "pnpm --filter cairnly-runtime-bindings run build && cd apps/desktop && CAIRNLY_VARIANT_FILE=../../variant.dev.json CAIRNLY_RUNTIME_URL=http://127.0.0.1:54321 VITE_CAIRNLY_FORCE_CHAT_MODE=code pnpm run dev",
+    "build:ripgrep-wheels": "python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep",
     "build:runtime": "cd apps/runtime && uv build --wheel --out-dir ../../artifacts",
     "build:runtime-binary": "node scripts/build-runtime-pyapp.mjs",
     "clean": "turbo run clean",

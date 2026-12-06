@@ -1,11 +1,11 @@
-import type { ComposerPreferences } from 'zod-runtime-bindings';
+import type { ComposerPreferences } from 'cairnly-runtime-bindings';
 import {
   buildNextComposerPreferences,
   getComposerOverrideBlockReason,
   resetComposerPreferencesForMode,
   toggleMcpServerPreference,
-} from 'zod-runtime-bindings/composer-preferences';
-import type { StoreMcpServer } from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/composer-preferences';
+import type { StoreMcpServer } from 'cairnly-runtime-bindings/types';
 
 export function getOverrideBlockReason(
   current: ComposerPreferences,

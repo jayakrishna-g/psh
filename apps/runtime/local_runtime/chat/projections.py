@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from zod_sdk.chat import Chat
+from cairnly_sdk.chat import Chat
 
 from local_runtime.composer import normalize_composer_preferences
 from local_runtime.schemas.chat import ChatSummary

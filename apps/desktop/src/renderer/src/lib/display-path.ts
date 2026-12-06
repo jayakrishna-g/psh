@@ -30,7 +30,7 @@ export function workspaceDisplayPath(path: string, workspaceRoot: string | null 
 /**
  * A path cut in the middle to fit `max` characters: its head, then as much of
  * its tail as fits, since the last folders are what tell paths apart —
- * `~/…/zod/ui-improvements` rather than `~/DEV/zod.worktrees/zod/ui-imp…`.
+ * `~/…/cairnly/ui-improvements` rather than `~/DEV/cairnly.worktrees/cairnly/ui-imp…`.
  */
 export function compactPath(path: string, max = 34): string {
   if (path.length <= max) return path;

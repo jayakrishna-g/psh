@@ -91,7 +91,7 @@ async def test_only_the_routing_context_is_baked_into_the_transport() -> None:
     transport = server.client.transport
     # Context (fixed for a chat) rides the transport; the token does NOT — it
     # is injected per request, so it can never go stale.
-    assert transport.headers == {"X-Zod-Workspace-Id": "ws-1", "X-Zod-Chat-Id": "chat-1"}
+    assert transport.headers == {"X-Cairnly-Workspace-Id": "ws-1", "X-Cairnly-Chat-Id": "chat-1"}
     assert "authorization" not in {k.lower() for k in transport.headers}
     # Every session's client retargets per request.
     client = transport.httpx_client_factory(headers=transport.headers)
@@ -156,9 +156,9 @@ def _host(
     ) -> Any:
         headers = {}
         if workspace_id:
-            headers["X-Zod-Workspace-Id"] = workspace_id
+            headers["X-Cairnly-Workspace-Id"] = workspace_id
         if chat_id:
-            headers["X-Zod-Chat-Id"] = chat_id
+            headers["X-Cairnly-Chat-Id"] = chat_id
         transport = FakeTransport(headers)
         transport.fail_enters = fail_enters
         built.append(transport)
@@ -228,8 +228,8 @@ async def test_distinct_chats_get_distinct_connections(
     assert len(built) == 2
     assert a is not None and b is not None
     assert a.toolset is not b.toolset
-    assert a.toolset.session.headers["X-Zod-Chat-Id"] == "chat-1"
-    assert b.toolset.session.headers["X-Zod-Chat-Id"] == "chat-2"
+    assert a.toolset.session.headers["X-Cairnly-Chat-Id"] == "chat-1"
+    assert b.toolset.session.headers["X-Cairnly-Chat-Id"] == "chat-2"
 
     # Closing one chat releases only its own connection.
     await chat_1.close()
@@ -250,7 +250,7 @@ async def test_a_workspace_change_reconnects_with_the_new_routing_context(
 
     assert first is not None and moved is not None
     assert moved.toolset.session is built[1]
-    assert built[1].headers["X-Zod-Workspace-Id"] == "ws-2"
+    assert built[1].headers["X-Cairnly-Workspace-Id"] == "ws-2"
     assert built[0].running_count == 0
     await chat.close()
 
@@ -436,7 +436,7 @@ async def test_closing_the_chat_runtime_releases_its_desktop_connection(
     )
     assert builder._desktop_toolset is not None
     acquired = await builder._desktop_toolset.acquire(workspace_id="ws-1")
-    assert acquired is not None and acquired.toolset.session.headers["X-Zod-Chat-Id"] == "chat-1"
+    assert acquired is not None and acquired.toolset.session.headers["X-Cairnly-Chat-Id"] == "chat-1"
 
     await builder.close()
 

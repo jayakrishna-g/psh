@@ -17,13 +17,13 @@ from .clients import (
     GeminiLlmClient,
     LlmProviderClient,
     OpenAICompatibleLlmClient,
-    ZodGatewayLlmClient,
+    CairnlyGatewayLlmClient,
     effective_base_url,
 )
 from .pricing import resolve_context_length
 from .registry_base import (
     DEFAULT_CONTEXT_WINDOW,
-    ZOD_GATEWAY_PROVIDER_ID,
+    CAIRNLY_GATEWAY_PROVIDER_ID,
     LlmRegistryBase,
     LlmRegistryError,
 )
@@ -80,7 +80,7 @@ class LlmRegistryModels(LlmRegistryBase):
         if incognito_model is not None:
             # Incognito models use the same gateway credential path as every
             # other hosted model, without loading Marketplace presets.
-            preset = self._cached_provider_preset("zod_gateway")
+            preset = self._cached_provider_preset("cairnly_gateway")
             provider = self._gateway_provider_config(preset)
             model = self._incognito_model_config(incognito_model)
             return (
@@ -91,7 +91,7 @@ class LlmRegistryModels(LlmRegistryBase):
             raise LlmRegistryError(404, f"Incognito model '{llm_id}' is not enabled.")
         resolved = await self._find_user_model(llm_id)
         if resolved is None:
-            preset = await self._provider_preset("zod_gateway")
+            preset = await self._provider_preset("cairnly_gateway")
             provider = self._gateway_provider_config(preset)
             gateway_model = await self._find_gateway_model(llm_id)
             model = (
@@ -297,7 +297,7 @@ class LlmRegistryModels(LlmRegistryBase):
         preset: ProviderPreset,
     ) -> LlmProviderClient:
         strategy = preset.model_discovery.strategy
-        if strategy == "zod_gateway":
+        if strategy == "cairnly_gateway":
             return self._gateway_client()
         if strategy == "anthropic_models":
             return AnthropicLlmClient(http_client_factory=self._http_client)
@@ -305,21 +305,21 @@ class LlmRegistryModels(LlmRegistryBase):
             return GeminiLlmClient(http_client_factory=self._http_client)
         return OpenAICompatibleLlmClient(http_client_factory=self._http_client)
 
-    def _gateway_client(self) -> ZodGatewayLlmClient:
-        if self._zod_gateway_client is None:
+    def _gateway_client(self) -> CairnlyGatewayLlmClient:
+        if self._cairnly_gateway_client is None:
             gateway_url = self._settings.api_gateway_url
             if not gateway_url:
                 raise RuntimeError(
                     "Gateway LLMs require RUNTIME_API_GATEWAY_URL or service discovery."
                 )
-            self._zod_gateway_client = ZodGatewayLlmClient(
+            self._cairnly_gateway_client = CairnlyGatewayLlmClient(
                 gateway_url=gateway_url,
                 auth=self._auth,
                 catalog_models=self._gateway_models,
                 compression=self._gateway_request_compression,
                 delta=self._gateway_request_delta,
             )
-        return self._zod_gateway_client
+        return self._cairnly_gateway_client
 
     def _http_client(self, provider_id: str) -> httpx2.AsyncClient:
         client = self._http_clients.get(provider_id)
@@ -330,8 +330,8 @@ class LlmRegistryModels(LlmRegistryBase):
 
     def _gateway_provider_config(self, preset: ProviderPreset) -> LlmProviderConfig:
         return LlmProviderConfig(
-            id=ZOD_GATEWAY_PROVIDER_ID,
-            kind="zod_gateway",
+            id=CAIRNLY_GATEWAY_PROVIDER_ID,
+            kind="cairnly_gateway",
             display_name=preset.display_name,
             enabled=True,
         )

@@ -62,7 +62,7 @@ def render_annotation_markdown(
             target_lines.append(f"- Lines: {target.start_line}-{target.end_line}")
     elif isinstance(target, ArtifactAnnotationTarget):
         target_lines = [
-            "- Type: artifact file (in the user's Zod artifacts folder, outside the workspace)",
+            "- Type: artifact file (in the user's Cairnly artifacts folder, outside the workspace)",
             f"- Artifact ID: {target.artifact_id}",
             f"- Path: {json.dumps(str(artifact_path or ''), ensure_ascii=True)}",
             f"- Revision: {json.dumps(target.revision, ensure_ascii=True)}",

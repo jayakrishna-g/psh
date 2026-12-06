@@ -21,7 +21,7 @@ _PROVIDER_KEY_PREFIXES: dict[str, tuple[str, ...]] = {
     "groq": ("groq/",),
     "openai": ("openai/",),
     "openrouter": (),
-    "zod_gateway": (),
+    "cairnly_gateway": (),
     "openai_compatible": (),
     "deepseek": ("deepseek/",),
     "moonshot": ("moonshot/", "moonshotai/"),

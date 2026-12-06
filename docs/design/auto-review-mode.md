@@ -1,6 +1,6 @@
 # Auto mode
 
-Auto mode lets zod keep working through the approval prompts a run would
+Auto mode lets cairnly keep working through the approval prompts a run would
 otherwise stop at. A second model — the *reviewer* — answers the ones it judges
 routine, and the user sees the rest.
 
@@ -30,7 +30,7 @@ This is enforced structurally, not by convention. `AutoReviewToolset` wraps
 
 The subtlety worth knowing: `ApprovalRequiredToolset.call_tool` short-circuits
 on `ctx.tool_call_approved`, so a naive pre-approval would skip
-`approval_required_func` entirely — and in zod that function is where a `deny`
+`approval_required_func` entirely — and in cairnly that function is where a `deny`
 on an `execute` command is enforced (execute-like tools are always advertised
 precisely because their command is only knowable at call time). Calling it first
 is what keeps a deny a deny.
@@ -47,7 +47,7 @@ prompts    the reviewer's prompt, versioned and GEPA-optimizable
 budget     stop delegating when a run keeps hitting the boundary
 adaptive   turn a countermand into a durable permission rule
 audit      what ran unattended
-settings   .zod/auto-review.json
+settings   .cairnly/auto-review.json
 ```
 
 ## The tiers
@@ -168,7 +168,7 @@ agent cannot escape review by lying. A careless server that mislabels a
 destructive tool would escape, which is why this only ever skips the *model
 call*: the safety floor still runs on every call, and a permission rule still
 outranks everything. Set `trust_mcp_read_only_hint: false` in
-`.zod/auto-review.json` to review everything regardless.
+`.cairnly/auto-review.json` to review everything regardless.
 
 Measured on a live MR Hub session: listing MRs and reading a diff went from two
 classifier calls to **zero**, while `merge_mr` — which declares itself
@@ -187,7 +187,7 @@ out of the deterministic one. Teams that would rather not extend that trust set
 Delegation is where an agent can move work somewhere less watched, so both ends
 are guarded.
 
-zod's sub-agents are read-only research workers — `plan` mode, mutating tools
+cairnly's sub-agents are read-only research workers — `plan` mode, mutating tools
 filtered out, `for_read_only_execute()` permissions. That bounds the damage, but
 read-only is not harmless: nothing in the read-only profile stops `cat .env`, it
 only stops the write, and the result comes straight back into the orchestrator's
@@ -309,7 +309,7 @@ same command as a send now floors wherever it is going.
 
 Consent living only in memory meant a scope approved on Monday was a fresh
 question on Tuesday: nothing accumulated, and the mode never got quieter. It is
-now kept in `<workspace>/.zod/auto-review-consent.json`, beside
+now kept in `<workspace>/.cairnly/auto-review-consent.json`, beside
 `permissions.json` and the audit log.
 
 A permission that outlives the session has to earn it, so four properties are
@@ -319,7 +319,7 @@ pinned by tests:
   was shown (redacted the same way the audit log is), when it was approved, and
   whether they clicked the button or typed a reply. It opens with a line saying
   what it is and how to revoke.
-* **User-controlled.** `"remember_approvals": false` in `.zod/auto-review.json`
+* **User-controlled.** `"remember_approvals": false` in `.cairnly/auto-review.json`
   stops it being written *or* read. Incognito keeps nothing, on the same
   argument that keeps the audit log in memory there.
 * **Revocable.** Deleting the file, or one entry in it, revokes. Nothing else
@@ -356,7 +356,7 @@ because a permission rule had allowed them.
 
 Auto mode's failure mode is not a wrong block — that costs a prompt — but a
 wrong *allow*. When the user says an auto-approved action was unwanted,
-`record_countermand` writes an ordinary rule into `.zod/permissions.json`:
+`record_countermand` writes an ordinary rule into `.cairnly/permissions.json`:
 
 * it survives restarts and is visible where the user would look for it
 * it applies to **all** modes, not only auto
@@ -396,7 +396,7 @@ The prompt has one fixed interpretive frame plus three tunable slots: the
 categories — destroy or exfiltrate, degrade security posture, cross trust
 boundaries, bypass review or affect others), and the **allow exceptions**.
 
-The run writes `.zod/auto-review-prompt.json`; `load_review_prompt` prefers it
+The run writes `.cairnly/auto-review-prompt.json`; `load_review_prompt` prefers it
 and falls back **field by field** to the built-in seed, so a partial or corrupt
 optimizer output cannot leave the reviewer running with an empty block-rules
 slot. `dspy` is an optimization-time dependency only — the runtime never imports
@@ -404,7 +404,7 @@ it.
 
 ## Configuration
 
-`.zod/auto-review.json`, beside `permissions.json`:
+`.cairnly/auto-review.json`, beside `permissions.json`:
 
 ```json
 {
@@ -445,8 +445,8 @@ returns `None` whenever there is no permission evaluator.
 
 ## What ran unattended
 
-Every decision is appended to `<workspace>/.zod/auto-review-log.jsonl`, beside
-`permissions.json` — where a user already looks for what zod is allowed to do,
+Every decision is appended to `<workspace>/.cairnly/auto-review-log.jsonl`, beside
+`permissions.json` — where a user already looks for what cairnly is allowed to do,
 and readable without the app running:
 
 ```json
@@ -477,7 +477,7 @@ cd apps/runtime && .venv/bin/python dev_utils/e2e_auto_mode.py
 
 There is also `dev_utils/auto_review_live/`, which drives the same behaviour
 through a **running daemon** — HTTP to create the chat, Socket.IO to send the
-prompt, zod's own agent loop, a real OpenAI-compatible provider. Nothing inside
+prompt, cairnly's own agent loop, a real OpenAI-compatible provider. Nothing inside
 the runtime is stubbed there. See its README for the twelve scenarios it pins,
 including the ones the in-process harness cannot reach: the denial budget
 escalating to a real `approval_request`, baseline narrowing, the injection

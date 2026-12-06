@@ -7,7 +7,6 @@ import GroqBrand from '@thesvg/react/groq';
 import OllamaBrand from '@thesvg/react/ollama';
 import OpenaiBrand from '@thesvg/react/openai';
 import OpenrouterBrand from '@thesvg/react/openrouter';
-import ZodBrand from '@thesvg/react/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckIcon,
@@ -43,14 +42,14 @@ import {
   refreshLlmCatalogAssets,
   updateLlmProvider,
   updateLlmProviderModel,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 import type {
   DiscoveredLlmModel,
   LlmModelPricing,
   LlmProvider,
   LlmProviderKind,
   LlmProviderPreset,
-} from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/types';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { settingElementId } from '../lib/settings-search-target';
@@ -74,7 +73,7 @@ import { parseContextWindowOverride } from '@/features/settings/lib/context-wind
 import { llmProviderErrorMessage } from '@/features/settings/lib/llm-provider-error';
 import { formatTokenCount } from '@/lib/format-tokens';
 import { cn } from '@/lib/utils';
-import zodIcon from '@/assets/zod-icon.svg?url';
+import cairnlyIcon from '@/assets/cairnly-icon.svg?url';
 import { settle } from '@/lib/settle';
 
 const queryPresets = (runtimeUrl: string) => ['settings', 'llm-provider-presets', runtimeUrl] as const;
@@ -198,8 +197,8 @@ function ProviderBrandIcon({
 }) {
   const props = { className, role: 'img' as const, 'aria-label': label };
   switch (iconKey) {
-    case 'zod':
-      return <ZodBrand {...props} variant="mono" fill="currentColor" />;
+    case 'cairnly':
+      return <img src={cairnlyIcon} alt={label} className={className} />;
     case 'openai':
       return <OpenaiBrand {...props} variant="light" fill="currentColor" />;
     case 'anthropic':
@@ -1358,9 +1357,9 @@ function ProviderPanel({
             className={cn('size-4 shrink-0 text-muted-foreground transition-transform', !expanded && '-rotate-90')}
           />
           {/* The managed gateway uses the app icon instead of a brand glyph. */}
-          {provider.kind === 'zod_gateway' ? (
+          {provider.kind === 'cairnly_gateway' ? (
             <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/40">
-              <img src={zodIcon} alt="" aria-hidden className="size-6 object-contain" />
+              <img src={cairnlyIcon} alt="" aria-hidden className="size-6 object-contain" />
             </span>
           ) : (
             <BrandTile iconKey={provider.icon_key} brandColor={provider.brand_color} label={provider.display_name} />

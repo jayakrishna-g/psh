@@ -7,13 +7,13 @@ import {
   runtimeBootstrapOptions,
   variant,
   type RuntimeBootstrapOptions,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 
 type PathExists = (path: string) => boolean;
 
 export function resolveRuntimeBootstrapOptions(
   extensionUri: vscode.Uri,
-  extensionVersion = process.env.ZOD_CLIENT_VERSION || '0.1.0',
+  extensionVersion = process.env.CAIRNLY_CLIENT_VERSION || '0.1.0',
   pathExists: PathExists = existsSync,
 ): RuntimeBootstrapOptions {
   const repoRuntimeDir = join(extensionUri.fsPath, '..', 'runtime');
@@ -30,7 +30,7 @@ export function resolveRuntimeBootstrapOptions(
   return runtimeBootstrapOptions({
     clientName: 'vscode-extension',
     clientVersion: extensionVersion,
-    requiredRuntimeVersion: process.env.ZOD_REQUIRED_RUNTIME_VERSION || extensionVersion,
+    requiredRuntimeVersion: process.env.CAIRNLY_REQUIRED_RUNTIME_VERSION || extensionVersion,
     variant,
     channel: variant.electronUpdateChannel,
   });

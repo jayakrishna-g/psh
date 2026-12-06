@@ -20,7 +20,7 @@ from local_runtime.chat.history_records import _records_from_lines
 from local_runtime.harness.tools.approval import resolve_approval
 from local_runtime.schemas.common import ComposerPreferences
 from tests.acp.test_chat_flow import reply, run
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
 
 FAKE = Path(__file__).parent / "fixtures/claude_cli.py"
 
@@ -72,7 +72,7 @@ def committed(events):
     return next(event for event in events if event["type"] == "prompt_committed")["user_message_id"]
 
 
-def test_claude_tools_read_as_zods_policy_reads_them():
+def test_claude_tools_read_as_cairnlys_policy_reads_them():
     assert policy_fields("Read", {"file_path": "a.py"}) == {
         "kind": "read",
         "locations": [{"path": "a.py"}],
@@ -137,18 +137,18 @@ async def test_guidance_tools_and_settings_go_in_at_launch(claude):
     manager, create, _ = claude
     chat = await create(harness_options={"model": "default", "effort": "low", "fast": True})
     report = json.loads(reply(await run(manager, chat.chat_id, "settings")))
-    # Zod's guidance in Claude Code's own system prompt, Zod's tools in-process.
-    assert report["appended"] is True and report["zod_server"] is True
+    # Cairnly's guidance in Claude Code's own system prompt, Cairnly's tools in-process.
+    assert report["appended"] is True and report["cairnly_server"] is True
     assert report["effort"] == "low"
     assert report["settings"] == {"showThinkingSummaries": True, "fastMode": True}
     # Thinking is asked for as summaries, so newer models stream it rather than omit it.
     assert report["thinking"] == ["adaptive", "summarized"]
-    # A chat starts in Claude Code's own Auto mode, as a Zod chat starts in Zod's.
+    # A chat starts in Claude Code's own Auto mode, as a Cairnly chat starts in Cairnly's.
     assert report["model"] == "default" and report["mode"] == "auto"
 
 
 @pytest.mark.asyncio
-async def test_claude_calls_zods_tools_in_process(claude):
+async def test_claude_calls_cairnlys_tools_in_process(claude):
     manager, create, _ = claude
     chat = await create()
     events = await run(manager, chat.chat_id, "tool list_skills {}")
@@ -169,7 +169,7 @@ async def test_a_command_allowed_for_the_chat_is_not_asked_again(claude):
         lambda call: {"decisions": {call["tool_call_id"]: {"approved": True, "persist": True}}},
     )
     assert asked[0]["persist_options"][0]["label"] == "git commands"
-    # Asked as Zod's own execute is, with the command shown.
+    # Asked as Cairnly's own execute is, with the command shown.
     assert (asked[0]["tool_name"], asked[0]["args"]) == ("execute", {"command": "git status"})
     card = next(event for event in events if event["type"] == "tool_call")
     assert card["name"] == "execute" and asked[0]["tool_call_id"] == card["call_id"]
@@ -183,13 +183,13 @@ async def test_a_command_allowed_for_the_chat_is_not_asked_again(claude):
         lambda call: {"decisions": {call["tool_call_id"]: {"approved": False}}},
     )
     assert reply(events) == "decision: deny"
-    # A failed command reads as failed in Zod's execute view.
+    # A failed command reads as failed in Cairnly's execute view.
     result = next(event for event in events if event["type"] == "tool_result")
     assert result["output"].startswith("Command failed (no exit code):")
 
 
 @pytest.mark.asyncio
-async def test_claudes_questions_are_asked_in_zods_question_sheet(claude):
+async def test_claudes_questions_are_asked_in_cairnlys_question_sheet(claude):
     manager, create, _ = claude
     chat = await create()
     asked, events = await run_answering(
@@ -221,11 +221,11 @@ async def test_claudes_sub_agents_report_into_a_subagent_card(claude):
     ]
     assert {event["parent_tool_call_id"] for event in activity} == {card["call_id"]}
     assert activity[1]["tool_name"] == "read_file"
-    assert reply(events) == "The sub-agent says: # Zod Context"
+    assert reply(events) == "The sub-agent says: # Cairnly Context"
 
 
 @pytest.mark.asyncio
-async def test_claudes_task_list_fills_zods_todo_panel(claude):
+async def test_claudes_task_list_fills_cairnlys_todo_panel(claude):
     manager, create, _ = claude
     chat = await create()
     events = await run(manager, chat.chat_id, "tasks")
@@ -246,7 +246,7 @@ async def test_claudes_task_list_fills_zods_todo_panel(claude):
 
 
 @pytest.mark.asyncio
-async def test_claudes_plan_goes_to_zods_plan_card_until_accepted(claude):
+async def test_claudes_plan_goes_to_cairnlys_plan_card_until_accepted(claude):
     manager, create, _ = claude
     chat = await create(mode="plan")
     assert json.loads(reply(await run(manager, chat.chat_id, "settings")))["mode"] == "plan"
@@ -353,7 +353,7 @@ async def test_a_stopped_claude_turn_resumes_in_its_session(claude):
 
 
 async def steer(manager, chat_id, text):
-    from zod_sdk.client.ws_protocol import PromptMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage
 
     return await manager.steering_queue.enqueue(
         PromptMessage(type="prompt", chat_id=chat_id, prompt=text), source="user"
@@ -417,7 +417,7 @@ def compaction_records(lines, chat_id):
 
 
 @pytest.mark.asyncio
-async def test_zods_compact_has_claude_compact_its_own_context(claude):
+async def test_cairnlys_compact_has_claude_compact_its_own_context(claude):
     manager, create, workspace_id = claude
     chat = await create()
     await run(manager, chat.chat_id, "hello")
@@ -627,7 +627,7 @@ async def test_a_second_claude_runs_its_own_binary_beside_the_first(claude, tmp_
     assert chosen.env["CLAUDE_CONFIG_DIR"] == str(mine) and mine.is_dir()
     await delete_agent("claude-mine", manager)
     assert mine.is_dir()
-    # Zod's own agent can be pointed at a folder too, and goes back without one.
+    # Cairnly's own agent can be pointed at a folder too, and goes back without one.
     own = await put_agent(
         "claude",
         AgentInput(source="native", enabled=True, env={"CLAUDE_CONFIG_DIR": str(mine)}),

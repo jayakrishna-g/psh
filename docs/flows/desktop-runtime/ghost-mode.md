@@ -1,6 +1,6 @@
 # Pet (formerly Ghost Mode)
 
-Pet is a compact, translucent Desktop surface for asking Zod quick questions
+Pet is a compact, translucent Desktop surface for asking Cairnly quick questions
 without leaving the current app. Opening Pet does not capture the foreground
 window; screen context is attached explicitly through the shared AppShot
 picker. It is not a second chat implementation: Electron main creates an ordinary runtime workspace and
@@ -15,7 +15,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
 ## Mascot and compact input
 
 - The mascot, full chat, Notifications and Catch up share one native window
-  owned by `DesktopPetWindowController`. With Show Zodling enabled, the full
+  owned by `DesktopPetWindowController`. With Show Cairnling enabled, the full
   panel is laid out below the mascot. Moving either moves the same host;
   resizing clamps it to the display. Switching panels does not transfer native
   focus. After its first opening, the conversation stays mounted while hidden
@@ -54,7 +54,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   the bell at startup before the first Pet chat invocation. The existing tray
   channel carries a validated, revision-ordered projection, so Main cleanup or
   an older renderer update cannot erase unread tasks or revive cleared badges.
-- Zodling distinguishes **working** (focused laptop typing, advancing dots and
+- Cairnling distinguishes **working** (focused laptop typing, advancing dots and
   cursor) from **waiting for input** (raised paw, tilted head and question
   bubble). Waiting reuses the sidebar's approval, elicitation and plan-review
   projection and takes priority when another task is still working. Main's
@@ -69,7 +69,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   the current task pose. Hover and other-task completions cannot obscure it.
   Reduced motion and Animate Pet off show distinct static working/waiting
   silhouettes generated from the same vector rig; hidden windows pause loops.
-- While typing in the compact input or full composer, the built-in Zodling's
+- While typing in the compact input or full composer, the built-in Cairnling's
   eyes glance down and follow the caret, settling back after a short pause or
   when focus leaves the input. This moves only the eye fills, preserving Lottie
   blinking, the task pose and the mounted conversation. Input events update SVG
@@ -100,7 +100,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   without opening a chat. It reuses the existing Catch up content and reply flow;
   the main Desktop's drawer remains unchanged. Disabling Catch up removes the
   pulse and closes its panel. The pet never enables summarization automatically.
-- Disabling Show Zodling hides and pauses the mascot but leaves an open full
+- Disabling Show Cairnling hides and pauses the mascot but leaves an open full
   chat visible in the same host. The standalone panel and global shortcut
   remain available. Opening a different panel cancels pending opening work
   without stopping a running Runtime turn.
@@ -155,7 +155,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   the Ghost renderer so transcripts, drafts, and streams cannot cross accounts.
   The renderer also checks the snapshot owner against the live authenticated
   user and shares session-cache cleanup with the main Desktop renderer.
-- Escape, Close, blur, and **Continue in Zod** cancel the current
+- Escape, Close, blur, and **Continue in Cairnly** cancel the current
   invocation. Late workspace or chat responses cannot reopen or focus a dismissed
   window. A later shortcut can start independently of the cancelled work.
 - A visible Ghost surface holds the same power-save lease as the main window.
@@ -166,18 +166,18 @@ unchanged to preserve shortcuts, bounds and existing conversations.
   mode or when the mascot is disabled. On macOS it is an Electron `panel`, whose native
   `CanJoinAllSpaces` and `FullScreenAuxiliary` behavior places Ghost above
   another application's fullscreen Space without transforming or activating
-  the whole Zod process. Main also explicitly enables visibility on fullscreen
+  the whole Cairnly process. Main also explicitly enables visibility on fullscreen
   Spaces with `skipTransformProcessType`, avoiding the process transformation
-  that can hide Zod's other windows. The panel must set `fullscreenable: false`:
+  that can hide Cairnly's other windows. The panel must set `fullscreenable: false`:
   Electron otherwise adds fullscreen-primary behavior as well as the panel's
-  auxiliary behavior. On macOS 26, revealing the borderless panel above Zod's
+  auxiliary behavior. On macOS 26, revealing the borderless panel above Cairnly's
   own fullscreen window can then crash AppKit in
   `_surrenderToolbarViewForFullScreenWindow`, leaving Electron unresponsive.
   Disabling primary fullscreen keeps Ghost floating in the existing Space;
   it does not disable visibility above fullscreen apps. The host accepts the
   first mouse click even when another app is active. Its icon-only
   toolbar contains History, screen-permission recovery when needed, Continue
-  in Zod and Close. It has no Pin or New chat actions. Its initial 760x500 chat surface uses a
+  in Cairnly and Close. It has no Pin or New chat actions. Its initial 760x500 chat surface uses a
   scoped dark-glass theme
   so chat content stays readable over both light and dark foreground windows.
   A top drag region moves it; a visible corner grip resizes it through
@@ -201,7 +201,7 @@ unchanged to preserve shortcuts, bounds and existing conversations.
 
 ## Workspace and chat persistence
 
-Electron creates `~/.zod/ghost-workspace` and registers it through
+Electron creates `~/.cairnly/ghost-workspace` and registers it through
 `WorkspaceManager.activateLocalWorkspace`. This registration is deliberately
 background-only: it updates the runtime workspace map without changing the
 main window's active or last-restored workspace.
@@ -231,11 +231,11 @@ newly created chat receives a timestamped title. History is hidden by default
 behind a small toggle; its on-demand drawer lists earlier Ghost chats with
 pagination. **New chat** stays in the outer Pet actions toolbar, opening the
 compact input; neither the full chat toolbar nor its history drawer duplicates it.
-**Continue in Zod** hides Ghost, focuses the main Desktop window, and routes it
+**Continue in Cairnly** hides Ghost, focuses the main Desktop window, and routes it
 to the selected persistent Ghost chat.
 
 Because Ghost is an ordinary local workspace, runtime composition applies the
-same global MCP pool and global skill roots (`~/.zod/skills` and
+same global MCP pool and global skill roots (`~/.cairnly/skills` and
 `~/.agents/skills`) used by every local workspace. Workspace-specific files may
 also be added to the Ghost folder through the normal workspace contracts.
 
@@ -295,7 +295,7 @@ staged as normal PNG attachments, never automatically submitted.
   Runtime/LLM submission, visible native z-order, fullscreen Spaces, Screen
   Recording permissions, or the OS screenshot selector.
 - Native macOS smoke test (mocked Electron tests cannot reproduce AppKit):
-  enter native fullscreen in Zod before the first Ghost invocation, invoke the
+  enter native fullscreen in Cairnly before the first Ghost invocation, invoke the
   shortcut, type in the Ghost composer, dismiss with Escape, and reopen several
   times. Repeat after opening Ghost once before entering fullscreen and over
   another application's fullscreen Space. Ghost must remain a small interactive

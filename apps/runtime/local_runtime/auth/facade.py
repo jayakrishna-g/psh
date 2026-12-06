@@ -25,7 +25,7 @@ from typing import Any, cast
 
 import aiosqlite
 import structlog
-from zod_sdk.auth import SupabaseAuthClient, SupabaseAuthError, session_expires_at, to_zod_user
+from cairnly_sdk.auth import SupabaseAuthClient, SupabaseAuthError, session_expires_at, to_cairnly_user
 
 from local_runtime.auth.ports import BaseAuthStore
 from local_runtime.network import errors as http_errors
@@ -87,7 +87,7 @@ async def stage_scoped_auth_payload(
             raise ValueError("Storage lease does not cover the target auth scope")
         await _stage_scoped_auth_locally(target_data_dir, auth_payload)
         return
-    owner = StorageOwner(data_root=target_data_dir, database=target_data_dir / "zod.db")
+    owner = StorageOwner(data_root=target_data_dir, database=target_data_dir / "cairnly.db")
     try:
         owner.acquire()
     except StorageOwnedError:
@@ -126,7 +126,7 @@ async def _stage_scoped_auth_locally(target_data_dir: Path, auth_payload: dict[s
     if os.name != "nt":
         target_data_dir.chmod(0o700)
 
-    target_engine = await create_engine(target_data_dir / "zod.db")
+    target_engine = await create_engine(target_data_dir / "cairnly.db")
     try:
         await init_tables(target_engine)
         target_sf = create_session_factory(target_engine)
@@ -239,13 +239,13 @@ class AuthFacade:
 
         access_token = str(session.get("access_token") or "")
         supabase_user = session.get("user")
-        zod_user = to_zod_user(supabase_user) if isinstance(supabase_user, dict) else None
+        cairnly_user = to_cairnly_user(supabase_user) if isinstance(supabase_user, dict) else None
         payload: dict[str, Any] = {
             "session_token": access_token,
             "access_token": access_token,
             "provider": SESSION_PROVIDER,
             "expires_at": session_expires_at(session),
-            "user": zod_user if zod_user and zod_user.get("id") else user,
+            "user": cairnly_user if cairnly_user and cairnly_user.get("id") else user,
         }
         refresh_token = session.get("refresh_token")
         if isinstance(refresh_token, str) and refresh_token:
@@ -443,12 +443,12 @@ class AuthFacade:
                 error=str(exc),
             )
             return await self.get_authenticated_user()
-        zod_user = to_zod_user(supabase_user) if supabase_user else None
-        if not zod_user or not zod_user.get("id"):
+        cairnly_user = to_cairnly_user(supabase_user) if supabase_user else None
+        if not cairnly_user or not cairnly_user.get("id"):
             await self._clear_auth_payload(signal="session_expired", expected_generation=generation)
             return await self.get_authenticated_user()
         payload = payload or {}
-        payload["user"] = zod_user
+        payload["user"] = cairnly_user
         await self._save_auth_payload(payload, expected_generation=generation)
         return await self.get_authenticated_user()
 
@@ -490,7 +490,7 @@ class AuthFacade:
     async def access_token_for(
         self, user_id: str | None, *, force: bool = False
     ) -> str | None:
-        """The stored Zod access token, only while it belongs to ``user_id``.
+        """The stored Cairnly access token, only while it belongs to ``user_id``.
 
         For transports that resolve the bearer per request instead of baking
         it in at agent build: a rotated token then reaches them without a
@@ -510,7 +510,7 @@ class AuthFacade:
         return self.access_token_from_payload(payload)
 
     async def authenticated_user_id(self) -> str | None:
-        """The signed-in Zod user's id (None when signed out)."""
+        """The signed-in Cairnly user's id (None when signed out)."""
         user = await self.get_authenticated_user()
         user_id = str(user.get("id") or "").strip() if user else ""
         return user_id or None
@@ -539,7 +539,7 @@ class AuthFacade:
     ) -> tuple[str, str | None]:
         """The local owner of chats, workspaces and tasks.
 
-        Ownership is local: it never follows a Zod Cloud sign-in, so connecting,
+        Ownership is local: it never follows a Cairnly Cloud sign-in, so connecting,
         disconnecting or switching cloud accounts never hides anyone's chats.
         """
         effective_user_id = user_id or self.settings.default_user_id

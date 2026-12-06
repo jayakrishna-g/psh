@@ -21,7 +21,7 @@ Theme files move between the two apps unchanged.
 | Settings → Appearance, editor | `features/settings/components/theme/` | `ThemeSettings.tsx`, `ThemeEditorPanel.tsx` |
 | Embedded-HTML variables | `lib/theme/html-render-theme.ts` | `packages/shared/src/htmlRender.ts` |
 
-Built-ins keep this app's display names: T3 Code's palette shows as "Zod" and
+Built-ins keep this app's display names: T3 Code's palette shows as "Cairnly" and
 T3 Chat as "Orchid". Their ids are T3's.
 
 ## Storage
@@ -31,12 +31,12 @@ loads, and other windows follow through `storage` events:
 
 | Key | Holds |
 |---|---|
-| `zod:theme` | the theme id, or `light`/`dark`/`system` for T3 Code's unthemed palette |
-| `zod-desktop-theme-mode` | the appearance mode; pre-existing, and its values are T3's |
-| `zod:theme-halves:v1` | the light/dark mix |
-| `zod:themes:v1` | the custom library |
-| `zod:appearance-contrast` | 50–200 |
-| `zod:theme-boot:v1` | every variable the last apply set, with the selection it came from |
+| `cairnly:theme` | the theme id, or `light`/`dark`/`system` for T3 Code's unthemed palette |
+| `cairnly-desktop-theme-mode` | the appearance mode; pre-existing, and its values are T3's |
+| `cairnly:theme-halves:v1` | the light/dark mix |
+| `cairnly:themes:v1` | the custom library |
+| `cairnly:appearance-contrast` | 50–200 |
+| `cairnly:theme-boot:v1` | every variable the last apply set, with the selection it came from |
 
 **Spaces.** A Space's `themeId` is stored in the main-process Space store. A Space
 with a theme overrides the app's theme and mix; the mode stays the app's.
@@ -81,7 +81,7 @@ Appearance follows T3's AppearanceSettingsPanel:
 - **Typography:** the interface font and size, the monospace font and code size, each with a
   preview. Advanced adds the Chinese font and, on macOS, font smoothing.
 
-Fonts stay Zod's bundled presets rather than T3's free-text families.
+Fonts stay Cairnly's bundled presets rather than T3's free-text families.
 
 Every other page follows the same layout:
 - **Groups and rows.** Titled groups of `SettingsRow`s, with page-wide actions
@@ -125,11 +125,11 @@ Tabs and cards have no T3 counterpart and keep their shadcn shape.
 
 ## Migrating earlier preferences
 
-The old pair model is read once, guarded by `zod:theme-migrated:v1`:
+The old pair model is read once, guarded by `cairnly:theme-migrated:v1`:
 
 - **T3 presets.** The T3 Code pairing maps to the unthemed palette; the T3 Chat, Grove,
   Ocean, Ember and Iris pairings map to those themes.
-- **Retired pairings.** The 14 Zod pairings (Graphite, Nord, Solarized, …) map to the
+- **Retired pairings.** The 14 Cairnly pairings (Graphite, Nord, Solarized, …) map to the
   default.
 - **Picked colours.** These become a theme made by T3's two-colour generator, "My theme".
 - **Spaces.** A Space without a `themeId` is resolved the same way at runtime, until it

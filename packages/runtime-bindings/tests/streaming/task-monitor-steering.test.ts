@@ -48,7 +48,7 @@ test('a detached child approval is delivered and answered while the parent stays
   (manager as any).socket.respondToElicitation = (...args: unknown[]) => responses.push(args);
   const request = { elicitation_id: 'child-approval', server_alias: 'subagents', runtime_source: 'subagent', mode: 'form', message: 'Allow the command?', requested_schema: {
     properties: { approved: { type: 'boolean' } },
-    'x-zod-subagent-approval': { task_id: 'child', tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+    'x-cairnly-subagent-approval': { task_id: 'child', tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
   } };
   dispatch('background_tasks', { chat_id: 'child-approval-chat', tasks: [], subagent_tasks: [{
     task_id: 'child', status: 'running', running: true, pending_elicitation: request,
@@ -73,7 +73,7 @@ test('concurrent child approvals keep the current request and expose the next af
   dispatch('done', { chat_id: 'parallel-approvals', stream_id: 'stream-1' });
   const request = (id: string) => ({ chat_id: 'parallel-approvals', elicitation_id: id, runtime_source: 'subagent', server_alias: 'subagents', requested_schema: {
     properties: { approved: { type: 'boolean' } },
-    'x-zod-subagent-approval': { tool_call_id: id, tool_name: 'execute', args: { command: 'npm test' } },
+    'x-cairnly-subagent-approval': { tool_call_id: id, tool_name: 'execute', args: { command: 'npm test' } },
   } });
   const responses: unknown[][] = [];
   (manager as any).socket.respondToElicitation = (...args: unknown[]) => responses.push(args);
@@ -98,7 +98,7 @@ test('a detached child approval stays visible across a wake-up turn starting and
     chat_id: 'child-across-turns', elicitation_id: 'child-approval', runtime_source: 'subagent', server_alias: 'subagents',
     requested_schema: {
       properties: { approved: { type: 'boolean' } },
-      'x-zod-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
+      'x-cairnly-subagent-approval': { tool_call_id: 'child-exec', tool_name: 'execute', args: { command: 'npm test' } },
     },
   }] });
   assert.equal(manager.getState('child-across-turns').pendingDeferred?.request_id, 'child-approval');
@@ -602,7 +602,7 @@ test('interrupted work arrives with the chat record and stays when a later task 
 function childApproval(id: string) {
   return { elicitation_id: id, runtime_source: 'subagent', server_alias: 'subagents', requested_schema: {
     properties: { approved: { type: 'boolean' } },
-    'x-zod-subagent-approval': { tool_call_id: id, tool_name: 'execute', args: { command: 'npm test' } },
+    'x-cairnly-subagent-approval': { tool_call_id: id, tool_name: 'execute', args: { command: 'npm test' } },
   } };
 }
 

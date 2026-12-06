@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import pytest
 from local_runtime.scratchpad.conversation_snapshot import render_conversation_snapshot
 from local_runtime.scratchpad.schema import LocalContentTarget, ScratchRef, ScratchType
-from zod_sdk.chat import ScratchRefPart
+from cairnly_sdk.chat import ScratchRefPart
 
 
 @pytest.mark.parametrize("persisted_part", [False, True])
@@ -63,7 +63,7 @@ def test_conversation_snapshot_keeps_visible_turns_and_deauthorizes_nested_refs(
     assert 'Review [Attached context: "report \\"final\\".pdf"]' in content
     assert reference.token not in content
     assert "## User" in content
-    assert "## Zod" in content
+    assert "## Cairnly" in content
     assert "    indented_code()" in content
     assert "Internal compaction summary" not in content
     assert "tool-call" not in content

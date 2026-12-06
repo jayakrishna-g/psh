@@ -619,9 +619,9 @@ test('provider availability uses the canonical runtime identity and auth headers
       supportedTypes: ['file', 'paste'],
       reason: null,
     }]);
-    assert.equal(requests[0]?.headers.get('X-Zod-Client-Name'), 'desktop');
-    assert.equal(requests[0]?.headers.get('X-Zod-Client-Version'), '26.703.0-test');
-    assert.equal(requests[0]?.headers.get('X-Zod-Client-Variant'), 'dev');
+    assert.equal(requests[0]?.headers.get('X-Cairnly-Client-Name'), 'desktop');
+    assert.equal(requests[0]?.headers.get('X-Cairnly-Client-Version'), '26.703.0-test');
+    assert.equal(requests[0]?.headers.get('X-Cairnly-Client-Variant'), 'dev');
     assert.equal(requests[0]?.headers.get('Authorization'), 'Bearer provider-runtime-token');
   } finally {
     globalThis.fetch = originalFetch;
@@ -717,15 +717,15 @@ test('controller streams a raw Blob with progress to the typed local route', asy
     assert.equal(uploadUrl.searchParams.get('display_name'), 'report 2026.pdf');
     assert.equal(uploadUrl.searchParams.get('media_type'), 'application/pdf');
     assert.equal(headers.get('Content-Type'), 'application/pdf');
-    assert.equal(headers.get('X-Zod-Client-Name'), 'desktop');
-    assert.equal(headers.get('X-Zod-Client-Version'), '26.703.0-test');
-    assert.equal(headers.get('X-Zod-Client-Variant'), 'dev');
+    assert.equal(headers.get('X-Cairnly-Client-Name'), 'desktop');
+    assert.equal(headers.get('X-Cairnly-Client-Version'), '26.703.0-test');
+    assert.equal(headers.get('X-Cairnly-Client-Variant'), 'dev');
     assert.equal(headers.get('Authorization'), 'Bearer scratchpad-runtime-token');
     assert.equal(fetchRequests.length, 1);
     assert.equal(fetchRequests[0]?.method, 'POST');
-    assert.equal(fetchRequests[0]?.headers.get('X-Zod-Client-Name'), 'desktop');
-    assert.equal(fetchRequests[0]?.headers.get('X-Zod-Client-Version'), '26.703.0-test');
-    assert.equal(fetchRequests[0]?.headers.get('X-Zod-Client-Variant'), 'dev');
+    assert.equal(fetchRequests[0]?.headers.get('X-Cairnly-Client-Name'), 'desktop');
+    assert.equal(fetchRequests[0]?.headers.get('X-Cairnly-Client-Version'), '26.703.0-test');
+    assert.equal(fetchRequests[0]?.headers.get('X-Cairnly-Client-Variant'), 'dev');
     assert.equal(fetchRequests[0]?.headers.get('Authorization'), 'Bearer scratchpad-runtime-token');
     assert.deepEqual(fetchBodies[0], { draft_id: null });
   } finally {
@@ -864,9 +864,9 @@ test('controller loads authenticated draft and Chat attachment content', async (
       `/api/workspaces/workspace%201/scratchpad/chats/chat_abcdefgh/items/${REF.refId}/content`,
     ]);
     for (const request of requests) {
-      assert.equal(request.headers.get('X-Zod-Client-Name'), 'desktop');
-      assert.equal(request.headers.get('X-Zod-Client-Version'), '26.703.0-test');
-      assert.equal(request.headers.get('X-Zod-Client-Variant'), 'dev');
+      assert.equal(request.headers.get('X-Cairnly-Client-Name'), 'desktop');
+      assert.equal(request.headers.get('X-Cairnly-Client-Version'), '26.703.0-test');
+      assert.equal(request.headers.get('X-Cairnly-Client-Variant'), 'dev');
       assert.equal(request.headers.get('Authorization'), 'Bearer preview-runtime-token');
       assert.equal(request.cache, 'no-store');
     }

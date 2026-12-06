@@ -31,7 +31,7 @@ import {
 /**
  * Which theme the window wears, as T3 Code's useTheme.ts decides it: a theme
  * preference (`light`/`dark`/`system` for the unthemed T3 Code palette, or a
- * theme id), an appearance mode, and an optional light/dark mix. Zod adds two
+ * theme id), an appearance mode, and an optional light/dark mix. Cairnly adds two
  * things: a Space may set its own theme, and the contrast slider is applied
  * while projecting tokens rather than in CSS (see project.ts).
  *
@@ -40,10 +40,10 @@ import {
  * a change to every other window.
  */
 
-export const APPEARANCE_CONTRAST_STORAGE_KEY = 'zod:appearance-contrast';
+export const APPEARANCE_CONTRAST_STORAGE_KEY = 'cairnly:appearance-contrast';
 /** The last applied tokens, which the boot script paints before anything loads. */
-export const THEME_BOOT_CACHE_STORAGE_KEY = 'zod:theme-boot:v1';
-export const THEME_APPLIED_EVENT = 'zod:color-mode-applied';
+export const THEME_BOOT_CACHE_STORAGE_KEY = 'cairnly:theme-boot:v1';
+export const THEME_APPLIED_EVENT = 'cairnly:color-mode-applied';
 export const THEME_PREVIEW_ID = '__preview';
 
 const MEDIA_QUERY = '(prefers-color-scheme: dark)';

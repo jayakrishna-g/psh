@@ -46,7 +46,7 @@ const ignoreNotification = async () => false;
 const PetConversation = memo(function PetConversation({ active, render }: {
   active: boolean; render: (active: boolean) => ReactNode;
 }) {
-  return <div className="zodling-conversation" hidden={!active}>{render(active)}</div>;
+  return <div className="cairnling-conversation" hidden={!active}>{render(active)}</div>;
 });
 
 export type FloatingPetWindow = {
@@ -148,7 +148,7 @@ export default function PetSurface({
     try {
       if (await floatingWindow?.setPanel(next) && request === panelRequest.current) {
         setPanel(next);
-        if (!next) actor.current?.querySelector<HTMLDivElement>('.zodling-pet')?.focus();
+        if (!next) actor.current?.querySelector<HTMLDivElement>('.cairnling-pet')?.focus();
       }
     } catch { setPanelError(true); }
   }, [floatingWindow]);
@@ -160,7 +160,7 @@ export default function PetSurface({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [fits, setFits] = useState(true);
-  usePetTypingGaze(stage, preference.petKey === 'zodling' && mascotVisible && fits && !paused && !reducedMotion
+  usePetTypingGaze(stage, preference.petKey === 'cairnling' && mascotVisible && fits && !paused && !reducedMotion
     && (panel === 'chat' || panel === 'conversation')
     && visual.motion !== 'held' && visual.motion !== 'sleep' && visual.motion !== 'celebrate');
   const lastCompletion = useRef(completedTurn);
@@ -421,10 +421,10 @@ export default function PetSurface({
   };
 
   return (
-    <div ref={stage} className="zodling-stage" data-floating={Boolean(floatingWindow)} data-mascot-visible={mascotVisible} data-panel={panel} data-testid="zodling-stage">
+    <div ref={stage} className="cairnling-stage" data-floating={Boolean(floatingWindow)} data-mascot-visible={mascotVisible} data-panel={panel} data-testid="cairnling-stage">
       <div
         ref={actor}
-        className="zodling-actor"
+        className="cairnling-actor"
         hidden={!fits || !mascotVisible}
         data-motion={visual.motion}
         data-reduced-motion={reducedMotion}
@@ -439,7 +439,7 @@ export default function PetSurface({
         }}
       >
         <div
-          className="zodling-pet"
+          className="cairnling-pet"
           role="group"
           tabIndex={0}
           aria-label={t("pet_title")}
@@ -490,8 +490,8 @@ export default function PetSurface({
           }}
         >
           <span
-            className="zodling-facing"
-            style={preference.petKey === 'zodling' ? { transform: `scaleX(${visual.direction})` } : undefined}
+            className="cairnling-facing"
+            style={preference.petKey === 'cairnling' ? { transform: `scaleX(${visual.direction})` } : undefined}
           >
             <PetArt
               motion={visual.motion}
@@ -531,7 +531,7 @@ export default function PetSurface({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                className="zodling-menu-trigger"
+                className="cairnling-menu-trigger"
                 aria-label={t("pet_menu")}
                 title={t("pet_menu")}
               />
@@ -547,7 +547,7 @@ export default function PetSurface({
             collisionPadding={12}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Zodling</DropdownMenuLabel>
+              <DropdownMenuLabel>Cairnling</DropdownMenuLabel>
               <DropdownMenuItem onSelect={onOpenGhost}>
                 <ScanLine aria-hidden="true" />
                 {t("pet_open_ghost")}

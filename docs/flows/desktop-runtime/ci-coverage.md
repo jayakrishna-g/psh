@@ -2,7 +2,7 @@
 
 Root `make test` (or `pnpm test:ci`) runs one script, `scripts/run-ci-tests.mjs`,
 which defines every desktop CI suite: the desktop, bindings, CLI and VS Code
-gates, the `packages/zod-sdk` tests and the Runtime groups of `scripts/run-runtime-tests.mjs`. Tests are separate from release
+gates, the `packages/cairnly-sdk` tests and the Runtime groups of `scripts/run-runtime-tests.mjs`. Tests are separate from release
 build commands. The desktop `test-*` targets run subsets of the same script
 with `--only` (for example `--only=http` runs `http:python` and `http:node`), so a
 suite and its file list are defined in one place. `make test-runtime-startup`
@@ -16,12 +16,12 @@ The script installs dependencies once, before any suite and in parallel:
 - Suites that exercise Redis require `redis-server` 6.2+. Setup (`scripts/install-ci-redis.sh`) reuses an installed binary that
   is new enough; on Linux x86_64 it otherwise takes the Redis 6.2 binary from
   redislite's manylinux wheel via `uv` and the configured PyPI index into `.generated/ci-redis`, with no apt or
-  distro mirror. The suite finds it through `ZOD_TEST_REDIS_SERVER`. Tests
+  distro mirror. The suite finds it through `CAIRNLY_TEST_REDIS_SERVER`. Tests
   start disposable loopback instances; they do not use shared Redis.
-  `ZOD_TEST_REQUIRE_REDIS=1` makes a missing binary fail this target,
+  `CAIRNLY_TEST_REQUIRE_REDIS=1` makes a missing binary fail this target,
   including with `--skip-setup`, instead of silently skipping.
 - One Python environment: the Runtime (`apps/runtime`), whose editable
-  `zod-sdk` dependency also runs the `packages/zod-sdk` tests. Hosted-service
+  `cairnly-sdk` dependency also runs the `packages/cairnly-sdk` tests. Hosted-service
   suites live with the services. `uv sync --frozen` downloads from the
   absolute URLs in `uv.lock`, not from a configured index.
 
@@ -123,12 +123,12 @@ workers with `--dist=worksteal`: each case owns its temporary data and Runtime
 tree, and two files hold most of its time, so file scheduling would leave them
 serial. Every lifecycle deadline goes through `tests/_deadlines.py` (Python) or
 `runtime-bindings/tests/helpers/deadlines.ts` (Node e2e and the Python server
-fixture); parallel runs set `ZOD_TEST_TIMEOUT_SCALE=3` so competing daemon cold
+fixture); parallel runs set `CAIRNLY_TEST_TIMEOUT_SCALE=3` so competing daemon cold
 starts stretch the waits instead of failing them. Client and product timeouts a
 test exercises stay fixed. A passing case still returns as soon
-as its condition holds. An explicit `ZOD_TEST_TIMEOUT_SCALE` (1–10) always wins.
+as its condition holds. An explicit `CAIRNLY_TEST_TIMEOUT_SCALE` (1–10) always wins.
 The scale also reaches the `runtime-shell` gate, whose wrapper otherwise drops
-inherited `ZOD_*` settings.
+inherited `CAIRNLY_*` settings.
 
 Python tests wait for the thing itself instead of sleeping: `tests/_deadlines.py`
 provides `until()` / `until_sync()` (poll a condition) and `event()` (await an
@@ -182,7 +182,7 @@ user Runtime. A failed group retains its isolated root for diagnosis. The runner
 also removes ambient `DB_PATH`, `AUTH_PATH`, `LOCK_PATH` and user-scope overrides. The Python
 and SSH groups plus the Manager group have a 30-minute outer deadline; reconnect has 15 minutes because
 it exercises native heartbeat expiry; other groups, including the five-minute
-`reconnect-stall`, have 10 minutes. Groups that receive `ZOD_TEST_TIMEOUT_SCALE`
+`reconnect-stall`, have 10 minutes. Groups that receive `CAIRNLY_TEST_TIMEOUT_SCALE`
 (`python`, `api`, `storage`, `reconnect`, `reconnect-stall`, `process`, `installation`)
 multiply their outer deadline by it, like their own waits. The suites `run-ci-tests.mjs` defines itself, the former
 make targets that ran with no limit on master, get 30 minutes. Any pytest test
@@ -216,7 +216,7 @@ Desktop tests preload Electron's unavailable-API behavior without requiring its
 native executable. To run the real Electron tests instead:
 
 ```sh
-ZOD_RUN_STARTUP_E2E=1 node scripts/run-runtime-tests.mjs --group=desktop
+CAIRNLY_RUN_STARTUP_E2E=1 node scripts/run-runtime-tests.mjs --group=desktop
 ```
 
 This bypasses the Node fallback, enables all five native tests and stores their
@@ -224,28 +224,28 @@ evidence under the report directory. It needs the pinned Electron binary and,
 on headless Linux, a display server and Electron system libraries. Windows
 onboarding still needs a native launcher fixture; its three cases currently skip.
 
-Legacy-package tests require explicit `ZOD_TEST_LEGACY_PACKAGE` and/or
-`ZOD_TEST_PRELEASE_PYTHON` fixture paths. The runner preserves these inputs,
+Legacy-package tests require explicit `CAIRNLY_TEST_LEGACY_PACKAGE` and/or
+`CAIRNLY_TEST_PRELEASE_PYTHON` fixture paths. The runner preserves these inputs,
 rejects missing paths, and continues to isolate the data they use. Without those
 fixtures, six installed-release cases are reported as skips. Modeled legacy
 upgrade tests still run by default.
 
 When the legacy package has native dependencies for another Python ABI, also
-set `ZOD_TEST_LEGACY_PYTHON` to that release's interpreter. Only the legacy
+set `CAIRNLY_TEST_LEGACY_PYTHON` to that release's interpreter. Only the legacy
 commands use it; the replacement daemon runs the current checkout. An old
 package directory alone assumes its dependencies work with the test runner's
 Python. The legacy fixtures set `PYTHONDONTWRITEBYTECODE=1` so they do not write
 bytecode into the installed packages.
 
 The `ssh` group collects four real OpenSSH acceptance cases by default and
-reports skips unless `ZOD_RUN_SSH_E2E=1`. To run them, supply an approved test host,
+reports skips unless `CAIRNLY_RUN_SSH_E2E=1`. To run them, supply an approved test host,
 identity and remote interpreter as described in
 [SSH acceptance fixtures](../../../apps/runtime/tests/ssh/README.md).
 The runner validates the required fixture inputs before connecting and forwards
 only those explicit SSH fixture settings. It never discovers an installed user's
 credentials or implicitly selects a host. This group exercises Runtime CLI over
 SSH; the separate native Electron SSH acceptance test still requires its own run.
-An optional `ZOD_SSH_E2E_PORT` supports a dedicated test server. Six port
+An optional `CAIRNLY_SSH_E2E_PORT` supports a dedicated test server. Six port
 validation and transport-construction cases run in the Python group without
 connecting to any host. Without an explicit port, CLI tests retain SSH config
 alias behavior; the native Desktop fixture defaults to port 22.
@@ -254,7 +254,7 @@ The existing browser-login/restart smoke can target a built Runtime artifact
 without executing tests inside the build:
 
 ```sh
-ZOD_TEST_RUNTIME_BINARY=/absolute/path/to/runtime make test-runtime-auth
+CAIRNLY_TEST_RUNTIME_BINARY=/absolute/path/to/runtime make test-runtime-auth
 ```
 
 The project currently reports externally triggered GitLab pipelines and has no

@@ -12,24 +12,24 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-assert ROOT.name.startswith('.zod-ssh-e2e-'), ROOT
+assert ROOT.name.startswith('.cairnly-ssh-e2e-'), ROOT
 
 
 def environment():
-    env = {k: v for k, v in os.environ.items() if not k.startswith(('ZOD_', 'RUNTIME_', 'PYAPP'))
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('CAIRNLY_', 'RUNTIME_', 'PYAPP'))
            and k not in ('DB_PATH', 'AUTH_PATH', 'LOCK_PATH', 'SCOPE_USER_ID')}
     config = json.loads((ROOT / 'config.json').read_text())
     env.update({
         'LOAD_INFRA_ENV': '0', 'DEV_MODE': 'true', 'PYTHONUNBUFFERED': '1',
         'PYTHONPATH': os.pathsep.join(map(str, (ROOT / 'bootstrap', ROOT / 'source', ROOT))),
         'SSH_E2E_ROOT': str(ROOT), 'DAEMON_CONTROL_TEST_ROOT': str(ROOT),
-        'DAEMON_TEST_VERSION': config['version'], 'ZOD_RUNTIME_VERSION': config['version'],
-        'ZOD_VARIANT_FILE': str(ROOT / 'variant.json'), 'ZOD_DATA_DIR': str(ROOT / 'data'),
-        'ZOD_RUNTIME_HOME': str(ROOT / 'runtime'), 'ZOD_LOG_DIR': str(ROOT / 'logs'),
+        'DAEMON_TEST_VERSION': config['version'], 'CAIRNLY_RUNTIME_VERSION': config['version'],
+        'CAIRNLY_VARIANT_FILE': str(ROOT / 'variant.json'), 'CAIRNLY_DATA_DIR': str(ROOT / 'data'),
+        'CAIRNLY_RUNTIME_HOME': str(ROOT / 'runtime'), 'CAIRNLY_LOG_DIR': str(ROOT / 'logs'),
         'DAEMON_TEST_AUTH_URL': 'http://127.0.0.1:' + (ROOT / 'auth-port').read_text(),
         # The loopback Supabase Auth is synthetic. Never rely on a packaged or
         # user-provided signing secret to exercise Runtime's signed requests.
-        'ZOD_MESH_SECRET': 'ssh-e2e-synthetic-mesh-secret',
+        'CAIRNLY_MESH_SECRET': 'ssh-e2e-synthetic-mesh-secret',
     })
     return env
 
@@ -74,9 +74,9 @@ def setup(python):
     config = {'version': '26.909.0-beta.27', 'python': python}
     (ROOT / 'config.json').write_text(json.dumps(config))
     (ROOT / 'variant.json').write_text(json.dumps({
-        'variant': 'beta', 'dataDir': ROOT.name[1:], 'appName': 'Zod SSH E2E',
-        'appId': 'com.zod.ssh.e2e', 'runtimeCommand': 'zod-local-runtime-ssh-e2e',
-        'cliCommand': 'zod-ssh-e2e', 'cliPackageName': 'zod-cli-beta', 'electronUpdateChannel': 'beta',
+        'variant': 'beta', 'dataDir': ROOT.name[1:], 'appName': 'Cairnly SSH E2E',
+        'appId': 'com.cairnly.ssh.e2e', 'runtimeCommand': 'cairnly-local-runtime-ssh-e2e',
+        'cliCommand': 'cairnly-ssh-e2e', 'cliPackageName': 'cairnly-cli-beta', 'electronUpdateChannel': 'beta',
     }))
     # Packaged release settings intentionally override environment variables.
     # This private source overlay must not inherit production identity/secrets.
@@ -85,11 +85,11 @@ def setup(python):
     )
     (ROOT / 'bootstrap').mkdir()
     (ROOT / 'bootstrap/sitecustomize.py').write_text(
-        'import os, local_runtime, zod_sdk\n'
+        'import os, local_runtime, cairnly_sdk\n'
         'from pathlib import Path\n'
         "source = Path(os.environ['SSH_E2E_ROOT']) / 'source'\n"
         'assert Path(local_runtime.__file__).is_relative_to(source)\n'
-        'assert Path(zod_sdk.__file__).is_relative_to(source)\n'
+        'assert Path(cairnly_sdk.__file__).is_relative_to(source)\n'
         'from daemon_fixture import configure_process, get_cli, set_cli\n'
         "command = get_cli('_runtime_command_args')\nconfigure_process()\nset_cli('_runtime_command_args', command)\n"
         # The process fixture also supports legacy file auth. SSH staging uses
@@ -111,7 +111,7 @@ def setup(python):
         time.sleep(.05)
     else:
         raise AssertionError('test auth service did not start')
-    launcher = ROOT / 'runtime/bin/zod-local-runtime-ssh-e2e'
+    launcher = ROOT / 'runtime/bin/cairnly-local-runtime-ssh-e2e'
     launcher.parent.mkdir(parents=True)
     launcher.write_text('#!/bin/sh\nexec ' + shlex.join([python, str(Path(__file__)), 'cli']) + ' "$@"\n')
     launcher.chmod(0o700)

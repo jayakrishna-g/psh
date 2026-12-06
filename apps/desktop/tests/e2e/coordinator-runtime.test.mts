@@ -17,11 +17,11 @@ test('Space Assistant uses production Desktop main, preload and renderer against
   await access(join(desktop, 'out/main/index.js'));
   await access(join(desktop, 'out/preload/index.js'));
   await access(join(desktop, 'out/renderer/index.html'));
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'zod-coordinator-native-')));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'cairnly-coordinator-native-')));
   const suffix = randomUUID().replaceAll('-', '');
-  const appName = `Zod Space Assistant QA ${suffix}`;
-  const variant = { variant: 'dev', appName, appId: `com.zod.coordinator.qa.${suffix}`, dataDir: `coordinator-qa-${suffix}`,
-    runtimeCommand: 'zod-local-runtime-dev', cliCommand: 'zod-dev', cliPackageName: 'zod-cli-dev', electronUpdateChannel: 'latest' };
+  const appName = `Cairnly Space Assistant QA ${suffix}`;
+  const variant = { variant: 'dev', appName, appId: `com.cairnly.coordinator.qa.${suffix}`, dataDir: `coordinator-qa-${suffix}`,
+    runtimeCommand: 'cairnly-local-runtime-dev', cliCommand: 'cairnly-dev', cliPackageName: 'cairnly-cli-dev', electronUpdateChannel: 'latest' };
   const variantFile = join(root, 'variant.json');
   await writeFile(variantFile, JSON.stringify(variant));
   const processState: { child?: ReturnType<typeof spawn> } = {};
@@ -36,9 +36,9 @@ test('Space Assistant uses production Desktop main, preload and renderer against
   // Stop Electron before the shared Python helper tears its daemon down.
   t.after(cleanup);
   const gitEnv = { GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' };
-  const runtime = await startPythonServer(t, fixture, { ZOD_COORDINATOR_TEST_ROOT: root, ZOD_VARIANT_FILE: variantFile, ...gitEnv });
+  const runtime = await startPythonServer(t, fixture, { CAIRNLY_COORDINATOR_TEST_ROOT: root, CAIRNLY_VARIANT_FILE: variantFile, ...gitEnv });
   t.after(async () => {
-    if (process.env.ZOD_COORDINATOR_KEEP_TEST_ROOT !== '1') await rm(root, { recursive: true, force: true });
+    if (process.env.CAIRNLY_COORDINATOR_KEEP_TEST_ROOT !== '1') await rm(root, { recursive: true, force: true });
   });
   const state = await runtime.request('/test/state');
   const source = state.workspaces.find((row: { workspace_root: string }) => row.workspace_root.endsWith('/source') || row.workspace_root.endsWith('\\source'));
@@ -68,7 +68,7 @@ test('Space Assistant uses production Desktop main, preload and renderer against
       appearance: { icon: 'git-branch', color: 'teal' } }],
   }));
   const preferences = { version: 21, state: { defaults: { llmId: 'qa-model', mode: 'edit', chatMode: 'code' },
-    uiLanguage: 'en', desktopPet: { enabled: false, displayMode: 'shortcut', roaming: false, animations: false, petKey: 'zodling', position: { x: 1, y: 1 } } } };
+    uiLanguage: 'en', desktopPet: { enabled: false, displayMode: 'shortcut', roaming: false, animations: false, petKey: 'cairnling', position: { x: 1, y: 1 } } } };
   const optionsFile = join(root, 'acceptance.json');
   await writeFile(optionsFile, JSON.stringify({ root, appRoot, appData, profile, runtimeUrl: runtime.url,
     sourceWorkspaceId: source.id, sourceRoot: source.workspace_root, sourceChatId: survivor.chat_id,
@@ -87,8 +87,8 @@ test('Space Assistant uses production Desktop main, preload and renderer against
     await chmod(shell, 0o700);
   }
   const env = { ...process.env, ...gitEnv, LOAD_INFRA_ENV: '0', DEV_MODE: 'true',
-    ZOD_INFRA_ENV: join(root, 'infra.env'), ZOD_VARIANT_FILE: variantFile, ZOD_HOME: join(root, 'runtime-home'),
-    ZOD_DATA_DIR: join(root, 'runtime'), ZOD_RUNTIME_URL: runtime.url,
+    CAIRNLY_INFRA_ENV: join(root, 'infra.env'), CAIRNLY_VARIANT_FILE: variantFile, CAIRNLY_HOME: join(root, 'runtime-home'),
+    CAIRNLY_DATA_DIR: join(root, 'runtime'), CAIRNLY_RUNTIME_URL: runtime.url,
     BASH_ENV: process.platform === 'win32' ? 'NUL' : '/dev/null',
     ...(process.platform !== 'win32' ? { SHELL: shell } : {}),
     REGISTRY_URL: runtime.url, API_GATEWAY_URL: runtime.url, SUPABASE_URL: runtime.url, SECRETS_URL: `${runtime.url}/test/public-secrets`,

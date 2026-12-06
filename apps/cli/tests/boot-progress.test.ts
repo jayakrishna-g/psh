@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { RuntimeBootstrapEvent } from 'zod-runtime-bindings/node';
+import type { RuntimeBootstrapEvent } from 'cairnly-runtime-bindings/node';
 
 import {
 	bootProgressText,

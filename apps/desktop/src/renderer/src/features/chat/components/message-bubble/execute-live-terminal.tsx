@@ -6,7 +6,7 @@ import { CodeSurface } from '@/ui/code-surface';
 import { CommandOutput } from '@/features/terminal/components/CommandOutput';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/collapsible';
 import { useRenderTrace } from '@/lib/render-trace';
-import { formatToolLabel } from 'zod-runtime-bindings/tool-labels';
+import { formatToolLabel } from 'cairnly-runtime-bindings/tool-labels';
 import { useToolLabelLocale } from '@/features/chat/hooks/use-tool-label-locale';
 import { useBackgroundTaskById, useForegroundExecByToolCall, useInterruptedTaskByToolCall } from '@/features/chat/hooks/use-stream-state';
 import { openTaskInPane } from '@/chat-dock/dock-actions';

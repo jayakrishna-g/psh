@@ -1,7 +1,7 @@
-# Zodling
+# Cairnling
 
-Zod Desktop's mint, fox-like companion, sharing one transparent, always-on-top OS window with its chat and Notifications panels.
-The approved concept is archived in [the design folder](../../../../../../../docs/design/zodling/concept.png).
+Cairnly Desktop's mint, fox-like companion, sharing one transparent, always-on-top OS window with its chat and Notifications panels.
+The approved concept is archived in [the design folder](../../../../../../../docs/design/cairnling/concept.png).
 
 ## Interaction
 
@@ -29,9 +29,9 @@ The host uses Electron's `panel` type on macOS with all-Spaces/fullscreen-auxili
 
 ## Art and motion
 
-Zodling and imported Codex pets use the same Pet motion triggers: hover or keyboard focus greets with a wave, active work uses the working/running pose, a completed turn celebrates, and idle time leads to sleep/waiting. Dragging interrupts a greeting. In the in-app preview, walking chooses the imported package's right or left running frames rather than mirroring one direction. The detached mascot stays in place, so it does not trigger walking. Codex-only failed and review animations are not yet connected to Pet activity events.
+Cairnling and imported Codex pets use the same Pet motion triggers: hover or keyboard focus greets with a wave, active work uses the working/running pose, a completed turn celebrates, and idle time leads to sleep/waiting. Dragging interrupts a greeting. In the in-app preview, walking chooses the imported package's right or left running frames rather than mirroring one direction. The detached mascot stays in place, so it does not trigger walking. Codex-only failed and review animations are not yet connected to Pet activity events.
 
-`scripts/generate-zodling.mjs` is the editable named-layer geometry/motion master. It generates the static `assets/zodling.svg` and a 256×256, 60 fps, entirely vector `assets/zodling.json`, with seven loops and four short transition clips. No raster assets, embedded fonts, expressions, remote assets, or external services are required to render it.
+`scripts/generate-cairnling.mjs` is the editable named-layer geometry/motion master. It generates the static `assets/cairnling.svg` and a 256×256, 60 fps, entirely vector `assets/cairnling.json`, with seven loops and four short transition clips. No raster assets, embedded fonts, expressions, remote assets, or external services are required to render it.
 
 | Segment   | Frames (end exclusive) | Motion                                     |
 | --------- | ---------------------- | ------------------------------------------ |
@@ -50,21 +50,21 @@ Change the generator rather than editing generated JSON. Shape leaves carry both
 From `apps/desktop`:
 
 ```sh
-npm run generate:zodling
-npm run preview:zodling
+npm run generate:cairnling
+npm run preview:cairnling
 node --import tsx --test tests/desktop-pet.test.mts tests/desktop-pet-animation.test.mts tests/desktop-pet-preferences.test.mts
 node --test tests/desktop-pet-window.test.cjs
-npm run test:zodling:ui
+npm run test:cairnling:ui
 # Repeat against the production-built preview:
-ZODLING_TEST_PRODUCTION=1 npm run test:zodling:ui
+CAIRNLING_TEST_PRODUCTION=1 npm run test:cairnling:ui
 ```
 
 Preview: `http://127.0.0.1:4179`. It mounts the production pet surface and Pet settings in an isolated illustrative app canvas, with motion samples and controls for simulated task events, theme, and language. `?floating` exercises the real surface against a fake native-window boundary. The preview uses a separate localStorage key, needs no account/runtime, and is not bundled as an app route. `DesktopPetActivityBridge` supplies real store/bus state from the main app; `FloatingDesktopPet` renders the native companion.
 
-Browser tests start and stop their own loopback server on port 4181, independently of the open preview. Install Playwright Chromium (`npx playwright install chromium`), or point `ZODLING_CHROMIUM_PATH` at an existing Chrome executable. Screenshots and failure traces go to the ignored `out/zodling-test-results/` folder. The browser suite covers compiled transparency styles, Ghost activation, and axe checks on the production settings and preview menu; it does not claim accessibility coverage for the entire desktop app. Native-boundary controller tests cover activity aggregation, chat navigation, unavailable state, refresh, and account-change races.
+Browser tests start and stop their own loopback server on port 4181, independently of the open preview. Install Playwright Chromium (`npx playwright install chromium`), or point `CAIRNLING_CHROMIUM_PATH` at an existing Chrome executable. Screenshots and failure traces go to the ignored `out/cairnling-test-results/` folder. The browser suite covers compiled transparency styles, Ghost activation, and axe checks on the production settings and preview menu; it does not claim accessibility coverage for the entire desktop app. Native-boundary controller tests cover activity aggregation, chat navigation, unavailable state, refresh, and account-change races.
 
 Native smoke checks: drag and reopen/restart to verify location; hide via the pet menu and restore in Settings → Pet; verify it survives main-window minimize/close and app blur; enter macOS fullscreen and interact with the pet and Ghost while the main window stays responsive. Browser tests do not prove native menu placement or fullscreen Spaces behavior. Windows and Linux require their own native smoke checks.
 
 Browser verification should cover every motion segment, real pointer capture, no chat activation from clicking or dragging the mascot, keyboard movement, reload persistence, reset after roaming, explicit Pet activation, task completion, responsive bounds, live reduced-motion changes, visibility pause/resume, and hide/unmount. JSON validity alone is insufficient evidence that a Lottie asset renders correctly.
 
-See the [verification record](../../../../../../../docs/design/zodling/README.md) for the checked build and native-app boundary.
+See the [verification record](../../../../../../../docs/design/cairnling/README.md) for the checked build and native-app boundary.

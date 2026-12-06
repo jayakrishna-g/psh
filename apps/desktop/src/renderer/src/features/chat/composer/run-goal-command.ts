@@ -17,7 +17,7 @@ import {
 	fetchChatGoal,
 	setChatGoal,
 	updateChatGoal,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 
 import {
 	DEFAULT_GOAL_STRINGS,

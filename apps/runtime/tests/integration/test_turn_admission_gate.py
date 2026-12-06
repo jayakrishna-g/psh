@@ -20,7 +20,7 @@ from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.manager.archives import write_state
 from local_runtime.persistence.sql.models import ChatModel
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.admission_harness import (
     assert_completed,
@@ -289,7 +289,7 @@ async def test_a_signed_out_runtime_refuses_turns_and_recovers_after_sign_in(
 ) -> None:
     manager = admission_manager
     await seed_chats(seeded, tmp_path, ["chat-a"], ["project"])
-    manager.auth.effective_identity.side_effect = PermissionError("Sign in to Zod")
+    manager.auth.effective_identity.side_effect = PermissionError("Sign in to Cairnly")
     with pytest.raises(PermissionError, match="Sign in"):
         await user_turn(manager, "chat-a", "while signed out")
     assert admitted(manager) == {}

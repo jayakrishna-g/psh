@@ -1,14 +1,14 @@
 import * as vscode from 'vscode';
-import { configureRuntimeClientIdentity, variant } from 'zod-runtime-bindings/node';
+import { configureRuntimeClientIdentity, variant } from 'cairnly-runtime-bindings/node';
 
-import { zodExtensionIdsForVariant } from './extensionIds.js';
-import { ZodSidebarProvider } from './provider.js';
+import { cairnlyExtensionIdsForVariant } from './extensionIds.js';
+import { CairnlySidebarProvider } from './provider.js';
 
 export function activate(context: vscode.ExtensionContext): void {
   const packageName = typeof context.extension.packageJSON?.name === 'string'
     ? context.extension.packageJSON.name
     : null;
-  const extensionIds = zodExtensionIdsForVariant(variant.variant, packageName);
+  const extensionIds = cairnlyExtensionIdsForVariant(variant.variant, packageName);
   configureRuntimeClientIdentity({
     name: 'vscode-extension',
     version: String(context.extension.packageJSON?.version || '0.1.0'),
@@ -18,7 +18,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const outputChannel = vscode.window.createOutputChannel(extensionIds.outputChannel, { log: true });
   context.subscriptions.push(outputChannel);
 
-  const provider = new ZodSidebarProvider(context, outputChannel, extensionIds);
+  const provider = new CairnlySidebarProvider(context, outputChannel, extensionIds);
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(extensionIds.sidebarViewType, provider, {
@@ -35,8 +35,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(extensionIds.commands.focusSidebar, async () => {
       await provider.focus();
     }),
-    vscode.commands.registerCommand(extensionIds.commands.askZod, async () => {
-      await provider.triggerAskZod();
+    vscode.commands.registerCommand(extensionIds.commands.askCairnly, async () => {
+      await provider.triggerAskCairnly();
     }),
     vscode.commands.registerCommand(extensionIds.commands.explainSelection, async () => {
       await provider.triggerExplainSelection();

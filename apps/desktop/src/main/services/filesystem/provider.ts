@@ -14,7 +14,7 @@ import type {
   WorkspaceFileWriteRequest,
   WorkspaceFileWriteResult,
 } from '../../../shared/fs-types.js';
-import type { ByteRangeSpec } from '../../../shared/zod-file-url.js';
+import type { ByteRangeSpec } from '../../../shared/cairnly-file-url.js';
 
 /** A streamed byte read, optionally a sub-range (local only honors ranges). */
 export type FileSystemReadResult = {
@@ -37,6 +37,6 @@ export interface FileSystemProvider {
   previewFile(request: WorkspaceFilePreviewRequest): Promise<WorkspaceFilePreviewResult>;
   writeFile(request: WorkspaceFileWriteRequest): Promise<WorkspaceFileWriteResult>;
   resolvePath(request: WorkspaceFileResolveRequest): Promise<WorkspaceFileResolveResult>;
-  /** Stream a file's bytes for the `zod-file://` protocol (reuses sandbox guards). */
+  /** Stream a file's bytes for the `cairnly-file://` protocol (reuses sandbox guards). */
   openReadStream(request: WorkspaceFileResolveRequest, range?: ByteRangeSpec): Promise<FileSystemReadResult>;
 }

@@ -1,6 +1,6 @@
 """Auth domain event router (saga).
 
-Auth here is the optional Zod Cloud account. Losing it (EXPIRED or
+Auth here is the optional Cairnly Cloud account. Losing it (EXPIRED or
 UNAUTHENTICATED) never pauses or holds turns: local models, your own provider
 keys and ACP agents keep working, and a turn that needs a hosted model fails
 with a sign-in error instead. Returning to AUTHENTICATED releases any auth hold

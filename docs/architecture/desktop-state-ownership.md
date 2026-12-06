@@ -164,11 +164,11 @@ optional navigation context must not create a fallback session or switch Spaces.
 
 Current renderer-owned storage keys:
 
-- `zod:renderer:chat-ui:v1`
-- `zod:renderer:sidebar-ui:v1`
-- `zod:renderer:shortcuts:v1`
-- `zod:renderer:preferences:v1`
-- `zod:renderer:unread-chats:v1:<encoded-user-id>` (v4 completed/read-cursor schema)
+- `cairnly:renderer:chat-ui:v1`
+- `cairnly:renderer:sidebar-ui:v1`
+- `cairnly:renderer:shortcuts:v1`
+- `cairnly:renderer:preferences:v1`
+- `cairnly:renderer:unread-chats:v1:<encoded-user-id>` (v4 completed/read-cursor schema)
 
 Old renderer `localStorage` keys do not need migration unless a future product
 decision explicitly asks for it.

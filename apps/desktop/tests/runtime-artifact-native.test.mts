@@ -11,9 +11,9 @@ import test from 'node:test';
 const require = createRequire(import.meta.url);
 test('native Chromium fetches Runtime artifacts without being redirected to the repository UI', {
   timeout: 45_000,
-  skip: process.env.ZOD_RUN_STARTUP_E2E !== '1',
+  skip: process.env.CAIRNLY_RUN_STARTUP_E2E !== '1',
 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-runtime-artifact-native-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-runtime-artifact-native-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const bytes = 'isolated runtime artifact bytes';
   const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -67,8 +67,8 @@ test('native Chromium fetches Runtime artifacts without being redirected to the 
   const code = await new Promise((resolve, reject) => { child.once('close', resolve); child.once('error', reject); });
   assert.equal(code, 0, output);
   assert.match(output, /verified binary download passed/);
-  assert.ok(seen.some(request => request.startsWith('/manifest.json:Zod-Runtime-Downloader/')));
-  assert.ok(seen.some(request => request.startsWith('/runtime:Zod-Runtime-Downloader/')));
-  assert.ok(seen.some(request => request.startsWith('/manifests/v3/uv/1.0.0.json:Zod-Runtime-Downloader/')));
-  assert.ok(seen.some(request => request.startsWith('/archives/uv.tar.gz:Zod-Runtime-Downloader/')));
+  assert.ok(seen.some(request => request.startsWith('/manifest.json:Cairnly-Runtime-Downloader/')));
+  assert.ok(seen.some(request => request.startsWith('/runtime:Cairnly-Runtime-Downloader/')));
+  assert.ok(seen.some(request => request.startsWith('/manifests/v3/uv/1.0.0.json:Cairnly-Runtime-Downloader/')));
+  assert.ok(seen.some(request => request.startsWith('/archives/uv.tar.gz:Cairnly-Runtime-Downloader/')));
 });

@@ -13,23 +13,23 @@ import {
   DESKTOP_MCP_CANCEL_PATH,
   DESKTOP_MCP_PATH,
   DESKTOP_MCP_SERVER_NAME,
-  ZOD_DESKTOP_MCP_HOST_ENV,
-  ZOD_DESKTOP_MCP_PORT_ENV,
-  ZOD_DESKTOP_MCP_TOKEN_ENV,
+  CAIRNLY_DESKTOP_MCP_HOST_ENV,
+  CAIRNLY_DESKTOP_MCP_PORT_ENV,
+  CAIRNLY_DESKTOP_MCP_TOKEN_ENV,
 } from '../../../../shared/desktop-mcp-types.js';
 import { isRecord } from '../../../../shared/object-guards.js';
 import { createDesktopMcpApp } from './app.js';
 import { desktopToolResult } from './tool-result.js';
 
-const host = process.env[ZOD_DESKTOP_MCP_HOST_ENV] || '127.0.0.1';
-const token = process.env[ZOD_DESKTOP_MCP_TOKEN_ENV] || '';
-const port = Number(process.env[ZOD_DESKTOP_MCP_PORT_ENV] || '0');
+const host = process.env[CAIRNLY_DESKTOP_MCP_HOST_ENV] || '127.0.0.1';
+const token = process.env[CAIRNLY_DESKTOP_MCP_TOKEN_ENV] || '';
+const port = Number(process.env[CAIRNLY_DESKTOP_MCP_PORT_ENV] || '0');
 
 if (!token) {
-  throw new Error(`${ZOD_DESKTOP_MCP_TOKEN_ENV} is required.`);
+  throw new Error(`${CAIRNLY_DESKTOP_MCP_TOKEN_ENV} is required.`);
 }
 if (!Number.isInteger(port) || port <= 0) {
-  throw new Error(`${ZOD_DESKTOP_MCP_PORT_ENV} must be a positive integer.`);
+  throw new Error(`${CAIRNLY_DESKTOP_MCP_PORT_ENV} must be a positive integer.`);
 }
 
 const pendingTools = new Map<string, {
@@ -546,8 +546,8 @@ async function cancelDesktop(context: DesktopMcpContext): Promise<DesktopMcpCanc
 
 function requestContext(req: { header(name: string): string | undefined }): DesktopMcpContext {
   return {
-    workspaceId: normalizedHeader(req.header('x-zod-workspace-id')),
-    chatId: normalizedHeader(req.header('x-zod-chat-id')),
+    workspaceId: normalizedHeader(req.header('x-cairnly-workspace-id')),
+    chatId: normalizedHeader(req.header('x-cairnly-chat-id')),
   };
 }
 

@@ -11,8 +11,8 @@
  * without waiting for `staleTime` to elapse.
  */
 
-import type { SkillInfo } from 'zod-runtime-bindings/types';
-import { runtimeJson } from 'zod-runtime-bindings/api';
+import type { SkillInfo } from 'cairnly-runtime-bindings/types';
+import { runtimeJson } from 'cairnly-runtime-bindings/api';
 
 import { queryKeys } from '@/lib/query-keys';
 import { useSpaceInventoryQuery } from './use-space-inventory-query';

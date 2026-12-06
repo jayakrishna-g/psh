@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { configureRuntimeAuthToken } from 'zod-runtime-bindings/node';
+import { configureRuntimeAuthToken } from 'cairnly-runtime-bindings/node';
 import { RuntimeGitTransport } from '../src/main/services/git/runtime.ts';
 import { GitStatusReader } from '../src/main/services/git/status.ts';
 import { GitIndexService } from '../src/main/services/git/index-service.ts';
@@ -8,7 +8,7 @@ import { GitDiffReader } from '../src/main/services/git/diff.ts';
 import { GitBranchService } from '../src/main/services/git/branch.ts';
 import { WorkspaceRepositoryIdentityService } from '../src/main/services/git/repository-identity.ts';
 import { GitShipService } from '../src/main/services/git/ship.ts';
-import { RuntimeGitClient } from 'zod-runtime-bindings/git';
+import { RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 
 test('history scope defaults to auto and stays explicit across pages', async t => {
   const urls: URL[] = [];
@@ -70,7 +70,7 @@ test('local and SSH Git operations resolve fresh endpoints, encoded IDs, and end
   assert.deepEqual(requests.map((r) => r.headers.get('Authorization')), ['Bearer one', 'Bearer two']);
   assert.deepEqual(requests.map((r) => new URL(r.url).host), ['git-one.test', 'git-two.test']);
   assert.equal(new URL(requests[0].url).pathname, '/api/workspaces/ws%20%2F%23one/git/status');
-  assert.ok(requests.every((r) => r.headers.has('X-Zod-Client-Version')));
+  assert.ok(requests.every((r) => r.headers.has('X-Cairnly-Client-Version')));
 });
 
 test('disconnection and Runtime errors cannot become empty repositories or native Git calls', async (t) => {

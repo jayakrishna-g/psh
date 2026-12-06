@@ -26,10 +26,10 @@ import structlog
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai_summarization import ContextManagerCapability
-from zod_sdk.client.event_translator import StreamEventTranslator
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
-from zod_sdk.elicitation import ElicitationRequest, ElicitationResponse
-from zod_sdk.mcp.elicitation import (
+from cairnly_sdk.client.event_translator import StreamEventTranslator
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.elicitation import ElicitationRequest, ElicitationResponse
+from cairnly_sdk.mcp.elicitation import (
     reset_preapproved_elicitation,
     set_preapproved_elicitation,
 )
@@ -94,7 +94,7 @@ class ChatAgent:
         chat_id: str,
         services: ChatServices,
     ) -> None:
-        self.chat_id, self.harness_id = chat_id, "zod"
+        self.chat_id, self.harness_id = chat_id, "cairnly"
         self._recovery_store = services.recovery_store
         self._recovery_owner = services.recovery_owner or uuid.uuid4().hex
         self._recovery_wait = services.recovery_wait
@@ -228,7 +228,7 @@ class ChatAgent:
         self._last_active = time.monotonic()
 
     def _rate_limit_wait(self) -> ModelRateLimitWait | None:
-        """Zod's own models wait out a rate limit and carry on.
+        """Cairnly's own models wait out a rate limit and carry on.
 
         A provider the user configured keeps its own retry policy.
         """

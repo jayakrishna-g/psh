@@ -1,4 +1,4 @@
-import { isActiveTask, type ChatTask } from 'zod-runtime-bindings/structured';
+import { isActiveTask, type ChatTask } from 'cairnly-runtime-bindings/structured';
 import { lastOutputLines } from '@/features/chat/components/message-bubble/tool-ui/tool-kind';
 
 /** How a background terminal reads at a glance; the same words as a subagent's states where they overlap. */

@@ -41,7 +41,7 @@ await build({
   outfile: 'dist/index.js',
   target: 'node20',
   jsx: 'automatic',
-  external: ['zod-runtime-bindings', 'zod-runtime-bindings/*'],
+  external: ['cairnly-runtime-bindings', 'cairnly-runtime-bindings/*'],
   plugins: [emptyDevtools],
   banner: { js: requireBanner },
 });

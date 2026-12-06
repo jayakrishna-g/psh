@@ -55,7 +55,7 @@ import {
   type RuntimeSupervisorState,
   type RuntimeSupervisorStatus,
   type WorkspaceDisposeResult,
-} from 'zod-runtime-bindings/node';
+} from 'cairnly-runtime-bindings/node';
 
 import { WorkspaceManager } from "./workspace-manager";
 import type { ManagedWorkspaceBinding } from "./workspace-manager";
@@ -233,12 +233,12 @@ const UPDATE_QUIT_WAIT_MS = 30_000;
  * Web-client URL for the embedded Chat-mode webview.
  *
  * Packaged builds get this baked in by `scripts/release.mjs`, which replaces
- * the `__ZOD_WEB_CLIENT_URL__` placeholder with `WEB_CLIENT_URL` (or the
- * production default). Dev builds read `WEB_CLIENT_URL` / `ZOD_WEB_CLIENT_URL`
+ * the `__CAIRNLY_WEB_CLIENT_URL__` placeholder with `WEB_CLIENT_URL` (or the
+ * production default). Dev builds read `WEB_CLIENT_URL` / `CAIRNLY_WEB_CLIENT_URL`
  * from the environment (see `infra.env`); when neither is set we fall back
  * to localhost so `npm run dev` against a local web client just works.
  */
-const EMBEDDED_WEB_CLIENT_URL = '__ZOD_WEB_CLIENT_URL__';
+const EMBEDDED_WEB_CLIENT_URL = '__CAIRNLY_WEB_CLIENT_URL__';
 const DEV_FALLBACK_WEB_CLIENT_URL = 'http://127.0.0.1:3000';
 
 function defaultWebClientUrl(): string {
@@ -322,8 +322,8 @@ function connectivityIssueCopy(stage: ConnectivityMessageKey): { title: string; 
   switch (stage) {
     case 'checking':
       return {
-        title: 'Checking Zod services',
-        message: 'Zod is confirming that the services needed for chat are available.',
+        title: 'Checking Cairnly services',
+        message: 'Cairnly is confirming that the services needed for chat are available.',
       };
     case 'network_offline':
       return {
@@ -332,28 +332,28 @@ function connectivityIssueCopy(stage: ConnectivityMessageKey): { title: string; 
       };
     case 'network_access_blocked':
       return {
-        title: 'Zod network access is blocked',
-        message: 'The operating system or security software denied Zod access to the network.',
+        title: 'Cairnly network access is blocked',
+        message: 'The operating system or security software denied Cairnly access to the network.',
       };
     case 'internet_unreachable':
       return {
         title: 'The Internet cannot be reached',
-        message: 'The device is connected to a network, but Zod could not reach its public connectivity check.',
+        message: 'The device is connected to a network, but Cairnly could not reach its public connectivity check.',
       };
     case 'auth_unreachable':
       return {
-        title: 'Zod sign-in is not responding',
-        message: 'The Zod authentication health check did not succeed.',
+        title: 'Cairnly sign-in is not responding',
+        message: 'The Cairnly authentication health check did not succeed.',
       };
     case 'gateway_unreachable':
       return {
-        title: 'Zod services are not responding',
-        message: 'The Zod gateway health check did not succeed.',
+        title: 'Cairnly services are not responding',
+        message: 'The Cairnly gateway health check did not succeed.',
       };
     case 'reachable':
       return {
-        title: 'Zod services are reachable',
-        message: 'The required Zod service is available.',
+        title: 'Cairnly services are reachable',
+        message: 'The required Cairnly service is available.',
       };
   }
 }
@@ -510,19 +510,19 @@ export class Orchestrator {
 
   /**
    * The local account id (the runtime's local profile id). Despite the name,
-   * it never depends on a Zod Cloud sign-in; it is set whenever the runtime is
+   * it never depends on a Cairnly Cloud sign-in; it is set whenever the runtime is
    * ready.
    */
   getAuthenticatedUserId(): string | null {
     return this.state.user?.id ?? null;
   }
 
-  /** Whether a Zod Cloud account is connected. Cloud features check this. */
+  /** Whether a Cairnly Cloud account is connected. Cloud features check this. */
   isCloudConnected(): boolean {
     return Boolean(this.state.cloudAccount);
   }
 
-  /** Zod Cloud status: whether this build can connect, and the account if connected. */
+  /** Cairnly Cloud status: whether this build can connect, and the account if connected. */
   getCloudAccountStatus(): { available: boolean; account: AuthUser | null } {
     return { available: this.state.cloudAvailable, account: this.state.cloudAccount };
   }
@@ -684,7 +684,7 @@ export class Orchestrator {
     connectivity: null,
     updateRequired: null,
     authFlow: { status: 'idle', message: null },
-    webClientUrl: normalizeWebClientUrl(process.env.WEB_CLIENT_URL ?? process.env.ZOD_WEB_CLIENT_URL),
+    webClientUrl: normalizeWebClientUrl(process.env.WEB_CLIENT_URL ?? process.env.CAIRNLY_WEB_CLIENT_URL),
     runtimeSetupProgress: { phase: 'idle', message: '', updatedAt: 0 },
   };
   private gatewayIssueId: string | null = null;
@@ -840,7 +840,7 @@ export class Orchestrator {
     const target = typeof request?.url === 'string' && (parseChatDeepLink(request.url) ?? parseChatRoute(request.url));
     if (!target) throw new Error('Invalid chat link.');
     const userId = this.state.user?.id;
-    if (!userId) throw new Error('The Zod runtime must be ready before opening this chat.');
+    if (!userId) throw new Error('The Cairnly runtime must be ready before opening this chat.');
     const sequence = ++this.chatLinkResolutionSequence;
     const accountGeneration = this.authenticatedSessionGeneration;
     const accountIsCurrent = () => sequence === this.chatLinkResolutionSequence
@@ -1886,7 +1886,7 @@ export class Orchestrator {
         if (!this.isCurrentLocalRuntimeOperation(generation)) {
           return this.currentRuntimeInitResult();
         }
-        // The local profile is the app's user; Zod Cloud is optional and only
+        // The local profile is the app's user; Cairnly Cloud is optional and only
         // affects cloud features, so a missing cloud account never gates startup.
         const user = localUserFromProfile(initResult.profile, this.ws.getAuthenticatedUserId());
         this.adoptLocalUser(user);
@@ -2062,7 +2062,7 @@ export class Orchestrator {
   captureWorkspaceAttachmentScope(kind: 'local' | 'ssh', expectedUserId: string): () => boolean {
     const userId = this.state.user?.id;
     if (!userId || this.ws.getAuthenticatedUserId() !== userId) {
-      throw new Error('The Zod runtime must be ready before importing a project.');
+      throw new Error('The Cairnly runtime must be ready before importing a project.');
     }
     if (userId !== expectedUserId) throw new Error('Project import account was superseded.');
     const session = this.authenticatedSessionGeneration;
@@ -2150,7 +2150,7 @@ export class Orchestrator {
 
       const appRuntime = await this.ensureAppRuntime(force);
       if (!appRuntime.authenticated || !appRuntime.runtimeUrl) {
-        throw new Error('The Zod runtime must be ready before activating a workspace.');
+        throw new Error('The Cairnly runtime must be ready before activating a workspace.');
       }
 
       const binding = await activate(appRuntime.runtimeUrl);
@@ -2179,7 +2179,7 @@ export class Orchestrator {
   ): Promise<WorkspaceSessionResult> {
     const appRuntime = await this.ensureAppRuntime();
     if (!appRuntime.authenticated || !appRuntime.runtimeUrl) {
-      throw new Error('The Zod runtime must be ready before using Pet.');
+      throw new Error('The Cairnly runtime must be ready before using Pet.');
     }
     const binding = await this.activateLocalFolder(workspacePath, appRuntime.runtimeUrl, label, options);
     this.workspaceRuntimeUrls.set(binding.workspaceId, appRuntime.runtimeUrl);
@@ -2472,7 +2472,7 @@ export class Orchestrator {
   }
 
   /**
-   * Re-check the connected Zod Cloud account. A confirmed loss of the cloud
+   * Re-check the connected Cairnly Cloud account. A confirmed loss of the cloud
    * session disconnects only the cloud account; the local user, workspaces and
    * SSH connections stay as they are.
    */
@@ -2507,7 +2507,7 @@ export class Orchestrator {
         if (isVersionIncompatibleError(error)) throw error;
         this.log(
           'warn',
-          `Zod Cloud verification failed; keeping the current connection: ${error instanceof Error ? error.message : String(error)}`,
+          `Cairnly Cloud verification failed; keeping the current connection: ${error instanceof Error ? error.message : String(error)}`,
         );
         this.armAuthVerification(AUTH_VERIFICATION_RETRY_MS);
         return;
@@ -2676,7 +2676,7 @@ export class Orchestrator {
    * This is the fix for the failure mode that made a transient VPN problem look
    * like a broken app. `scheduleMetadataRetry` gives up permanently after five
    * attempts (~62 s of backoff) and its counter is reset only by a successful
-   * fetch or by a new app instance — so restarting Zod was the only way back,
+   * fetch or by a new app instance — so restarting Cairnly was the only way back,
    * which is exactly what the two affected users had to do.
    *
    * Deliberately narrow, because this runs on an event that flaps:
@@ -2746,7 +2746,7 @@ export class Orchestrator {
   }
 
   /**
-   * Zod Cloud connected. This only records the cloud account: the local user,
+   * Cairnly Cloud connected. This only records the cloud account: the local user,
    * the active workspace and SSH connections are untouched.
    */
   private async handleAuthenticatedUser(user: AuthUser): Promise<void> {
@@ -2934,7 +2934,7 @@ export class Orchestrator {
   }
 
   /**
-   * Disconnect Zod Cloud. Clears the runtime's cloud tokens and the web-client
+   * Disconnect Cairnly Cloud. Clears the runtime's cloud tokens and the web-client
    * cookie; the local user, the active workspace and SSH connections stay.
    */
   private async runLogoutFlow(): Promise<void> {
@@ -2961,7 +2961,7 @@ export class Orchestrator {
         // race the failure into a half-disconnected state. `auth.forceLogout`
         // clears everything regardless.
         const msg = err instanceof Error ? err.message : String(err);
-        this.log('error', `Zod Cloud disconnect failed mid-flight: ${msg}`);
+        this.log('error', `Cairnly Cloud disconnect failed mid-flight: ${msg}`);
         if (checkpoint) await this.patchState({ cloudAccount: checkpoint });
         this.issueStore.add({
           dedupeKey: 'auth:logout-incomplete',
@@ -2969,7 +2969,7 @@ export class Orchestrator {
           severity: 'warning',
           title: 'Disconnect incomplete',
           message:
-            'Some steps to disconnect Zod Cloud did not complete. ' +
+            'Some steps to disconnect Cairnly Cloud did not complete. ' +
             'Force disconnect will clear the cloud session regardless.',
           retryable: true,
           actions: [
@@ -2984,7 +2984,7 @@ export class Orchestrator {
   }
 
   /**
-   * Disconnect Zod Cloud regardless of partial failures (a confirmed cloud 401,
+   * Disconnect Cairnly Cloud regardless of partial failures (a confirmed cloud 401,
    * or the user's "Force disconnect"). Never signs the user out of the app.
    */
   async forceLogoutFromUser(): Promise<void> {
@@ -3071,7 +3071,7 @@ export class Orchestrator {
   private canRepairEmbeddedRuntimeMismatch(): boolean {
     if (!app.isPackaged) return false;
     if (this.embeddedVersionMismatchRepairActive) return false;
-    if (process.env.ZOD_RUNTIME_URL?.trim()) return false;
+    if (process.env.CAIRNLY_RUNTIME_URL?.trim()) return false;
     if (this.activeWorkspace?.kind === 'ssh' || this.state.activeWorkspaceKind === 'ssh') return false;
     return true;
   }

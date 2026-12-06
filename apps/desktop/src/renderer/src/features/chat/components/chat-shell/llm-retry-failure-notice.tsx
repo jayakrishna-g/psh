@@ -1,5 +1,5 @@
 import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react';
-import type { LlmRetryStatus } from 'zod-runtime-bindings/stream-manager';
+import type { LlmRetryStatus } from 'cairnly-runtime-bindings/stream-manager';
 import { Button } from '@/ui/button';
 import { ComposerBanner } from '../composer-banner';
 

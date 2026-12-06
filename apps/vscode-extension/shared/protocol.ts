@@ -11,6 +11,6 @@ export type {
   RuntimePanelViewId,
   RuntimeStatus,
   WorkspaceFileSuggestion,
-} from 'zod-runtime-bindings/protocol';
+} from 'cairnly-runtime-bindings/protocol';
 
-export { createEmptyClientViewState as createEmptySidebarState } from 'zod-runtime-bindings/protocol';
+export { createEmptyClientViewState as createEmptySidebarState } from 'cairnly-runtime-bindings/protocol';

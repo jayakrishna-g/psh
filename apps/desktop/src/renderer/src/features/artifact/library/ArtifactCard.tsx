@@ -2,7 +2,7 @@
  * The Artifacts page's two ways of showing an artifact: a card in the grid
  * (a live thumbnail, the kind's tile, the title and where it came from) and a
  * row in the list. Both take the same entry, built once per artifact by the
- * page. Cards use the app's glossy card (`zod-glossy-card`), so the page
+ * page. Cards use the app's glossy card (`cairnly-glossy-card`), so the page
  * reads as one family with the rest of the app.
  */
 
@@ -49,7 +49,7 @@ export function ArtifactCard({ entry }: { entry: ArtifactEntry }) {
   const { t } = useTranslation('chat');
   const timestampCopy = useTimestampCopy();
   return (
-    <article className="zod-glossy-card group relative flex flex-col overflow-hidden rounded-xl border p-1.5 hover:-translate-y-0.5 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:hover:translate-y-0">
+    <article className="cairnly-glossy-card group relative flex flex-col overflow-hidden rounded-xl border p-1.5 hover:-translate-y-0.5 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:hover:translate-y-0">
       <button type="button" onClick={entry.onOpen} className="flex flex-col items-stretch text-left focus-visible:outline-hidden">
         <span className="relative block aspect-16/10 w-full overflow-hidden rounded-lg border border-border/60 bg-muted/40">
           {entry.thumbnail}

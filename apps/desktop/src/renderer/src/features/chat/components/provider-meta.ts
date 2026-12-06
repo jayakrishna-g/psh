@@ -1,4 +1,4 @@
-import type { LlmProviderKind } from 'zod-runtime-bindings/types';
+import type { LlmProviderKind } from 'cairnly-runtime-bindings/types';
 
 type ProviderMeta = { label: string; iconKey: string | null };
 
@@ -9,7 +9,7 @@ type ProviderMeta = { label: string; iconKey: string | null };
  * the Coordinator's modelBrand helper can supply that from a canonical ID.
  */
 const PROVIDER_META: Record<LlmProviderKind, ProviderMeta> = {
-  zod_gateway: { label: 'Zod Gateway', iconKey: null },
+  cairnly_gateway: { label: 'Cairnly Gateway', iconKey: null },
   openai: { label: 'OpenAI', iconKey: 'openai' },
   openai_compatible: { label: 'OpenAI-compatible', iconKey: 'cloud' },
   anthropic: { label: 'Anthropic', iconKey: 'anthropic' },

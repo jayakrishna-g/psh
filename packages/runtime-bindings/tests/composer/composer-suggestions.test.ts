@@ -10,13 +10,13 @@ const SKILLS = [
   {
     name: 'writer',
     description: 'Draft project docs',
-    source_path: '/workspace/.zod/skills/writer',
+    source_path: '/workspace/.cairnly/skills/writer',
     scope: 'workspace' as const,
   },
   {
     name: 'reviewer',
     description: 'Review code changes',
-    source_path: '/Users/me/.zod/skills/reviewer',
+    source_path: '/Users/me/.cairnly/skills/reviewer',
     scope: 'global' as const,
   },
   {

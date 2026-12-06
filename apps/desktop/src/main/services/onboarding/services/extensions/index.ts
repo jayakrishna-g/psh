@@ -15,6 +15,6 @@ export {
   type ExtensionOrchestrationResult,
 } from './orchestrator.js';
 
-export { zodCliExtension } from './zod-cli.js';
+export { cairnlyCliExtension } from './cairnly-cli.js';
 export { vscodeExtension } from './vscode-extension.js';
 export { gitlabExtension } from './gitlab.js';

@@ -12,7 +12,7 @@ import {
 test('desktop main.log entries keep their scope and fold continuation lines', () => {
   const entries = parseLogText([
     '[2026-10-10 02:38:06.270] [info]  [main] configured app identity: {',
-    "  appId: 'com.zod.desktop',",
+    "  appId: 'com.cairnly.desktop',",
     '}',
     '[2026-10-10 02:39:28.291] [error] [updater] error Error: net::ERR_NETWORK_CHANGED',
     '    at SimpleURLLoaderWrapper.<anonymous> (node:electron/js2c/browser_init:2:118398)',
@@ -27,7 +27,7 @@ test('desktop main.log entries keep their scope and fold continuation lines', ()
     level: 'info',
     scope: 'main',
     message: 'configured app identity: {',
-    continuation: ["  appId: 'com.zod.desktop',", '}'],
+    continuation: ["  appId: 'com.cairnly.desktop',", '}'],
   });
   assert.equal(entries[1].level, 'error');
   assert.equal(entries[1].scope, 'updater');
@@ -97,9 +97,9 @@ test('timestamps split into date and local time', () => {
 test('Python warnings on stderr are their own entries, not part of the line above', () => {
   const entries = parseLogText([
     "2026-10-10 02:39:37 [debug    ] Failed to load gateway LLM models request_id=1",
-    "/Users/me/.zod/runtime/versions/26.1009.2/pyapp/lib/python3.12/site-packages/local_runtime/skills/toolset.py:132: UserWarning: Skill 'x': SKILL.md body exceeds 500 lines",
+    "/Users/me/.cairnly/runtime/versions/26.1009.2/pyapp/lib/python3.12/site-packages/local_runtime/skills/toolset.py:132: UserWarning: Skill 'x': SKILL.md body exceeds 500 lines",
     '  validate_skill_metadata(frontmatter, instructions)',
-    'C:\\Users\\me\\.zod\\runtime\\toolset.py:34: DeprecationWarning: Duplicate skill',
+    'C:\\Users\\me\\.cairnly\\runtime\\toolset.py:34: DeprecationWarning: Duplicate skill',
   ].join('\n'));
   assert.equal(entries.length, 3);
   assert.deepEqual(entries[0].continuation, []);

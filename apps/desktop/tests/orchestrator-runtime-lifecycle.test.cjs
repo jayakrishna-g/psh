@@ -37,7 +37,7 @@ const fakeRuntimeCli = {
   },
   invoke: async () => ({ status: 0, stdout: '', stderr: '' }),
   authToken: () => null,
-  commandInfo: () => ({ mode: 'packaged', command: 'zod-local-runtime', argsPrefix: [] }),
+  commandInfo: () => ({ mode: 'packaged', command: 'cairnly-local-runtime', argsPrefix: [] }),
 };
 
 let latestWorkspaceManager = null;
@@ -258,7 +258,7 @@ async function localHttpRuntime(t, handle) {
 
 function chatReference(workspaceId, chatId, overrides = {}) {
   return {
-    workspace_id: workspaceId, chat_id: chatId, chat_url: `zod://workspace/${workspaceId}/chat/${chatId}`,
+    workspace_id: workspaceId, chat_id: chatId, chat_url: `cairnly://workspace/${workspaceId}/chat/${chatId}`,
     title: 'Existing conversation', status: 'active', workspace_root: '/repo/existing',
     workspace_key: null, workspace_name: 'Existing project', workspace_archived: false,
     archive_updated_at: null, is_manager: false,
@@ -275,7 +275,7 @@ test('chat links resolve an existing local conversation without creating or disp
   });
   const { orchestrator, project, store } = localProjectHarness(runtimeUrl);
   const before = structuredClone(store.get('workspaces'));
-  const target = await orchestrator.resolveChatDeepLink?.({ url: 'zod://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }) ?? null;
+  const target = await orchestrator.resolveChatDeepLink?.({ url: 'cairnly://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }) ?? null;
   assert.deepEqual(target, { workspaceId: project.id, chatId: 'chat_existing', registered: false });
   assert.equal(requests.length, 1);
   assert.deepEqual(store.get('workspaces'), [{ ...before[0], runtimeWorkspaceKey: null }]);
@@ -293,7 +293,7 @@ test('a Coordinator link remembers its unlisted Runtime project with original ID
   workspaceManager.store = store;
   workspaceManager.rememberRuntimeWorkspace = RealWorkspaceManager.prototype.rememberRuntimeWorkspace;
   const result = await orchestrator.resolveChatDeepLink?.({
-    url: 'zod://workspace/ws_cccccccccccc/chat/chat_existing',
+    url: 'cairnly://workspace/ws_cccccccccccc/chat/chat_existing',
     sourceWorkspaceId: source.workspace_id, sourceChatId: source.chat_id,
   }) ?? null;
   assert.deepEqual(result, { workspaceId: target.workspace_id, chatId: target.chat_id, registered: true });
@@ -316,7 +316,7 @@ for (const rejected of [
   test(`chat link resolution rejects a mismatched or archived reference ${JSON.stringify(rejected)}`, async t => {
     const { runtimeUrl } = await localHttpRuntime(t, () => ({ body: chatReference('ws_aaaaaaaaaaaa', 'chat_existing', rejected) }));
     const { orchestrator, store, project } = localProjectHarness(runtimeUrl);
-    await assert.rejects(() => orchestrator.resolveChatDeepLink({ url: 'zod://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }), /chat|workspace|archiv/i);
+    await assert.rejects(() => orchestrator.resolveChatDeepLink({ url: 'cairnly://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }), /chat|workspace|archiv/i);
     assert.deepEqual(store.get('workspaces'), [project]);
   });
 }
@@ -324,7 +324,7 @@ for (const rejected of [
 test('an unlisted chat cannot use the local Runtime without an owned source conversation', async t => {
   const { runtimeUrl, requests } = await localHttpRuntime(t, () => { throw new Error('No local request is authorized'); });
   const { orchestrator, store, project } = localProjectHarness(runtimeUrl);
-  await assert.rejects(() => orchestrator.resolveChatDeepLink({ url: 'zod://workspace/ws_cccccccccccc/chat/chat_existing' }), /source|project|unavailable/i);
+  await assert.rejects(() => orchestrator.resolveChatDeepLink({ url: 'cairnly://workspace/ws_cccccccccccc/chat/chat_existing' }), /source|project|unavailable/i);
   assert.deepEqual(store.get('workspaces'), [project]);
   assert.equal(requests.length, 0);
 });
@@ -334,7 +334,7 @@ test('a removed project cannot be restored just by clicking an old chat link', a
   const { orchestrator, store, project } = localProjectHarness(runtimeUrl);
   store.set('workspaces', []);
   store.set('removedWorkspaces', [{ ...project, removedAt: '2026-10-06T00:00:00Z' }]);
-  await assert.rejects(orchestrator.resolveChatDeepLink({ url: 'zod://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }), /restore.*recycle/i);
+  await assert.rejects(orchestrator.resolveChatDeepLink({ url: 'cairnly://workspace/ws_aaaaaaaaaaaa/chat/chat_existing' }), /restore.*recycle/i);
   assert.deepEqual(store.get('workspaces'), []);
   assert.equal(store.get('removedWorkspaces').length, 1);
   assert.equal(requests.length, 0);
@@ -346,7 +346,7 @@ test('a Coordinator reference cannot borrow a saved SSH project with the same ID
   store.set('workspaces', [project, { ...project, id: 'ws_cccccccccccc', kind: 'ssh', spaceId: 'remote-space' }]);
   orchestrator.getWorkspaceSession = async () => ({ runtimeUrl, connected: true, generation: 1 });
   await assert.rejects(orchestrator.resolveChatDeepLink({
-    url: 'zod://workspace/ws_cccccccccccc/chat/chat_existing', sourceWorkspaceId: 'ws_bbbbbbbbbbbb', sourceChatId: 'manager_fixture',
+    url: 'cairnly://workspace/ws_cccccccccccc/chat/chat_existing', sourceWorkspaceId: 'ws_bbbbbbbbbbbb', sourceChatId: 'manager_fixture',
   }), /source.*Space|different Space/i);
   assert.equal(requests.length, 0);
 });
@@ -362,7 +362,7 @@ for (const changedScope of ['account', 'Runtime']) {
     });
     const { orchestrator, store, project } = localProjectHarness(runtimeUrl);
     const operation = orchestrator.resolveChatDeepLink({
-      url: 'zod://workspace/ws_cccccccccccc/chat/chat_existing',
+      url: 'cairnly://workspace/ws_cccccccccccc/chat/chat_existing',
       sourceWorkspaceId: 'ws_bbbbbbbbbbbb', sourceChatId: 'manager_fixture',
     });
     await entered.promise;
@@ -663,7 +663,7 @@ test('failed automatic warmup is terminal until explicit user repair', async () 
   assert.equal(issueStore.issues.length, 2, 'each failed automatic startup is classified for the user');
 });
 
-test('runtime ready without Zod Cloud makes the local profile the user and enables SSH', async () => {
+test('runtime ready without Cairnly Cloud makes the local profile the user and enables SSH', async () => {
   const { orchestrator, workspaceManager } = createHarness();
   const navigations = [];
   orchestrator.postNavigate = (to) => navigations.push(to);
@@ -734,7 +734,7 @@ test('a missing local profile response keeps the owner id the runtime reported l
   assert.equal(workspaceManager.getAuthenticatedUserId(), '5f0c2d9e7a1b4c3d');
 });
 
-test('messages dispatch with no Zod Cloud account', async () => {
+test('messages dispatch with no Cairnly Cloud account', async () => {
   const { orchestrator, workspaceManager } = createHarness();
   workspaceManager.ensureRuntimeImpl = async () => ({
     runtimeUrl: 'http://127.0.0.1:7058',
@@ -762,7 +762,7 @@ test('messages dispatch with no Zod Cloud account', async () => {
   assert.deepEqual(navigations, []);
 });
 
-test('connecting Zod Cloud records the cloud account without touching the local user or SSH', async () => {
+test('connecting Cairnly Cloud records the cloud account without touching the local user or SSH', async () => {
   const { orchestrator, workspaceManager } = createHarness();
   orchestrator.localRuntimeUrl = 'http://127.0.0.1:7059';
   orchestrator.state = {
@@ -833,7 +833,7 @@ test('a confirmed cloud 401 disconnects only the cloud account', async (t) => {
   assert.deepEqual(navigations, [], 'nothing navigates to /login');
 });
 
-test('disconnecting Zod Cloud keeps the local user, workspace and SSH', async (t) => {
+test('disconnecting Cairnly Cloud keeps the local user, workspace and SSH', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ ok: true }), {
     status: 200, headers: { 'content-type': 'application/json' },
   }));
@@ -863,11 +863,11 @@ test('disconnecting Zod Cloud keeps the local user, workspace and SSH', async (t
   assert.equal(orchestrator.state.activeWorkspaceId, 'ws_aaaaaaaaaaaa');
   assert.equal(workspaceManager.getAuthenticatedUserId(), 'ada');
   assert.equal(resets, 0);
-  assert.equal(orchestrator.isSshAvailable(), true, 'SSH stays available without Zod Cloud');
+  assert.equal(orchestrator.isSshAvailable(), true, 'SSH stays available without Cairnly Cloud');
   assert.deepEqual(navigations, []);
 });
 
-test('composer auth verification disconnects Zod Cloud only after forced whoami confirms session loss', async () => {
+test('composer auth verification disconnects Cairnly Cloud only after forced whoami confirms session loss', async () => {
   const originalFetch = globalThis.fetch;
   const requests = [];
   globalThis.fetch = async (input) => {
@@ -1653,7 +1653,7 @@ test('onboarding fresh runtime setup coalesces concurrent attempts', async () =>
 // fetch or a new app instance. So an app that was open through the outage
 // stayed in the "no LLMs, cannot chat" state indefinitely even after the
 // network healed — the runtime's own monitor noticed the recovery within
-// seconds and the app had no hook on it. Restarting Zod was the only way back,
+// seconds and the app had no hook on it. Restarting Cairnly was the only way back,
 // and that is exactly what both users had to do.
 
 function recoveryHarness({ llms = [], runtimeUrl = 'http://127.0.0.1:7400' } = {}) {
@@ -2323,7 +2323,7 @@ test('first navigation registration cannot clear an archive committed after its 
   ({ project } = harness);
   harness.store.set('workspaces', []);
   harness.workspaceManager.activateLocalWorkspace = async (_root, url, _name, options) => {
-    const { runtimeJson } = require('zod-runtime-bindings/api');
+    const { runtimeJson } = require('cairnly-runtime-bindings/api');
     const row = await runtimeJson(url, '/api/workspaces', { method: 'POST', body: {
       workspace_root: project.workspaceRoot,
       ...(options.expectedArchiveUpdatedAt !== undefined ? { expected_archive_updated_at: options.expectedArchiveUpdatedAt } : {}),

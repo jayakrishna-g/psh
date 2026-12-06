@@ -237,7 +237,7 @@ export type ChatBrowserOpenRequest = {
 };
 
 /** The one persistent session every browser tab shares, in every chat. */
-export const CHAT_BROWSER_PARTITION = 'persist:zod-browser';
+export const CHAT_BROWSER_PARTITION = 'persist:cairnly-browser';
 
 export type ChatBrowserRegisterRequest = ChatBrowserOpenRequest & {
   paneId: string;

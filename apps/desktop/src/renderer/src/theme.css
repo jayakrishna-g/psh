@@ -11,7 +11,7 @@
  *   4. Tailwind's `--color-*`, read from layers 2 and 3.
  *
  * The blocks marked "T3" are copied verbatim; keep them that way so upstream
- * changes port cleanly. Zod's own tokens follow each of them.
+ * changes port cleanly. Cairnly's own tokens follow each of them.
  */
 
 @custom-variant dark (&:is(.dark, .dark *));
@@ -92,7 +92,7 @@
   --color-sidebar-row-selected: var(--sidebar-row-selected);
   --color-sidebar-border: var(--contrast-sidebar-border);
 
-  /* Zod: tokens T3 has no Tailwind colour for, and the shadcn sidebar names
+  /* Cairnly: tokens T3 has no Tailwind colour for, and the shadcn sidebar names
      this app's components use. */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -551,7 +551,7 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   );
 }
 
-/* Zod: tokens derived from the ones above, for every theme alike. */
+/* Cairnly: tokens derived from the ones above, for every theme alike. */
 :root {
   /* T3's base radius; the rounded-* scale steps from it (globals.css). */
   --radius: 0.5rem;

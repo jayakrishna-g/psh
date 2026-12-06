@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Runs inside a unique Windows job directory; never modifies an installed Zod. */
+/** Runs inside a unique Windows job directory; never modifies an installed Cairnly. */
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { isolatedRuntimeTestEnvironment } from './runtime-test-environment.mjs';
 if (process.platform !== 'win32') throw new Error('This worker requires native Windows');
 const root = process.cwd();
 const config = JSON.parse(await readFile(resolve(process.argv[2]), 'utf8'));
-if (!root.replaceAll('\\','/').endsWith('/' + config.runId) || !/^zod-ci-[a-f0-9]{8}-[a-f0-9]{8}$/.test(config.runId)) throw new Error('Invalid isolated job root');
+if (!root.replaceAll('\\','/').endsWith('/' + config.runId) || !/^cairnly-ci-[a-f0-9]{8}-[a-f0-9]{8}$/.test(config.runId)) throw new Error('Invalid isolated job root');
 const reports = join(root, 'reports');
 const checkout = join(root, 'repo');
 const stack = checkout;

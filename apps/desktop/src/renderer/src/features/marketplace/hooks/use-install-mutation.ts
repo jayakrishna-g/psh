@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { SkillInfo } from 'zod-runtime-bindings/types';
+import type { SkillInfo } from 'cairnly-runtime-bindings/types';
 import { queryKeys } from '@/lib/query-keys';
 import { useSpaceQueryTarget } from '@/features/spaces/use-space-query-target';
 import { applyInstalledSkillToSpaceCache } from '../lib/installed-skill-cache';

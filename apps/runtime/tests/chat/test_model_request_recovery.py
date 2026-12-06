@@ -7,7 +7,7 @@ from pydantic_ai import Agent
 from pydantic_ai.messages import ModelRequest, ToolReturnPart
 from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from tests.agent_streams import stream_events
-from zod_sdk.client.event_translator import StreamEventTranslator
+from cairnly_sdk.client.event_translator import StreamEventTranslator
 
 
 async def no_sleep(_):
@@ -67,7 +67,7 @@ async def test_retry_preserves_completed_tool_and_removes_failed_response(sdk_er
 
 
 def test_reset_replaces_snapshot_content_even_when_empty():
-    from zod_sdk.client.session import StreamSessionState, apply_event, state_to_snapshot
+    from cairnly_sdk.client.session import StreamSessionState, apply_event, state_to_snapshot
 
     state = StreamSessionState(chat_id="test")
     apply_event(state, "reasoning_delta", {"text": "discard"})
@@ -260,7 +260,7 @@ async def test_real_openai_stream_failure_uses_five_attempts(failure, exhausted)
                 if failure == "read_timeout":
                     raise httpx2.ReadTimeout("stream stalled")
                 error = {
-                    "zod_error": {
+                    "cairnly_error": {
                         "status_code": failure,
                         "error_body": {
                             "error": {"type": "upstream_error", "message": "Provider unavailable"}
@@ -412,8 +412,8 @@ async def test_transport_and_stream_retries_share_five_actual_sends():
 
 
 def test_recovery_status_survives_heartbeat_and_snapshot_until_model_progress():
-    from zod_sdk.client.session import StreamSessionState, apply_event, state_to_snapshot
-    from zod_sdk.client.ws_protocol import StreamSnapshotMessage
+    from cairnly_sdk.client.session import StreamSessionState, apply_event, state_to_snapshot
+    from cairnly_sdk.client.ws_protocol import StreamSnapshotMessage
 
     state = StreamSessionState(chat_id="chat-1")
     apply_event(

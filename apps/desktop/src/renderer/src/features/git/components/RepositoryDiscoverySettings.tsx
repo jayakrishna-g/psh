@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/ui/dialog";
 import { useState } from "react";
-import type { GitRepositoryDiscoveryOptions } from "zod-runtime-bindings/git";
+import type { GitRepositoryDiscoveryOptions } from "cairnly-runtime-bindings/git";
 import { Button } from "@/ui/button";
 import { Textarea } from "@/ui/textarea";
 import { Input } from "@/ui/input";

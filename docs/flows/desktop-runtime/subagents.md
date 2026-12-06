@@ -119,7 +119,7 @@ Chat close cancels and joins outstanding children.
   denied commands return an error. Other commands ask for explicit approval
   through the existing in-tool elicitation form. Declining, cancelling, or
   having no interactive client prevents execution. Approval covers that call
-  only; use `.zod/permissions.json` for persistent rules.
+  only; use `.cairnly/permissions.json` for persistent rules.
 - **Full Access (`dangerous-edit`):** commands run without approval, matching
   the parent mode.
 
@@ -137,7 +137,7 @@ modify files in Edit (with permission) and Full Access.
 
 ## Add a workspace subagent
 
-Create `.zod/agents/agent-name.agent.md`:
+Create `.cairnly/agents/agent-name.agent.md`:
 
 ```markdown
 ---
@@ -157,7 +157,7 @@ letters, digits, underscores, or hyphens, starting with a letter or digit.
 are required. `enabled: false` disables the profile. The built-in
 `general-purpose` ID is reserved, and IDs are unique ignoring case.
 
-Profiles are direct `.agent.md` children of `.zod/agents/`. They are loaded
+Profiles are direct `.agent.md` children of `.cairnly/agents/`. They are loaded
 when the runtime builds the chat agent; adding, editing, or deleting one
 invalidates the cached agent so the next turn sees the new catalog. An active
 child continues with the profile it started with. No restart is required.
@@ -165,7 +165,7 @@ Malformed, oversized (over 128 KiB), duplicate, or external symlink profiles
 are skipped with a runtime log warning; valid siblings remain available.
 
 This follows the [dotagents protocol](https://dotagentsprotocol.com/)'s
-frontmatter-plus-Markdown profile idea using Zod's `.zod/agents/` layout.
+frontmatter-plus-Markdown profile idea using Cairnly's `.cairnly/agents/` layout.
 Only `id`, `name`, `description`, and `enabled` are supported. It is not a full
 protocol importer: profiles cannot select arbitrary models, tools, connection
 commands, or permission overrides. Unknown fields are rejected to prevent

@@ -118,7 +118,7 @@ class PlanCapability(AbstractCapability[HarnessDeps]):
                         "plan_slug": plan.slug,
                         "plan_name": plan.name,
                         "content": plan.content,
-                        "harness_id": "zod",
+                        "harness_id": "cairnly",
                         "is_active": True,
                     }
                 )

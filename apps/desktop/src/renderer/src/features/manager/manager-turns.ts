@@ -1,4 +1,4 @@
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 import { isCoordinatorProgressMessage } from './coordinator-progress-message';
 import { mostUrgentManagerMessage, type ManagerUserMessage } from './manager-message-data';
 

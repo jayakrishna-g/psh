@@ -1,4 +1,4 @@
-import type { WorkspaceSummary } from 'zod-runtime-bindings/types';
+import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
 import { normalizeWorkspaceGitRemote } from '@shared/workspace-git';
 import type { MergeRequestSummary } from '../types';
 

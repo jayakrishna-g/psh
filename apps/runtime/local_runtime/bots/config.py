@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from zod_sdk.bots import (  # noqa: F401 - preserve the Runtime schema import path
+from cairnly_sdk.bots import (  # noqa: F401 - preserve the Runtime schema import path
     A2ABot,
     BotDefinition,
     BotsConfig,
@@ -50,5 +50,5 @@ def _load_config(settings: RuntimeSettings) -> BotsConfig:
 
 
 async def load_bots_config(settings: RuntimeSettings) -> BotsConfig:
-    # Re-read on each request so Refresh applies edits without restarting Zod.
+    # Re-read on each request so Refresh applies edits without restarting Cairnly.
     return await asyncio.to_thread(_load_config, settings)

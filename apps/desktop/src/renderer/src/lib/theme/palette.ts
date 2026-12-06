@@ -2,7 +2,7 @@
  * T3 Code's theme engine, ported from pingdotgg/t3code
  * (apps/web/src/themePalette.ts @ b5a226e4, MIT, (c) 2026 T3 Tools Inc.).
  * Kept close to the source, formatting included, so upstream fixes port
- * cleanly. Zod changes: storage keys, no Effect dependency, and no
+ * cleanly. Cairnly changes: storage keys, no Effect dependency, and no
  * server-published ("environment") themes.
  */
 import "culori/css";
@@ -34,11 +34,11 @@ const OCEAN_THEME_ID = "ocean" as const;
 const EMBER_THEME_ID = "ember" as const;
 const IRIS_THEME_ID = "iris" as const;
 export const THEME_FILE_VERSION = 1 as const;
-export const CUSTOM_THEMES_STORAGE_KEY = "zod:themes:v1";
-/** Zod's mode key predates the port; its values are T3's appearance modes. */
-export const THEME_APPEARANCE_MODE_STORAGE_KEY = "zod-desktop-theme-mode";
-export const THEME_STORAGE_KEY = "zod:theme";
-export const THEME_HALVES_STORAGE_KEY = "zod:theme-halves:v1";
+export const CUSTOM_THEMES_STORAGE_KEY = "cairnly:themes:v1";
+/** Cairnly's mode key predates the port; its values are T3's appearance modes. */
+export const THEME_APPEARANCE_MODE_STORAGE_KEY = "cairnly-desktop-theme-mode";
+export const THEME_STORAGE_KEY = "cairnly:theme";
+export const THEME_HALVES_STORAGE_KEY = "cairnly:theme-halves:v1";
 
 const LEGACY_T3_CHAT_DARK_THEME_ID = "t3-chat-dark";
 

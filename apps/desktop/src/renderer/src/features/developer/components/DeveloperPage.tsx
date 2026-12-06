@@ -906,7 +906,7 @@ function DiagnosticsPanel() {
           <div className="min-w-0">
             <div className="text-sm font-medium text-destructive-foreground">{t('reset_start_fresh')}</div>
             <div className="mt-0.5 text-xs text-muted-foreground">
-              {t('reset_start_fresh_prefix')} (<code>$ZOD_RUNTIME_HOME</code>),
+              {t('reset_start_fresh_prefix')} (<code>$CAIRNLY_RUNTIME_HOME</code>),
               {t('reset_start_fresh_suffix')} <strong>{t('reset_start_fresh_warning')}</strong>
             </div>
             {confirming && !busy && (

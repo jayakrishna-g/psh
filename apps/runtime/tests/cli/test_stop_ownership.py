@@ -47,14 +47,14 @@ def test_stop_accounts_for_verified_worker_after_reload_supervisor_exits(setting
 @pytest.fixture
 def settings(monkeypatch, tmp_path):
     for key in list(os.environ):
-        if key.startswith(("ZOD_", "RUNTIME_", "PYAPP_")) or key == "SCOPE_USER_ID":
+        if key.startswith(("CAIRNLY_", "RUNTIME_", "PYAPP_")) or key == "SCOPE_USER_ID":
             monkeypatch.delenv(key)
-    monkeypatch.setenv("ZOD_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "runtime"))
-    monkeypatch.setenv("ZOD_RUNTIME_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("CAIRNLY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "runtime"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_LOG_DIR", str(tmp_path / "logs"))
     value = RuntimeSettings(
         _env_file=None, dev_mode=True, scope_user_id="stop-user", default_cwd=tmp_path,
-        db_path=tmp_path / "data/stop-user/zod.db", lock_path=tmp_path / "runtime/runtime.lock",
+        db_path=tmp_path / "data/stop-user/cairnly.db", lock_path=tmp_path / "runtime/runtime.lock",
         api_gateway_url="http://127.0.0.1:1", supabase_url="http://127.0.0.1:1",
     )
     value.lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -322,7 +322,7 @@ def test_stop_waits_for_delayed_os_lease_release_after_verified_exit(
         if stopped and timer is None:
             root = settings.resolved_data_dir
             root.mkdir(parents=True, exist_ok=True)
-            for path in (root / ".runtime-owner.lock", root / ".zod.db.runtime-owner.lock"):
+            for path in (root / ".runtime-owner.lock", root / ".cairnly.db.runtime-owner.lock"):
                 lock = FileLock(path, timeout=0, thread_local=False)
                 lock.acquire()
                 locks.append(lock)

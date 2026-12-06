@@ -20,7 +20,7 @@ Two independent systems wrote the same CSS custom properties.
 | Applied by | `initTheme()` at boot | `AppChromeThemeBridge`, and the Settings controls |
 | Owned | `light`/`dark` class, `--success/warning/info` bridge tokens | ~40 semantic tokens, `--app-chrome-accent`, grain |
 
-The bridge ran **after** `initTheme()` and overwrote every semantic token, so `THEME_PRESETS` and `applyPreset()` were unreachable — `applyCurrent()` hardcoded the `zod` preset, and no module outside `lib/themes.ts` imported the presets. Roughly 1,120 lines of preset data shipped that no user could select.
+The bridge ran **after** `initTheme()` and overwrote every semantic token, so `THEME_PRESETS` and `applyPreset()` were unreachable — `applyCurrent()` hardcoded the `cairnly` preset, and no module outside `lib/themes.ts` imported the presets. Roughly 1,120 lines of preset data shipped that no user could select.
 
 ## 2. The light/dark tint asymmetry
 
@@ -81,7 +81,7 @@ return [primary, secondary];
 **Paint.** The shell keeps a solid `background-color` and adds a two-stop gradient only when the theme is a gradient:
 
 ```css
-:root[data-app-chrome-theme='gradient'] .zod-app-shell {
+:root[data-app-chrome-theme='gradient'] .cairnly-app-shell {
   background-image: linear-gradient(160deg, var(--app-shell-primary) 0%, var(--app-shell-secondary) 100%);
 }
 ```
@@ -204,7 +204,7 @@ Requested after seeing the restored gradient in the running app: drop it, make t
 `style` and `accentSecondary` are no longer preferences. The shell paints one flat color:
 
 ```css
-.zod-app-shell { background-color: var(--app-shell-primary); }
+.cairnly-app-shell { background-color: var(--app-shell-primary); }
 ```
 
 `data-app-chrome-theme`, `--app-chrome-accent-secondary`, `--app-shell-secondary` and `--shell-chrome-raised` are deleted. The composer halo's far ring now mixes the same shell color at 24% rather than interpolating toward a second one. The contrast-preserving depth clamp from §9 survives — single-stop now, and still needed, because a luminous hue such as yellow still misses the 7:1 floor at its derived lightness.
@@ -451,7 +451,7 @@ tokens through `applyAppChromeTheme(tile, theme)`, which is what lets the dark
 one show while the window is light and gives each mode's intensity slider a
 visible effect. Tokens derived from theme tokens (`--selected`, `--border-strong`,
 the elevation shadows) resolve where they are declared, so `globals.css` declares
-them on `:root, .zod-theme-scope`, and the miniatures avoid `dark:` variants — a
+them on `:root, .cairnly-theme-scope`, and the miniatures avoid `dark:` variants — a
 light tile can sit inside a dark window.
 
 ## 16. Pairings, re-curated
@@ -551,7 +551,7 @@ text clears 7:1 (muted text 4.5:1) at every depth.
 Split chats were told apart only by the shell showing through the dock's 8px gap
 between them. At the default depth Graphite's shell (tone 6.3) matched its canvas
 (6.4) and split chats ran together, so in dark mode the gap lifts 6% toward the
-text color (`.dark .zod-chat-dock > .dv-grid-view.dv-dockview` in `globals.css`).
+text color (`.dark .cairnly-chat-dock > .dv-grid-view.dv-dockview` in `globals.css`).
 
 The work area's 1px edge had the same problem the other way round: at the border
 tone (~20) between a shell and a canvas both near tone 6, it read as a bright

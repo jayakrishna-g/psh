@@ -83,7 +83,7 @@ import {
   retainAnnotationReference,
   subscribeAnnotationLifecycle,
 } from '@/features/chat/annotations/annotation-lifecycle';
-import { buildZodFileDocumentUrl, buildZodFileUrl } from '@shared/zod-file-url';
+import { buildCairnlyFileDocumentUrl, buildCairnlyFileUrl } from '@shared/cairnly-file-url';
 import {
   FileSaveCoordinator,
   type FileSaveController,
@@ -807,9 +807,9 @@ function FilePreview({
   const editorInitialContent = editorInitialContentRef.current ?? preview?.content ?? '';
   const latestContent = textDocument?.getContent() ?? latestContentRef.current ?? preview?.content ?? '';
   // Bytes for media (and download/open) come from the streaming protocol.
-  const fileUrl = path ? buildZodFileUrl({ kind: 'workspace', workspaceId }, path) : null;
+  const fileUrl = path ? buildCairnlyFileUrl({ kind: 'workspace', workspaceId }, path) : null;
   const documentUrl = kind === 'html' && path
-    ? buildZodFileDocumentUrl(workspaceId, path)
+    ? buildCairnlyFileDocumentUrl(workspaceId, path)
     : null;
 
   useEffect(() => {

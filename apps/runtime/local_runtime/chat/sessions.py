@@ -23,10 +23,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import structlog
-from zod_sdk.chat import ChatService
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
-from zod_sdk.elicitation import ElicitationRequest, ElicitationResponse
-from zod_sdk.mcp.elicitation import (
+from cairnly_sdk.chat import ChatService
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.elicitation import ElicitationRequest, ElicitationResponse
+from cairnly_sdk.mcp.elicitation import (
     reset_current_elicitation_emitter,
     set_current_elicitation_emitter,
 )
@@ -123,7 +123,7 @@ from local_runtime.settings import RuntimeSettings
 from local_runtime.workspace.registry import WorkspaceRegistry
 
 if TYPE_CHECKING:
-    from zod_sdk.chat.protocols import ChatStoreProtocol
+    from cairnly_sdk.chat.protocols import ChatStoreProtocol
 
     from local_runtime.mcp.lifecycle import McpConnectionCallback
 
@@ -1072,8 +1072,8 @@ class SessionManager:
             raise ValueError("Space Assistant does not support goals; set a worker chat's goal instead.")
         chat = await self.store.get_chat_by_id(chat_id)
         preferences = normalize_composer_preferences(chat.metadata.get("composer_preferences"))
-        if preferences.harness_id != "zod":
-            raise ValueError("Goals are not supported by ACP chats; use a Zod chat instead")
+        if preferences.harness_id != "cairnly":
+            raise ValueError("Goals are not supported by ACP chats; use a Cairnly chat instead")
         _validate_objective(objective)
         if max_rounds is not None and max_rounds < 1:
             raise ValueError("A goal needs at least one round.")
@@ -1689,12 +1689,12 @@ class SessionManager:
         turn_stream = ChatStream(chat_id=chat_id, maxsize=256)
         stream_token = bind_turn_stream(turn_stream)
 
-        # Elicitation is an SDK-owned emitter (zod_sdk.mcp); bridge it into the
+        # Elicitation is an SDK-owned emitter (cairnly_sdk.mcp); bridge it into the
         # same per-turn stream.
         async def _emit_elicitation(request: ElicitationRequest) -> None:
             if self.settings.non_interactive:
                 raise RuntimeError(
-                    "Zod SDK sessions are non-interactive; elicitation requests are not supported."
+                    "Cairnly SDK sessions are non-interactive; elicitation requests are not supported."
                 )
             from local_runtime.harness.capabilities.subagent.approval import (
                 is_subagent_command_approval,
@@ -1874,7 +1874,7 @@ class SessionManager:
     async def _warm_workspace(self, workspace_id: str) -> None:
         try:
             row = await self.workspace_store.get_required(workspace_id)
-            if row.workspace_key == "zod-internal:manager":
+            if row.workspace_key == "cairnly-internal:manager":
                 return
             # Same arguments the real build uses (ChatRuntimeBuilder.build), so
             # this populates the very entry the first turn will look up rather
@@ -2370,7 +2370,7 @@ class SessionManager:
         return task_sig, json.dumps(monitors, sort_keys=True), json.dumps(child_sig, sort_keys=True), json.dumps(elicitations or [], sort_keys=True)
 
     def task_elicitations_for_chat(self, chat_id: str) -> list[dict]:
-        from zod_sdk.mcp.elicitation import find_handler
+        from cairnly_sdk.mcp.elicitation import find_handler
 
         # A request stays pending until its handler resolves and unregisters.
         pending = self._task_elicitations.get(chat_id, {})

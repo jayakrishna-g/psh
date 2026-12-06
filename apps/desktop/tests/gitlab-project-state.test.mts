@@ -42,8 +42,8 @@ test('GitLab project state indexes exact project matches for the selected machin
 });
 
 test('GitLab project state formats initials and proposed clone paths', () => {
-  assert.equal(gitlabProjectInitial(' zod'), 'Z');
-  assert.equal(proposedClonePath('~/Code/', 'group/zod'), '~/Code/group/zod');
+  assert.equal(gitlabProjectInitial(' cairnly'), 'C');
+  assert.equal(proposedClonePath('~/Code/', 'group/cairnly'), '~/Code/group/cairnly');
 });
 
 

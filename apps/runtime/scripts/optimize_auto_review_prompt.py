@@ -21,7 +21,7 @@ Usage::
     export OPENAI_API_KEY=...        # or any dspy-supported provider
     python scripts/optimize_auto_review_prompt.py \\
         --cases data/auto_review_cases.jsonl \\
-        --out ~/.zod/auto-review-prompt.json \\
+        --out ~/.cairnly/auto-review-prompt.json \\
         --budget light
 
 The runtime picks the result up automatically: ``load_review_prompt`` prefers
@@ -180,7 +180,7 @@ def split_slots(instructions: str) -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cases", type=Path, default=REPO_ROOT / "data" / "auto_review_cases.jsonl")
-    parser.add_argument("--out", type=Path, default=Path.home() / ".zod" / "auto-review-prompt.json")
+    parser.add_argument("--out", type=Path, default=Path.home() / ".cairnly" / "auto-review-prompt.json")
     parser.add_argument("--model", default="openai/gpt-5.4-mini", help="model under optimization")
     parser.add_argument("--reflection-model", default="openai/gpt-5.4", help="larger model that rewrites the prompt")
     parser.add_argument("--budget", default="light", choices=["light", "medium", "heavy"])

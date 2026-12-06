@@ -8,7 +8,7 @@ import pytest
 from local_runtime.main import RuntimeSocketIOServer
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from pydantic_ai.models.function import DeltaToolCall
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 from tests.integration.test_parallel_chat_admission import (
     _seed_chats,
@@ -128,7 +128,7 @@ async def test_steer_now_rejects_raw_images_with_a_reason(
     monkeypatch,
 ):
     from local_runtime.chat.steering import steer_refusal
-    from zod_sdk.client.ws_protocol import QueuedPrompt
+    from cairnly_sdk.client.ws_protocol import QueuedPrompt
 
     item = QueuedPrompt(
         queue_id="q_images", chat_id="chat", prompt="Look at this",
@@ -184,7 +184,7 @@ async def test_a_pending_claim_and_an_unexpected_failure_both_refuse_steering(
 ):
     from local_runtime.chat.steering import steer_refusal
     from local_runtime.scratchpad.schema import ScratchRefInput, ScratchType
-    from zod_sdk.client.ws_protocol import QueuedPrompt
+    from cairnly_sdk.client.ws_protocol import QueuedPrompt
 
     manager = admission_manager
     await _seed_chats(seeded, tmp_path, ["pending-chat", "other-pending"], ["pending-ws", "pending-ws"])

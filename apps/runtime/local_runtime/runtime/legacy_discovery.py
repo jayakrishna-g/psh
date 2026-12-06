@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 # Executables that can serve a Runtime: a Python interpreter or a launcher.
 _RUNTIME_EXECUTABLE = re.compile(
-    r"python(?:\d+(?:\.\d+)*)?w?(?:\.exe)?|zod-local-runtime(?:-beta|-dev)?(?:\.exe)?"
+    r"python(?:\d+(?:\.\d+)*)?w?(?:\.exe)?|cairnly-local-runtime(?:-beta|-dev)?(?:\.exe)?"
 )
 
 
@@ -32,8 +32,8 @@ class LegacyDiscoveryError(RuntimeError):
         self.pid = pid
         self.reason = reason
         super().__init__(
-            "Zod could not safely identify or stop the previous Runtime. "
-            "Restart your computer, then reopen Zod. Your chats are preserved."
+            "Cairnly could not safely identify or stop the previous Runtime. "
+            "Restart your computer, then reopen Cairnly. Your chats are preserved."
         )
 
 
@@ -170,13 +170,13 @@ def unrecorded_runtime_processes(settings: RuntimeSettings, *, excluded_pids: Co
                 continue  # Normal record discovery is responsible for this owner.
             recognized = True
             environment = process.environ()
-            base = _absolute(environment.get("ZOD_DATA_DIR") or environment.get("ZOD_HOME"))
+            base = _absolute(environment.get("CAIRNLY_DATA_DIR") or environment.get("CAIRNLY_HOME"))
             if base is None:
                 if not managed:
                     continue
                 raise LegacyDiscoveryError(process.pid, "data_path_unverified")
             data = base / scope if scope else base
-            configured_db = _absolute(environment.get("DB_PATH")) or data / "zod.db"
+            configured_db = _absolute(environment.get("DB_PATH")) or data / "cairnly.db"
             if data.resolve() != settings.resolved_data_dir.resolve() and configured_db != database:
                 continue
             # Environment identifies the intended directory, but the open
@@ -218,14 +218,14 @@ def unrecorded_runtime_processes(settings: RuntimeSettings, *, excluded_pids: Co
                     **{
                         key: environment.get(env)
                         for key, env in {
-                            "version": "ZOD_RUNTIME_VERSION",
-                            "client_id": "ZOD_RUNTIME_CLIENT_ID",
-                            "client_uid": "ZOD_RUNTIME_CLIENT_UID",
-                            "runtime_instance_id": "ZOD_RUNTIME_INSTANCE_ID",
-                            "runtime_lock": "ZOD_RUNTIME_INSTANCE_DIR",
-                            "runtime_home": "ZOD_RUNTIME_HOME",
-                            "instance_name": "ZOD_RUNTIME_INSTANCE",
-                            "log_id": "ZOD_RUNTIME_LOG_ID",
+                            "version": "CAIRNLY_RUNTIME_VERSION",
+                            "client_id": "CAIRNLY_RUNTIME_CLIENT_ID",
+                            "client_uid": "CAIRNLY_RUNTIME_CLIENT_UID",
+                            "runtime_instance_id": "CAIRNLY_RUNTIME_INSTANCE_ID",
+                            "runtime_lock": "CAIRNLY_RUNTIME_INSTANCE_DIR",
+                            "runtime_home": "CAIRNLY_RUNTIME_HOME",
+                            "instance_name": "CAIRNLY_RUNTIME_INSTANCE",
+                            "log_id": "CAIRNLY_RUNTIME_LOG_ID",
                         }.items()
                     },
                 }

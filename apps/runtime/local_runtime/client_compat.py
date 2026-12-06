@@ -8,9 +8,9 @@ from local_runtime.release_versions import release_versions_equal
 from local_runtime.settings import VARIANT
 from local_runtime.version import get_runtime_version
 
-CLIENT_NAME_HEADER = "x-zod-client-name"
-CLIENT_VERSION_HEADER = "x-zod-client-version"
-CLIENT_VARIANT_HEADER = "x-zod-client-variant"
+CLIENT_NAME_HEADER = "x-cairnly-client-name"
+CLIENT_VERSION_HEADER = "x-cairnly-client-version"
+CLIENT_VARIANT_HEADER = "x-cairnly-client-variant"
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class CompatibilityError:
             "client_version": self.client_version,
             "runtime_version": self.runtime_version,
             "required": self.required,
-            "message": f"Your Zod {display_client} is out of date. Update to continue.",
+            "message": f"Your Cairnly {display_client} is out of date. Update to continue.",
         }
 
 
@@ -49,7 +49,7 @@ class VariantCompatibilityError:
             "client_variant": self.client_variant,
             "runtime_variant": self.runtime_variant,
             "required": self.runtime_variant,
-            "message": "This Zod client is connected to the wrong runtime variant. Update or repair to continue.",
+            "message": "This Cairnly client is connected to the wrong runtime variant. Update or repair to continue.",
         }
 
 
@@ -59,11 +59,11 @@ def check_client_compatibility(
     client_version: str | None,
     client_variant: str | None = None,
 ) -> CompatibilityError | VariantCompatibilityError | None:
-    """Return an error when a Zod client is incompatible with this runtime.
+    """Return an error when a Cairnly client is incompatible with this runtime.
 
     Requests without explicit client metadata are treated as legacy/test
     traffic during the migration. Product clients set these headers through
-    zod-runtime-bindings and are subject to exact-release matching for v1.
+    cairnly-runtime-bindings and are subject to exact-release matching for v1.
     """
     if not client_name and not client_version and not client_variant:
         return None

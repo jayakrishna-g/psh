@@ -27,7 +27,7 @@ const require = createRequire(import.meta.url);
 
 type ElectronRuntime = typeof import('electron');
 
-const ARTIFACT_RENDER_PARTITION = 'zod-artifact-render';
+const ARTIFACT_RENDER_PARTITION = 'cairnly-artifact-render';
 const MAX_CONCURRENT_RENDERS = 2;
 const MAX_CONSOLE_ERRORS = 20;
 

@@ -19,7 +19,7 @@ test('spreadsheet parser preserves workbook sheets and formatted cell values', (
   ]), 'People');
   utils.book_append_sheet(workbook, utils.aoa_to_sheet([
     ['Project'],
-    ['Zod'],
+    ['Cairnly'],
   ]), 'Projects');
   const bytes = write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
 

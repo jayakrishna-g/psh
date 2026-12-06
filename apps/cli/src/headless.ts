@@ -12,8 +12,8 @@ import {
 	restoreStructuredMessages,
 	type StructuredMessage,
 	StructuredMessageBuilder,
-} from 'zod-runtime-bindings';
-import { ChatSocket, ResumableSession } from 'zod-runtime-bindings/streaming';
+} from 'cairnly-runtime-bindings';
+import { ChatSocket, ResumableSession } from 'cairnly-runtime-bindings/streaming';
 
 import type { RunCommandOptions } from './cli-command.js';
 import { requireAuthenticated } from './auth-guard.js';
@@ -89,7 +89,7 @@ async function resolveChat(
 	const binding = resolveWorkspaceBinding({
 		cwd,
 		hostClient: 'cli',
-		clientName: 'zod-cli',
+		clientName: 'cairnly-cli',
 		platform: process.platform,
 		shell: process.env.SHELL ?? null,
 		preferGitRoot: true,

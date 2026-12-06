@@ -14,7 +14,7 @@ import { TooltipProvider } from '../../../src/renderer/src/ui/tooltip';
 import { SpaceProvider } from '../../../src/renderer/src/providers/space-provider';
 import { SpaceNavigationProvider } from '../../../src/renderer/src/features/spaces/SpaceNavigationProvider';
 import { getChatStreamSnapshot, useChatStreamStore } from '../../../src/renderer/src/features/chat/state/chat-stream-store';
-import type { ContentPart } from 'zod-runtime-bindings/structured';
+import type { ContentPart } from 'cairnly-runtime-bindings/structured';
 import { useRendererPreferencesStore, DEFAULT_DEFAULTS } from '../../../src/renderer/src/state/preferences-store';
 import { setAppearanceMode } from '../../../src/renderer/src/lib/theme/store';
 import { queryKeys } from '../../../src/renderer/src/lib/query-keys';
@@ -22,8 +22,8 @@ import { desktopStreamRegistry } from '../../../src/renderer/src/lib/desktop-str
 import { getElectronAPI, type DesktopExtendedState } from '../../../src/renderer/src/lib/rpc';
 import { DEFAULT_EXPERIMENTAL_FEATURES } from '../../../src/shared/experimental-features';
 import { createAppIssue, type AppIssueInput } from '../../../src/shared/app-issues';
-import { EMPTY_STREAM_STATE } from 'zod-runtime-bindings/stream-manager';
-import { createEmptyClientViewState, type HostToUiMessage } from 'zod-runtime-bindings/protocol';
+import { EMPTY_STREAM_STATE } from 'cairnly-runtime-bindings/stream-manager';
+import { createEmptyClientViewState, type HostToUiMessage } from 'cairnly-runtime-bindings/protocol';
 import chatCopy from '../../../../../packages/localization/renderer/en/chat.json';
 import sidebarCopy from '../../../../../packages/localization/renderer/en/sidebar.json';
 import errorsCopy from '../../../../../packages/localization/renderer/en/errors.json';
@@ -54,7 +54,7 @@ window.fetch = async (input, init) => {
   const request = new Request(input, init);
   const { pathname, searchParams } = new URL(request.url);
   calls.push(`${request.method} ${pathname}`);
-  if (pathname === '/api/manager/settings') return Response.json({ enabled: true, llm_id: 'zod-coding' });
+  if (pathname === '/api/manager/settings') return Response.json({ enabled: true, llm_id: 'cairnly-coding' });
   if (pathname === '/api/manager/session') return Response.json({ chat_id: chatId, workspace_id: workspaceId, workspace_root: '/isolated/manager' });
   if (pathname === `/api/workspaces/${workspaceId}/chats/${chatId}` && request.method === 'GET') return Response.json(record);
   if (pathname === `/api/workspaces/${workspaceId}/chats/${chatId}/prompt-suggestion` && request.method === 'POST') {
@@ -82,9 +82,9 @@ window.fetch = async (input, init) => {
       { chat_id: 'chat-background', workspace_id: 'ws-worker', workspace_root: '/isolated/project', title: 'Background build', state: 'idle', queued_prompt_count: 0, background_running_count: 1, updated_at: '2026-10-04T12:00:00Z' },
     ].filter(chat => !searchParams.get('query') || chat.title.toLowerCase().includes(searchParams.get('query')!.toLowerCase())),
   });
-  if (pathname === '/api/store/composer/resolve') return Response.json({ mode: 'edit', llm_id: 'zod-coding', tool_server_ids: [] });
+  if (pathname === '/api/store/composer/resolve') return Response.json({ mode: 'edit', llm_id: 'cairnly-coding', tool_server_ids: [] });
   // Spaces-scoped model queries fetch the Runtime catalog instead of the seeded cache key.
-  if (pathname === '/llm/v1/models') return Response.json({ data: [{ id: 'zod-coding', display_name: 'Fixture model' }] });
+  if (pathname === '/llm/v1/models') return Response.json({ data: [{ id: 'cairnly-coding', display_name: 'Fixture model' }] });
   if (['/api/store/mcp-servers', '/api/skills', '/api/prompts'].includes(pathname)) return Response.json([]);
   if (pathname.endsWith('/git/status')) return Response.json({ is_git_repo: false });
   if (pathname.endsWith('/plan')) return Response.json(null);
@@ -123,7 +123,7 @@ testWindow.managerHostMessage({ type: 'initState', state: {
   lifecycle: { phase: 'ready', userId: user.id, runtimeUrl },
 } });
 testWindow.managerDesktopState({ experimentalFeatures: { ...DEFAULT_EXPERIMENTAL_FEATURES, manager_thread: true } });
-useRendererPreferencesStore.setState({ defaults: { ...DEFAULT_DEFAULTS, llmId: 'zod-coding', mode: 'edit' } });
+useRendererPreferencesStore.setState({ defaults: { ...DEFAULT_DEFAULTS, llmId: 'cairnly-coding', mode: 'edit' } });
 useSidebarUiStore.getState().setSidebarOpen(false);
 // Keep transport and record hydration real; the driver owns the local socket.
 desktopStreamRegistry.setLocalRuntimeUrl(runtimeUrl);
@@ -132,8 +132,8 @@ useChatStreamStore.getState().hydrateFromStreamState(workspaceId, chatId, {
   ...EMPTY_STREAM_STATE,
   chat: {
     chat_id: chatId, workspace_id: workspaceId, title: 'Manager Thread', status: 'active', is_pinned: false,
-    metadata: { zod_internal_purpose: 'manager' }, extra: {}, model: 'zod-coding',
-    composer_preferences: { mode: 'edit', llm_id: 'zod-coding', extra_tool_server_ids: [], auto_mode: true },
+    metadata: { cairnly_internal_purpose: 'manager' }, extra: {}, model: 'cairnly-coding',
+    composer_preferences: { mode: 'edit', llm_id: 'cairnly-coding', extra_tool_server_ids: [], auto_mode: true },
     tool_count: 11, local_tools: [], warnings: [], cwd: '/isolated/manager',
   },
   messages: [
@@ -218,7 +218,7 @@ testWindow.managerAppendReply = () => useChatStreamStore.getState().hydrateFromS
   messages: [...savedState.messages, {
     id: 'message_new', role: 'assistant' as const, content: 'Tests are still running.',
     createdAt: '2026-10-04T12:01:00Z', contentParts: [
-      { type: 'text' as const, content: '[Tests](zod://workspace/ws-worker/chat/chat-tests)' },
+      { type: 'text' as const, content: '[Tests](cairnly://workspace/ws-worker/chat/chat-tests)' },
     ],
   }],
 });
@@ -230,7 +230,7 @@ testWindow.managerLongHistory = () => useChatStreamStore.getState().hydrateFromS
     ...savedState.messages,
   ],
 });
-client.setQueryData(queryKeys.storeLlms(runtimeUrl, user.id, false), [{ llm_id: 'zod-coding', display_name: 'Fixture model', context_length: 100000 }]);
+client.setQueryData(queryKeys.storeLlms(runtimeUrl, user.id, false), [{ llm_id: 'cairnly-coding', display_name: 'Fixture model', context_length: 100000 }]);
 const rootRoute = createRootRoute({ component: () => <Outlet /> });
 const managerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manager/', component: () => <SpaceNavigationProvider><ManagerPage /></SpaceNavigationProvider> });
 const workerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/workspace/$workspaceId/chat/$chatId', component: () => <div>

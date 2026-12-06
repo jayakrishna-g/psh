@@ -1,1 +1,1 @@
-export * from 'zod-runtime-bindings/types';
+export * from 'cairnly-runtime-bindings/types';

@@ -39,7 +39,7 @@ async def worker(runtime, root: Path, *, owner=USER, tool_output=TOOL_OUTPUT, to
         ToolReturnPart,
     )
 
-    workspace = await runtime.workspace_store.upsert(str(root), workspace_key="zod-internal:fixture" if internal else None)
+    workspace = await runtime.workspace_store.upsert(str(root), workspace_key="cairnly-internal:fixture" if internal else None)
     chat = await runtime.chat_repository.create_chat(workspace_id=workspace.id, title="API review", user_id=owner)
     store = runtime.message_store
     await store.append_user_turn(workspace_id=workspace.id, chat_id=chat.chat_id, content="Why is CI red?")
@@ -83,7 +83,7 @@ async def test_discovery_keeps_paths_and_shared_search_recovers_decoded_evidence
         assert "tool result: execute" in found
         result = await service.read_transcript(USER, first_ref(found), chat_id=chat.chat_id)
         assert TOOL_OUTPUT in result
-        assert chat.chat_id in result and f"zod://workspace/{workspace.id}/chat/{chat.chat_id}" in result
+        assert chat.chat_id in result and f"cairnly://workspace/{workspace.id}/chat/{chat.chat_id}" in result
     assert "No matches" in await service.search_transcript(USER, "part_kind", chat_id=chat.chat_id)
 
 

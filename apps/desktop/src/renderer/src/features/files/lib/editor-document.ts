@@ -7,7 +7,7 @@ import {
 /** Logical identity survives reconnects and tunnel-port changes. LSP adapters map
  * this URI to the owning Runtime's file URI; views never use absolute disk paths. */
 export function editorDocumentUri(workspaceId: string, path: string): string {
-  return `zod-workspace://${encodeURIComponent(workspaceId)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  return `cairnly-workspace://${encodeURIComponent(workspaceId)}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 export class EditorDocument {

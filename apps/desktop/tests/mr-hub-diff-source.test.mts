@@ -23,10 +23,10 @@ const BASE: MrChatContext = {
   targetBranch: 'master',
 };
 
-const withCheckout: MrChatContext = { ...BASE, checkoutPath: '/root/.zod/mr-checkouts/wt/1516-427' };
+const withCheckout: MrChatContext = { ...BASE, checkoutPath: '/root/.cairnly/mr-checkouts/wt/1516-427' };
 const withRemoteCheckout: MrChatContext = {
   ...BASE,
-  checkoutPath: '/home/u/.zod/mr-checkouts/wt/1516-427',
+  checkoutPath: '/home/u/.cairnly/mr-checkouts/wt/1516-427',
   checkoutHost: { id: 'h1', label: 'remote-gpu-3' },
 };
 

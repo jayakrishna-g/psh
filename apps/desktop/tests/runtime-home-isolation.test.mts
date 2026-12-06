@@ -7,20 +7,20 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 test('runtime home tests preserve inherited installation and user data', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-runtime-home-isolation-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-runtime-home-isolation-'));
   try {
     // Simulate a test command launched from an installed app. All inherited
     // paths are disposable fixtures, never the actual parent application paths.
     const env = { ...process.env };
     for (const key of Object.keys(env)) {
-      if (/^(ZOD_|PYAPP|RUNTIME_)/.test(key)) delete env[key];
+      if (/^(CAIRNLY_|PYAPP|RUNTIME_)/.test(key)) delete env[key];
     }
     delete env.NODE_TEST_CONTEXT;
     const paths = {
-      ZOD_HOME: join(root, 'beta'),
-      ZOD_RUNTIME_HOME: join(root, 'beta', 'runtime'),
-      ZOD_DATA_DIR: join(root, 'beta', 'data'),
-      ZOD_LOG_DIR: join(root, 'beta', 'logs'),
+      CAIRNLY_HOME: join(root, 'beta'),
+      CAIRNLY_RUNTIME_HOME: join(root, 'beta', 'runtime'),
+      CAIRNLY_DATA_DIR: join(root, 'beta', 'data'),
+      CAIRNLY_LOG_DIR: join(root, 'beta', 'logs'),
     };
     for (const path of Object.values(paths)) {
       await mkdir(path, { recursive: true });

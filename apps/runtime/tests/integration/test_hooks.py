@@ -34,15 +34,15 @@ async def _seed_one(seeded, tmp_path: Path, chat_id: str, workspace_id: str) -> 
 
 
 def _write_hooks(root: Path, config: dict) -> None:
-    (root / ".zod").mkdir(parents=True, exist_ok=True)
-    (root / ".zod" / "hooks.json").write_text(json.dumps(config), encoding="utf-8")
+    (root / ".cairnly").mkdir(parents=True, exist_ok=True)
+    (root / ".cairnly" / "hooks.json").write_text(json.dumps(config), encoding="utf-8")
 
 
 @pytest.mark.asyncio
 async def test_user_prompt_submit_injects_context(admission_manager, seeded, tmp_path, monkeypatch):  # noqa: F811
     root = await _seed_one(seeded, tmp_path, "hook-chat", "hook-ws")
     _write_hooks(root, {"hooks": {"UserPromptSubmit": [
-        {"hooks": [{"command": "echo 'Ticket ZOD-1234'"}]}]}})
+        {"hooks": [{"command": "echo 'Ticket CAIRNLY-1234'"}]}]}})
 
     seen: list[str] = []
 
@@ -56,7 +56,7 @@ async def test_user_prompt_submit_injects_context(admission_manager, seeded, tmp
 
     assert seen, "the model never saw a prompt"
     print("\n   MODEL SAW:\n" + "\n".join(f"      {line}" for line in seen[0].splitlines()))
-    assert "Ticket ZOD-1234" in seen[0]
+    assert "Ticket CAIRNLY-1234" in seen[0]
     assert "fix the bug" in seen[0]
 
 
@@ -262,13 +262,13 @@ def test_a_typo_in_hooks_json_does_not_crash_the_build(tmp_path):
         [],
     ):
         root = tmp_path / f"ws{abs(hash(str(config)))}"
-        (root / ".zod").mkdir(parents=True)
-        (root / ".zod" / "hooks.json").write_text(json.dumps(config))
+        (root / ".cairnly").mkdir(parents=True)
+        (root / ".cairnly" / "hooks.json").write_text(json.dumps(config))
         assert load_hooks(root, home=tmp_path / "nowhere") == []
 
     broken = tmp_path / "broken"
-    (broken / ".zod").mkdir(parents=True)
-    (broken / ".zod" / "hooks.json").write_text("{not json at all")
+    (broken / ".cairnly").mkdir(parents=True)
+    (broken / ".cairnly" / "hooks.json").write_text("{not json at all")
     assert load_hooks(broken, home=tmp_path / "nowhere") == []
 
 
@@ -310,7 +310,7 @@ async def test_one_realistic_hooks_file_drives_a_whole_session(  # noqa: F811
     post_line = reads('"post:" + data["tool_name"]')
 
     # A hook that lives on disk, the way the docs show it.
-    guard = root / ".zod" / "guard.sh"
+    guard = root / ".cairnly" / "guard.sh"
     guard.parent.mkdir(parents=True, exist_ok=True)
     guard.write_text(
         "#!/usr/bin/env bash\n"

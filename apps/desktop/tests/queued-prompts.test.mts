@@ -5,7 +5,7 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { initReactI18next } from 'react-i18next';
-import type { QueuedPrompt, SteeringPrompt } from 'zod-runtime-bindings/types';
+import type { QueuedPrompt, SteeringPrompt } from 'cairnly-runtime-bindings/types';
 import { currentSteerRefusal, QueuedPrompts, steerRefusalKey } from '../src/renderer/src/features/chat/components/queued-prompts.tsx';
 
 await createInstance().use(initReactI18next).init({

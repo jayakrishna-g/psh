@@ -22,15 +22,15 @@ from local_runtime.schemas.elicitation import (
     ElicitationRequest,
     ElicitationResponse,
 )
-from zod_sdk.mcp.elicitation import (
+from cairnly_sdk.mcp.elicitation import (
     _GLOBAL_HANDLERS,
     _current_elicitation_emitter,
     take_preapproved_elicitation,
 )
 
 if TYPE_CHECKING:
-    from zod_sdk.elicitation import ElicitationRequest as SdkElicitationRequest
-    from zod_sdk.mcp.elicitation import ElicitationHandler
+    from cairnly_sdk.elicitation import ElicitationRequest as SdkElicitationRequest
+    from cairnly_sdk.mcp.elicitation import ElicitationHandler
 
 
 class _FutureProxy:

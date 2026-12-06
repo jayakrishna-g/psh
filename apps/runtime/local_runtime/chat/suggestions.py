@@ -36,7 +36,7 @@ from local_runtime.chat.side_calls import (
 from local_runtime.persistence.chat.history_codec import load_for_ui
 
 if TYPE_CHECKING:
-    from zod_sdk.chat import Chat
+    from cairnly_sdk.chat import Chat
 
     from local_runtime.llm.registry import LlmRegistry
     from local_runtime.persistence.chat.chat_metadata import ChatMetadata, ChatMetadataFileStore

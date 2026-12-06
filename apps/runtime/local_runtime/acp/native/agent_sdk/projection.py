@@ -1,14 +1,14 @@
-"""An Agent SDK turn as Zod's stream events and ``content_parts``.
+"""An Agent SDK turn as Cairnly's stream events and ``content_parts``.
 
 The SDK (Claude's, or Qoder's fork of it) reports a turn as messages: partial
 stream events (text and thinking as they are written), assistant messages
 (text, thinking, tool use) and user messages carrying tool results. Both
-agents name their tools as Claude Code does, so each is drawn as the Zod tool
+agents name their tools as Claude Code does, so each is drawn as the Cairnly tool
 it is through the Claude mapping the ACP path uses
 (:mod:`~local_runtime.acp.tool_display`): Read as ``read_file``, Edit as
-``edit_file`` with its diff, Bash as ``execute``, and so on. Zod's own tools
-(``mcp__zod__<tool>``) keep their names. Sub-agents (the Task or Agent tool)
-are drawn as Zod's ``subagent`` card, and the sub-agent's own messages
+``edit_file`` with its diff, Bash as ``execute``, and so on. Cairnly's own tools
+(``mcp__cairnly__<tool>``) keep their names. Sub-agents (the Task or Agent tool)
+are drawn as Cairnly's ``subagent`` card, and the sub-agent's own messages
 (``parent_tool_use_id``) stream into it as ``sub_agent_event``s. A sub-agent
 moved to the background keeps its card open: its Task call returns at once,
 and its card closes when it reports (``task_notification``).
@@ -21,14 +21,14 @@ import re
 from typing import Any
 
 from local_runtime.acp.projection import TurnProjection
-from local_runtime.acp.tool_display import zod_result, zod_tool
+from local_runtime.acp.tool_display import cairnly_result, cairnly_tool
 
-ZOD_PREFIX = "mcp__zod__"
+CAIRNLY_PREFIX = "mcp__cairnly__"
 # The sub-agent tool, by its current and earlier name.
 SUBAGENT_TOOLS = frozenset({"Task", "Agent"})
-# Calls drawn elsewhere: ExitPlanMode's plan is Zod's plan card.
+# Calls drawn elsewhere: ExitPlanMode's plan is Cairnly's plan card.
 HIDDEN_TOOLS = frozenset({"ExitPlanMode"})
-# The Zod todo tools a task-list call is drawn as; each change updates the todo panel.
+# The Cairnly todo tools a task-list call is drawn as; each change updates the todo panel.
 TODO_TOOLS = frozenset({"write_todos", "add_todo", "update_todo_status", "remove_todo"})
 # A background task's last statuses (``task_notification``, ``task_updated``).
 TASK_ENDED = frozenset({"completed", "failed", "stopped", "killed"})
@@ -41,15 +41,15 @@ def _json(value: Any) -> str:
 
 
 def tool_view(name: str, args: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """The Zod tool a Claude tool call is drawn as, and its arguments."""
-    if name.startswith(ZOD_PREFIX):
-        return name.removeprefix(ZOD_PREFIX), args
+    """The Cairnly tool a Claude tool call is drawn as, and its arguments."""
+    if name.startswith(CAIRNLY_PREFIX):
+        return name.removeprefix(CAIRNLY_PREFIX), args
     if name in SUBAGENT_TOOLS:
         return "subagent", {
             "description": str(args.get("description") or "sub-agent"),
             "prompt": str(args.get("prompt") or ""),
         }
-    view = zod_tool({"raw_input": args, "field_meta": {"claudeCode": {"toolName": name}}})
+    view = cairnly_tool({"raw_input": args, "field_meta": {"claudeCode": {"toolName": name}}})
     return view if view is not None else (name, args)
 
 
@@ -111,27 +111,27 @@ class AgentSdkTurnProjection(TurnProjection):
     def _open(self, tool_use_id: str, name: str, args: dict[str, Any]) -> list[dict[str, Any]]:
         if tool_use_id in self._cards or name in HIDDEN_TOOLS:
             return []
-        zod_name, zod_args = tool_view(name, args)
+        cairnly_name, cairnly_args = tool_view(name, args)
         call_id = self.call_id(tool_use_id)
-        arguments = _json(zod_args)
+        arguments = _json(cairnly_args)
         part = {
             "type": "tool-call",
             "toolCallId": call_id,
-            "toolName": zod_name,
+            "toolName": cairnly_name,
             "args": arguments,
             "state": "running",
         }
         self._append(part)
-        self._cards[tool_use_id] = {"part": part, "name": zod_name, "args": zod_args}
+        self._cards[tool_use_id] = {"part": part, "name": cairnly_name, "args": cairnly_args}
         self._block = None
         events: list[dict[str, Any]] = [
-            {"type": "tool_call", "call_id": call_id, "name": zod_name, "arguments": arguments}
+            {"type": "tool_call", "call_id": call_id, "name": cairnly_name, "arguments": arguments}
         ]
         if name in SUBAGENT_TOOLS:
             self.children[tool_use_id] = {"output": ""}
             events.append(
                 self._child_event(
-                    tool_use_id, {"kind": "task_started", "description": zod_args["description"]}
+                    tool_use_id, {"kind": "task_started", "description": cairnly_args["description"]}
                 )
             )
         return events
@@ -141,7 +141,7 @@ class AgentSdkTurnProjection(TurnProjection):
         if card is None or "result" in card:
             return []
         call_id = self.call_id(tool_use_id)
-        output = zod_result(card["name"], card["args"], output, failed=failed)
+        output = cairnly_result(card["name"], card["args"], output, failed=failed)
         card["part"]["state"] = "failed" if failed else "completed"
         result = {"type": "tool-result", "toolCallId": call_id, "result": output}
         self._append(result)
@@ -196,7 +196,7 @@ class AgentSdkTurnProjection(TurnProjection):
         ]
 
     def card_for(self, tool: str, arguments: dict[str, Any]) -> str | None:
-        """The open card of a Zod tool call with these arguments (the sub-agent's parent)."""
+        """The open card of a Cairnly tool call with these arguments (the sub-agent's parent)."""
         for tool_use_id, card in reversed(list(self._cards.items())):
             if card["name"] == tool and card["args"] == arguments and "result" not in card:
                 return self.call_id(tool_use_id)

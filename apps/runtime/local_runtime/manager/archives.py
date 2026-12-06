@@ -112,7 +112,7 @@ async def register_workspace(service: ManagerService, user_id: str, body: Worksp
                 except ForeignCheckout:
                     # Someone recreated this path. Open it as an ordinary project
                     # instead of leaving it unopenable; stale managed provenance
-                    # must never let Zod remove a checkout it did not create.
+                    # must never let Cairnly remove a checkout it did not create.
                     target = await runtime.workspace_store.set_worktree(target.id, None)
             await service._require_identity(user_id)
             row = await runtime.workspace_store.upsert(

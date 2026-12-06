@@ -28,7 +28,7 @@ test('expanded chat offers history, continue and close without duplicate New cha
   const html = renderToStaticMarkup(React.createElement(PetChatPanel));
   const labels = [...html.matchAll(/<button\b[^>]*aria-label="([^"]+)"/g)]
     .map((match) => match[1]).filter((label) => !label.startsWith('Resize'));
-  assert.deepEqual(labels, ['Show Pet history', 'Continue in Zod', 'Close Pet']);
+  assert.deepEqual(labels, ['Show Pet history', 'Continue in Cairnly', 'Close Pet']);
 });
 
 test('Pet chat sits on the app canvas and follows the theme, with no fixed palette', () => {

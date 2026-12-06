@@ -3,11 +3,11 @@
 A single ``Workspace`` exists per ``workspace_id``. It owns resources that
 should be shared across every chat in that workspace:
 
-- A user-MCP connection pool (so user MCP servers from ``.zod/mcp.json`` aren't
+- A user-MCP connection pool (so user MCP servers from ``.cairnly/mcp.json`` aren't
   restarted per chat).
 - The skills toolset (one filesystem scan, shared).
 - A shared runtime LLM registry for model/provider calls.
-- Cached ``AGENTS.md``, ``.zod/Agents.md``, and ``CLAUDE.md`` content.
+- Cached ``AGENTS.md``, ``.cairnly/Agents.md``, and ``CLAUDE.md`` content.
 - A ``WorkspaceWatchLoop`` that reloads the above on file change.
 - Weak references to attached ``ChatAgent`` instances so refresh() can
   invalidate them.
@@ -60,7 +60,7 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger(__name__)
 
-_CONTEXT_FILE_NAMES = ("AGENTS.md", ".zod/Agents.md", "CLAUDE.md")
+_CONTEXT_FILE_NAMES = ("AGENTS.md", ".cairnly/Agents.md", "CLAUDE.md")
 _MANAGED_TOOL_NAMES = ("git", "node", "python", "uv")
 _MAX_TOOLCHAIN_INVENTORY_BYTES = 64 * 1024
 
@@ -210,7 +210,7 @@ class Workspace:
         self.mcp_config_path = (
             self.workspace_root / mcp_config_path
             if mcp_config_path is not None
-            else self.workspace_root / ".zod" / "mcp.json"
+            else self.workspace_root / ".cairnly" / "mcp.json"
         )
         self.user_data_dir = user_data_dir
         self._mcp_error_callback = mcp_error_callback
@@ -454,7 +454,7 @@ class Workspace:
         return bool(self._chat_agents)
 
     def context_file_section(self) -> str | None:
-        """Compose §3 from cached root and Zod workspace instructions."""
+        """Compose §3 from cached root and Cairnly workspace instructions."""
         sections: list[str] = []
         for name in _CONTEXT_FILE_NAMES:
             content = self._context_files.get(name)
@@ -741,11 +741,11 @@ class Workspace:
 
     def _memory_root(self) -> Path:
         if self.user_data_dir is None:
-            return self.workspace_root / ".zod" / "memory"
+            return self.workspace_root / ".cairnly" / "memory"
         return workspace_memory_dir(self.user_data_dir, self.workspace_id)
 
     def _migrate_legacy_memory(self) -> None:
-        """One-shot copy of legacy ``<workspace>/.zod/MEMORY.md`` into our
+        """One-shot copy of legacy ``<workspace>/.cairnly/MEMORY.md`` into our
         app data dir if the new index doesn't yet exist."""
         if self.user_data_dir is None:
             return

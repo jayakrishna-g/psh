@@ -18,11 +18,11 @@ from acp.schema import (
 )
 
 from local_runtime.acp.tool_bridge import TOOL_BRIDGE_SERVER_NAME, BridgeCall
-from local_runtime.acp.tool_display import zod_result, zod_tool
+from local_runtime.acp.tool_display import cairnly_result, cairnly_tool
 
 _BRIDGE_PREFIX = f"mcp__{TOOL_BRIDGE_SERVER_NAME}__"
-# How agents title a call to the zod MCP server: Qoder "show_html (zod MCP
-# Server)" or "show_html (zod)", Codex "mcp.zod.show_html".
+# How agents title a call to the cairnly MCP server: Qoder "show_html (cairnly MCP
+# Server)" or "show_html (cairnly)", Codex "mcp.cairnly.show_html".
 _BRIDGE_TITLES = (
     re.compile(rf"^([A-Za-z0-9_.-]+) \({TOOL_BRIDGE_SERVER_NAME}(?: MCP Server)?\)$"),
     re.compile(rf"^mcp(?:\.|__){TOOL_BRIDGE_SERVER_NAME}(?:\.|__)([A-Za-z0-9_-]+)$"),
@@ -42,7 +42,7 @@ def _texts(blocks: Any) -> str | None:
 
 
 def _bridged_result(output: Any) -> Any:
-    """A Zod tool's own return value, out of the agent's report of the MCP result.
+    """A Cairnly tool's own return value, out of the agent's report of the MCP result.
 
     Qoder reports one text block as ``{"result": text}`` and several (a preview's
     text and screenshot) as the block list; Codex reports the MCP result itself,
@@ -87,9 +87,9 @@ def _only_status(output: Any) -> bool:
 
 
 def bridged_arguments(raw_input: Any) -> Any:
-    """A Zod tool's own arguments, out of the agent's report of the MCP call.
+    """A Cairnly tool's own arguments, out of the agent's report of the MCP call.
 
-    Codex wraps them as ``{"server": "zod", "tool": …, "arguments": {…}}``; Qoder
+    Codex wraps them as ``{"server": "cairnly", "tool": …, "arguments": {…}}``; Qoder
     sends them as they are.
     """
     if (
@@ -102,10 +102,10 @@ def bridged_arguments(raw_input: Any) -> Any:
 
 
 def bridge_tool_name(fields: dict[str, Any]) -> str | None:
-    """The Zod tool an agent's call reached through the ``zod`` MCP server, if any.
+    """The Cairnly tool an agent's call reached through the ``cairnly`` MCP server, if any.
 
-    A Zod tool keeps its own name in the transcript (``show_html``, not
-    ``mcp__zod__show_html`` or ``mcp.zod.show_html``), so the app draws it as a
+    A Cairnly tool keeps its own name in the transcript (``show_html``, not
+    ``mcp__cairnly__show_html`` or ``mcp.cairnly.show_html``), so the app draws it as a
     native run's call.
     """
     meta = fields.get("field_meta") or fields.get("_meta") or {}
@@ -128,21 +128,21 @@ def bridge_tool_name(fields: dict[str, Any]) -> str | None:
 
 
 class TurnProjection:
-    """One turn of an external agent, as Zod's stream events and ``content_parts``.
+    """One turn of an external agent, as Cairnly's stream events and ``content_parts``.
 
     The parts are what the transcript stores for reload; the events are what
     the live stream sends. Each agent family maps its own events onto these
     (:class:`AcpTurnProjection` for ACP, a native adapter's for its protocol).
     """
 
-    # Scopes the agent's own ids in Zod's: ``<turn>:<source>:<native id>``.
+    # Scopes the agent's own ids in Cairnly's: ``<turn>:<source>:<native id>``.
     source = "acp"
 
     def __init__(self, turn_id: str) -> None:
         self.turn_id = turn_id
         self.parts: list[dict[str, Any]] = []
         self.context_usage: dict[str, int] | None = None
-        # Zod tools served this turn, in order (what the transcript records).
+        # Cairnly tools served this turn, in order (what the transcript records).
         self.bridge_calls: list[BridgeCall] = []
 
     @property
@@ -156,7 +156,7 @@ class TurnProjection:
         return f"{self.turn_id}:{self.source}:{native_id}"
 
     def drawn_as(self, call_id: str) -> tuple[str, dict[str, Any]] | None:
-        """The Zod tool a call's card was drawn as, and its arguments, once it is drawn."""
+        """The Cairnly tool a call's card was drawn as, and its arguments, once it is drawn."""
         part = next(
             (
                 part
@@ -190,7 +190,7 @@ class AcpTurnProjection(TurnProjection):
     def _claim(self, name: str | None, raw_input: Any) -> BridgeCall | None:
         """The served call an agent's tool card reports, if it reports one.
 
-        Linked by the Zod tool's name when the agent's naming is recognised,
+        Linked by the Cairnly tool's name when the agent's naming is recognised,
         else by the arguments: a card whose input is, or wraps, a served call's
         arguments is that call, whatever the agent named it. The oldest
         unlinked match wins, as calls of one tool are reported in order.
@@ -211,7 +211,7 @@ class AcpTurnProjection(TurnProjection):
         return next((call for call in open_calls if carries(call)), None)
 
     def served(self, tool: str, arguments: dict[str, Any]) -> BridgeCall | None:
-        """The newest call of ``tool`` with ``arguments`` the zod MCP server is serving."""
+        """The newest call of ``tool`` with ``arguments`` the cairnly MCP server is serving."""
         return next(
             (
                 call
@@ -239,7 +239,7 @@ class AcpTurnProjection(TurnProjection):
             )
             if state.get("bridged") == call.tool or carries:
                 state["call"] = call
-                # Re-sent under the Zod tool's name, so the app draws its card.
+                # Re-sent under the Cairnly tool's name, so the app draws its card.
                 return self.call_id(native_id), self.tool(ToolCallUpdate(tool_call_id=native_id))
         return None, []
 
@@ -256,15 +256,15 @@ class AcpTurnProjection(TurnProjection):
         raw_input = state.get("raw_input", {"title": state.get("title", "Agent tool")})
         call = state.get("call") or self._claim(state.get("bridged"), state.get("raw_input"))
         if call is not None:
-            # What the zod MCP server served, not the agent's report of it.
+            # What the cairnly MCP server served, not the agent's report of it.
             state["call"] = call
             state["bridged"] = call.tool
             arguments = _json(call.arguments)
         else:
             arguments = _json(bridged_arguments(raw_input) if state.get("bridged") else raw_input)
-        view = None if state.get("bridged") else zod_tool(state)
+        view = None if state.get("bridged") else cairnly_tool(state)
         if view is not None:
-            # The agent's own read, edit, shell or search, drawn as Zod's.
+            # The agent's own read, edit, shell or search, drawn as Cairnly's.
             arguments = _json(view[1])
         name = (
             state.get("bridged")
@@ -317,7 +317,7 @@ class AcpTurnProjection(TurnProjection):
                 )
             output = _json(output)
             if view is not None:
-                output = zod_result(
+                output = cairnly_result(
                     view[0], view[1], output, failed=state.get("status") == "failed"
                 )
             if "result" not in state:

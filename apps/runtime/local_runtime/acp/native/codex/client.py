@@ -1,9 +1,9 @@
 """A connection to ``codex app-server``: Codex's own JSON-RPC protocol (v2).
 
-Only what Zod uses is wrapped here; the rest of the protocol (see
+Only what Cairnly uses is wrapped here; the rest of the protocol (see
 ``codex app-server generate-json-schema --experimental``) stays reachable
-through :meth:`CodexAppServer.request`. Zod opts into the experimental API for
-dynamic tools: tools Zod defines when a thread starts, which Codex calls back
+through :meth:`CodexAppServer.request`. Cairnly opts into the experimental API for
+dynamic tools: tools Cairnly defines when a thread starts, which Codex calls back
 (``item/tool/call``) instead of reaching them over MCP.
 """
 
@@ -19,7 +19,7 @@ from local_runtime.acp.native.jsonrpc import (
     RequestHandler,
 )
 
-CLIENT_INFO = {"name": "zod", "title": "Zod", "version": "1"}
+CLIENT_INFO = {"name": "cairnly", "title": "Cairnly", "version": "1"}
 
 
 class CodexAppServer:

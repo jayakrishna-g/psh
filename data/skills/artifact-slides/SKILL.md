@@ -8,7 +8,7 @@ metadata:
 
 # Slide decks as artifacts
 
-A deck is one `slides` artifact: a single JSX (or TSX) file in the user's Zod
+A deck is one `slides` artifact: a single JSX (or TSX) file in the user's Cairnly
 artifacts folder (`<title>.slides.jsx`) whose default export is an array of
 slide components. The viewer draws each slide on a **1920x1080** canvas, scales
 it to fit, and adds navigation (arrow keys, Space, buttons), a slide counter,

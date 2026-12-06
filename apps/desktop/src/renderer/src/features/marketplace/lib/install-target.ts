@@ -1,4 +1,4 @@
-import { runtimeJson } from 'zod-runtime-bindings/api';
+import { runtimeJson } from 'cairnly-runtime-bindings/api';
 import {
   catalogMetricTarget,
   catalogMcpInstallKey,

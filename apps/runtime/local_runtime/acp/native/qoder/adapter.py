@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 from local_runtime.acp.answer_cache import AnswerCache
 from local_runtime.acp.native.agent_sdk.options import ACCEPT_MODES

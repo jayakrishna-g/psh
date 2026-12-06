@@ -1,8 +1,8 @@
-"""The local profile: who is using Zod on this machine.
+"""The local profile: who is using Cairnly on this machine.
 
-Zod works without any account. The local profile is the identity shown in the
+Cairnly works without any account. The local profile is the identity shown in the
 app (name, avatar), and its ``id`` owns local chats, workspaces and tasks. A
-Zod Cloud sign-in is separate and optional; it never changes the profile's id.
+Cairnly Cloud sign-in is separate and optional; it never changes the profile's id.
 
 The profile lives in ``<data dir>/profile.json``. The runtime settles its ``id``
 once at startup (see ``profile/owner.py``); editing the profile never changes it.

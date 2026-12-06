@@ -20,8 +20,8 @@ import {
   fetchAcpRegistry,
   installAcpAgent,
   putAcpAgent,
-} from 'zod-runtime-bindings/api';
-import type { AcpAgentCheck, AcpAgentEntry, AcpAgentInput, AcpRegistryAgent } from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/api';
+import type { AcpAgentCheck, AcpAgentEntry, AcpAgentInput, AcpRegistryAgent } from 'cairnly-runtime-bindings/types';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
@@ -61,7 +61,7 @@ function agentId(value: string): string {
   return id || 'agent';
 }
 
-/** An agent Zod defines (runtime settings, or one it speaks natively): switched, not removed. */
+/** An agent Cairnly defines (runtime settings, or one it speaks natively): switched, not removed. */
 function builtIn(entry: AcpAgentEntry): boolean {
   return entry.source === 'runtime' || (entry.source === 'native' && !entry.agent_id);
 }

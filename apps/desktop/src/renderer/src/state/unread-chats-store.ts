@@ -15,7 +15,7 @@ export type ChatActivity = {
 
 const MAX_ACTIVITY_ENTRIES = 500;
 const MAX_STORED_TITLE_LENGTH = 200;
-const STORAGE_KEY = "zod:renderer:unread-chats:v1";
+const STORAGE_KEY = "cairnly:renderer:unread-chats:v1";
 let currentUserId: string | null | undefined;
 
 function accountStorageKey(userId: string | null): string {

@@ -19,7 +19,7 @@ export function writeVersionCommand(path: string, version: string, help = ''): s
     return path;
   }
   if (!windowsFixture) {
-    const root = mkdtempSync(join(tmpdir(), 'zod native command-'));
+    const root = mkdtempSync(join(tmpdir(), 'cairnly native command-'));
     windowsFixture = join(root, 'command.exe');
     const source = join(root, 'command.cs');
     writeFileSync(source, `using System; using System.IO; using System.Reflection;

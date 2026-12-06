@@ -442,7 +442,7 @@ test('request reset restores tool outputs from the runtime snapshot wire format'
 test('model switch marker survives snapshot, history and duplicate delivery', () => {
  const builder = new StructuredMessageBuilder();
  builder.addUserMessage('hello');
- const event = {type:'status' as const, status:'model_switched', switch_id:'switch-1', from_model:'zod-coding', to_model:'zod-work', message:'Switched model to zod-work'};
+ const event = {type:'status' as const, status:'model_switched', switch_id:'switch-1', from_model:'cairnly-coding', to_model:'cairnly-work', message:'Switched model to cairnly-work'};
  builder.applyEvent(event);
  builder.applyEvent(event);
  assert.equal(builder.getMessages().filter(m => m.id === 'switch-1').length, 1);
@@ -753,7 +753,7 @@ test('a reconnect snapshot updates the answer in progress under the same id', ()
 test('an external agent\'s handoff is on its reply from the start of the turn', () => {
  const builder = new StructuredMessageBuilder();
  builder.addUserMessage('hello');
- const handoff = { messages: 4, omitted: 0, from: ['Zod'] };
+ const handoff = { messages: 4, omitted: 0, from: ['Cairnly'] };
  builder.applyEvent({ type: 'status', status: 'context_handed_over', handoff });
  builder.applyEvent({ type: 'text_delta', text: 'Hi' });
  const replies = builder.getMessages().filter(m => m.role === 'assistant');

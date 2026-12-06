@@ -20,7 +20,7 @@ async def scope_cleanup():
 
 
 @pytest.mark.asyncio
-async def test_effective_identity_stays_local_when_signed_in_to_zod_cloud(
+async def test_effective_identity_stays_local_when_signed_in_to_cairnly_cloud(
     tmp_db: aiosqlite.Connection,
     tmp_session_factory,
     runtime_settings: RuntimeSettings,

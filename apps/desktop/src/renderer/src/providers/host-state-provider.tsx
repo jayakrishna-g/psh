@@ -19,14 +19,14 @@ import type {
   ClientViewState,
   HostToUiMessage,
   UiToHostMessage,
-} from 'zod-runtime-bindings/protocol';
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
-import { createEmptyClientViewState } from 'zod-runtime-bindings/protocol';
+} from 'cairnly-runtime-bindings/protocol';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
+import { createEmptyClientViewState } from 'cairnly-runtime-bindings/protocol';
 import {
   addRuntimeInterceptor,
   isRuntimeUnauthorizedError,
   isVersionIncompatibleError,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 import { desktopStreamRegistry } from '../lib/desktop-stream-manager';
 import { dispatchHostNavigation, subscribeHostNavigation, type NavigateListener } from '../lib/host-navigation';
 import { isRequestForRuntime } from '../lib/runtime-request-scope';
@@ -407,7 +407,7 @@ function scheduleUpdateVisibilityReset(): void {
   // mismatches can self-repair before any update-required blocker appears.
   //
   // Also detects unauthenticated runtime responses (401) and asks main to
-  // re-check the Zod Cloud account. A confirmed loss only disconnects the
+  // re-check the Cairnly Cloud account. A confirmed loss only disconnects the
   // cloud account; the local user and the app stay as they are.
   const runtimeInterceptor: Parameters<typeof addRuntimeInterceptor>[0] = {
     onError(error, requestUrl) {
@@ -425,7 +425,7 @@ function scheduleUpdateVisibilityReset(): void {
         return;
       }
       // Only typed session-invalidating 401s warrant verification. Main owns
-      // the authoritative whoami check and disconnects Zod Cloud after a
+      // the authoritative whoami check and disconnects Cairnly Cloud after a
       // confirmed expiry; feature/provider 401s and all 403s remain scoped to
       // their request.
       if (

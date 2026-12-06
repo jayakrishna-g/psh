@@ -13,12 +13,12 @@ import {
   getWorkspaceMemoryFile,
   listGlobalMemory,
   listWorkspaceMemory,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 import type {
   MemoryScope,
   WorkspaceMemoryFileItem,
   WorkspaceMemoryFileResponse,
-} from 'zod-runtime-bindings/types';
+} from 'cairnly-runtime-bindings/types';
 import { MarkdownResponse } from '@/features/chat/components/message-bubble/markdown-response';
 import {
   TreeSurface,

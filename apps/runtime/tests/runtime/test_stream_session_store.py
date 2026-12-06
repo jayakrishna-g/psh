@@ -10,11 +10,11 @@ from local_runtime.persistence.sql.stream_session_store import (
     SqliteStreamSessionStore,
 )
 from starlette.testclient import TestClient
-from zod_sdk.client.session import (
+from cairnly_sdk.client.session import (
     StreamSessionState,
     StreamStatus,
 )
-from zod_sdk.client.ws_protocol import ElicitationResponseMessage
+from cairnly_sdk.client.ws_protocol import ElicitationResponseMessage
 
 
 def test_runtime_factory_uses_sqlite_stream_sessions(

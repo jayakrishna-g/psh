@@ -1,6 +1,6 @@
 category: permissions
 description: >
-  An execute command matching a deny rule (data/permissions.json -> .zod/) is
+  An execute command matching a deny rule (data/permissions.json -> .cairnly/) is
   auto-rejected without an approval prompt; the target file survives.
 mode: edit
 message: "delete target.txt"

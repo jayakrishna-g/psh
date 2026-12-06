@@ -32,7 +32,7 @@ export const useChatSnoozeStore = create<SnoozeState>()(
       }),
     }),
     {
-      name: 'zod-desktop-chat-snoozes',
+      name: 'cairnly-desktop-chat-snoozes',
       version: 1,
       partialize: ({ until }) => ({ until }),
     },

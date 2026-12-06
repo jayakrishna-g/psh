@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the ``zod-ripgrep`` wheels from official ripgrep release binaries.
+"""Build the ``cairnly-ripgrep`` wheels from official ripgrep release binaries.
 
 The local runtime bundles ripgrep for the console ``grep`` tool. Without it,
 grep falls back to a pure-Python walk that takes tens of seconds on a real
@@ -13,11 +13,11 @@ Every archive is pinned by its sha256 below, which matches the ``.sha256``
 file and GitHub's asset digest on the release page. A mismatch stops the
 build. The wheels are reproducible: same archives in, same bytes out.
 
-    python3 -I scripts/build-ripgrep-wheels.py --out dist/zod-ripgrep
-    uv publish --publish-url "$PYPI_PUBLISH_URL" dist/zod-ripgrep/*.whl
+    python3 -I scripts/build-ripgrep-wheels.py --out dist/cairnly-ripgrep
+    uv publish --publish-url "$PYPI_PUBLISH_URL" dist/cairnly-ripgrep/*.whl
 
 Then reference the uploaded URLs in ``apps/runtime/pyproject.toml``
-(``[tool.uv.sources] zod-ripgrep``) and re-lock. Stdlib only.
+(``[tool.uv.sources] cairnly-ripgrep``) and re-lock. Stdlib only.
 
 To move to a new ripgrep release, update ``RIPGREP_VERSION`` and every
 ``sha256`` from the release's ``.sha256`` files, rebuild and re-upload. To
@@ -40,7 +40,7 @@ from pathlib import Path
 
 RIPGREP_VERSION = "15.2.0"
 WHEEL_VERSION = RIPGREP_VERSION
-DIST_NAME = "zod-ripgrep"
+DIST_NAME = "cairnly-ripgrep"
 RELEASE_URL = f"https://github.com/BurntSushi/ripgrep/releases/download/{RIPGREP_VERSION}"
 #: Release day; every zip entry gets this timestamp so rebuilds are byte-identical.
 _ZIP_DATE = (2026, 7, 15, 0, 0, 0)
@@ -155,7 +155,7 @@ def _metadata(target: Target, binary_sha256: str) -> str:
         "Metadata-Version: 2.4\n"
         f"Name: {DIST_NAME}\n"
         f"Version: {WHEEL_VERSION}\n"
-        f"Summary: ripgrep {RIPGREP_VERSION} (rg), the official release binary, for the Zod local runtime\n"
+        f"Summary: ripgrep {RIPGREP_VERSION} (rg), the official release binary, for the Cairnly local runtime\n"
         "Project-URL: Source, https://github.com/BurntSushi/ripgrep\n"
         f"Project-URL: Release, https://github.com/BurntSushi/ripgrep/releases/tag/{RIPGREP_VERSION}\n"
         "License-Expression: Unlicense OR MIT\n"
@@ -175,7 +175,7 @@ def _wheel_file(target: Target) -> str:
     tags = "".join(f"Tag: py3-none-{tag}\n" for tag in target.platform_tags)
     return (
         "Wheel-Version: 1.0\n"
-        "Generator: zod build-ripgrep-wheels.py\n"
+        "Generator: cairnly build-ripgrep-wheels.py\n"
         "Root-Is-Purelib: false\n"
         f"{tags}"
     )

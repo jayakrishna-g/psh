@@ -34,16 +34,16 @@ from local_runtime.runtime.queue_draining import _hand_to_scheduled_run as _hand
 from local_runtime.scratchpad.contracts import ScratchpadError
 from local_runtime.scratchpad.schema import ScratchRefInput as RuntimeScratchRefInput
 from starlette.concurrency import run_in_threadpool
-from zod_sdk.client import ws_protocol
-from zod_sdk.client.session import (
+from cairnly_sdk.client import ws_protocol
+from cairnly_sdk.client.session import (
     InMemoryStreamSessionStore,
     PendingInteractionKind,
     StreamSessionState,
     StreamStatus,
 )
-from zod_sdk.client.socketio import ZodSocketIOServer
-from zod_sdk.elicitation import ElicitationRequest
-from zod_sdk.mcp.elicitation import find_handler as find_elicitation_handler
+from cairnly_sdk.client.socketio import CairnlySocketIOServer
+from cairnly_sdk.elicitation import ElicitationRequest
+from cairnly_sdk.mcp.elicitation import find_handler as find_elicitation_handler
 
 if TYPE_CHECKING:
     from local_runtime.mcp.desktop import DesktopMcpHost
@@ -51,7 +51,7 @@ if TYPE_CHECKING:
 logger = structlog.get_logger(__name__)
 
 
-class RuntimeSocketIOServer(ZodSocketIOServer):
+class RuntimeSocketIOServer(CairnlySocketIOServer):
     """Socket.IO server for the local runtime."""
 
     # The runtime's queue store (main.py installs it), with the reads the
@@ -418,7 +418,7 @@ class RuntimeSocketIOServer(ZodSocketIOServer):
         ``prompt_started`` with the item is what lets a connected client attach
         to the new stream and show the event's status line before the reply.
         """
-        from zod_sdk.client.ws_protocol import QueuedPrompt
+        from cairnly_sdk.client.ws_protocol import QueuedPrompt
 
         message = ws_protocol.PromptMessage(
             chat_id=chat_id,
@@ -672,7 +672,7 @@ class RuntimeSocketIOServer(ZodSocketIOServer):
         """
         from local_runtime.chat.rate_limit_wait import RATE_LIMIT_STATUS, rate_limit_status_event
         from pydantic_ai.messages import ModelMessagesTypeAdapter
-        from zod_sdk.client.event_translator import StreamEventTranslator
+        from cairnly_sdk.client.event_translator import StreamEventTranslator
 
         if self.manager is None or self.stream_store is None:
             return

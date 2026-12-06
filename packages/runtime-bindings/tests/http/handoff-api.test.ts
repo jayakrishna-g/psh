@@ -92,7 +92,7 @@ test('the source describes the project and the target plans where it goes', asyn
       json(response, 200, project);
       return;
     }
-    json(response, 200, { project_id: project.project_id, path: '/home/dev/.zod/handoff-projects/hp_0123456789abcdef/app', mode: 'create', origin: false, hostname: 'devbox', known_commits: [] });
+    json(response, 200, { project_id: project.project_id, path: '/home/dev/.cairnly/handoff-projects/hp_0123456789abcdef/app', mode: 'create', origin: false, hostname: 'devbox', known_commits: [] });
   }, async (url, received) => {
     const described = await describeHandoffProject(url, 'ws 1');
     assert.equal(described.project_id, project.project_id);

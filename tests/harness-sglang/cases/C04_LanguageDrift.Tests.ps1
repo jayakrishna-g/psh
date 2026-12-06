@@ -17,22 +17,22 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'C5 language drift mid-response' {
 
-    It 'carries non-Latin text through the decoder intact' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario language_drift
+    It 'carries non-Latin text through the decoder intact' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario language_drift
 
         $result.raised | Should -BeFalse
         # U+4E2D is the leading CJK ideograph of the scripted response.
         @($result.text_codepoints) | Should -Contain 0x4E2D -Because 'the CJK text must survive the stream'
     }
 
-    It 'does not mangle or drop any character' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario language_drift
+    It 'does not mangle or drop any character' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario language_drift
 
         # The scripted text is exactly "Here is the result: " + the mixed-script
         # remainder. Its length is a cheap, encoding-independent integrity check.

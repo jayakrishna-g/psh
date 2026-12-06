@@ -74,6 +74,8 @@ class BotsCapability(AbstractCapability[HarnessDeps]):
                 message: Annotated[str, Field(min_length=1, max_length=4000)],
             ) -> Any:
                 """Send a question to a configured bot. Read its answer with get_bot_response; never resend an uncertain delivery."""
+                # "zod-bot" predates the rename to Cairnly; it stays so a request
+                # approved before an upgrade keeps its delivery id after it.
                 identity = f"zod-bot:{self.account_id}:{ctx.deps.chat_id}:{ctx.deps.message_id}:{ctx.tool_call_id}"
                 request_id = str(uuid5(NAMESPACE_URL, identity))
                 return await call(

@@ -12,7 +12,7 @@ from local_runtime.acp import AcpHarnessConfig
 from local_runtime.harness.tools.approval import resolve_approval
 from local_runtime.schemas.common import ComposerPreferences
 from tests.acp.conftest import AGENT
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
 
 
 def bound_session(chat, harness="qoder"):
@@ -33,7 +33,7 @@ async def run(manager, chat_id, text, **kwargs):
 
 
 @pytest.mark.asyncio
-async def test_external_harness_streams_and_persists_without_a_zod_model(world):
+async def test_external_harness_streams_and_persists_without_a_cairnly_model(world):
     manager, create, workspace_id = world
     chat = await create()
     events = await run(manager, chat.chat_id, "hello from runtime")
@@ -265,7 +265,7 @@ async def test_a_native_turn_after_an_external_one_keeps_the_conversation(world)
     chat = await create()
     await run(manager, chat.chat_id, "first")
     await manager.chat_repository.update_chat(
-        chat.chat_id, composer_preferences=ComposerPreferences(harness_id="zod")
+        chat.chat_id, composer_preferences=ComposerPreferences(harness_id="cairnly")
     )
     agent = await manager._get_or_build_agent(chat.chat_id)
     assert type(agent).__name__ == "ChatAgent"
@@ -371,7 +371,7 @@ async def test_a_stopped_turn_resumes_in_the_agents_session(world):
 
 
 @pytest.mark.asyncio
-async def test_external_chat_cannot_start_a_native_zod_goal_loop(world):
+async def test_external_chat_cannot_start_a_native_cairnly_goal_loop(world):
     manager, create, _ = world
     chat = await create()
     with pytest.raises(ValueError, match="not supported"):
@@ -382,7 +382,7 @@ async def test_external_chat_cannot_start_a_native_zod_goal_loop(world):
 async def test_socket_prompt_admission_reaches_acp_and_replays_the_terminal_stream(world):
     from local_runtime.main import RuntimeSocketIOServer
     from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
-    from zod_sdk.client.ws_protocol import PromptMessage, ResumeStreamMessage
+    from cairnly_sdk.client.ws_protocol import PromptMessage, ResumeStreamMessage
 
     manager, create, _ = world
     chat = await create()
@@ -411,8 +411,8 @@ async def test_socket_prompt_admission_reaches_acp_and_replays_the_terminal_stre
 @pytest.mark.asyncio
 async def test_a_url_image_is_rejected_before_sdk_admission(world, monkeypatch):
     from local_runtime.main import RuntimeSocketIOServer
-    from zod_sdk.client.socketio import ZodSocketIOServer
-    from zod_sdk.client.ws_protocol import PromptAck, PromptMessage
+    from cairnly_sdk.client.socketio import CairnlySocketIOServer
+    from cairnly_sdk.client.ws_protocol import PromptAck, PromptMessage
 
     manager, create, _ = world
     chat = await create()
@@ -424,7 +424,7 @@ async def test_a_url_image_is_rejected_before_sdk_admission(world, monkeypatch):
 
     # The SDK's admission, which stores the stream or queues the prompt; Stop
     # ordering is read before it, on arrival.
-    monkeypatch.setattr(ZodSocketIOServer, "_submit_prompt_locked", admit)
+    monkeypatch.setattr(CairnlySocketIOServer, "_submit_prompt_locked", admit)
     server = RuntimeSocketIOServer()
     server.manager = manager
     try:
@@ -631,16 +631,16 @@ async def test_agent_plans_and_context_usage_reach_the_chat_stream(world):
 
 
 @pytest.mark.asyncio
-async def test_agents_call_zod_tools_through_the_chats_grant(served_bridge, tmp_path):
+async def test_agents_call_cairnly_tools_through_the_chats_grant(served_bridge, tmp_path):
     manager, create, _ = served_bridge
-    for folder, name in ((".zod", "release-notes"), (".agents", "shared-skill")):
+    for folder, name in ((".cairnly", "release-notes"), (".agents", "shared-skill")):
         skill = tmp_path / "project" / folder / "skills" / name
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(
             f"---\nname: {name}\ndescription: Use for {name}.\n---\nSteps.\n"
         )
     chat = await create()
-    report = json.loads(reply(await run(manager, chat.chat_id, "zod-tools")))
+    report = json.loads(reply(await run(manager, chat.chat_id, "cairnly-tools")))
     # The test agent advertises no HTTP MCP, so it gets the stdio relay.
     assert report["transport"] == "stdio"
     assert {"list_skills", "load_skill", "search_transcript", "read_transcript"} <= set(
@@ -653,13 +653,13 @@ async def test_agents_call_zod_tools_through_the_chats_grant(served_bridge, tmp_
     sent = reply(await run(manager, chat.chat_id, "echo me"))
     assert sent == "Echo: echo me"
     # A token the runtime did not mint reaches nothing.
-    assert reply(await run(manager, chat.chat_id, "zod-tools-forged")).startswith("denied")
+    assert reply(await run(manager, chat.chat_id, "cairnly-tools-forged")).startswith("denied")
 
 
 @pytest.mark.asyncio
-async def test_the_first_prompt_of_a_session_carries_zods_guidance(served_bridge, tmp_path):
+async def test_the_first_prompt_of_a_session_carries_cairnlys_guidance(served_bridge, tmp_path):
     manager, create, _ = served_bridge
-    for folder, name in ((".zod", "release-notes"), (".agents", "shared-skill")):
+    for folder, name in ((".cairnly", "release-notes"), (".agents", "shared-skill")):
         skill = tmp_path / "project" / folder / "skills" / name
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(
@@ -667,11 +667,11 @@ async def test_the_first_prompt_of_a_session_carries_zods_guidance(served_bridge
         )
     chat = await create()
     sent = reply(await run(manager, chat.chat_id, "hello"))
-    assert sent.startswith("Echo: <zod_instructions>\nYou are running inside Zod")
+    assert sent.startswith("Echo: <cairnly_instructions>\nYou are running inside Cairnly")
     assert sent.endswith("<user_request>\nhello\n</user_request>")
-    # Zod's own skills (built-in and `.zod`), named with the server their
+    # Cairnly's own skills (built-in and `.cairnly`), named with the server their
     # tools are on; `.agents` skills are the agent's to find.
-    assert '"zod" MCP server\'s `load_skill` tool' in sent
+    assert '"cairnly" MCP server\'s `load_skill` tool' in sent
     assert "- release-notes: Use for release-notes." in sent
     assert "- artifact-base:" in sent
     assert "shared-skill" not in sent
@@ -680,7 +680,7 @@ async def test_the_first_prompt_of_a_session_carries_zods_guidance(served_bridge
 
 
 @pytest.mark.asyncio
-async def test_permission_prompts_for_zods_display_tools_are_answered_without_asking(world):
+async def test_permission_prompts_for_cairnlys_display_tools_are_answered_without_asking(world):
     manager, create, _ = world
     chat = await create()
     events = await run(manager, chat.chat_id, "quiet-permission")
@@ -712,7 +712,7 @@ async def answer_questions(manager, chat_id, prompt, answer):
 
 
 @pytest.mark.asyncio
-async def test_an_agents_own_question_is_asked_in_zods_question_sheet(world):
+async def test_an_agents_own_question_is_asked_in_cairnlys_question_sheet(world):
     manager, create, _ = world
     chat = await create()
     events = await answer_questions(manager, chat.chat_id, "ask-form", ["SQLite"])
@@ -741,31 +741,31 @@ async def test_a_non_interactive_chat_declines_an_agents_question(world):
 
 
 @pytest.mark.asyncio
-async def test_agents_ask_the_user_through_zods_question_tool(served_bridge):
+async def test_agents_ask_the_user_through_cairnlys_question_tool(served_bridge):
     manager, create, _ = served_bridge
     chat = await create()
-    events = await answer_questions(manager, chat.chat_id, "zod-ask", ["Yes"])
+    events = await answer_questions(manager, chat.chat_id, "cairnly-ask", ["Yes"])
     asked = next(event["call"] for event in events if event["type"] == "asked")
     assert asked["tool_name"] == "ask_user_question"
     assert asked["args"]["questions"][0]["question"] == "Ship it?"
     # The agent gets the answers as the tool's result, one per question.
     assert reply(events) == "Yes"
-    events = await answer_questions(manager, chat.chat_id, "zod-ask", None)
+    events = await answer_questions(manager, chat.chat_id, "cairnly-ask", None)
     assert "dismissed" in reply(events)
 
 
 @pytest.mark.asyncio
-async def test_a_zod_call_is_recorded_as_served_however_the_agent_reports_it(
+async def test_a_cairnly_call_is_recorded_as_served_however_the_agent_reports_it(
     served_bridge, tmp_path
 ):
     manager, create, _ = served_bridge
-    skill = tmp_path / "project" / ".zod" / "skills" / "release-notes"
+    skill = tmp_path / "project" / ".cairnly" / "skills" / "release-notes"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text(
         "---\nname: release-notes\ndescription: Use for notes.\n---\nWrite the notes.\n"
     )
     chat = await create()
-    events = await run(manager, chat.chat_id, "zod-oddly-reported")
+    events = await run(manager, chat.chat_id, "cairnly-oddly-reported")
     # The card first shows the agent's name, then the served call once linked.
     call = [event for event in events if event["type"] == "tool_call"][-1]
     result = [event for event in events if event["type"] == "tool_result"][-1]
@@ -775,14 +775,14 @@ async def test_a_zod_call_is_recorded_as_served_however_the_agent_reports_it(
 
 
 @pytest.mark.asyncio
-async def test_an_agent_with_http_mcp_reaches_zods_tools_over_http(served_bridge):
+async def test_an_agent_with_http_mcp_reaches_cairnlys_tools_over_http(served_bridge):
     manager, create, _ = served_bridge
     config = manager.harnesses._configs["qoder"]
     manager.harnesses._configs["qoder"] = config.model_copy(
         update={"env": {"ACP_TEST_MCP_HTTP": "1"}}
     )
     chat = await create()
-    report = json.loads(reply(await run(manager, chat.chat_id, "zod-tools")))
+    report = json.loads(reply(await run(manager, chat.chat_id, "cairnly-tools")))
     assert report["transport"] == "http" and "list_skills" in report["tools"]
 
 
@@ -805,7 +805,7 @@ async def test_an_agent_can_search_turns_it_was_not_handed(served_bridge):
     chat = await create()
     await run(manager, chat.chat_id, "the codeword is PELICAN-42")
     request = {"tool": "search_transcript", "arguments": {"query": "PELICAN-42"}}
-    found = reply(await run(manager, chat.chat_id, "zod-call " + json.dumps(request)))
+    found = reply(await run(manager, chat.chat_id, "cairnly-call " + json.dumps(request)))
     assert "PELICAN-42" in found
 
 

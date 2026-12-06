@@ -40,7 +40,7 @@ Each entry is bounded Markdown with typed frontmatter and a content revision.
 Replacing an entry requires the revision returned by the preceding read. Writes
 are locked and atomically installed; managed index links are rebuilt without
 discarding legacy free-form `MEMORY.md` content. A workspace's legacy
-`.zod/MEMORY.md` is also represented by a bounded typed entry so it remains
+`.cairnly/MEMORY.md` is also represented by a bounded typed entry so it remains
 discoverable through the agent tools instead of being prompt-injected.
 The runtime creates `machine.md` once and never replaces existing content during
 startup. Forgetting it clears recorded facts back to the empty canonical

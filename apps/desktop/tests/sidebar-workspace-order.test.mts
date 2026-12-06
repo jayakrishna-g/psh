@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { WorkspaceSummary } from 'zod-runtime-bindings/types';
+import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
 
 import {
   groupAndSortWorkspacesForSidebar,
@@ -46,7 +46,7 @@ test('no-project conversations never become project folders, even when the old P
 
 test('explicit exploration metadata wins over path and label guesses', () => {
   assert.equal(isExplorationWorkspace(workspace({
-    workspace_root: '/Users/example/.zod-workspaces/manual-project',
+    workspace_root: '/Users/example/.cairnly-workspaces/manual-project',
     label: 'Exploration',
     exploration_category: null,
   })), false);
@@ -60,7 +60,7 @@ test('explicit exploration metadata wins over path and label guesses', () => {
 
 test('legacy summaries still use the path and label compatibility fallback', () => {
   const legacyWorkspace: WorkspaceSummary = workspace({
-    workspace_root: '/Users/example/.zod-workspaces/legacy-exploration',
+    workspace_root: '/Users/example/.cairnly-workspaces/legacy-exploration',
   });
   delete (legacyWorkspace as Partial<SidebarWorkspaceSummary>).exploration_category;
 
@@ -257,30 +257,30 @@ const facts = (project: SidebarWorkspaceSummary) => ({ id: project.id, worktree:
 
 test('a repository groups its main checkout with its worktrees, main checkout first', () => {
   const ordered = [
-    workspace({ id: 'wt-ui', label: 'ui-improvements', ...repo('/dev/zod/.git', true) }),
+    workspace({ id: 'wt-ui', label: 'ui-improvements', ...repo('/dev/cairnly/.git', true) }),
     workspace({ id: 'solo', label: 'notes' }),
-    workspace({ id: 'zod', label: 'zod', ...repo('/dev/zod/.git/') }),
-    workspace({ id: 'wt-mcp', label: 'global-mcp', worktree: { gitCommonDir: '/dev/zod/.git' } as SidebarWorkspaceSummary['worktree'] }),
+    workspace({ id: 'cairnly', label: 'cairnly', ...repo('/dev/cairnly/.git/') }),
+    workspace({ id: 'wt-mcp', label: 'global-mcp', worktree: { gitCommonDir: '/dev/cairnly/.git' } as SidebarWorkspaceSummary['worktree'] }),
   ];
   const groups = groupProjectsByRepository(ordered, 'recent', facts);
   // The repository sits where its most recent project did; standalone projects are groups of one.
   assert.deepEqual(groups.map((group) => group.projects.map((project) => project.id)), [
-    ['zod', 'wt-ui', 'wt-mcp'],
+    ['cairnly', 'wt-ui', 'wt-mcp'],
     ['solo'],
   ]);
-  assert.equal(groups[0]!.main?.id, 'zod');
-  assert.equal(repositoryGroupTitle(groups[0]!, facts), 'zod');
+  assert.equal(groups[0]!.main?.id, 'cairnly');
+  assert.equal(repositoryGroupTitle(groups[0]!, facts), 'cairnly');
 });
 
 test('by name, a repository files under its main checkout', () => {
   const ordered = [
-    workspace({ id: 'wt-a', label: 'a-feature', ...repo('/dev/zod/.git', true) }),
+    workspace({ id: 'wt-a', label: 'a-feature', ...repo('/dev/cairnly/.git', true) }),
     workspace({ id: 'notes', label: 'notes' }),
-    workspace({ id: 'zod', label: 'zod', ...repo('/dev/zod/.git') }),
+    workspace({ id: 'cairnly', label: 'cairnly', ...repo('/dev/cairnly/.git') }),
   ];
   assert.deepEqual(
     groupProjectsByRepository(ordered, 'name', facts).map((group) => group.projects[0]!.id),
-    ['notes', 'zod'],
+    ['notes', 'cairnly'],
   );
 });
 
@@ -298,9 +298,9 @@ test('worktrees without their main checkout stay together, named for the reposit
 test('a group holding a pinned project comes first', () => {
   const groups = groupProjectsByRepository([
     workspace({ id: 'recent', label: 'recent' }),
-    workspace({ id: 'zod', label: 'zod', ...repo('/dev/zod/.git') }),
-    workspace({ id: 'wt', label: 'wt', ...repo('/dev/zod/.git', true) }),
+    workspace({ id: 'cairnly', label: 'cairnly', ...repo('/dev/cairnly/.git') }),
+    workspace({ id: 'wt', label: 'wt', ...repo('/dev/cairnly/.git', true) }),
   ], 'recent', facts, (project) => project.id === 'wt');
-  assert.deepEqual(groups.map((group) => group.projects.map((project) => project.id)), [['zod', 'wt'], ['recent']]);
+  assert.deepEqual(groups.map((group) => group.projects.map((project) => project.id)), [['cairnly', 'wt'], ['recent']]);
   assert.equal(groups[0]!.pinned, true);
 });

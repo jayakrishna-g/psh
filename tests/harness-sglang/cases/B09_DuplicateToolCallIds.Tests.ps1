@@ -18,7 +18,7 @@
       * A repeated id within one turn -- the server's fault. Detectable
         (`colliding_call_ids`), and the destructive outcome is that the results
         cannot be attributed.
-      * A repeated call across turns -- the model looping, which is C1. Zod
+      * A repeated call across turns -- the model looping, which is C1. Cairnly
         legitimately re-executes here, because the model asked again, and the
         side-effect ledger is what makes the repetition visible.
 
@@ -27,22 +27,22 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'B9 duplicate and colliding tool_call_id' {
 
-    It 'records a repeated call_id so the collision is detectable' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario collide_tool_ids
+    It 'records a repeated call_id so the collision is detectable' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario collide_tool_ids
 
         # Two executions, one id: the ledger must surface it. A harness that
         # overwrote one with the other would make this undetectable.
         @($result.ledger.colliding_call_ids).Count | Should -BeGreaterThan 0 -Because 'a collision must be visible, not overwritten'
     }
 
-    It 'keeps both colliding calls as separate executions' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario collide_tool_ids
+    It 'keeps both colliding calls as separate executions' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario collide_tool_ids
 
         $result.ledger.executions | Should -Be 2 -Because 'neither call should be dropped'
         # Their arguments differ, so the two ledger entries stay distinguishable
@@ -51,8 +51,8 @@ Describe 'B9 duplicate and colliding tool_call_id' {
         @($hashes | Select-Object -Unique).Count | Should -Be 2
     }
 
-    It 'executes both calls at the agent boundary without mis-routing the result' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode agent -Scenario collide_tool_ids
+    It 'executes both calls at the agent boundary without mis-routing the result' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario collide_tool_ids
 
         # Both calls are schema-valid, so both functions run. The Agent answers
         # both from their arguments rather than from a shared key.

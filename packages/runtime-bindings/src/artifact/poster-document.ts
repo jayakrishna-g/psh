@@ -24,9 +24,9 @@ export const DEFAULT_POSTER_SIZE = 'portrait';
 
 // Shown to people: the canvas on a backdrop (the host's, when it gives one), scaled to fit the frame.
 const VIEWER_STYLE = `${FIXED_STAGE_STYLE}
-  body { background: var(--zod-backdrop, #d4d4d8); }
-  .zod-poster { display: flex; flex-direction: column; height: 100%; }`;
-const VIEWER_RENDER = `h('div', { className: 'zod-poster' },
+  body { background: var(--cairnly-backdrop, #d4d4d8); }
+  .cairnly-poster { display: flex; flex-direction: column; height: 100%; }`;
+const VIEWER_RENDER = `h('div', { className: 'cairnly-poster' },
     h(Stage, { width: size.width, height: size.height, padding: 32 }, h(Boundary, null, h(Poster))))`;
 
 // Captured for the agent: the canvas alone, at its real size.

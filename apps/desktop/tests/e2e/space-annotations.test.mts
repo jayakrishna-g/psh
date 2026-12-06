@@ -16,7 +16,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('annotation drafts remain owned by retained Spaces without leaking overlays or late errors', { timeout: 60_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-annotations-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-annotations-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -89,9 +89,9 @@ test('annotation drafts remain owned by retained Spaces without leaking overlays
       assert.equal(await read(input + '.value'), 'Unfinished first annotation');
       await wait('Array.from(document.querySelectorAll("[data-open] [role=alert]")).some(e => e.textContent.includes("Staging failed"))');
       assert.equal(await read('(() => { var alert = document.querySelector("[data-open] [role=alert]"); var range = document.createRange(); range.selectNodeContents(alert); var text = range.getBoundingClientRect(); var form = alert.closest("form").getBoundingClientRect(); return text.left >= form.left + 8 && text.right <= form.right - 8; })()'), true, 'Inline failure text keeps a readable gutter within the comment editor');
-      if (process.env.ZOD_SPACE_ANNOTATIONS_SCREENSHOT) {
+      if (process.env.CAIRNLY_SPACE_ANNOTATIONS_SCREENSHOT) {
         await read('Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-        await require('node:fs/promises').writeFile(process.env.ZOD_SPACE_ANNOTATIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+        await require('node:fs/promises').writeFile(process.env.CAIRNLY_SPACE_ANNOTATIONS_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       }
       await read(input + '.closest("form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))');
       await wait('!' + input);

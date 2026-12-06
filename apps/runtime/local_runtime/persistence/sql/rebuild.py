@@ -146,8 +146,8 @@ def _assert_database_files_replaceable(
             except PermissionError as exc:
                 if attempt == attempts - 1:
                     raise DatabaseFilesInUseError(
-                        f"Windows still has {path.name} open. Close every Zod window "
-                        "and any backup/sync tool using the Zod data folder, then retry."
+                        f"Windows still has {path.name} open. Close every Cairnly window "
+                        "and any backup/sync tool using the Cairnly data folder, then retry."
                     ) from exc
                 time.sleep(delay)
                 delay = min(delay * 2, 0.5)

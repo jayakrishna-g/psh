@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Archive, ArrowLeft, MessageSquare, MoreHorizontal, Pin, PinOff, Pencil } from 'lucide-react';
 
-import type { ChatSummary } from 'zod-runtime-bindings';
-import { WORKSPACE_HISTORY_PAGE_SIZE, nextWorkspaceHistoryLimit } from 'zod-runtime-bindings/chat-history';
+import type { ChatSummary } from 'cairnly-runtime-bindings';
+import { WORKSPACE_HISTORY_PAGE_SIZE, nextWorkspaceHistoryLimit } from 'cairnly-runtime-bindings/chat-history';
 import type { WebviewToHostMessage } from '../../../../shared/protocol';
 import { Input } from '@/components/ui/input';
 import { groupByTime, relativeTime } from '@/lib/timeGroup';

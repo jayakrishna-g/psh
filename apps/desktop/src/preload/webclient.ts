@@ -1,6 +1,6 @@
 import { ipcRenderer } from 'electron';
 
-const COMMAND_EVENT = 'zod-desktop-embed-command';
+const COMMAND_EVENT = 'cairnly-desktop-embed-command';
 
 type DesktopEmbedCommand =
   | { type: 'mode'; mode: 'code' | 'chat' }

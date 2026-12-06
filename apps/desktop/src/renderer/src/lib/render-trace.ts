@@ -4,7 +4,7 @@
  *
  * Enable in the Electron DevTools console:
  *
- *   localStorage.setItem('zod-render-trace', '1');   // then reload (Cmd+R)
+ *   localStorage.setItem('cairnly-render-trace', '1');   // then reload (Cmd+R)
  *
  * Every render of a traced component bumps a `console.count` bucket
  * (`render:<label>: N`). After ~15s with a chatty background shell, the
@@ -14,7 +14,7 @@
  *   - only `render:BgPanel` / one `render:BgCard:*` growing → healthy:
  *     only the panel and the shell whose output changed re-render.
  *
- * Disable:  localStorage.removeItem('zod-render-trace');  // then reload
+ * Disable:  localStorage.removeItem('cairnly-render-trace');  // then reload
  */
 import { useRef } from 'react';
 
@@ -23,7 +23,7 @@ let enabled: boolean | null = null;
 function tracingEnabled(): boolean {
   if (enabled !== null) return enabled;
   try {
-    enabled = window.localStorage.getItem('zod-render-trace') === '1';
+    enabled = window.localStorage.getItem('cairnly-render-trace') === '1';
   } catch {
     enabled = false;
   }

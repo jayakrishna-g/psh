@@ -12,7 +12,7 @@
   },
   "wheel": {
     "wheel_sha256": "565f0f54545b310a191b1d0c0655e38122041c3d52a590cb2678cb283cada985",
-    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-status-watch-final-wheel-mruee3ih",
     "cli_bytes_verified": true
   },
   "before": {
@@ -21,10 +21,10 @@
     "samples": 6
   },
   "final_six_poll_measurement": {
-    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-watch-benchmark-kwbb0u_u",
+    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-watch-benchmark-kwbb0u_u",
     "samples": 6,
     "interval_seconds": 5,
-    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-status-watch-final-wheel-mruee3ih",
     "one_shot": {
       "median_cpu_ms": 294.4930000000001,
       "median_wall_ms": 302.0090620047995
@@ -50,10 +50,10 @@
     "stopped": true
   },
   "final_200_request_check": {
-    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-watch-benchmark-431xx8lc",
+    "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-watch-benchmark-431xx8lc",
     "samples": 200,
     "interval_seconds": 0,
-    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-status-watch-final-wheel-mruee3ih",
+    "wheel_directory": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-status-watch-final-wheel-mruee3ih",
     "one_shot": {
       "median_cpu_ms": 308.37999999999994,
       "median_wall_ms": 319.93825000245124
@@ -129,7 +129,7 @@
   "validation_runs": {
     "watch-runtime-final": {
       "label": "watch-runtime-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/runtime",
       "command": [
         ".venv-full/bin/python",
         "-m",
@@ -141,33 +141,33 @@
         "tests/runtime/test_daemon_shutdown_faults_e2e.py",
         "tests/runtime/test_storage_ownership.py",
         "-q",
-        "--junitxml=/private/tmp/zod-status-watch-runtime.xml"
+        "--junitxml=/private/tmp/cairnly-status-watch-runtime.xml"
       ],
       "exit_code": 0,
       "seconds": 137.02,
-      "log": "/private/tmp/zod-mr575-ship-watch-runtime-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-runtime-final-hayf8sqa"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-runtime-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-runtime-final-hayf8sqa"
     },
     "watch-bindings-final": {
       "label": "watch-bindings-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/packages/runtime-bindings",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/packages/runtime-bindings",
       "command": [
         "env",
-        "ZOD_RUN_RUNTIME_CLI_E2E=1",
+        "CAIRNLY_RUN_RUNTIME_CLI_E2E=1",
         "npm",
         "test"
       ],
       "exit_code": 0,
       "seconds": 68.45,
-      "log": "/private/tmp/zod-mr575-ship-watch-bindings-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-bindings-final-f27zo5t_"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-bindings-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-bindings-final-f27zo5t_"
     },
     "watch-cli-final": {
       "label": "watch-cli-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/packages/runtime-bindings",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/packages/runtime-bindings",
       "command": [
         "env",
-        "ZOD_RUN_RUNTIME_CLI_E2E=1",
+        "CAIRNLY_RUN_RUNTIME_CLI_E2E=1",
         "node",
         "--import",
         "tsx",
@@ -177,28 +177,28 @@
       ],
       "exit_code": 0,
       "seconds": 68.29,
-      "log": "/private/tmp/zod-mr575-ship-watch-cli-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-cli-final-00wwcold"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-cli-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-cli-final-00wwcold"
     },
     "watch-client-core": {
       "label": "watch-client-core",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/client-core",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/client-core",
       "command": [
         "npm",
         "test"
       ],
       "exit_code": 0,
       "seconds": 5.69,
-      "log": "/private/tmp/zod-mr575-ship-watch-client-core.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-client-core-v09xnkdp"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-client-core.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-client-core-v09xnkdp"
     },
     "watch-desktop": {
       "label": "watch-desktop",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/desktop",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/desktop",
       "command": [
         "env",
-        "ZOD_RUN_DESKTOP_AUTH_E2E=1",
-        "ZOD_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1",
+        "CAIRNLY_RUN_DESKTOP_AUTH_E2E=1",
+        "CAIRNLY_RUN_DESKTOP_MCP_RUNTIME_SMOKE=1",
         "node",
         "--import",
         "tsx",
@@ -210,12 +210,12 @@
       ],
       "exit_code": 0,
       "seconds": 10.79,
-      "log": "/private/tmp/zod-mr575-ship-watch-desktop.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-desktop-1yxppmdb"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-desktop.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-desktop-1yxppmdb"
     },
     "watch-reconnect": {
       "label": "watch-reconnect",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/desktop-stack",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/desktop-stack",
       "command": [
         "npm",
         "run",
@@ -223,12 +223,12 @@
       ],
       "exit_code": 0,
       "seconds": 184.76,
-      "log": "/private/tmp/zod-mr575-ship-watch-reconnect.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-reconnect-x1rbvjp5"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-reconnect.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-reconnect-x1rbvjp5"
     },
     "watch-build": {
       "label": "watch-build",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/desktop-stack",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/desktop-stack",
       "command": [
         "npm",
         "run",
@@ -236,15 +236,15 @@
       ],
       "exit_code": 0,
       "seconds": 61.7,
-      "log": "/private/tmp/zod-mr575-ship-watch-build.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-build-lowblz9u"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-build.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-build-lowblz9u"
     },
     "watch-wheel-build-final": {
       "label": "watch-wheel-build-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/runtime",
       "command": [
         "env",
-        "ZOD_VARIANT_FILE=../variant.beta.json",
+        "CAIRNLY_VARIANT_FILE=../variant.beta.json",
         "uv",
         "build",
         "--wheel",
@@ -253,44 +253,44 @@
       ],
       "exit_code": 0,
       "seconds": 1.2,
-      "log": "/private/tmp/zod-mr575-ship-watch-wheel-build-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-wheel-build-final-f89bnme_"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-wheel-build-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-wheel-build-final-f89bnme_"
     },
     "watch-wheel-smoke-final": {
       "label": "watch-wheel-smoke-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92",
       "command": [
         "node",
-        "/private/tmp/zod-status-watch-wheel-smoke.mjs"
+        "/private/tmp/cairnly-status-watch-wheel-smoke.mjs"
       ],
       "exit_code": 0,
       "seconds": 8.79,
-      "log": "/private/tmp/zod-mr575-ship-watch-wheel-smoke-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-wheel-smoke-final-7_dl8hs5"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-wheel-smoke-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-wheel-smoke-final-7_dl8hs5"
     },
     "watch-benchmark-final": {
       "label": "watch-benchmark-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92",
       "command": [
-        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
-        "/private/tmp/zod-status-watch-benchmark.py"
+        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
+        "/private/tmp/cairnly-status-watch-benchmark.py"
       ],
       "exit_code": 0,
       "seconds": 56.75,
-      "log": "/private/tmp/zod-mr575-ship-watch-benchmark-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-benchmark-final-3sxcrnvm"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-benchmark-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-benchmark-final-3sxcrnvm"
     },
     "watch-stress-final": {
       "label": "watch-stress-final",
-      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92",
+      "cwd": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92",
       "command": [
-        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
-        "/private/tmp/zod-status-watch-stress.py"
+        "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-mr575-ship-kkemjn92/apps/runtime/.venv-full/bin/python",
+        "/private/tmp/cairnly-status-watch-stress.py"
       ],
       "exit_code": 0,
       "seconds": 6.89,
-      "log": "/private/tmp/zod-mr575-ship-watch-stress-final.log",
-      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/zod-ship-data-watch-stress-final-t08l1l1l"
+      "log": "/private/tmp/cairnly-mr575-ship-watch-stress-final.log",
+      "data_root": "/var/folders/p1/j4zrzjsd0d536r9bj8wvyhs80000gp/T/cairnly-ship-data-watch-stress-final-t08l1l1l"
     }
   },
   "not_verified": [

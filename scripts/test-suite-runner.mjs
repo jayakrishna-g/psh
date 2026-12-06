@@ -40,7 +40,7 @@ export function runnerOptions(argv = process.argv, env = process.env) {
   // Tests that boot real daemons wait on fixed wall-clock deadlines. Competing
   // workers and suites slow each server import, so parallel runs stretch those
   // waits (never shorten them); an explicit value always wins.
-  const timeoutScale = env.ZOD_TEST_TIMEOUT_SCALE ?? (workers > 1 || jobs > 1 ? '3' : undefined);
+  const timeoutScale = env.CAIRNLY_TEST_TIMEOUT_SCALE ?? (workers > 1 || jobs > 1 ? '3' : undefined);
   return { workers, jobs, timeoutScale, list: argv.includes('--list'), reportDir: flag('report-dir'), flag };
 }
 
@@ -112,7 +112,7 @@ export async function runSuites(entries, { jobs, reports, summary, pythonPath, l
 
   async function runSuite(name, suite, started) {
     const file = name.replaceAll(':', '-');
-    const root = await mkdtemp(join(tmpdir(), `zod-ci-${file}-`));
+    const root = await mkdtemp(join(tmpdir(), `cairnly-ci-${file}-`));
     const env = suite.isolate === false ? { ...process.env } : {
       ...isolatedRuntimeTestEnvironment(root, process.env), PYTHONPATH: pythonPath,
     };
@@ -129,7 +129,7 @@ export async function runSuites(entries, { jobs, reports, summary, pythonPath, l
     const logPath = join(reports, `${file}.log`);
     // Suites whose own deadlines stretch get a proportionally longer guard.
     const result = await runTestProcess({ command: suite.command, args, cwd: suite.cwd, env, logPath, output: live,
-      timeoutMs: (suite.timeoutMs ?? 10 * 60_000) * Number(suite.env.ZOD_TEST_TIMEOUT_SCALE ?? 1),
+      timeoutMs: (suite.timeoutMs ?? 10 * 60_000) * Number(suite.env.CAIRNLY_TEST_TIMEOUT_SCALE ?? 1),
       signal: cancellation.signal });
     const passed = (suite.okExitCodes ?? [0]).includes(result.exitCode);
     // Retain failed and interrupted suites' isolated state for investigation.

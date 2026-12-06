@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ARTIFACT_PROBE_SCRIPT } from 'zod-runtime-bindings/artifact';
+import { ARTIFACT_PROBE_SCRIPT } from 'cairnly-runtime-bindings/artifact';
 
 import {
   parseArtifactRenderRequest,
@@ -45,12 +45,12 @@ function fakeSurface({
     async write(html) { calls.push('write'); written.push(html); },
     async evaluate<T>(script: string): Promise<T> {
       if (script === ARTIFACT_PROBE_SCRIPT) { calls.push('probe'); return undefined as T; }
-      if (script === 'window.__zodProbe.state()') {
+      if (script === 'window.__cairnlyProbe.state()') {
         const state = states[Math.min(stateIndex, states.length - 1)];
         stateIndex += 1;
         return state as T;
       }
-      if (script === 'window.__zodProbe.size()') return drawn as T;
+      if (script === 'window.__cairnlyProbe.size()') return drawn as T;
       // What the reply's frame measures: the page's content height at the width it last laid out for.
       if (script.includes('scrollHeight')) {
         readsSinceResize += 1;
@@ -58,7 +58,7 @@ function fakeSurface({
         return contentHeight(laidOutWidth) as T;
       }
       if (script.includes('requestAnimationFrame')) return true as T;
-      const inspect = /^window\.__zodProbe\.inspect\((.*)\)$/.exec(script);
+      const inspect = /^window\.__cairnlyProbe\.inspect\((.*)\)$/.exec(script);
       if (inspect) {
         calls.push('inspect');
         inspected.push(JSON.parse(inspect[1]));
@@ -97,7 +97,7 @@ test('a render writes the capture page, waits for it to settle, fits the window 
   const result = await renderArtifact(surface, POSTER, new AbortController().signal, clock());
 
   assert.deepEqual(calls, ['open 1280x1280', 'write', 'probe', 'resize 1240x1754', 'inspect', 'capture 1568']);
-  assert.match(written[0], /data-zod-capture/);
+  assert.match(written[0], /data-cairnly-capture/);
   assert.match(written[0], /h\(Canvas, \{ width: size\.width, height: size\.height \}/);
   assert.deepEqual(inspected, [{ minFontPx: 18, outline: false }]);
   assert.equal(result.report.status, 'rendered');
@@ -147,8 +147,8 @@ test('an inline page is drawn with the reply bootstrap and measured across the r
 
   // The inline bootstrap, in the light preview theme, on the chat background:
   // the window's own colour, which shows only where the page paints nothing.
-  assert.match(written[0], /<style id="zod-inline-theme">:root\{color-scheme:light;/);
-  assert.match(written[0], /window\.zod=Object\.freeze/);
+  assert.match(written[0], /<style id="cairnly-inline-theme">:root\{color-scheme:light;/);
+  assert.match(written[0], /window\.cairnly=Object\.freeze/);
   assert.doesNotMatch(written[0], /!important/);
   assert.deepEqual(calls, [
     'open 760x600 on #ffffff', 'write', 'probe',

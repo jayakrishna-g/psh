@@ -113,7 +113,7 @@ class CapabilityBuildContext:
     message_store: MessageStore | None = None
     workspace_id: str | None = None
     chat_id: str | None = None
-    authenticated_zod_user: Mapping[str, Any] | None = None
+    authenticated_cairnly_user: Mapping[str, Any] | None = None
     user_timezone: str | None = None
     disabled_runtime_default_mcp_server_ids: set[str] | None = None
     # Pre-acquired pooled default toolsets [(server_id, toolset, instructions)].
@@ -326,7 +326,7 @@ class HarnessCapabilityBuilder:
         if prebuilt is None:
             # Legacy path: construct fresh per-build toolsets (sync callers).
             prebuilt = build_runtime_default_mcp_capabilities(
-                authenticated_zod_user=self.context.authenticated_zod_user,
+                authenticated_cairnly_user=self.context.authenticated_cairnly_user,
                 disabled_server_ids=self.context.disabled_runtime_default_mcp_server_ids,
                 enabled_server_ids=self.context.enabled_runtime_default_mcp_server_ids,
             )
@@ -476,7 +476,7 @@ class HarnessCapabilityBuilder:
         return self
 
     def add_bots(self) -> HarnessCapabilityBuilder:
-        account_id = str((self.context.authenticated_zod_user or {}).get("id") or "")
+        account_id = str((self.context.authenticated_cairnly_user or {}).get("id") or "")
         if self.context.bot_interactions is not None and account_id:
             self.capabilities.append(BotsCapability(
                 service=self.context.bot_interactions, account_id=account_id,

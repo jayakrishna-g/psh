@@ -1,4 +1,4 @@
-import { fetchChat, runtimeJson } from 'zod-runtime-bindings/api';
+import { fetchChat, runtimeJson } from 'cairnly-runtime-bindings/api';
 import type { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/query-keys';
 

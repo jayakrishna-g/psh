@@ -1,1 +1,1 @@
-export * from 'zod-runtime-bindings/discovery';
+export * from 'cairnly-runtime-bindings/discovery';

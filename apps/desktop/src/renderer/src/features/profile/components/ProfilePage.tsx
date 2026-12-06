@@ -27,7 +27,7 @@ import {
   type DesktopUsageMetrics,
 } from '@/lib/rpc';
 import { useUser } from '@/providers/host-state-provider';
-import { ZodCloudSettingsSection } from '@/features/auth/components/ZodCloudSection';
+import { CairnlyCloudSettingsSection } from '@/features/auth/components/CairnlyCloudSection';
 import { settle } from '@/lib/settle';
 import { UsageHeatmap, UsageHeatmapSkeleton } from './usage-heatmap';
 import { formatTokens, parseDate } from '../lib/usage-format';
@@ -314,7 +314,7 @@ export function ProfileSettingsSection() {
           )}
         </SettingsSection>
 
-        <ZodCloudSettingsSection />
+        <CairnlyCloudSettingsSection />
 
         {profileQuery.isError && (
           <Alert variant="destructive">

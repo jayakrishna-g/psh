@@ -124,7 +124,7 @@ def build_manager_capabilities(
     )
     memory = build_memory_capabilities(MemoryCapabilityContext(repository=repository))[0]
     # Remembered permission rules must not cross accounts through the legacy shared
-    # workspace's .zod directory either. Global Runtime policy still applies.
+    # workspace's .cairnly directory either. Global Runtime policy still applies.
     permissions = load_permissions(storage_root)
     scratch = scratch_dir(storage_root)
     scratch.mkdir(parents=True, exist_ok=True)

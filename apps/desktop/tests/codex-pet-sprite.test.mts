@@ -26,12 +26,12 @@ test('input-required status uses an imported pet\'s declared waiting animation',
   }), { row: 6, column: 2, intervalMs: 500 });
 });
 
-test('Pet choice defaults to Zodling and persists across unrelated preference patches', () => {
+test('Pet choice defaults to Cairnling and persists across unrelated preference patches', () => {
   const old = normalizeDesktopPet({ enabled: true });
-  assert.equal(old.petKey, 'zodling');
+  assert.equal(old.petKey, 'cairnling');
   const custom = patchDesktopPetPreference(old, { petKey: 'installed:blue' });
   assert.equal(patchDesktopPetPreference(custom, { animations: false }).petKey, 'installed:blue');
-  assert.equal(normalizeDesktopPet({ petKey: 'installed:../../secret' }).petKey, 'zodling');
+  assert.equal(normalizeDesktopPet({ petKey: 'installed:../../secret' }).petKey, 'cairnling');
   assert.equal(normalizeDesktopPet({ petKey: `installed:${encodeURIComponent('かわいい pet')}` }).petKey,
     `installed:${encodeURIComponent('かわいい pet')}`);
 });

@@ -70,12 +70,12 @@ export const CJK_FONTS: FontOption[] = [
 ];
 
 const STORAGE_KEYS = {
-  sansFont: 'zod-desktop-font-sans',
-  monoFont: 'zod-desktop-font-mono',
-  cjkFont: 'zod-desktop-font-cjk',
-  textSize: 'zod-desktop-text-size',
-  fontSmoothing: 'zod-desktop-font-smoothing',
-  codeSize: 'zod-desktop-code-size',
+  sansFont: 'cairnly-desktop-font-sans',
+  monoFont: 'cairnly-desktop-font-mono',
+  cjkFont: 'cairnly-desktop-font-cjk',
+  textSize: 'cairnly-desktop-text-size',
+  fontSmoothing: 'cairnly-desktop-font-smoothing',
+  codeSize: 'cairnly-desktop-code-size',
 } as const;
 
 /**
@@ -107,7 +107,7 @@ const DEFAULTS = DEFAULT_FONT_PREFS;
  */
 const LEGACY_DEFAULT_SANS_FONTS = new Set(['plus-jakarta-sans', 'inter']);
 const LEGACY_DEFAULT_MONO_FONTS = new Set(['jetbrains-mono']);
-const LEGACY_MIGRATION_KEY = 'zod-desktop-font-defaults-migrated';
+const LEGACY_MIGRATION_KEY = 'cairnly-desktop-font-defaults-migrated';
 
 function read(key: string, fallback: string): string {
   try {
@@ -266,7 +266,7 @@ export function applyFontPrefs(): void {
   const root = document.documentElement;
   root.style.removeProperty('--font-size-base');
   try {
-    localStorage.removeItem('zod-desktop-font-size');
+    localStorage.removeItem('cairnly-desktop-font-size');
   } catch {
     // noop
   }

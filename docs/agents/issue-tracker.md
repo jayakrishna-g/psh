@@ -1,9 +1,9 @@
 # Issue tracker: GitHub Issues
 
 Issues and PRDs for this repo live in **GitHub Issues** on the project's
-GitHub repository, written here as `OWNER/zod`. `OWNER/zod` is a placeholder:
+GitHub repository, written here as `OWNER/cairnly`. `OWNER/cairnly` is a placeholder:
 the project owner must replace it with the real `<owner>/<repo>` slug in this
-file, `AGENTS.md` and the `.zod/skills/` that reference it.
+file, `AGENTS.md` and the `.cairnly/skills/` that reference it.
 
 ## Access
 
@@ -20,7 +20,7 @@ gh issue close <number>
 ```
 
 Inside a clone `gh` resolves the repository from the git remote; elsewhere,
-pass `--repo OWNER/zod`.
+pass `--repo OWNER/cairnly`.
 
 ## Conventions
 

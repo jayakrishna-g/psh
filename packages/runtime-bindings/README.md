@@ -1,16 +1,16 @@
-# zod-runtime-bindings
+# cairnly-runtime-bindings
 
-Shared JavaScript and TypeScript bindings for clients that talk to the Zod local runtime.
+Shared JavaScript and TypeScript bindings for clients that talk to the Cairnly local runtime.
 
 ## Public entrypoints
 
-- `zod-runtime-bindings` exposes runtime HTTP contracts, transcript helpers, composer helpers, stream utilities, and shared types.
-- `zod-runtime-bindings/react` exposes the React client API: TanStack Query provider/hooks, runtime client scope context, and React state helpers.
-- `zod-runtime-bindings/node` exposes `ensureRuntime()` as the primary Node.js local runtime lifecycle API, plus focused runtime manager, supervision, and binary-resolution helpers.
-- `zod-runtime-bindings/toolchain` exposes the optional managed prereq/toolchain installer for clients that want runtime-bindings to install `uv`, Python, Node, and git.
-- `zod-runtime-bindings/streaming` exposes chat streaming primitives while keeping the Socket.IO client dependency owned by this package.
-- `zod-runtime-bindings/scratchpad` exposes browser-safe camelCase reference/provider contracts and the authenticated staging controller. Runtime wire JSON is normalized internally.
-- `zod-runtime-bindings/client-identity` and `zod-runtime-bindings/runtime-auth` expose the canonical process-wide Runtime request identity and credential state. Deprecated client packages must re-export these modules rather than duplicate their state.
+- `cairnly-runtime-bindings` exposes runtime HTTP contracts, transcript helpers, composer helpers, stream utilities, and shared types.
+- `cairnly-runtime-bindings/react` exposes the React client API: TanStack Query provider/hooks, runtime client scope context, and React state helpers.
+- `cairnly-runtime-bindings/node` exposes `ensureRuntime()` as the primary Node.js local runtime lifecycle API, plus focused runtime manager, supervision, and binary-resolution helpers.
+- `cairnly-runtime-bindings/toolchain` exposes the optional managed prereq/toolchain installer for clients that want runtime-bindings to install `uv`, Python, Node, and git.
+- `cairnly-runtime-bindings/streaming` exposes chat streaming primitives while keeping the Socket.IO client dependency owned by this package.
+- `cairnly-runtime-bindings/scratchpad` exposes browser-safe camelCase reference/provider contracts and the authenticated staging controller. Runtime wire JSON is normalized internally.
+- `cairnly-runtime-bindings/client-identity` and `cairnly-runtime-bindings/runtime-auth` expose the canonical process-wide Runtime request identity and credential state. Deprecated client packages must re-export these modules rather than duplicate their state.
 
 Lower-level subpaths such as `./api`, `./runtime-queries`, `./runtime-cli`, and `./runtime-bootstrap` remain available for focused imports, but new client code that needs a local daemon should start with `ensureRuntime()` from the curated `./node` entrypoint.
 
@@ -60,12 +60,12 @@ client input. User scope no longer creates nested runtime instance directories.
 
 ## Runtime filesystem layout
 
-All new runtime machinery is rooted under `ZOD_HOME/runtime`; logs live under
-`ZOD_HOME/logs`. Durable app data such as `zod.db`, `auth-store/`, and
-`workspaces/` remains at `ZOD_HOME` for this phase.
+All new runtime machinery is rooted under `CAIRNLY_HOME/runtime`; logs live under
+`CAIRNLY_HOME/logs`. Durable app data such as `cairnly.db`, `auth-store/`, and
+`workspaces/` remains at `CAIRNLY_HOME` for this phase.
 
 ```text
-ZOD_HOME/
+CAIRNLY_HOME/
   logs/
     runtime/
       <instanceId>/
@@ -118,37 +118,37 @@ before retrying.
 
 Legacy reads remain best effort:
 
-- `ZOD_HOME/runtime/registry/*.json` for old flat registry records.
-- `ZOD_HOME/runtime/instances/<version>/<client>/...` for old nested instances.
-- `~/.zod-runtime[-variant]/runtime-instances/...` for the old runtime root.
+- `CAIRNLY_HOME/runtime/registry/*.json` for old flat registry records.
+- `CAIRNLY_HOME/runtime/instances/<version>/<client>/...` for old nested instances.
+- `~/.cairnly-runtime[-variant]/runtime-instances/...` for the old runtime root.
 
 New writes only use the unified layout above.
 
 ## Optional managed toolchain
 
-`zod-runtime-bindings/toolchain` owns the reusable prereq installer, but it is
-opt-in. Importing `zod-runtime-bindings/node` does not install or check managed
+`cairnly-runtime-bindings/toolchain` owns the reusable prereq installer, but it is
+opt-in. Importing `cairnly-runtime-bindings/node` does not install or check managed
 tools.
 
 Clients that want the full local first-run flow should call
-`ensureRuntime` from `zod-runtime-bindings/node`. That API owns stale
+`ensureRuntime` from `cairnly-runtime-bindings/node`. That API owns stale
 cleanup, managed prereqs, packaged runtime bootstrapping, and readiness events.
 It uses the `prereqs.lock.json` bundled with this package by default, so clients
 do not need to resolve or pass a prereq lock-file path. The explicit `lock` and
 `lockPath` options remain advanced overrides for tests and custom
 distributions.
 
-The lower-level `zod-runtime-bindings/toolchain` subpath remains available for
+The lower-level `cairnly-runtime-bindings/toolchain` subpath remains available for
 clients that only want the installer primitive. Those callers provide pinned
 lock data or a lock-file path directly.
 
 The toolchain module installs only the managed tools used by skills and local
 workspace processes: `uv`, Python, Node, and git. It does not install or repair
-`zod-local-runtime`; packaged runtime lifecycle stays in the runtime bootstrap
+`cairnly-local-runtime`; packaged runtime lifecycle stays in the runtime bootstrap
 path.
 
 ```ts
-import { installManagedToolchain } from 'zod-runtime-bindings/toolchain';
+import { installManagedToolchain } from 'cairnly-runtime-bindings/toolchain';
 
 await installManagedToolchain({
   baseUrl: 'https://vault.example/artifacts',
@@ -168,7 +168,7 @@ await installManagedToolchain({
 New writes use the shared runtime root:
 
 ```text
-ZOD_HOME/runtime/
+CAIRNLY_HOME/runtime/
   toolchain/
     inventory.json
     versions/
@@ -208,7 +208,7 @@ The lazy group `document-tools` installs
 `runtime-constraints-minimal.txt`, so shell checks work on every host,
 including SSH remotes that never run this installer.
 Each group records retry/install state under
-`ZOD_HOME/logs/runtime/<instanceId>/lazy-<group>.json`, writes the shared
+`CAIRNLY_HOME/logs/runtime/<instanceId>/lazy-<group>.json`, writes the shared
 install timeline to `lazy-install.ndjson`, uses PyApp
 `self pip install -r <constraints>`, and keeps retrying in the background
 without changing runtime readiness. Runtime Manager reads those files for
@@ -263,11 +263,11 @@ plus client metadata supplied by runtime-bindings:
 
 Path overrides are still honored for tests and compatibility:
 
-- `ZOD_HOME` overrides the per-channel base.
-- `ZOD_DATA_DIR` overrides durable data only.
-- `ZOD_RUNTIME_HOME` overrides runtime machinery only.
-- `ZOD_LOG_DIR` overrides global logs.
-- `ZOD_RUNTIME_LOG_DIR` overrides one runtime instance log directory.
+- `CAIRNLY_HOME` overrides the per-channel base.
+- `CAIRNLY_DATA_DIR` overrides durable data only.
+- `CAIRNLY_RUNTIME_HOME` overrides runtime machinery only.
+- `CAIRNLY_LOG_DIR` overrides global logs.
+- `CAIRNLY_RUNTIME_LOG_DIR` overrides one runtime instance log directory.
 
 ## OSS Dependencies
 
@@ -278,7 +278,7 @@ Runtime-bindings owns the common OSS used to interact with the runtime:
 - `@tanstack/react-query` for React runtime data fetching.
 - `execa` for Node process execution.
 - `semver` for runtime/client version ordering.
-- `zod` for package-local manifest and variant validation.
+- `cairnly` for package-local manifest and variant validation.
 
 ## Runtime binary layout
 
@@ -289,7 +289,7 @@ npm run build:runtime-binary
 ```
 
 The script builds a PyApp launcher for `apps/runtime`, or copies a
-prebuilt launcher when `--input-binary` / `ZOD_RUNTIME_BINARY_INPUT` is
+prebuilt launcher when `--input-binary` / `CAIRNLY_RUNTIME_BINARY_INPUT` is
 supplied. Release builds resolve the managed, target-specific Python
 distribution from `release/prereqs.lock.json` and embed that distribution into
 the launcher by default, while PyApp still owns first-run project/dependency
@@ -309,11 +309,11 @@ For more control, publish `runtime-bin/manifest.json`:
   "channel": "latest",
   "runtimeVersion": "26.522.0",
   "packageVersion": "26.522.0",
-  "artifactManifest": "https://artifacts.example/zod/26.522.0/runtime-bin/manifest.json",
+  "artifactManifest": "https://artifacts.example/cairnly/26.522.0/runtime-bin/manifest.json",
   "platforms": {
     "darwin-arm64": {
-      "path": "darwin-arm64/zod-local-runtime",
-      "url": "https://artifacts.example/zod/26.522.0/runtime-bin/darwin-arm64/zod-local-runtime",
+      "path": "darwin-arm64/cairnly-local-runtime",
+      "url": "https://artifacts.example/cairnly/26.522.0/runtime-bin/darwin-arm64/cairnly-local-runtime",
       "size": 123456,
       "sha256": "..."
     }
@@ -326,7 +326,7 @@ Packaged desktop manifests may contain only their host entry. Node clients use
 target is needed, validate its release identity and artifact metadata, and
 cache the selected launcher with that canonical manifest. They can also resolve
 a package-local or explicitly supplied dependency package `runtime-bin`.
-Electron resource lookup is supported, and `ZOD_RUNTIME_BINARY` or an explicit
+Electron resource lookup is supported, and `CAIRNLY_RUNTIME_BINARY` or an explicit
 `runtimeBinary` option still overrides resolution.
 
 See `runtime-bin/README.md` for the expected packaged binary slot layout.

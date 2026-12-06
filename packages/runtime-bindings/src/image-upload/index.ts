@@ -274,7 +274,7 @@ export class ImageUploadController {
 					name: uploadFile.name,
 					type: uploadFile.type,
 					data: uploadFile,
-					source: 'zod-image-upload',
+					source: 'cairnly-image-upload',
 					meta: { isLowResolution: isLowRes },
 				});
 				ids.push(id);

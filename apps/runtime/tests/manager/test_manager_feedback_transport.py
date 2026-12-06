@@ -13,13 +13,13 @@ from local_runtime.runtime.manager_controls import RESUME_PROMPT
 from local_runtime.runtime.socket_server import RuntimeSocketIOServer
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from tests.manager import test_manager_capabilities as fixtures
-from zod_sdk.client.session import (
+from cairnly_sdk.client.session import (
     PendingInteraction,
     PendingInteractionKind,
     StreamSessionState,
     StreamStatus,
 )
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 manager_factory_runtime = fixtures.manager_factory_runtime
 USER = "test-user"
@@ -46,7 +46,7 @@ async def transport(manager_factory_runtime, tmp_path):
     worker = await service.create_chat(USER, workspace["id"], title="Verification")
 
     def respond(_messages, info):
-        is_manager = "You are Zod Space Assistant" in (info.instructions or "")
+        is_manager = "You are Cairnly Space Assistant" in (info.instructions or "")
         return ModelResponse(parts=[TextPart("Manager received the verified worker outcome." if is_manager
                                              else "Worker verification passed.")])
 
@@ -87,7 +87,7 @@ async def test_paused_worker_question_is_answered_by_manager_then_final_outcome_
     server.sio.emit = capture
 
     def respond(messages, info):
-        if "You are Zod Space Assistant" in (info.instructions or ""):
+        if "You are Cairnly Space Assistant" in (info.instructions or ""):
             feedback = [str(part.content) for message in messages for part in message.parts
                         if hasattr(part, "content") and 'kind="manager_worker_feedback"' in str(part.content)]
             if feedback and 'status="paused"' in feedback[-1]:
@@ -166,7 +166,7 @@ async def test_a_person_is_answered_before_background_work_which_then_resumes(tr
     monkeypatch.setattr(SandboxedLocalBackend, "async_execute", execute)
 
     def respond(messages, info):
-        if "You are Zod Space Assistant" not in (info.instructions or ""):
+        if "You are Cairnly Space Assistant" not in (info.instructions or ""):
             return ModelResponse(parts=[TextPart("Worker verification passed.")])
         prompt = str(messages[-1].parts[-1].content) if messages[-1].parts else ""
         returned = any(isinstance(part, ToolReturnPart) for part in messages[-1].parts)
@@ -208,7 +208,7 @@ async def test_a_message_behind_an_approval_declines_it_and_is_answered(transpor
     monkeypatch.setattr(factory.runtime.llm_registry, "build_model", no_reviewer)
 
     def respond(messages, info):
-        if "You are Zod Space Assistant" not in (info.instructions or ""):
+        if "You are Cairnly Space Assistant" not in (info.instructions or ""):
             return ModelResponse(parts=[TextPart("Worker verification passed.")])
         last = messages[-1].parts[-1]
         prompt = str(getattr(last, "content", ""))
@@ -250,7 +250,7 @@ def asks_when(trigger, declined=None):
     arguments = {"questions": [{"question": "Ship it?", "options": ["Yes", "No"]}]}
 
     def respond(messages, info):
-        if "You are Zod Space Assistant" not in (info.instructions or ""):
+        if "You are Cairnly Space Assistant" not in (info.instructions or ""):
             return ModelResponse(parts=[TextPart("Worker verification passed.")])
         last = messages[-1].parts[-1]
         if isinstance(last, ToolReturnPart) and last.tool_name == "ask_user_question" and declined is not None:

@@ -5,7 +5,7 @@ runtime data dir and outlive the workspace and chat that made them. These
 routes list them (all, or those made in some workspaces), read one with its
 file's current content, rename one or hand it to another chat, delete one, and
 share it as a link (publish, look up, change visibility, delete). They also
-proxy the public gallery every Zod user can browse, open a shared artifact by
+proxy the public gallery every Cairnly user can browse, open a shared artifact by
 its id, and copy one into the user's own artifacts to build on. The web client holds the
 shares; these routes call it with the user's session so Desktop never holds a
 hosted credential.
@@ -215,7 +215,7 @@ async def list_public_artifacts(
     limit: Annotated[int, Query(ge=1, le=200)] = 60,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PublicArtifactPage:
-    """Artifacts anyone made public, most popular first, for every signed-in Zod user."""
+    """Artifacts anyone made public, most popular first, for every signed-in Cairnly user."""
     try:
         return await _share_client(settings, auth).list_public(
             kind=kind, limit=limit, offset=offset

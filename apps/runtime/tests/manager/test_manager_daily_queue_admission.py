@@ -6,7 +6,7 @@ import pytest
 from local_runtime.persistence.files.file_layout import segment_path
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from tests.manager import test_manager_daily as fixtures
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 runtime = fixtures.runtime
 daily_env = fixtures.daily_env

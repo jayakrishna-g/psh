@@ -36,7 +36,7 @@ from local_runtime.harness.deps import HarnessDeps
 from local_runtime.harness.factory import build_backend, build_capabilities, resolve_mode
 from local_runtime.harness.hooks import HooksCapability, load_hooks
 from local_runtime.manager.context import is_manager_chat_id
-from local_runtime.mcp.defaults import authenticated_zod_user_id_from_user
+from local_runtime.mcp.defaults import authenticated_cairnly_user_id_from_user
 from local_runtime.memory import (
     MarkdownMemoryStore,
     ScopedMemoryRepository,
@@ -86,13 +86,13 @@ _GENERIC_THINKING_LEVELS = frozenset({"minimal", "low", "medium", "high", "xhigh
 
 
 def _sdk_instructions_from_metadata(metadata: dict[str, Any]) -> str | None:
-    sdk_meta = metadata.get("zod_runtime")
+    sdk_meta = metadata.get("cairnly_runtime")
     if not isinstance(sdk_meta, dict):
         return None
     instructions = sdk_meta.get("instructions")
     if not isinstance(instructions, str) or not instructions.strip():
         return None
-    return "Zod SDK instructions.\n\n" + instructions.strip()
+    return "Cairnly SDK instructions.\n\n" + instructions.strip()
 
 
 @dataclass
@@ -221,7 +221,7 @@ class BuildInputs:
     # The text of the plan the prompt carries (not its slug: a plan edited in
     # place keeps its slug).
     active_plan: str | None
-    # User hooks (~/.zod/hooks.json, <workspace>/.zod/hooks.json), in run order.
+    # User hooks (~/.cairnly/hooks.json, <workspace>/.cairnly/hooks.json), in run order.
     # No watcher covers them, so without this an edit waited for any other rebuild.
     hooks: tuple[Any, ...]
     # (server_id, transport fingerprint) for each runtime-default MCP server —
@@ -301,7 +301,7 @@ class ChatRuntimeBuilder:
 
     async def build(self, *, owner: Any) -> BuiltChatRuntime:
         chat = await self._chat_store.get_chat_by_id(self._chat_id)
-        if is_manager_chat_id(self._chat_id) or chat.metadata.get("zod_internal_purpose") == "manager":
+        if is_manager_chat_id(self._chat_id) or chat.metadata.get("cairnly_internal_purpose") == "manager":
             if self._manager_service is None:
                 raise PermissionError("Space Assistant is unavailable")
             from local_runtime.manager.agent import build_manager_runtime
@@ -309,13 +309,13 @@ class ChatRuntimeBuilder:
         user_id, user_email = await self._auth.effective_identity(
             user_id=chat.user_id,
         )
-        authenticated_zod_user = await self._auth.get_authenticated_user()
-        if authenticated_zod_user is not None:
-            authenticated_zod_user = dict(authenticated_zod_user)
-        if authenticated_zod_user is not None:
+        authenticated_cairnly_user = await self._auth.get_authenticated_user()
+        if authenticated_cairnly_user is not None:
+            authenticated_cairnly_user = dict(authenticated_cairnly_user)
+        if authenticated_cairnly_user is not None:
             access_token = await self._auth.load_access_token()
             if access_token:
-                authenticated_zod_user["_zod_access_token"] = access_token
+                authenticated_cairnly_user["_cairnly_access_token"] = access_token
 
         metadata = chat.metadata or {}
         extra = chat.extra or {}
@@ -350,7 +350,7 @@ class ChatRuntimeBuilder:
             chat=chat,
             workspace_id=workspace_id,
             workspace=workspace,
-            authenticated_zod_user=authenticated_zod_user,
+            authenticated_cairnly_user=authenticated_cairnly_user,
             plan_store=plan_store,
         )
 
@@ -420,14 +420,14 @@ class ChatRuntimeBuilder:
         if self._defaults_mcp is not None:
             try:
                 acquired = await self._defaults_mcp.acquire(
-                    authenticated_zod_user=authenticated_zod_user,
+                    authenticated_cairnly_user=authenticated_cairnly_user,
                     disabled_server_ids=set(composer_prefs.disabled_mcp_server_ids),
                     enabled_server_ids=set(
                         composer_prefs.enabled_runtime_default_mcp_server_ids
                     ),
                     # MR Hub's gateway bearer resolves per request, so a
                     # long-lived agent never holds a stale token.
-                    zod_token_fetcher=self._auth.access_token_for,
+                    cairnly_token_fetcher=self._auth.access_token_for,
                 )
                 runtime_default_mcp = [
                     (a.server_id, a.for_agent(), a.instructions) for a in acquired
@@ -491,7 +491,7 @@ class ChatRuntimeBuilder:
             supports_image_input=supports_image_input,
             image_model_factory=image_model_factory,
             supports_document_input=supports_document_input,
-            authenticated_zod_user=authenticated_zod_user,
+            authenticated_cairnly_user=authenticated_cairnly_user,
             user_timezone=self._settings.user_timezone,
             disabled_runtime_default_mcp_server_ids=set(composer_prefs.disabled_mcp_server_ids),
             runtime_default_mcp=runtime_default_mcp,
@@ -677,7 +677,7 @@ class ChatRuntimeBuilder:
             chat=chat,
             workspace_id=await self._lookup_workspace_id(),
             workspace=workspace,
-            authenticated_zod_user=dict(user) if user is not None else None,
+            authenticated_cairnly_user=dict(user) if user is not None else None,
             plan_store=PlanStore(self._meta_store.data_root),
         )
 
@@ -687,7 +687,7 @@ class ChatRuntimeBuilder:
         chat: Any,
         workspace_id: str,
         workspace: Any,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
         plan_store: PlanStore,
     ) -> BuildInputs:
         metadata = chat.metadata or {}
@@ -707,7 +707,7 @@ class ChatRuntimeBuilder:
         return BuildInputs(
             workspace_id=workspace_id,
             workspace_root=str(workspace.workspace_root),
-            authenticated_user_id=authenticated_zod_user_id_from_user(authenticated_zod_user),
+            authenticated_user_id=authenticated_cairnly_user_id_from_user(authenticated_cairnly_user),
             preferences_key=agent_build_key(preferences),
             client_context=client_context.model_dump_json(),
             handoff_section=handoff_prompt_section(metadata, str(workspace.workspace_root)),
@@ -715,7 +715,7 @@ class ChatRuntimeBuilder:
             agents_md=workspace.context_file_section(),
             active_plan=active_plan,
             hooks=hooks,
-            default_mcp=self._default_mcp_fingerprints(preferences, authenticated_zod_user),
+            default_mcp=self._default_mcp_fingerprints(preferences, authenticated_cairnly_user),
             model_fingerprint=await self._model_fingerprint(workspace, preferences),
             context_compaction=load_context_compaction_preferences(
                 self._settings.resolved_data_dir
@@ -725,7 +725,7 @@ class ChatRuntimeBuilder:
         )
 
     def _default_mcp_fingerprints(
-        self, preferences: ComposerPreferences, authenticated_zod_user: Mapping[str, Any] | None
+        self, preferences: ComposerPreferences, authenticated_cairnly_user: Mapping[str, Any] | None
     ) -> tuple[tuple[str, str], ...]:
         if self._defaults_mcp is None:
             return ()
@@ -733,10 +733,10 @@ class ChatRuntimeBuilder:
             return tuple(
                 sorted(
                     self._defaults_mcp.fingerprints(
-                        authenticated_zod_user=authenticated_zod_user,
+                        authenticated_cairnly_user=authenticated_cairnly_user,
                         disabled_server_ids=set(preferences.disabled_mcp_server_ids),
                         enabled_server_ids=set(preferences.enabled_runtime_default_mcp_server_ids),
-                        zod_token_fetcher=self._auth.access_token_for,
+                        cairnly_token_fetcher=self._auth.access_token_for,
                     ).items()
                 )
             )

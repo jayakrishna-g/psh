@@ -5,7 +5,7 @@ from local_runtime.persistence.sql.chat_store import SqliteChatStore
 from local_runtime.persistence.sql.prompt_queue_store import SqlitePromptQueueStore
 from local_runtime.persistence.sql.steering_queue_store import SqliteSteeringQueueStore
 from sqlalchemy import event
-from zod_sdk.client.ws_protocol import PromptMessage
+from cairnly_sdk.client.ws_protocol import PromptMessage
 
 
 async def test_unchanged_queue_is_read_once_and_mutations_are_visible(tmp_session_factory):

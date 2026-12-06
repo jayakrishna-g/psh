@@ -22,7 +22,7 @@ import type {
   WorkspaceFileWriteRequest,
   WorkspaceFileWriteResult,
 } from '../../shared/fs-types.js';
-import type { ByteRangeSpec } from '../../shared/zod-file-url.js';
+import type { ByteRangeSpec } from '../../shared/cairnly-file-url.js';
 import type { SSHService } from '../ssh/service.js';
 import type { WorkspaceManager } from '../workspaces/workspace-manager.js';
 import { WorkspaceFileIndexCache } from './filesystem/index-cache.js';

@@ -18,11 +18,11 @@ import {
 } from '../src/main/app/workspace-open-event-buffer.ts';
 
 test('workspace deep links round-trip paths without losing spaces or unicode', () => {
-  const scheme = workspaceProtocolScheme('com.zod');
+  const scheme = workspaceProtocolScheme('com.cairnly');
   const workspacePath = '/Users/example/My 工作区';
   const deepLink = buildWorkspaceDeepLink(scheme, workspacePath);
 
-  assert.equal(scheme, 'com.zod.desktop');
+  assert.equal(scheme, 'com.cairnly.desktop');
   assert.equal(parseWorkspaceDeepLink(deepLink, scheme), workspacePath);
   assert.equal(parseWorkspaceDeepLink('https://example.test/', scheme), null);
   assert.equal(parseWorkspaceDeepLink(`${scheme}://other?path=${workspacePath}`, scheme), null);
@@ -30,7 +30,7 @@ test('workspace deep links round-trip paths without losing spaces or unicode', (
 });
 
 test('workspace launch arguments support Explorer flags, URLs, and file-manager URLs', () => {
-  const scheme = workspaceProtocolScheme('com.zod');
+  const scheme = workspaceProtocolScheme('com.cairnly');
   const deepLink = buildWorkspaceDeepLink(scheme, '/tmp/deep link');
 
   assert.equal(
@@ -46,14 +46,14 @@ test('workspace launch arguments support Explorer flags, URLs, and file-manager 
     '/tmp/file manager',
   );
   assert.equal(
-    parseWorkspaceOpenRequest(['/Applications/Zod.app', '/tmp/folder'], '/ignored', scheme),
+    parseWorkspaceOpenRequest(['/Applications/Cairnly.app', '/tmp/folder'], '/ignored', scheme),
     '/tmp/folder',
   );
   assert.equal(parseWorkspaceOpenRequest(['--background'], '/tmp', scheme), null);
 });
 
 test('workspace directory resolution canonicalizes folders and rejects files', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'zod-workspace-open-'));
+  const folder = await mkdtemp(join(tmpdir(), 'cairnly-workspace-open-'));
   const canonicalFolder = await realpath(folder);
   assert.equal(await resolveWorkspaceDirectory(folder), canonicalFolder);
 
@@ -64,7 +64,7 @@ test('workspace directory resolution canonicalizes folders and rejects files', a
 
 test('early workspace event buffering preserves recognized URLs and file-manager requests', () => {
   const eventSource = new EventEmitter();
-  const scheme = workspaceProtocolScheme('com.zod');
+  const scheme = workspaceProtocolScheme('com.cairnly');
   const deepLink = buildWorkspaceDeepLink(scheme, '/tmp/workspace');
   const capture = bufferWorkspaceOpenEvents(
     eventSource as unknown as WorkspaceOpenEventSource,

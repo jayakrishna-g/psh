@@ -36,7 +36,7 @@ def load_workspace_subagents(
     if workspace_root is None:
         return []
     root = workspace_root.resolve()
-    directory = root / ".zod" / "agents"
+    directory = root / ".cairnly" / "agents"
     configs: list[SubAgentConfig] = []
     seen = {"general-purpose", ARTIFACT_REVIEWER}
     try:

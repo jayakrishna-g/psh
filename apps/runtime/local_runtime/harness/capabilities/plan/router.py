@@ -152,7 +152,7 @@ async def accept_plan(
     composer_prefs = dict(metadata.get("composer_preferences") or {})
     changing_harness = body.harness_id not in (
         None,
-        composer_prefs.get("harness_id") or "zod",
+        composer_prefs.get("harness_id") or "cairnly",
     )
     if changing_harness:
         choices = await asyncio.to_thread(manager.harnesses.list)
@@ -216,13 +216,13 @@ async def accept_plan(
             "auto_mode": False,
             "incognito": False,
         }
-        if body.harness_id == "zod" and body.llm_id:
+        if body.harness_id == "cairnly" and body.llm_id:
             composer_prefs["llm_id"] = body.llm_id
-    target = composer_prefs.get("harness_id") or "zod"
+    target = composer_prefs.get("harness_id") or "cairnly"
     adapter = manager.harnesses.adapter_for(target)
-    composer_prefs["auto_mode"] = body.auto_mode and target == "zod"
+    composer_prefs["auto_mode"] = body.auto_mode and target == "cairnly"
     if adapter is not None:
-        # An external agent's permissions are its own mode, not Zod's.
+        # An external agent's permissions are its own mode, not Cairnly's.
         composer_prefs["harness_options"] = {
             **(composer_prefs.get("harness_options") or {}),
             "mode": adapter.accept_modes["auto" if body.auto_mode else body.harness_mode],
@@ -232,7 +232,7 @@ async def accept_plan(
     manager.chat_meta_store.set_accepted_plan(
         workspace_id=workspace_id,
         chat_id=chat_id,
-        slug=plan.slug if harness_id not in (None, "zod") else None,
+        slug=plan.slug if harness_id not in (None, "cairnly") else None,
     )
 
     # Invalidate the live agent so the next turn rebuilds in the selected

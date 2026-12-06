@@ -3,7 +3,7 @@ export type PtySessionLifetime = 'pane' | 'workspace';
 export type PtySessionStatus = 'running' | 'exited';
 
 /** Invisible OSC sequence emitted after an interactive SSH login succeeds. */
-export const SSH_AUTHENTICATION_READY_SEQUENCE = '\x1b]777;ZodSshReady\x07';
+export const SSH_AUTHENTICATION_READY_SEQUENCE = '\x1b]777;CairnlySshReady\x07';
 
 export type PtyTarget =
   | { type: 'local'; cwd: string }

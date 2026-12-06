@@ -37,7 +37,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
     'desktop-diagnostics-payload.test.cjs',
   ].map(name => `tests/${name}`);
   const upstreamStall = 'real upstream TCP stall reaches the production 300-second deadline';
-  const nativeStartup = env.ZOD_RUN_STARTUP_E2E === '1';
+  const nativeStartup = env.CAIRNLY_RUN_STARTUP_E2E === '1';
   const suites = {
     runner: { command: process.execPath, cwd: stack, args: ['--test',
       'scripts/tests/runtime-test-process.test.mjs', 'scripts/tests/runtime-test-runner.test.mjs',
@@ -57,7 +57,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
       'tests/workspace_templates/test_runtime_bundle.py', 'tests/persistence/test_migration_process_e2e.py',
       'tests/persistence/test_scope_migration_safety.py'],
       // These are explicit test fixtures, never storage/credentials of the host.
-      env: Object.fromEntries(['ZOD_TEST_LEGACY_PACKAGE', 'ZOD_TEST_LEGACY_PYTHON', 'ZOD_TEST_PRELEASE_PYTHON', 'ZOD_TEST_DESKTOP_ENV']
+      env: Object.fromEntries(['CAIRNLY_TEST_LEGACY_PACKAGE', 'CAIRNLY_TEST_LEGACY_PYTHON', 'CAIRNLY_TEST_PRELEASE_PYTHON', 'CAIRNLY_TEST_DESKTOP_ENV']
         .filter(key => env[key]).map(key => [key, env[key]])) },
     api: { command: python, cwd: runtime, args: ['-m', 'pytest', '--import-mode=importlib', '-vv', '--tb=short', '--durations=15'], env: {} },
     storage: { command: python, cwd: runtime, args: ['-m', 'pytest', '-vv', '--tb=short', '--durations=15'], env: {} },
@@ -95,7 +95,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
       'tests/manager', 'tests/git/test_repository.py', 'tests/git/test_source_control.py',
       'tests/git/test_worktrees.py', 'tests/git/test_catalog.py', 'tests/git/test_metadata.py',
       'tests/integration/test_multi_turn.py'], env: {} },
-    'sdk-events': { command: python, cwd: join(stack, 'packages', 'zod-sdk'), args: ['-m', 'pytest', '-vv', '--tb=short',
+    'sdk-events': { command: python, cwd: join(stack, 'packages', 'cairnly-sdk'), args: ['-m', 'pytest', '-vv', '--tb=short',
       'tests/test_socketio_stream_lock.py', 'tests/test_socketio_parallel_chats.py',
       'tests/test_stream_session.py', 'tests/test_event_translator_mcp_app.py',
       'tests/chat/test_event_translator.py', 'tests/mcp/test_describe_exception.py'], env: {} },
@@ -105,28 +105,28 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
     reconnect: { command: process.execPath, cwd: stack, args: ['--import', 'tsx', '--test',
       `--test-skip-pattern=${upstreamStall}`,
       'tests/chat-reconnect.integration.test.mts', 'tests/runtime-reconnect.integration.test.mts'],
-      env: { ZOD_TEST_PYTHON: python }, timeoutMs: 15 * 60_000 },
+      env: { CAIRNLY_TEST_PYTHON: python }, timeoutMs: 15 * 60_000 },
     // The real upstream stall sits idle for the production 300-second read
     // deadline. As its own group it overlaps the rest of reconnect instead of
     // adding five minutes after it.
     'reconnect-stall': { command: process.execPath, cwd: stack, args: ['--import', 'tsx', '--test',
       `--test-name-pattern=${upstreamStall}`, 'tests/runtime-reconnect.integration.test.mts'],
-      env: { ZOD_TEST_PYTHON: python } },
+      env: { CAIRNLY_TEST_PYTHON: python } },
     ssh: { command: python, cwd: runtime, args: ['-m', 'pytest', '-vv', '--tb=short', '--durations=15',
       'tests/ssh/test_transport_e2e.py'],
-      env: env.ZOD_RUN_SSH_E2E === '1'
-        ? Object.fromEntries(['ZOD_RUN_SSH_E2E', 'ZOD_SSH_E2E_TARGET', 'ZOD_SSH_E2E_IDENTITY', 'ZOD_SSH_E2E_REMOTE_PYTHON', 'ZOD_SSH_E2E_PORT']
+      env: env.CAIRNLY_RUN_SSH_E2E === '1'
+        ? Object.fromEntries(['CAIRNLY_RUN_SSH_E2E', 'CAIRNLY_SSH_E2E_TARGET', 'CAIRNLY_SSH_E2E_IDENTITY', 'CAIRNLY_SSH_E2E_REMOTE_PYTHON', 'CAIRNLY_SSH_E2E_PORT']
           .filter(key => env[key]).map(key => [key, env[key]])) : {} },
     bindings: { command: process.execPath, cwd: stack, args: ['--import', 'tsx', '--test', ...bindings], env: {} },
     process: { command: process.execPath, cwd: stack, args: ['--import', 'tsx', '--test',
       'tests/python-server.integration.test.mts',
-      'packages/runtime-bindings/tests/node-runtime/runtime-cli-process-e2e.test.ts'], env: { ZOD_RUN_RUNTIME_CLI_E2E: '1' } },
+      'packages/runtime-bindings/tests/node-runtime/runtime-cli-process-e2e.test.ts'], env: { CAIRNLY_RUN_RUNTIME_CLI_E2E: '1' } },
     installation: { command: process.execPath, cwd: stack, args: ['--import', 'tsx', '--test',
-      'packages/runtime-bindings/tests/node-runtime/runtime-installation-userflows-e2e.test.ts'], env: { ZOD_RUN_RUNTIME_CLI_E2E: '1' } },
+      'packages/runtime-bindings/tests/node-runtime/runtime-installation-userflows-e2e.test.ts'], env: { CAIRNLY_RUN_RUNTIME_CLI_E2E: '1' } },
     desktop: { command: process.execPath, cwd: join(stack, 'apps', 'desktop'), args: [
       ...(nativeStartup ? [] : ['--require', join(stack, 'scripts/node-electron-test-stub.cjs')]),
       '--import', 'tsx', '--test', ...desktop],
-      env: nativeStartup ? { ZOD_RUN_STARTUP_E2E: '1', ZOD_STARTUP_EVIDENCE_DIR: join(reports, 'native-startup') } : {} },
+      env: nativeStartup ? { CAIRNLY_RUN_STARTUP_E2E: '1', CAIRNLY_STARTUP_EVIDENCE_DIR: join(reports, 'native-startup') } : {} },
   };
   // Keep future Runtime contract tests in CI without duplicating the slow
   // lifecycle cases or the real-network case already owned by the HTTP gate.
@@ -167,7 +167,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
   // runtime-bindings/tests/helpers/deadlines.ts read the scale.
   if (timeoutScale) {
     for (const name of ['python', 'api', 'storage', 'reconnect', 'reconnect-stall', 'process', 'installation']) {
-      suites[name].env.ZOD_TEST_TIMEOUT_SCALE = timeoutScale;
+      suites[name].env.CAIRNLY_TEST_TIMEOUT_SCALE = timeoutScale;
     }
   }
   // Serial Node groups whose every test boots a Runtime beside the client.

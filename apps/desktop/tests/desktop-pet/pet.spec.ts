@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const storageKey = "zodling:isolated-preview:v1";
-const actor = (page: Page) => page.locator(".zodling-actor");
-const pet = (page: Page) => page.locator(".zodling-pet");
+const storageKey = "cairnling:isolated-preview:v1";
+const actor = (page: Page) => page.locator(".cairnling-actor");
+const pet = (page: Page) => page.locator(".cairnling-pet");
 const settings = (page: Page) =>
   page.getByRole("region", { name: "Production pet settings" });
 const position = (page: Page) =>
@@ -37,7 +37,7 @@ async function drag(page: Page, dx: number, dy: number) {
   const box = (await pet(page).boundingBox())!;
   expect(
     await page.evaluate(
-      ({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".zodling-pet"),
+      ({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".cairnling-pet"),
       { x: box.x + 40, y: box.y + 44 },
     ),
   ).toBe(true);
@@ -75,7 +75,7 @@ test("all eight vector poses render; production controls are accessible in light
     await menu(page);
     const results = await new AxeBuilder({ page })
       .include(".settings-preview")
-      .include(".zodling-actor")
+      .include(".cairnling-actor")
       .include("[role=menu]")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
@@ -86,7 +86,7 @@ test("all eight vector poses render; production controls are accessible in light
     });
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
-    await expect(page.locator(".zodling-menu-trigger")).toBeFocused();
+    await expect(page.locator(".cairnling-menu-trigger")).toBeFocused();
   }
   expect(errors).toEqual([]);
 });
@@ -187,7 +187,7 @@ test("manual animation-off and live system reduced motion use static art and ret
   await animations.click();
   await expect(pet(page).locator("img")).toHaveCount(1);
   await expect(pet(page).locator("svg")).toHaveCount(0);
-  await expect(settings(page).getByRole("switch", { name: "Let Zodling wander" })).toHaveCount(0);
+  await expect(settings(page).getByRole("switch", { name: "Let Cairnling wander" })).toHaveCount(0);
   const before = await saved(page);
   expect(before.animations).toBe(false);
   expect(before.roaming).toBe(true);
@@ -353,7 +353,7 @@ test("pointer cancellation restores position and resizing keeps the pet within i
   await expect
     .poll(async () => {
       const [stage, petBox] = await Promise.all([
-        page.getByTestId("zodling-stage").boundingBox(),
+        page.getByTestId("cairnling-stage").boundingBox(),
         pet(page).boundingBox(),
       ]);
       return (
@@ -388,7 +388,7 @@ test("right-click menu remains usable at the upper-left edge at 2x display densi
     expect(box.y).toBeGreaterThanOrEqual(12);
     expect(box.x + box.width).toBeLessThanOrEqual(788);
     await page.keyboard.press("Escape");
-    await expect(page.locator(".zodling-menu-trigger")).toBeFocused();
+    await expect(page.locator(".cairnling-menu-trigger")).toBeFocused();
   } finally {
     await context.close();
   }

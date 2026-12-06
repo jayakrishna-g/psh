@@ -11,7 +11,7 @@ test('a tucked attachment is inset and runs under the card on the side it attach
   const top = composerAttachmentProps({ edge: 'top' });
   assert.equal(top['data-composer-attachment'], 'top');
   assert.equal(top['data-tucked'], '');
-  assert.match(top.className, /zod-composer-attachment/);
+  assert.match(top.className, /cairnly-composer-attachment/);
   assert.match(top.className, /mx-\[1\.375rem\] -mb-6 pb-\[1\.25rem\]/);
   const bottom = composerAttachmentProps({ edge: 'bottom' });
   assert.match(bottom.className, /-mt-6 pt-\[1\.25rem\]/);
@@ -33,5 +33,5 @@ test('the component keeps its own props and adds the attachment', () => {
   assert.match(html, /role="status"/);
   assert.match(html, /data-run-context-strip=""/);
   assert.match(html, /data-composer-attachment="bottom"/);
-  assert.match(html, /class="zod-composer-attachment [^"]*px-2"/);
+  assert.match(html, /class="cairnly-composer-attachment [^"]*px-2"/);
 });

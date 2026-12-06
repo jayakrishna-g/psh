@@ -9,10 +9,10 @@
 import { rm } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { homedir } from 'node:os';
-import { runtimeDataRoot, runtimeInstallRoot, runtimeLogRoot, variant, zodHomeRoot } from 'zod-runtime-bindings/node';
+import { runtimeDataRoot, runtimeInstallRoot, runtimeLogRoot, variant, cairnlyHomeRoot } from 'cairnly-runtime-bindings/node';
 
 export type RuntimeHomePaths = {
-  readonly zodHome: string;
+  readonly cairnlyHome: string;
   readonly home: string;
   readonly dataDir: string;
   readonly logDir: string;
@@ -27,24 +27,24 @@ let _resolved: RuntimeHomePaths | null = null;
 
 export function defaultRuntimeHome(variantName: string = variant.variant): string {
   const dataDir = variantName === 'prod'
-    ? 'zod'
+    ? 'cairnly'
     : variantName === 'beta'
-      ? 'zod-beta'
+      ? 'cairnly-beta'
       : variantName === 'dev'
-        ? 'zod-dev'
+        ? 'cairnly-dev'
         : variant.dataDir;
-  return join(process.env.ZOD_HOME ?? join(homedir(), `.${dataDir}`), 'runtime');
+  return join(process.env.CAIRNLY_HOME ?? join(homedir(), `.${dataDir}`), 'runtime');
 }
 
 export function runtimeHomePaths(): RuntimeHomePaths {
   if (_resolved) return _resolved;
-  const zodHome = zodHomeRoot({ variant });
+  const cairnlyHome = cairnlyHomeRoot({ variant });
   const home = runtimeInstallRoot({ variant });
   const dataDir = runtimeDataRoot({ variant });
   const logDir = runtimeLogRoot({ variant });
   const toolchainDir = join(home, 'toolchain');
   _resolved = {
-    zodHome,
+    cairnlyHome,
     home,
     dataDir,
     logDir,
@@ -64,7 +64,7 @@ export function resetRuntimeHomePathsForTests(): void {
 /**
  * Resolve the runtime-owned data directory without spawning a subprocess.
  * Mirrors `_base_data_dir()` in `runtime/local_runtime/settings.py`: unified
- * `~/.${variant.dataDir}` across platforms, with `ZOD_DATA_DIR` as an override.
+ * `~/.${variant.dataDir}` across platforms, with `CAIRNLY_DATA_DIR` as an override.
  */
 export function runtimeDataDir(): string {
   return runtimeDataRoot({ variant });
@@ -90,13 +90,13 @@ export function runtimeToolEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS
 
 /** Build a private CLI launch environment; never mutate the Desktop process. */
 export function runtimeLaunchEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const { zodHome, home, dataDir, logDir } = runtimeHomePaths();
+  const { cairnlyHome, home, dataDir, logDir } = runtimeHomePaths();
   return {
     ...runtimeToolEnv(baseEnv),
-    ZOD_HOME: zodHome,
-    ZOD_DATA_DIR: dataDir,
-    ZOD_RUNTIME_HOME: home,
-    ZOD_LOG_DIR: logDir,
+    CAIRNLY_HOME: cairnlyHome,
+    CAIRNLY_DATA_DIR: dataDir,
+    CAIRNLY_RUNTIME_HOME: home,
+    CAIRNLY_LOG_DIR: logDir,
   };
 }
 
@@ -111,7 +111,7 @@ export async function wipeRuntimeHome(): Promise<void> {
 
 /**
  * Last-resort removal of durable runtime data such as the SQLite DB and auth
- * cache. Per-version daemon locks/logs live under `ZOD_RUNTIME_HOME` and are
+ * cache. Per-version daemon locks/logs live under `CAIRNLY_RUNTIME_HOME` and are
  * removed by `wipeRuntimeHome()`.
  */
 export async function wipeRuntimeData(): Promise<void> {

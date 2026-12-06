@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 from acp.helpers import image_block
 from acp.schema import ImageContentBlock
-from zod_sdk.chat.scratchpad import find_scratch_tokens
+from cairnly_sdk.chat.scratchpad import find_scratch_tokens
 
 from local_runtime.scratchpad.schema import ScratchResolvedRef
 

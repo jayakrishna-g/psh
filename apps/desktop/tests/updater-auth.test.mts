@@ -13,16 +13,16 @@ test('parsePackagedUpdateConfig reads the GitHub Releases feed a release build p
   const config = parsePackagedUpdateConfig([
     'provider: github',
     'owner: "example-org"',
-    'repo: "zod-beta"',
+    'repo: "cairnly-beta"',
     'channel: "beta"',
-    'updaterCacheDirName: "ZodBeta-updater"',
+    'updaterCacheDirName: "CairnlyBeta-updater"',
     '',
   ].join('\n'));
 
   assert.deepEqual(config, {
     provider: 'github',
     owner: 'example-org',
-    repo: 'zod-beta',
+    repo: 'cairnly-beta',
     channel: 'beta',
   });
 });
@@ -46,7 +46,7 @@ channel: latest
 });
 
 test('readPackagedUpdateConfig returns null when the app was not packaged with one', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'zod-no-update-config-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cairnly-no-update-config-'));
   try {
     assert.equal(await readPackagedUpdateConfig(join(dir, 'app-update.yml')), null);
     writeFileSync(join(dir, 'app-update.yml'), 'provider: github\nchannel: nightly\n');

@@ -1,4 +1,4 @@
-import type { LegacyWorktreeDescriptor, RuntimeGitClient } from 'zod-runtime-bindings/git';
+import type { LegacyWorktreeDescriptor, RuntimeGitClient } from 'cairnly-runtime-bindings/git';
 import type { StoredWorkspace } from '../../config/store.js';
 
 type Store = {

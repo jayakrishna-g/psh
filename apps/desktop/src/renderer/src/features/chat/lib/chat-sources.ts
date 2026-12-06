@@ -1,4 +1,4 @@
-import type { StructuredMessage } from 'zod-runtime-bindings/structured';
+import type { StructuredMessage } from 'cairnly-runtime-bindings/structured';
 
 const URL_PATTERN = /https?:\/\/[^\s<>"'`\])}]+/g;
 // Sentence punctuation and markdown emphasis that ran into the link (`url**`).

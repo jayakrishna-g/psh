@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoaderCircleIcon } from 'lucide-react';
-import type { GoalUpdate } from 'zod-runtime-bindings/api';
-import type { GoalStatus } from 'zod-runtime-bindings/types';
+import type { GoalUpdate } from 'cairnly-runtime-bindings/api';
+import type { GoalStatus } from 'cairnly-runtime-bindings/types';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/ui/dialog';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/ui/form-field';

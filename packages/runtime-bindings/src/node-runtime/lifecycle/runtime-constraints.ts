@@ -14,7 +14,7 @@ const RUNTIME_LAZY_CONSTRAINTS_FILE_NAMES: Record<RuntimeLazyDependencyGroup, st
   'document-tools': 'runtime-constraints-lazy-document-tools.txt',
 };
 const RUNTIME_LAZY_CONSTRAINTS_ENV_KEYS: Record<RuntimeLazyDependencyGroup, string> = {
-  'document-tools': 'ZOD_RUNTIME_LAZY_DOCUMENT_TOOLS_CONSTRAINTS_FILE',
+  'document-tools': 'CAIRNLY_RUNTIME_LAZY_DOCUMENT_TOOLS_CONSTRAINTS_FILE',
 };
 
 function firstExistingFile(candidates: Array<string | null | undefined>): string | null {
@@ -37,14 +37,14 @@ function runtimeBootstrapFile(fileName: string, explicitEnvKey?: string): string
 }
 
 export function runtimeConstraintsFile(): string | null {
-  const explicit = process.env.ZOD_RUNTIME_CONSTRAINTS_FILE;
+  const explicit = process.env.CAIRNLY_RUNTIME_CONSTRAINTS_FILE;
   if (explicit && existsSync(explicit)) return explicit;
 
   return runtimeBootstrapFile(RUNTIME_CONSTRAINTS_FILE_NAME);
 }
 
 export function runtimeMinimalConstraintsFile(): string | null {
-  return runtimeBootstrapFile(RUNTIME_MINIMAL_CONSTRAINTS_FILE_NAME, 'ZOD_RUNTIME_MINIMAL_CONSTRAINTS_FILE');
+  return runtimeBootstrapFile(RUNTIME_MINIMAL_CONSTRAINTS_FILE_NAME, 'CAIRNLY_RUNTIME_MINIMAL_CONSTRAINTS_FILE');
 }
 
 export function runtimeLazyDependencyConstraintsFile(group: RuntimeLazyDependencyGroup): string | null {

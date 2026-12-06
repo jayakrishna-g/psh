@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from local_runtime.deps import ChatRepositoryDep
 from local_runtime.harness.capabilities.todo.storage import ChatTodoStorage
 from local_runtime.schemas.todo import TodoRecord
-from zod_sdk.chat import ChatDomainError
+from cairnly_sdk.chat import ChatDomainError
 
 router = APIRouter(
     prefix="/api/workspaces/{workspace_id}/chats",

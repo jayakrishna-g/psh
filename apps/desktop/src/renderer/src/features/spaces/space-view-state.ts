@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import { resolveSpaceWorkspaceId, type SpaceSummary } from '../../../../shared/space-types';
 import type { CatalogKindFilter } from '../marketplace/lib/catalog';
-import type { CustomizationSettings } from 'zod-runtime-bindings/types';
+import type { CustomizationSettings } from 'cairnly-runtime-bindings/types';
 import type { MrListScope, MrPerspective } from '../mr-hub/lib/mr-perspective';
 
 type Space = Pick<SpaceSummary, 'id' | 'workspaceIds' | 'lastActiveWorkspaceId'>;

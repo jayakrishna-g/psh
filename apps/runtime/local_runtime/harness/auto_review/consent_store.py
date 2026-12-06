@@ -8,7 +8,7 @@ Four properties, because a permission that outlives the session has to earn it:
 
 *labelled*  -- the file says what was approved, when, and whether the user
                clicked a button or typed a reply, in the words they were shown.
-*controlled* -- ``remember_approvals: false`` in ``.zod/auto-review.json``
+*controlled* -- ``remember_approvals: false`` in ``.cairnly/auto-review.json``
                stops it being written or read at all.
 *revocable* -- it is one JSON file beside ``permissions.json``; deleting the
                file, or one entry in it, revokes. Nothing else holds the state.
@@ -110,7 +110,7 @@ class ConsentStore:
     ) -> ConsentStore:
         if workspace_root is None:
             return cls(path=None, enabled=enabled)
-        return cls(path=Path(workspace_root) / ".zod" / FILENAME, enabled=enabled)
+        return cls(path=Path(workspace_root) / ".cairnly" / FILENAME, enabled=enabled)
 
     @property
     def enabled(self) -> bool:

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RadioIcon } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { desktopStreamManager } from '@/lib/desktop-stream-manager';
-import type { TaskMonitor } from 'zod-runtime-bindings/types';
+import type { TaskMonitor } from 'cairnly-runtime-bindings/types';
 import { settle } from '@/lib/settle';
 
 /** Watching is task metadata, displayed alongside output after one click. */

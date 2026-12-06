@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Taxonomy A9. Many OpenAI-compatible servers omit `usage` on streamed
-    responses. Zod normalises whatever the provider sends into its own wire shape
+    responses. Cairnly normalises whatever the provider sends into its own wire shape
     through `local_runtime/harness/usage.py` (`usage_payload_from_obj`).
 
     The harness invariant is that missing usage degrades to absent or zeroed
@@ -16,21 +16,21 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'A9 usage accounting when the server omits it' {
 
-    It 'does not crash the turn when usage is absent' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario usage_absent
+    It 'does not crash the turn when usage is absent' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
 
         $result.raised | Should -BeFalse
-        (Get-ZodToolCallCount -Result $result) | Should -Be 1
+        (Get-CairnlyToolCallCount -Result $result) | Should -Be 1
     }
 
-    It 'records absent usage without inventing counts' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario usage_absent
+    It 'records absent usage without inventing counts' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_absent
 
         # Normalisation must not turn "no usage" into a positive token count.
         if ($result.usage) {
@@ -41,8 +41,8 @@ Describe 'A9 usage accounting when the server omits it' {
         }
     }
 
-    It 'carries usage through when the server does send it' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario usage_present
+    It 'carries usage through when the server does send it' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario usage_present
 
         $result.usage.input_tokens | Should -Be 120
         $result.usage.output_tokens | Should -Be 8

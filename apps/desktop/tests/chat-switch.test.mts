@@ -35,7 +35,7 @@ const key = (name: string, modifiers: Modifiers = {}, code = '') => ({
 });
 
 const row = (chatId: string, current = false): ChatEntry => ({
-  workspaceId: 'ws', chatId, title: chatId, workspaceLabel: 'zod', current,
+  workspaceId: 'ws', chatId, title: chatId, workspaceLabel: 'cairnly', current,
 });
 
 function harness(rows: ChatEntry[], binding: { key: string; ctrl?: boolean } = CTRL_TAB) {

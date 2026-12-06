@@ -11,7 +11,7 @@ a decision rather than a surprise.
 
 ## The Risk
 
-One persistent session — `persist:zod-browser` — backs every browser tab in
+One persistent session — `persist:cairnly-browser` — backs every browser tab in
 every chat. Authenticated sessions accumulate in it two ways:
 
 - the user signs into a site inside the embedded browser, and the `persist:`

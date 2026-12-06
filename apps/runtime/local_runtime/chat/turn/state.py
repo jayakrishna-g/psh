@@ -7,9 +7,9 @@ from typing import Any
 
 from pydantic_ai import DeferredToolRequests
 from pydantic_ai.tools import DeferredToolResults
-from zod_sdk.client.event_translator import StreamEventTranslator
-from zod_sdk.client.ws_protocol import ApprovalResponseMessage
-from zod_sdk.elicitation import ElicitationRequest, ElicitationResponse
+from cairnly_sdk.client.event_translator import StreamEventTranslator
+from cairnly_sdk.client.ws_protocol import ApprovalResponseMessage
+from cairnly_sdk.elicitation import ElicitationRequest, ElicitationResponse
 
 from local_runtime.chat.request_recovery import ModelRequestRecovery
 from local_runtime.chat.turn_progress import TurnProgress

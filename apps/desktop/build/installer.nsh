@@ -2,10 +2,10 @@
 #
 # Migration guard for the Windows install-dir collision fix: before the fix,
 # every channel's NSIS install directory was the shared package.json name
-# (`...\Programs\zod-desktop-client`), so pre-fix ZodBeta installs recorded
+# (`...\Programs\cairnly-desktop-client`), so pre-fix CairnlyBeta installs recorded
 # that stable-owned folder under this channel's GUID:
-#   HKCU\Software\<APP_GUID>       InstallLocation -> ...\zod-desktop-client
-#   HKCU\...\Uninstall\<APP_GUID>  UninstallString -> ...\zod-desktop-client\Uninstall <name>.exe
+#   HKCU\Software\<APP_GUID>       InstallLocation -> ...\cairnly-desktop-client
+#   HKCU\...\Uninstall\<APP_GUID>  UninstallString -> ...\cairnly-desktop-client\Uninstall <name>.exe
 # On upgrade, electron-builder's installer prefers those records over the
 # default install dir (multiUser.nsh reads InstallLocation into $INSTDIR) and
 # runs the old uninstaller from UninstallString against that folder — so a
@@ -26,7 +26,7 @@
 # EXECUTES the compiled stub on the build machine (so the body must not run
 # there), and an unset/unreferenced Var trips makensis warnings-as-errors.
 !ifndef BUILD_UNINSTALLER
-  Var zodStaleInstallDir
+  Var cairnlyStaleInstallDir
 !endif
 
 !macro preInit
@@ -37,18 +37,18 @@
     # installer mode) — APP_FILENAME would silently switch to the product
     # name if nsis.oneClick/perMachine ever change, compiling the guard into
     # the stable installer.
-    !if "${APP_PACKAGE_NAME}" != "zod-desktop-client"
-      ReadRegStr $zodStaleInstallDir HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
-      ${if} $zodStaleInstallDir != ""
+    !if "${APP_PACKAGE_NAME}" != "cairnly-desktop-client"
+      ReadRegStr $cairnlyStaleInstallDir HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
+      ${if} $cairnlyStaleInstallDir != ""
         # Match the legacy folder by its LEAF name: the per-user Programs
         # root comes from FOLDERID_UserProgramFiles and can be redirected
         # (multiUser.nsh's own comment says so), so an exact $LOCALAPPDATA
         # compare would miss exactly the installs this guard exists to fix.
-        ${GetFileName} "$zodStaleInstallDir" $R0
-        ${if} $R0 == "zod-desktop-client"
+        ${GetFileName} "$cairnlyStaleInstallDir" $R0
+        ${if} $R0 == "cairnly-desktop-client"
           DeleteRegValue HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
           DeleteRegKey HKCU "${UNINSTALL_REGISTRY_KEY}"
-          WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" ZodStaleMigrationDir "$zodStaleInstallDir"
+          WriteRegStr HKCU "${INSTALL_REGISTRY_KEY}" CairnlyStaleMigrationDir "$cairnlyStaleInstallDir"
         ${endif}
       ${endif}
     !endif
@@ -60,23 +60,23 @@
   # Runs in the install section, after the installer has terminated running
   # instances (CHECK_APP_RUNNING) — preInit is too early: a still-running old
   # build would hold its exe locked and the Delete would silently fail.
-  ReadRegStr $zodStaleInstallDir HKCU "${INSTALL_REGISTRY_KEY}" ZodStaleMigrationDir
-  ${if} $zodStaleInstallDir != ""
-    DeleteRegValue HKCU "${INSTALL_REGISTRY_KEY}" ZodStaleMigrationDir
-    ${if} ${FileExists} "$zodStaleInstallDir\Zod.exe"
+  ReadRegStr $cairnlyStaleInstallDir HKCU "${INSTALL_REGISTRY_KEY}" CairnlyStaleMigrationDir
+  ${if} $cairnlyStaleInstallDir != ""
+    DeleteRegValue HKCU "${INSTALL_REGISTRY_KEY}" CairnlyStaleMigrationDir
+    ${if} ${FileExists} "$cairnlyStaleInstallDir\Cairnly.exe"
       # Stable lives in the folder: remove only this channel's orphaned
-      # files. Both names are channel-specific (e.g. ZodBeta.exe), so
+      # files. Both names are channel-specific (e.g. CairnlyBeta.exe), so
       # stable's own files can never match.
-      Delete "$zodStaleInstallDir\${APP_EXECUTABLE_FILENAME}"
-      Delete "$zodStaleInstallDir\${UNINSTALL_FILENAME}"
+      Delete "$cairnlyStaleInstallDir\${APP_EXECUTABLE_FILENAME}"
+      Delete "$cairnlyStaleInstallDir\${UNINSTALL_FILENAME}"
     ${else}
       # No stable executable: reclaim the folder wholesale ONLY when it
       # contains this channel's own exe, proving it is nothing but the
       # orphaned pre-fix payload (its old uninstaller no longer runs, so
       # nothing else would ever reclaim the ~150MB+). A folder with
       # neither exe is unknown territory — leave it alone.
-      ${if} ${FileExists} "$zodStaleInstallDir\${APP_EXECUTABLE_FILENAME}"
-        RMDir /r "$zodStaleInstallDir"
+      ${if} ${FileExists} "$cairnlyStaleInstallDir\${APP_EXECUTABLE_FILENAME}"
+        RMDir /r "$cairnlyStaleInstallDir"
       ${endif}
     ${endif}
     # A pre-fix desktop shortcut points at the deleted exe in the legacy
@@ -86,7 +86,7 @@
     ${if} ${FileExists} "$DESKTOP\${SHORTCUT_NAME}.lnk"
       CreateShortCut "$DESKTOP\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
     ${endif}
-    StrCpy $zodStaleInstallDir ""
+    StrCpy $cairnlyStaleInstallDir ""
   ${endif}
   !endif
   ; Register a direct folder context-menu verb for Windows Explorer.
@@ -99,7 +99,7 @@
   WriteRegStr HKCU "Software\Classes\Directory\Background\shell\${APP_ID}" "Icon" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"
   WriteRegStr HKCU "Software\Classes\Directory\Background\shell\${APP_ID}\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --open-workspace "%V"'
 
-  ; Register the same app-id URL protocol used by the Zod CLI.
+  ; Register the same app-id URL protocol used by the Cairnly CLI.
   WriteRegStr HKCU "Software\Classes\${APP_ID}" "" "URL:${PRODUCT_NAME} Workspace"
   WriteRegStr HKCU "Software\Classes\${APP_ID}" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\${APP_ID}\DefaultIcon" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"

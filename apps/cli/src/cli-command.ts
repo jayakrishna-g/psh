@@ -1,7 +1,7 @@
 import {
 	DEFAULT_RUNTIME_MODE_ID,
 	LEGACY_AUTO_RUNTIME_MODE_ID,
-} from 'zod-runtime-bindings/composer-modes';
+} from 'cairnly-runtime-bindings/composer-modes';
 
 export type RunOutputFormat = 'text' | 'markdown' | 'json';
 
@@ -75,7 +75,7 @@ function parseRuntimeCommand(argv: string[]): EntryCommand {
 	];
 	if (!subcommand || !allowedSubcommands.includes(subcommand)) {
 		throw new Error(
-			"Usage: zod runtime <status|start|stop|restart> [--user-id USER_ID] [--json]",
+			"Usage: cairnly runtime <status|start|stop|restart> [--user-id USER_ID] [--json]",
 		);
 	}
 
@@ -141,7 +141,7 @@ export function parseEntryCommand(argv: string[]): EntryCommand {
 
 	if (command === 'open') {
 		if (rest.length !== 1 || !rest[0]?.trim()) {
-			throw new Error('Usage: zod open <folder>');
+			throw new Error('Usage: cairnly open <folder>');
 		}
 		return { kind: 'open', path: rest[0] };
 	}
@@ -225,7 +225,7 @@ export function parseEntryCommand(argv: string[]): EntryCommand {
 
 	options.prompt = prompt.trim();
 	if (!options.prompt) {
-		throw new Error("Usage: zod run [--mode MODE] [--model MODEL] [--tool TOOL] [--scope workspace|global] [--chat CHAT_ID] [--json|--output text|markdown|json] '<prompt>'");
+		throw new Error("Usage: cairnly run [--mode MODE] [--model MODEL] [--tool TOOL] [--scope workspace|global] [--chat CHAT_ID] [--json|--output text|markdown|json] '<prompt>'");
 	}
 
 	return { kind: 'run', options };

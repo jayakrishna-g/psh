@@ -11,7 +11,7 @@ export type { SecondarySidebarView } from './secondary-navigation-tools';
  */
 
 import type { DockviewApi, DockviewGroupPanel } from 'dockview';
-import type { AnnotationTarget } from 'zod-runtime-bindings/scratchpad';
+import type { AnnotationTarget } from 'cairnly-runtime-bindings/scratchpad';
 import type { ComposerScratchReference } from '@/features/chat/composer/nodes/ComposerScratchRefNode';
 import i18n from '@/lib/i18n';
 import {
@@ -377,7 +377,7 @@ export function openGitDiffInPane(paneId: string, file: import('@shared/git-type
 }
 
 /** Historical diffs share the Git workbench, with one tab per repository/commit. */
-export function openGitCommitInPane(paneId: string, commit: import('zod-runtime-bindings/git').GitGraphCommit, repositoryPath: string, commitPath?: string): boolean {
+export function openGitCommitInPane(paneId: string, commit: import('cairnly-runtime-bindings/git').GitGraphCommit, repositoryPath: string, commitPath?: string): boolean {
   return openGitWorkbenchPanel(
     paneId,
     `tool-git-commit:${encodeURIComponent(repositoryPath)}:${commit.hash}:${commitPath === undefined ? "all" : `file:${encodeURIComponent(commitPath)}`}`,

@@ -98,7 +98,7 @@ def goal_checkin_minutes(data_root: Path) -> int:
     applies when neither says anything.
     """
 
-    raw = os.environ.get("ZOD_GOAL_CHECKIN_MINUTES")
+    raw = os.environ.get("CAIRNLY_GOAL_CHECKIN_MINUTES")
     if raw is None or not raw.strip():
         return load_goal_mode_preferences(data_root).checkin_minutes
     try:

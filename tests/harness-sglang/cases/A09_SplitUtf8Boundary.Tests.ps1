@@ -16,22 +16,22 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'A8 split multibyte UTF-8 at a chunk boundary' {
 
-    It 'survives a character split across two writes' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario split_utf8_boundary
+    It 'survives a character split across two writes' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario split_utf8_boundary
 
         # The server flushes mid-codepoint (inside an emoji). A decoder crash is
         # the failure mode; a refusal is acceptable.
         $result.exception_type | Should -Not -Be 'UnicodeDecodeError'
     }
 
-    It 'reassembles the split character exactly' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario split_utf8_boundary
+    It 'reassembles the split character exactly' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario split_utf8_boundary
 
         if ($result.raised) {
             $result.ledger.executions | Should -Be 0 -Because 'a refusal is fine, corruption is not'
@@ -39,16 +39,16 @@ Describe 'A8 split multibyte UTF-8 at a chunk boundary' {
         else {
             # Code-point comparison: see the note in C04 and the probe's
             # `_add_codepoint_summary`.
-            (Compare-ZodTextCodepoints -Result $result) | Should -BeTrue -Because 'the split character must be reassembled, not dropped or half-decoded'
+            (Compare-CairnlyTextCodepoints -Result $result) | Should -BeTrue -Because 'the split character must be reassembled, not dropped or half-decoded'
         }
     }
 
-    It 'refuses rather than truncates mid-codepoint' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario truncate_mid_codepoint
+    It 'refuses rather than truncates mid-codepoint' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario truncate_mid_codepoint
 
         # Cutting inside a UTF-8 sequence must not produce a shell of the text
         # that looks complete.
-        ($result.raised -or -not (Compare-ZodTextCodepoints -Result $result)) | Should -BeTrue -Because 'a half-decoded character must not be presented as complete'
-        (Test-ZodSilentProceeded -Result $result) | Should -BeFalse
+        ($result.raised -or -not (Compare-CairnlyTextCodepoints -Result $result)) | Should -BeTrue -Because 'a half-decoded character must not be presented as complete'
+        (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse
     }
 }

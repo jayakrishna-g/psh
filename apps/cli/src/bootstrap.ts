@@ -1,4 +1,4 @@
-import type { RuntimeBootstrapEvent } from 'zod-runtime-bindings/node';
+import type { RuntimeBootstrapEvent } from 'cairnly-runtime-bindings/node';
 
 import { createBootProgress, type BootProgressSink } from './boot-progress.js';
 import { createRuntimeCliAdapter, ensureRuntimeReadyWithAuth, type RuntimeCliAdapterDeps } from './runtime.js';
@@ -13,12 +13,12 @@ export type RuntimeBootstrapResult = {
  *
  * Startup is the one part of the CLI that can legitimately take minutes: a
  * fresh machine downloads the runtime launcher and unpacks its Python
- * dependencies before anything renders. Without this, `zod` sits on a blank
+ * dependencies before anything renders. Without this, `cairnly` sits on a blank
  * terminal and looks hung, so every caller goes through here rather than
  * awaiting the adapter directly.
  *
  * Progress goes to stderr — stdout belongs to command output (a headless
- * `zod run --json` must stay parseable). A warm start reports nothing.
+ * `cairnly run --json` must stay parseable). A warm start reports nothing.
  */
 export async function bootstrapRuntime(
 	deps: RuntimeCliAdapterDeps = {},

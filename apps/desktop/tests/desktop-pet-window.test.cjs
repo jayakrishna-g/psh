@@ -59,7 +59,7 @@ const gap = (point, area) => Math.hypot(
   Math.max(area.y - point.y, 0, point.y - (area.y + area.height)));
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
-  if (request === 'zod-runtime-bindings/node') return {
+  if (request === 'cairnly-runtime-bindings/node') return {
     fetchRuntimeActivity: async (url) => {
       activityRequests.push(url);
       return await activityResponses.get(url);
@@ -69,7 +69,7 @@ Module._load = function (request, parent, isMain) {
     info: (line) => logs.push(['info', line]), warn: (line) => logs.push(['warn', line]),
   };
   if (request === 'electron') return {
-    app: { getAppPath: () => '/test/zod' },
+    app: { getAppPath: () => '/test/cairnly' },
     BrowserWindow: FakeWindow,
     ipcMain: { on: (channel, listener) => themeListeners.set(channel, listener) },
     nativeTheme: { themeSource: 'system' },
@@ -327,7 +327,7 @@ const menuRequest = {
     unread: 'Unread tasks',
     running: 'Running agents', waiting: 'Waiting for input', empty: 'None',
     unavailable: 'Agent activity unavailable', untitled: 'Untitled chat',
-    openGhost: 'Open Ghost Mode', reset: 'Reset position', hide: 'Hide Zodling',
+    openGhost: 'Open Ghost Mode', reset: 'Reset position', hide: 'Hide Cairnling',
   },
 };
 
@@ -673,7 +673,7 @@ test('pet menu shows fresh runtime agents across workspaces and opens the select
   assert.ok(menu, 'an authenticated pet should receive an activity menu');
   assert.deepEqual(menu.items.filter((item) => item.label).map((item) => item.label), [
     'Open Ghost Mode', 'Unread tasks: 0', 'None', 'Running agents: 2', 'Fix && test build', 'Remote task',
-    'Waiting for input: 1', 'Review change', 'Reset position', 'Hide Zodling',
+    'Waiting for input: 1', 'Review change', 'Reset position', 'Hide Cairnling',
   ]);
   menu.items.find((item) => item.label === 'Remote task').click();
   assert.deepEqual(f.openedChats, [{ workspaceId: 'workspace-c', chatId: 'chat-c' }]);
@@ -727,7 +727,7 @@ test('native pet menu returns a selected action once and rejects foreign rendere
   const menu = menus[0];
   assert.equal(menu.items.find((item) => item.label === 'Running agents: 0').enabled, false);
   assert.deepEqual(activityRequests, ['http://local-runtime'], 'foreign renderer must not fetch activity');
-  menu.items.find((item) => item.label === 'Hide Zodling').click();
+  menu.items.find((item) => item.label === 'Hide Cairnling').click();
   menu.options.callback();
   assert.equal(await result, 'hide');
 });

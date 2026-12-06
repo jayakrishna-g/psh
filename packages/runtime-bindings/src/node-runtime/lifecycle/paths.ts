@@ -24,5 +24,5 @@ export {
   setupLogPathForRuntimeInstance,
   stagedPackagedRuntimeBinaryPath,
   runtimeVersionDir,
-  zodHomeRoot,
+  cairnlyHomeRoot,
 } from '../runtime-bootstrap.js';

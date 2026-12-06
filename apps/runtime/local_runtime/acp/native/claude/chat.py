@@ -33,7 +33,7 @@ class ClaudeChatAgent(AgentSdkChatAgent):
     def _new_client(self, **fields: Any) -> ClaudeSDKClient:
         return ClaudeSDKClient(options=ClaudeAgentOptions(**fields))
 
-    def _zod_server(self, specs: list[ToolSpec]) -> Any:
+    def _cairnly_server(self, specs: list[ToolSpec]) -> Any:
         tools = [
             SdkMcpTool(
                 name=spec.name,
@@ -43,7 +43,7 @@ class ClaudeChatAgent(AgentSdkChatAgent):
             )
             for spec in specs
         ]
-        return create_sdk_mcp_server(name="zod", tools=tools)
+        return create_sdk_mcp_server(name="cairnly", tools=tools)
 
     def _allow(
         self, *, updated_input: dict[str, Any] | None = None, mode: str | None = None

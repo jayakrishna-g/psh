@@ -1,7 +1,7 @@
-import type { StructuredMessage } from 'zod-runtime-bindings';
-import type { SubAgentTaskMap } from 'zod-runtime-bindings/sub-agent';
+import type { StructuredMessage } from 'cairnly-runtime-bindings';
+import type { SubAgentTaskMap } from 'cairnly-runtime-bindings/sub-agent';
 
-import type { ContentPart } from 'zod-runtime-bindings';
+import type { ContentPart } from 'cairnly-runtime-bindings';
 
 import {
 	renderMessageBlock,

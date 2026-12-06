@@ -48,13 +48,13 @@ import httpx2
 import structlog
 from local_runtime.network.http import make_http_client, runtime_transport
 from pydantic_ai.toolsets import AbstractToolset
-from zod_sdk.core.errors import describe_exception
+from cairnly_sdk.core.errors import describe_exception
 
 logger = structlog.get_logger(__name__)
 
 DESKTOP_MCP_SERVER_ID = "desktop_mcp"
-DESKTOP_MCP_URL_ENV = "ZOD_DESKTOP_MCP_URL"
-DESKTOP_MCP_TOKEN_ENV = "ZOD_DESKTOP_MCP_TOKEN"
+DESKTOP_MCP_URL_ENV = "CAIRNLY_DESKTOP_MCP_URL"
+DESKTOP_MCP_TOKEN_ENV = "CAIRNLY_DESKTOP_MCP_TOKEN"
 
 # The host is on loopback, but one tool call can drive a real browser (navigate,
 # wait-for-text), so allow a generous per-call budget while still bounding a
@@ -276,9 +276,9 @@ def desktop_context_headers(
     """
     headers: dict[str, str] = {}
     if workspace_id:
-        headers["X-Zod-Workspace-Id"] = workspace_id
+        headers["X-Cairnly-Workspace-Id"] = workspace_id
     if chat_id:
-        headers["X-Zod-Chat-Id"] = chat_id
+        headers["X-Cairnly-Chat-Id"] = chat_id
     return headers
 
 

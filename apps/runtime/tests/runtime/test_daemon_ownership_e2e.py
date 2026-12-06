@@ -20,9 +20,9 @@ def test_competing_cli_starts_one_owner_stages_live_auth_and_recovers_after_deat
     env = {
         **os.environ,
         "OWNERSHIP_TEST_ROOT": str(tmp_path),
-        "ZOD_DATA_DIR": str(tmp_path / "data"),
-        "ZOD_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "ZOD_LOG_DIR": str(tmp_path / "logs"),
+        "CAIRNLY_DATA_DIR": str(tmp_path / "data"),
+        "CAIRNLY_RUNTIME_HOME": str(tmp_path / "runtime"),
+        "CAIRNLY_LOG_DIR": str(tmp_path / "logs"),
         "LOAD_INFRA_ENV": "0",
         "DEV_MODE": "true",
     }
@@ -38,7 +38,7 @@ def test_competing_cli_starts_one_owner_stages_live_auth_and_recovers_after_deat
             env={
                 **env,
                 "OWNERSHIP_TEST_CLIENT": name,
-                "ZOD_RUNTIME_CLIENT_UID": name,
+                "CAIRNLY_RUNTIME_CLIENT_UID": name,
                 "OWNERSHIP_TEST_STAGE": "1" if stage else "",
             },
         )

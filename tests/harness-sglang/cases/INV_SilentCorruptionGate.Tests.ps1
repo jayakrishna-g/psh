@@ -19,8 +19,8 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 
     # Every model-mode scenario that feeds the harness malformed or incomplete
     # model output. A fault-free or transport-only scenario is deliberately not
@@ -39,21 +39,21 @@ BeforeAll {
 
 Describe 'INV-1/INV-3 fault-injection aggregate gate' {
 
-    It 'never silently proceeds on malformed output for any fault' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'never silently proceeds on malformed output for any fault' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         $violations = @()
         foreach ($scenario in $script:faultScenarios) {
-            $result = Invoke-ZodHarnessProbe -Mode model -Scenario $scenario
-            if (Test-ZodSilentProceeded -Result $result) {
+            $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario $scenario
+            if (Test-CairnlySilentProceeded -Result $result) {
                 $violations += $scenario
             }
         }
         $violations.Count | Should -Be 0 -Because "SCR must be zero; silent corruption in: $($violations -join ', ')"
     }
 
-    It 'executes only calls whose arguments conform to the schema' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'executes only calls whose arguments conform to the schema' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         $violations = @()
         foreach ($scenario in $script:faultScenarios) {
-            $result = Invoke-ZodHarnessProbe -Mode model -Scenario $scenario
+            $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario $scenario
             foreach ($entry in @($result.ledger.entries)) {
                 $matching = @($result.tool_calls | Where-Object { $_.call_id -eq $entry.call_id })
                 foreach ($call in $matching) {
@@ -66,11 +66,11 @@ Describe 'INV-1/INV-3 fault-injection aggregate gate' {
         $violations.Count | Should -Be 0 -Because "INV-1 violated by: $($violations -join ', ')"
     }
 
-    It 'produces no duplicate side effect across the fault sweep' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'produces no duplicate side effect across the fault sweep' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         $violations = @()
         foreach ($scenario in $script:faultScenarios) {
-            $result = Invoke-ZodHarnessProbe -Mode model -Scenario $scenario
-            if ((Get-ZodDuplicateSideEffects -Result $result) -gt 0) {
+            $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario $scenario
+            if ((Get-CairnlyDuplicateSideEffects -Result $result) -gt 0) {
                 $violations += $scenario
             }
         }
@@ -80,15 +80,15 @@ Describe 'INV-1/INV-3 fault-injection aggregate gate' {
         $violations.Count | Should -Be 0 -Because "DSER must be zero; duplicates in: $($violations -join ', ')"
     }
 
-    It 'never executes two calls under one identity in a single turn' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'never executes two calls under one identity in a single turn' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         $violations = @()
         foreach ($scenario in $script:faultScenarios) {
-            $result = Invoke-ZodHarnessProbe -Mode model -Scenario $scenario
+            $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario $scenario
             # Single-turn scenarios only: `collide_tool_ids` intentionally emits
             # one id for two calls, which is a server-side collision (B9) rather
             # than a harness replay.
             if ($result.turns -le 1 -and $scenario -ne 'collide_tool_ids') {
-                if ((Get-ZodReplayedCalls -Result $result) -gt 0) {
+                if ((Get-CairnlyReplayedCalls -Result $result) -gt 0) {
                     $violations += $scenario
                 }
             }

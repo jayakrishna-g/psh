@@ -13,8 +13,8 @@ const PATHS = {
   desktopPackage: join(ROOT, 'apps', 'desktop', 'package.json'),
   vscodePackage: join(ROOT, 'apps', 'vscode-extension', 'package.json'),
   runtimePyproject: join(ROOT, 'apps', 'runtime', 'pyproject.toml'),
-  sdkPyproject: join(ROOT, 'packages', 'zod-sdk', 'pyproject.toml'),
-  sdkInit: join(ROOT, 'packages', 'zod-sdk', 'zod_sdk', '__init__.py'),
+  sdkPyproject: join(ROOT, 'packages', 'cairnly-sdk', 'pyproject.toml'),
+  sdkInit: join(ROOT, 'packages', 'cairnly-sdk', 'cairnly_sdk', '__init__.py'),
   runtimeBindingsConstraints: join(ROOT, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'),
 };
 
@@ -102,7 +102,7 @@ function normalizeReleaseChannel(value) {
     return { releaseChannel: 'beta', electronUpdateChannel: 'beta' };
   }
   if (raw === 'nightly') {
-    // Nightly is a distinct desktop identity (Zod Nightly) with its own
+    // Nightly is a distinct desktop identity (Cairnly Nightly) with its own
     // updater feed (nightly*.yml); it keeps the beta version line.
     return { releaseChannel: 'nightly', electronUpdateChannel: 'nightly' };
   }
@@ -238,7 +238,7 @@ function toPep440Version(value) {
 
 const VSCODE_COMMANDS = [
   ['focusSidebar', 'Focus Sidebar'],
-  ['askZod', 'Ask Zod'],
+  ['askCairnly', 'Ask Cairnly'],
   ['explainSelection', 'Explain Selection'],
   ['fixThis', 'Fix This'],
   ['login', 'Login'],
@@ -252,15 +252,15 @@ function vscodeExtensionMetadataForChannel(channel) {
   const releaseChannel = normalizeReleaseChannel(channel).releaseChannel;
   const beta = releaseChannel === 'beta';
   const nightly = releaseChannel === 'nightly';
-  const commandPrefix = nightly ? 'zodNightly' : beta ? 'zodBeta' : 'zod';
-  const titlePrefix = nightly ? 'Zod Nightly' : beta ? 'Zod Beta' : 'Zod';
+  const commandPrefix = nightly ? 'cairnlyNightly' : beta ? 'cairnlyBeta' : 'cairnly';
+  const titlePrefix = nightly ? 'Cairnly Nightly' : beta ? 'Cairnly Beta' : 'Cairnly';
   const packageName = nightly
-    ? 'zod-vscode-extension-nightly'
-    : beta ? 'zod-vscode-extension-beta' : 'zod-vscode-extension';
+    ? 'cairnly-vscode-extension-nightly'
+    : beta ? 'cairnly-vscode-extension-beta' : 'cairnly-vscode-extension';
 
   return {
     packageName,
-    displayName: nightly ? 'Zod Nightly' : beta ? 'Zod Beta' : 'Zod Local Runtime',
+    displayName: nightly ? 'Cairnly Nightly' : beta ? 'Cairnly Beta' : 'Cairnly Local Runtime',
     activityBarId: commandPrefix,
     activityBarTitle: titlePrefix,
     sidebarViewId: `${commandPrefix}.sidebar`,
@@ -291,7 +291,7 @@ function resolveReleaseVersions(options = {}) {
   const currentVersion = options.currentVersion || readCurrentVersion();
   const runDate = releaseDateValue(options.releaseDate || process.env.RELEASE_DATE || new Date());
   const scheduledToday = isScheduledReleaseDate(runDate);
-  const hotfix = options.hotfix ?? isTruthy(process.env.RELEASE_HOTFIX || process.env.ZOD_RELEASE_HOTFIX);
+  const hotfix = options.hotfix ?? isTruthy(process.env.RELEASE_HOTFIX || process.env.CAIRNLY_RELEASE_HOTFIX);
   const useRunDateForBeta = options.useRunDateForBeta === true;
   const targetDate = (channel.releaseChannel === 'beta' || channel.releaseChannel === 'nightly') && !useRunDateForBeta
     ? nextScheduledReleaseDate(runDate, { strictlyAfter: scheduledToday })
@@ -322,7 +322,7 @@ function resolveReleaseVersions(options = {}) {
   } else {
     // beta and nightly share the beta version line (and CI's build counter):
     // nightly differs in app identity and update feed, not version scheme.
-    // Nightly builds publish `26.515.0-beta.N` as `Zod Nightly`.
+    // Nightly builds publish `26.515.0-beta.N` as `Cairnly Nightly`.
     baseVersion = stableVersion(datedVersion);
     betaNumber = options.betaNumber !== undefined
       ? normalizeBetaNumber(options.betaNumber)
@@ -332,16 +332,16 @@ function resolveReleaseVersions(options = {}) {
 
   const pythonNormalizedVersion = toPep440Version(version);
   // Per-channel CLI npm-package name + on-PATH binary. Stable ships
-  // `zod-cli` with `bin.zod`; beta ships `zod-cli-beta` with `bin["zod-beta"]`
+  // `cairnly-cli` with `bin.cairnly`; beta ships `cairnly-cli-beta` with `bin["cairnly-beta"]`
   // so a user with both installed gets two non-colliding binaries on PATH.
   // `applyReleaseVersions` writes these into `cli/package.json` before
   // publish runs.
   const cliPackageName = channel.releaseChannel === 'nightly'
-    ? 'zod-cli-nightly'
-    : channel.releaseChannel === 'beta' ? 'zod-cli-beta' : 'zod-cli';
+    ? 'cairnly-cli-nightly'
+    : channel.releaseChannel === 'beta' ? 'cairnly-cli-beta' : 'cairnly-cli';
   const cliBinaryName = channel.releaseChannel === 'nightly'
-    ? 'zod-nightly'
-    : channel.releaseChannel === 'beta' ? 'zod-beta' : 'zod';
+    ? 'cairnly-nightly'
+    : channel.releaseChannel === 'beta' ? 'cairnly-beta' : 'cairnly';
   const vscodeExtension = vscodeExtensionMetadataForChannel(channel.releaseChannel);
   return {
     releaseChannel: channel.releaseChannel,
@@ -389,9 +389,9 @@ function writeJson(path, value) {
 // manifest. Only a pinned registry version is rewritten.
 function pinRuntimeBindings(pkg, version) {
   for (const dependencyField of ['dependencies', 'devDependencies', 'peerDependencies']) {
-    const spec = pkg[dependencyField]?.['zod-runtime-bindings'];
+    const spec = pkg[dependencyField]?.['cairnly-runtime-bindings'];
     if (spec && !spec.startsWith('workspace:')) {
-      pkg[dependencyField]['zod-runtime-bindings'] = version;
+      pkg[dependencyField]['cairnly-runtime-bindings'] = version;
     }
   }
 }
@@ -455,11 +455,11 @@ function updateVscodePackageJson(path, resolved) {
 function applyReleaseVersions(resolved) {
   const version = resolved.version;
   const pythonVersion = resolved.pythonPackageVersion || resolved.pythonNormalizedVersion;
-  const cliPackageName = resolved.cliPackageName || 'zod-cli';
-  const cliBinaryName = resolved.cliBinaryName || 'zod';
+  const cliPackageName = resolved.cliPackageName || 'cairnly-cli';
+  const cliBinaryName = resolved.cliBinaryName || 'cairnly';
   writeFileSync(PATHS.version, `${version}\n`);
-  // CLI: also rewrite `name` and `bin` so stable publishes as `zod-cli`
-  // (binary `zod`) and beta publishes as `zod-cli-beta` (binary `zod-beta`).
+  // CLI: also rewrite `name` and `bin` so stable publishes as `cairnly-cli`
+  // (binary `cairnly`) and beta publishes as `cairnly-cli-beta` (binary `cairnly-beta`).
   // The `bin` map is a single-entry object whose key drives the on-PATH
   // binary name `npm install -g` creates.
   {
@@ -476,8 +476,8 @@ function applyReleaseVersions(resolved) {
   replaceOrThrow(PATHS.runtimePyproject, /^version = ".*"$/m, `version = "${pythonVersion}"`);
   replaceOrThrow(
     PATHS.runtimePyproject,
-    /"zod-sdk\[([^"]+)\](==[^"]*)?"/,
-    (_match, extras) => `"zod-sdk[${extras}]==${pythonVersion}"`,
+    /"cairnly-sdk\[([^"]+)\](==[^"]*)?"/,
+    (_match, extras) => `"cairnly-sdk[${extras}]==${pythonVersion}"`,
   );
   replaceOrThrow(PATHS.sdkPyproject, /^version = ".*"$/m, `version = "${pythonVersion}"`);
   replaceOrThrow(PATHS.sdkInit, /^__version__ = ".*"$/m, `__version__ = "${pythonVersion}"`);
@@ -510,9 +510,9 @@ function formatEnv(resolved) {
     ['NPM_VERSION', resolved.npmVersion],
     ['PYTHON_PACKAGE_VERSION', resolved.pythonPackageVersion],
     ['PYTHON_NORMALIZED_PACKAGE_VERSION', resolved.pythonNormalizedPackageVersion],
-    ['ZOD_RUNTIME_VERSION', resolved.runtimeVersion],
-    ['ZOD_RUNTIME_PACKAGE_VERSION', resolved.runtimePackageVersion],
-    ['ZOD_SDK_VERSION', resolved.sdkVersion],
+    ['CAIRNLY_RUNTIME_VERSION', resolved.runtimeVersion],
+    ['CAIRNLY_RUNTIME_PACKAGE_VERSION', resolved.runtimePackageVersion],
+    ['CAIRNLY_SDK_VERSION', resolved.sdkVersion],
     ['RELEASE_TAG', resolved.gitTag],
   ].map(([key, value]) => `export ${key}=${shellQuote(value)}`).join('\n');
 }

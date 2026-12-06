@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 import type Store from 'electron-store';
-import type { WorkspaceSummary } from 'zod-runtime-bindings/types';
+import type { WorkspaceSummary } from 'cairnly-runtime-bindings/types';
 
 import { IPC } from '../../shared/channels.js';
 import type { StoredRemoteWorkspace } from '../config/store.js';

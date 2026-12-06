@@ -1,5 +1,5 @@
-import type { BackgroundTask } from 'zod-runtime-bindings/stream-manager';
-import type { InterruptedTask } from 'zod-runtime-bindings/types';
+import type { BackgroundTask } from 'cairnly-runtime-bindings/stream-manager';
+import type { InterruptedTask } from 'cairnly-runtime-bindings/types';
 import { formatWorkDuration } from '../assistant-message-layout';
 
 /** Seconds a command must run before its "Send to background" control

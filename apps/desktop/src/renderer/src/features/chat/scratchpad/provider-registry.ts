@@ -2,7 +2,7 @@ import type {
   ScratchpadProviderAdapter,
   ScratchpadProviderAvailability,
   ScratchpadSelection,
-} from 'zod-runtime-bindings/scratchpad';
+} from 'cairnly-runtime-bindings/scratchpad';
 
 export type RendererScratchpadProviderContext = {
   serverAvailability: readonly ScratchpadProviderAvailability[];

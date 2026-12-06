@@ -327,7 +327,7 @@ async def test_failed_management_checkout_rolls_back_its_private_files_branch_an
     assert repo.run(["branch", "--list", "feat/failure"])[0].strip() == ""
     assert {row.id for row in await runtime.workspace_store.list()} == {source.id}
     assert (repo.root / "unfinished.txt").read_bytes() == b"source work remains\n"
-    assert not list(tmp_path.glob(".zod-checkout-*"))
+    assert not list(tmp_path.glob(".cairnly-checkout-*"))
 
 
 async def test_management_registration_failure_cleans_up_without_conditional_process_execution(
@@ -444,7 +444,7 @@ async def test_identity_reader_rejects_nonregular_or_replaced_markers(
         },
     )
     repo = GitRepository(created["workspaceRoot"])
-    marker = repo.git_dir / "zod-worktree-id"
+    marker = repo.git_dir / "cairnly-worktree-id"
     target = tmp_path / "foreign-id"
     target.write_bytes(b"b" * 64)
     marker.write_bytes(b"a" * 64)
@@ -490,7 +490,7 @@ async def test_identity_reader_rejects_fifo_without_blocking(project, tmp_path, 
         },
     )
     repo = GitRepository(created["workspaceRoot"])
-    marker = repo.git_dir / "zod-worktree-id"
+    marker = repo.git_dir / "cairnly-worktree-id"
     marker.unlink()
     os.mkfifo(marker)
     program = """
@@ -531,7 +531,7 @@ async def test_identity_reader_accepts_a_regular_bounded_hex_id_without_writing(
         },
     )
     repo = GitRepository(created["workspaceRoot"])
-    marker = repo.git_dir / "zod-worktree-id"
+    marker = repo.git_dir / "cairnly-worktree-id"
     marker.write_bytes(b"a" * 64 + b"\n")
     before = marker.read_bytes()
     assert (_incarnation if reader == "manager" else worktree_id)(repo) == "a" * 64

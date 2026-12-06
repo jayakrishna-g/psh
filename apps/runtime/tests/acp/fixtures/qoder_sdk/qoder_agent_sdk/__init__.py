@@ -2,7 +2,7 @@
 
 Qoder's SDK is a fork of Anthropic's, and its license keeps it out of this
 repository, so the tests pack this package as a source distribution and
-install it as Zod installs Qoder's. Qoder's query layer calls an in-process
+install it as Cairnly installs Qoder's. Qoder's query layer calls an in-process
 server's ``request_handlers`` itself; this does the same, serving them to
 Anthropic's SDK as one of its own servers.
 """

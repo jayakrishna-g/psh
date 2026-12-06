@@ -63,7 +63,7 @@ still contain baseline failures, with no new failure names or TypeScript
 diagnostics. See the finalization review at the end for exact evidence and gaps.
 This does not close the full-app/live-SSH acceptance requirements below.
 
-The full isolated app is running as `Zod Dev 0437` with verified Runtime
+The full isolated app is running as `Cairnly Dev 0437` with verified Runtime
 health/readiness, hosted sign-in and Desktop MCP attachment. It was rebuilt and
 restarted with endpoint pruning and Space-owned failure notifications. Live
 switching reached distinct SSH-authentication and Runtime-installation failure
@@ -1147,7 +1147,7 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   or a full New Chat UI interaction. The Mac remains locked, so full running-app
   inspection is still unverified; the overall Space goal remains active.
 - This pass finishes with 98 focused tests passing and both native Space/MR
-  renderer suites passing. The isolated `Zod Dev 0437 Spaces` process was rebuilt
+  renderer suites passing. The isolated `Cairnly Dev 0437 Spaces` process was rebuilt
   and restarted with main/preload watching; renderer `localhost:5174`, Runtime
   `54327` readiness and Desktop MCP publication were verified. The existing
   Runtime and other worktree's Desktop were left running. These startup checks
@@ -1299,9 +1299,9 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   the same 26 normalized diagnostics as before this pass; `git diff --check`
   passes. One intermediate New Chat build overlapped client-core's clean/build
   and failed import resolution; the complete rerun after the build passed.
-- The full isolated app is now running as `Zod Dev 0437 Spaces`, with runtime
+- The full isolated app is now running as `Cairnly Dev 0437 Spaces`, with runtime
   `http://127.0.0.1:54327` and renderer `http://localhost:5174`. Its recreated
-  manifest and logs are under `/private/tmp/zod-space-acceptance.RoEl0J`.
+  manifest and logs are under `/private/tmp/cairnly-space-acceptance.RoEl0J`.
   `/health` and `/ready` passed, the approved hosted gateway/auth were reachable,
   and Desktop MCP published its connection. Native UI inspection confirmed
   signed-in New Chat, a populated local Marketplace with its project selector,
@@ -1410,7 +1410,7 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   no new diagnostics remain. Target-removal dismissal is implemented but is not
   separately exercised by this fixture. External traffic is blocked in these
   tests; they do not prove live SSH or installed-app behavior.
-- A fresh screenshot of `Zod Dev 0437 Spaces` confirms the local New Chat shell
+- A fresh screenshot of `Cairnly Dev 0437 Spaces` confirms the local New Chat shell
   and quiet footer. Native UI control still returns `noWindowsAvailable` when
   opening Settings, so interactive full-shell acceptance remains unverified.
   The app was not restarted in response to this tooling failure. The original
@@ -2025,7 +2025,7 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   test deadlines; both terminal timeouts passed when rerun sequentially. Existing
   Vite XLSX externalization/lottie warnings remain. These fixtures use synthetic
   services with external traffic blocked.
-- Started the actual checkout as `Zod Dev 0437`, isolated from the other running
+- Started the actual checkout as `Cairnly Dev 0437`, isolated from the other running
   worktree. Runtime `/health` and `/ready` succeeded on port 54343, the renderer
   serves port 5174, and Desktop MCP published its attachment. Hosted sign-in
   completed. The real UI showed local project/chat data, immediate saved-remote
@@ -2089,7 +2089,7 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   failure; reconcile against rendered behavior rather than loosening its regex.
   Desktop typecheck is byte-identical to the preceding 26-diagnostic baseline.
   Staged and unstaged whitespace checks pass.
-- Restarted only `Zod Dev 0437`; Runtime health/readiness on 54343, renderer on
+- Restarted only `Cairnly Dev 0437`; Runtime health/readiness on 54343, renderer on
   5174, isolated app identity and Desktop MCP publication all verified. The built
   main bundle includes both Space-owned issue producers. Raising this exact
   Electron window before using Ctrl+Tab made live Space switching observable;
@@ -2098,14 +2098,14 @@ runtime-scoped page data. Do not declare the broader Space experience complete.
   actions. SSH authentication opened its scoped terminal; the user was asked to
   complete prompts there without sharing credentials in chat.
 - Built the current checkout's Runtime wheel, including its vendored SDK and
-  isolated `Zod Dev 0437` embedded variant, then a native offline macOS launcher.
-  Build output is `/private/tmp/zod-space-runtime-0437.RoCU6U/native`. The version
+  isolated `Cairnly Dev 0437` embedded variant, then a native offline macOS launcher.
+  Build output is `/private/tmp/cairnly-space-runtime-0437.RoCU6U/native`. The version
   matches the client, the manifest checksum matches the binary, and local
   `codesign --verify --strict` succeeds. Running `--version` with PyApp extraction
   and Runtime data confined to the temporary build directory also succeeds and
   reports `26.703.0-beta.626060526`; it does not start a server or use saved auth.
   Copied only the generated manifest and
-  `darwin-arm64/zod-local-runtime-dev-0437` into this worktree's previously empty,
+  `darwin-arm64/cairnly-local-runtime-dev-0437` into this worktree's previously empty,
   ignored `runtime-bindings/runtime-bin` slot. The actual binary resolver finds
   it. No release metadata was changed and nothing was published.
 - Remaining: complete SSH authentication and use the staged macOS artifact for

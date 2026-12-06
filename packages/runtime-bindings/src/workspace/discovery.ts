@@ -5,7 +5,7 @@ import process from 'node:process';
 
 import type { ChatScope, ClientContext, WorkspaceSource } from '../core/types.js';
 
-export type ZodConfig = {
+export type CairnlyConfig = {
   mcpConfigPath: string | null;
   instructions: string | null;
   instructionsPath: string | null;
@@ -24,28 +24,28 @@ export type WorkspaceBinding = {
 };
 
 /**
- * Walk up from `startDir` looking for `.zod/mcp.json`.
+ * Walk up from `startDir` looking for `.cairnly/mcp.json`.
  *
- * Instructions are loaded from `.zod/Agents.md` (canonical) with
- * `.zod/instructions.md` as a legacy fallback.
+ * Instructions are loaded from `.cairnly/Agents.md` (canonical) with
+ * `.cairnly/instructions.md` as a legacy fallback.
  */
 /**
- * Walk up from `startDir` looking for `.zod/mcp.json`.
+ * Walk up from `startDir` looking for `.cairnly/mcp.json`.
  *
  * If `stopAt` is provided, the walk stops at that directory (inclusive)
  * and does not check parent directories above it. This prevents config
  * from a parent workspace leaking into child workspaces.
  */
-export function findZodConfig(startDir: string, stopAt?: string | null): ZodConfig {
+export function findCairnlyConfig(startDir: string, stopAt?: string | null): CairnlyConfig {
   let current = resolve(startDir);
   const boundary = stopAt ? resolve(stopAt) : null;
 
   while (true) {
-    const zodMcp = join(current, '.zod', 'mcp.json');
-    if (existsSync(zodMcp)) {
+    const cairnlyMcp = join(current, '.cairnly', 'mcp.json');
+    if (existsSync(cairnlyMcp)) {
       const instructionsPath = resolveInstructionsPath(current);
       return {
-        mcpConfigPath: zodMcp,
+        mcpConfigPath: cairnlyMcp,
         instructions: instructionsPath ? loadInstructions(instructionsPath) : null,
         instructionsPath,
         configRoot: current,
@@ -103,15 +103,15 @@ export function findGitRoot(startDir: string): string | null {
 
 /**
  * Resolve the instructions file path.
- * `.zod/Agents.md` is canonical; `.zod/instructions.md` is the legacy fallback.
+ * `.cairnly/Agents.md` is canonical; `.cairnly/instructions.md` is the legacy fallback.
  */
 function resolveInstructionsPath(root: string): string | null {
-  const agentsMd = join(root, '.zod', 'Agents.md');
+  const agentsMd = join(root, '.cairnly', 'Agents.md');
   if (existsSync(agentsMd)) {
     return agentsMd;
   }
   // Legacy fallback
-  const instructionsMd = join(root, '.zod', 'instructions.md');
+  const instructionsMd = join(root, '.cairnly', 'instructions.md');
   if (existsSync(instructionsMd)) {
     return instructionsMd;
   }
@@ -132,17 +132,17 @@ function loadInstructions(path: string): string | null {
 function defaultSkillPaths(workspaceRoot: string, configRoot: string | null): string[] {
   const paths = [
     process.env.CODEX_HOME ? join(process.env.CODEX_HOME, 'skills') : join(homedir(), '.codex', 'skills'),
-    join(workspaceRoot, '.zod', 'skills'),
+    join(workspaceRoot, '.cairnly', 'skills'),
   ];
   if (configRoot && configRoot !== workspaceRoot) {
-    paths.push(join(configRoot, '.zod', 'skills'));
+    paths.push(join(configRoot, '.cairnly', 'skills'));
   }
   return Array.from(new Set(paths)).filter((path) => existsSync(path));
 }
 
 /**
  * Compute a fingerprint from mtimes of workspace config files.
- * Changes when `.zod/mcp.json`, `.zod/Agents.md`, or `.zod/skills/` are modified.
+ * Changes when `.cairnly/mcp.json`, `.cairnly/Agents.md`, or `.cairnly/skills/` are modified.
  */
 export function computeFingerprint(binding: {
   workspaceRoot: string;
@@ -152,18 +152,18 @@ export function computeFingerprint(binding: {
   const parts: string[] = [];
 
   // MCP config mtime
-  const mcpPath = binding.mcpConfigPath ?? join(binding.workspaceRoot, '.zod', 'mcp.json');
+  const mcpPath = binding.mcpConfigPath ?? join(binding.workspaceRoot, '.cairnly', 'mcp.json');
   parts.push(mtimeStr(mcpPath));
 
   // Instructions mtime (Agents.md or instructions.md)
   if (binding.instructionsPath) {
     parts.push(mtimeStr(binding.instructionsPath));
   } else {
-    parts.push(mtimeStr(join(binding.workspaceRoot, '.zod', 'Agents.md')));
+    parts.push(mtimeStr(join(binding.workspaceRoot, '.cairnly', 'Agents.md')));
   }
 
   // Skills directory
-  const skillsDir = join(binding.workspaceRoot, '.zod', 'skills');
+  const skillsDir = join(binding.workspaceRoot, '.cairnly', 'skills');
   if (existsSync(skillsDir)) {
     try {
       for (const entry of readdirSync(skillsDir, { recursive: true })) {
@@ -352,7 +352,7 @@ export function resolveWorkspaceBinding({
   // When workspaceRoot is explicitly provided, scope config discovery to it
   const resolvedWorkspaceRoot = workspaceRoot ? resolve(workspaceRoot) : null;
   const gitRoot = preferGitRoot ? findGitRoot(resolvedCwd) : null;
-  const config = findZodConfig(resolvedCwd, resolvedWorkspaceRoot ?? gitRoot);
+  const config = findCairnlyConfig(resolvedCwd, resolvedWorkspaceRoot ?? gitRoot);
   const effectiveWorkspaceRoot = resolvedWorkspaceRoot ??
     resolve(gitRoot || config.configRoot || resolvedCwd);
   const resolvedSkillsPaths = skillsPaths ?? defaultSkillPaths(effectiveWorkspaceRoot, config.configRoot);

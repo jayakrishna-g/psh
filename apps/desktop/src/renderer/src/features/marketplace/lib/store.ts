@@ -1,4 +1,4 @@
-import { AIF_CATALOG_PUBLISHER, matchesSearchQuery } from 'zod-runtime-bindings/catalog';
+import { AIF_CATALOG_PUBLISHER, matchesSearchQuery } from 'cairnly-runtime-bindings/catalog';
 import {
   catalogMcpInstallKey,
   catalogSkillInstalledKeys,

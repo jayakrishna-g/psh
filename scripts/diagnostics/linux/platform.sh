@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Linux platform hooks for the Zod diagnostics. Sourced by zod-doctor.sh's
-# zod_platform_init, and only ever sourced - it defines overrides and returns.
+# Linux platform hooks for the Cairnly diagnostics. Sourced by cairnly-doctor.sh's
+# cairnly_platform_init, and only ever sourced - it defines overrides and returns.
 #
 # Packaged layout: this file sits beside the common scripts, flat, after
 # desktop-diagnostics-payload.cjs stages the platform set into
 # <resources>/diagnostics/linux. Repository layout: common/ sources it from
-# ../linux/platform.sh, which zod_platform_init derives from uname.
+# ../linux/platform.sh, which cairnly_platform_init derives from uname.
 #
 # bash 3.2 dialect (macOS is the floor even for the linux file: the same suite
 # runs the linux probes on a mac CI box).
@@ -35,7 +35,7 @@ hold_window_open() {
 # window close), so the nohup shield is gone by then. setsid puts the app in a
 # new session with no controlling terminal, where the terminal's hangup cannot
 # reach it at all. nohup+disown stays as the floor for a box without setsid.
-zodf_launch_detached() {
+cairnlyf_launch_detached() {
     if command -v setsid >/dev/null 2>&1; then
         setsid "$@" >/dev/null 2>&1 &
     else
@@ -50,16 +50,16 @@ zodf_launch_detached() {
 # relaunched something. The packaged executable is the electron-builder package
 # name (variant_command_name), which lives at /usr/bin/<name> and in the
 # .desktop file - not a munging of the display name.
-zodf_launch() {
+cairnlyf_launch() {
     local command_name
-    command_name="$(variant_command_name "$ZODF_VARIANT")"
+    command_name="$(variant_command_name "$CAIRNLYF_VARIANT")"
     if command -v "$command_name" >/dev/null 2>&1; then
-        zodf_launch_detached "$command_name"
+        cairnlyf_launch_detached "$command_name"
         return 0
     fi
     if command -v gtk-launch >/dev/null 2>&1 && gtk-launch "$command_name" >/dev/null 2>&1; then
         return 0
     fi
-    printf '  Cannot find a %s launcher. Start Zod yourself.\n' "$command_name"
+    printf '  Cannot find a %s launcher. Start Cairnly yourself.\n' "$command_name"
     return 1
 }

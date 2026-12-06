@@ -1,4 +1,4 @@
-import type { LegacyWorktreeDescriptor } from 'zod-runtime-bindings/git';
+import type { LegacyWorktreeDescriptor } from 'cairnly-runtime-bindings/git';
 import type { WorkspaceAppearance } from '../../shared/workspace-appearance.js';
 
 export type ManagerWorkspaceMetadata = {

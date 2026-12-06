@@ -1,4 +1,4 @@
-"""Zod-owned background shell tools.
+"""Cairnly-owned background shell tools.
 
 ``run_in_background``, ``read_output``, ``kill_shell`` and ``list_shells`` call
 the Runtime backend's own shell methods directly; no upstream adapter or

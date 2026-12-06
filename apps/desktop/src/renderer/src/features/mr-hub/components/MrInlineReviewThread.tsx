@@ -87,10 +87,10 @@ export function MrInlineReviewThread({
             disabled={readOnly}
             className="ml-auto h-6 text-xs"
             onClick={() => dispatchMrLauncherAction("address-review")}
-            title="Ask Zod to address review feedback"
+            title="Ask Cairnly to address review feedback"
           >
             <Sparkles data-icon="inline-start" />
-            Fix with Zod
+            Fix with Cairnly
           </Button>
         )}
       </CardHeader>

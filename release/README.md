@@ -59,9 +59,9 @@ npm run release:verify-runtime-wheels
 ```
 
 The command is read-only. It builds a temporary requirements file containing
-`zod-local-runtime==<VERSION>` plus the generated `runtime-constraints.txt`,
+`cairnly-local-runtime==<VERSION>` plus the generated `runtime-constraints.txt`,
 then runs `uv pip compile --only-binary :all:` against `PYPI_INDEX_URL`
-(default `https://pypi.org/simple`) with `ZOD_PYPI_EXTRA_INDEX_URL` as the
+(default `https://pypi.org/simple`) with `CAIRNLY_PYPI_EXTRA_INDEX_URL` as the
 fallback when set, for each runtime executable target. Failures name packages
 or platform wheels missing from the configured indexes.
 
@@ -101,7 +101,7 @@ launch.
 
 Local release builds stage the packaged Python runtime binary into
 `runtime-bindings/runtime-bin`. Desktop, CLI and VS Code resolve runtime
-lifecycle through `zod-runtime-bindings/node`.
+lifecycle through `cairnly-runtime-bindings/node`.
 
 The PyApp launcher build uses managed Python and uv URLs from
 `release/prereqs.lock.json`. Because the managed uv inventory URL is named by
@@ -114,7 +114,7 @@ from macOS should run inside an arm64 Rust container and stage the resulting
 binary with `--input-binary`.
 
 Desktop bootstraps SSH remotes with the same self-contained, versioned PyApp
-launcher used locally. When `ZOD_RUNTIME_BINARY_BASE_URL` is set at build time,
+launcher used locally. When `CAIRNLY_RUNTIME_BINARY_BASE_URL` is set at build time,
 the runtime manifest records a download URL per platform so the remote can
 download and checksum-verify the exact launcher; otherwise, or when the
 download fails, Desktop streams its verified copy. The runtime variant is
@@ -123,23 +123,23 @@ file.
 
 ## Baked Desktop URLs
 
-Packaged desktop artifacts replace `__ZOD_*__` placeholders during release
+Packaged desktop artifacts replace `__CAIRNLY_*__` placeholders during release
 builds. The replacement map lives in [../scripts/release.mjs](../scripts/release.mjs).
 A placeholder whose source is unset is left in place, and the runtime treats
-an unreplaced `__ZOD_` value as unset. Runtime-owned routing, mesh auth and
+an unreplaced `__CAIRNLY_` value as unset. Runtime-owned routing, mesh auth and
 variant selection are generated into the runtime wheel instead.
 
 | Placeholder | Source | Used by |
 | --- | --- | --- |
-| `__ZOD_WEB_CLIENT_URL__` | `WEB_CLIENT_URL`, `ZOD_WEB_CLIENT_URL`, else `http://localhost:3000` (`ZOD_DEV_WEB_CLIENT_URL` for the dev variant) | Chat-mode embedded webview |
-| `__ZOD_RUNTIME_PYPI_INDEX_URL__` | `ZOD_RUNTIME_PYPI_INDEX_URL` | Runtime package install |
-| `__ZOD_PYPI_EXTRA_INDEX_URL__` | `ZOD_PYPI_EXTRA_INDEX_URL` or `PYPI_EXTRA_INDEX_URL` | uv fallback index |
-| `__ZOD_ARTIFACT_BASE_URL__` | `ARTIFACT_BASE_URL` | Desktop prereq install |
+| `__CAIRNLY_WEB_CLIENT_URL__` | `WEB_CLIENT_URL`, `CAIRNLY_WEB_CLIENT_URL`, else `http://localhost:3000` (`CAIRNLY_DEV_WEB_CLIENT_URL` for the dev variant) | Chat-mode embedded webview |
+| `__CAIRNLY_RUNTIME_PYPI_INDEX_URL__` | `CAIRNLY_RUNTIME_PYPI_INDEX_URL` | Runtime package install |
+| `__CAIRNLY_PYPI_EXTRA_INDEX_URL__` | `CAIRNLY_PYPI_EXTRA_INDEX_URL` or `PYPI_EXTRA_INDEX_URL` | uv fallback index |
+| `__CAIRNLY_ARTIFACT_BASE_URL__` | `ARTIFACT_BASE_URL` | Desktop prereq install |
 
 The runtime wheel build generates `local_runtime/_embedded_release.py` from the
 effective routing values, the sign-in project (`RUNTIME_SUPABASE_URL` and
 `RUNTIME_SUPABASE_ANON_KEY`, which have no default and must be set),
-`ZOD_MESH_SECRET` and the variant manifest selected by `ZOD_VARIANT_FILE`.
+`CAIRNLY_MESH_SECRET` and the variant manifest selected by `CAIRNLY_VARIANT_FILE`.
 Source trees and sdists do not contain the release secret. The value in a
 shipped wheel or PyApp is extractable and is a shared bootstrap credential, not
 a confidentiality boundary.
@@ -153,13 +153,13 @@ Packaged desktop apps poll the gateway updater feed:
 
 The gateway URL comes from `DESKTOP_UPDATE_GATEWAY_URL`, then
 `API_GATEWAY_URL`, then `RUNTIME_API_GATEWAY_URL`, then the `infra-urls.cjs`
-default (`http://localhost:8000`, overridable with `ZOD_API_GATEWAY_URL`).
+default (`http://localhost:8000`, overridable with `CAIRNLY_API_GATEWAY_URL`).
 
 Desktop also packages an encrypted public secret-bundle pointer:
 
-- `ZOD_DESKTOP_SECRETS_KEY`: base64/base64url 32-byte AES-256-GCM key packaged
+- `CAIRNLY_DESKTOP_SECRETS_KEY`: base64/base64url 32-byte AES-256-GCM key packaged
   with the Electron app in `app-secrets.json`.
-- `ZOD_DESKTOP_SECRETS_URL`: optional public URL for the encrypted secrets JSON.
+- `CAIRNLY_DESKTOP_SECRETS_URL`: optional public URL for the encrypted secrets JSON.
   Defaults to `${API_GATEWAY_URL}/v1/store/secrets`.
 - `SECRETS_KEY`: server-side symmetric key Admin uses to encrypt public secret
   payloads.
@@ -179,13 +179,13 @@ or configured on hosted services.
 Use explicit env vars when building against a deployment:
 
 ```bash
-RUNTIME_API_GATEWAY_URL=https://gw.zod.example \
-RUNTIME_REGISTRY_URL=https://registry.zod.example \
+RUNTIME_API_GATEWAY_URL=https://gw.cairnly.example \
+RUNTIME_REGISTRY_URL=https://registry.cairnly.example \
 RUNTIME_SUPABASE_URL=https://<project-ref>.supabase.co \
 RUNTIME_SUPABASE_ANON_KEY=<that project's anon key> \
-WEB_CLIENT_URL=https://app.zod.example \
-ARTIFACT_BASE_URL=https://artifacts.zod.example/zod \
-ZOD_MESH_SECRET=<mesh secret> \
+WEB_CLIENT_URL=https://app.cairnly.example \
+ARTIFACT_BASE_URL=https://artifacts.cairnly.example/cairnly \
+CAIRNLY_MESH_SECRET=<mesh secret> \
 npm run release:build
 ```
 
@@ -195,7 +195,7 @@ After packaging, inspect the bundled app for leaked dev URLs or upstream prereq
 URLs:
 
 ```bash
-strings apps/desktop/release/mac-arm64/Zod.app/Contents/Resources/app.asar \
+strings apps/desktop/release/mac-arm64/Cairnly.app/Contents/Resources/app.asar \
   | grep -E '127\.0\.0\.1|astral\.sh|nodejs\.org' | head
 ```
 

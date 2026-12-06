@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * E2E driver: runs the prereqs orchestrator against a fresh ZOD_RUNTIME_HOME
+ * E2E driver: runs the prereqs orchestrator against a fresh CAIRNLY_RUNTIME_HOME
  * and walks through the full install flow (uv → python → node → git → runtime).
  *
- * Use:  ZOD_RUNTIME_HOME=/tmp/zod-e2e/zod-runtime node scripts/e2e-prereqs.mjs
+ * Use:  CAIRNLY_RUNTIME_HOME=/tmp/cairnly-e2e/cairnly-runtime node scripts/e2e-prereqs.mjs
  *
  * Exits 0 on full success, prints inventory + lib/ contents at the end.
  * Downloads binaries from ARTIFACT_BASE_URL and the runtime daemon from the
@@ -13,13 +13,13 @@
 import { readFileSync, existsSync, readdirSync, statSync, lstatSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
-const home = process.env.ZOD_RUNTIME_HOME;
+const home = process.env.CAIRNLY_RUNTIME_HOME;
 if (!home) {
-  console.error('ZOD_RUNTIME_HOME must be set');
+  console.error('CAIRNLY_RUNTIME_HOME must be set');
   process.exit(2);
 }
 
-// Load infra.env into process.env so ARTIFACT_BASE_URL, ZOD_RUNTIME_PYPI_INDEX_URL etc. are visible.
+// Load infra.env into process.env so ARTIFACT_BASE_URL, CAIRNLY_RUNTIME_PYPI_INDEX_URL etc. are visible.
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const infraEnv = join(repoRoot, 'infra.env');
 if (existsSync(infraEnv)) {
@@ -34,9 +34,9 @@ if (existsSync(infraEnv)) {
   }
 }
 
-console.log(`[e2e] ZOD_RUNTIME_HOME=${home}`);
+console.log(`[e2e] CAIRNLY_RUNTIME_HOME=${home}`);
 console.log(`[e2e] ARTIFACT_BASE_URL=${process.env.ARTIFACT_BASE_URL ?? '(unset)'}`);
-console.log(`[e2e] ZOD_RUNTIME_PYPI_INDEX_URL=${process.env.ZOD_RUNTIME_PYPI_INDEX_URL ?? '(unset)'}`);
+console.log(`[e2e] CAIRNLY_RUNTIME_PYPI_INDEX_URL=${process.env.CAIRNLY_RUNTIME_PYPI_INDEX_URL ?? '(unset)'}`);
 
 // Use the built JS — out/main is what electron-builder ships.
 const desktopRoot = join(import.meta.dirname, '..');

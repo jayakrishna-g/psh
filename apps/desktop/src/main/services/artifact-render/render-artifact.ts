@@ -3,14 +3,14 @@
  *
  * The runtime's `view_artifact` tool sends the artifact here through the
  * hidden desktop MCP tool `artifact_render`. We draw its capture page (see
- * `zod-runtime-bindings/artifact` `capture.ts`) in a surface that runs the
+ * `cairnly-runtime-bindings/artifact` `capture.ts`) in a surface that runs the
  * same sandbox page as the Artifacts panel, wait for it to mount and settle,
  * size the surface to what it drew, and hand back what the probe found plus,
  * when the model can see images, a screenshot.
  *
  * The runtime's `preview_html` tool uses the same flow with kind `inline`:
  * a page meant for `show_html`, drawn with the inline bootstrap (theme, design
- * kit, `zod.*`) on the chat's background, measured at the reply column's
+ * kit, `cairnly.*`) on the chat's background, measured at the reply column's
  * widths so `show_html` can hold the right height before the page loads.
  *
  * The flow only talks to an `ArtifactRenderSurface`, so it is tested with a
@@ -27,9 +27,9 @@ import {
   type ArtifactProbeSize,
   type ArtifactProbeState,
   type ArtifactRenderIssue,
-} from 'zod-runtime-bindings/artifact';
+} from 'cairnly-runtime-bindings/artifact';
 
-import { INLINE_HTML_PREVIEW_THEMES, injectInlineHtmlBootstrap } from 'zod-runtime-bindings/inline-html';
+import { INLINE_HTML_PREVIEW_THEMES, injectInlineHtmlBootstrap } from 'cairnly-runtime-bindings/inline-html';
 
 import { isRecord } from '../../../shared/object-guards.js';
 import { sleep, throwIfAborted } from '../../../shared/async.js';
@@ -123,7 +123,7 @@ const MAX_PAGE_HEIGHT = 3000;
 /** The reply column's width on a typical window, and its range (narrow window to wide). */
 export const INLINE_PREVIEW_WIDTH = 760;
 export const INLINE_PREVIEW_WIDTHS = [360, 480, 640, 760, 900] as const;
-// What the reply's frame measures (zod-runtime-bindings inline bootstrap).
+// What the reply's frame measures (cairnly-runtime-bindings inline bootstrap).
 const CONTENT_HEIGHT_SCRIPT =
   '(function(){var r=document.documentElement;return Math.ceil(r.scrollHeight>r.clientHeight?r.scrollHeight:r.getBoundingClientRect().height);})()';
 // Two frames, so resize callbacks and the layout they cause have run.
@@ -179,7 +179,7 @@ export async function renderArtifact(
   const settleBudget = () =>
     Math.min(INLINE_SETTLE_BUDGET_MS, Math.max(0, startedAt + INLINE_MEASURE_DEADLINE_MS - timing.now()));
   const measured = inline ? await measureInline(surface, signal, timing, request, settleBudget) : undefined;
-  const drawn = await surface.evaluate<ArtifactProbeSize>('window.__zodProbe.size()');
+  const drawn = await surface.evaluate<ArtifactProbeSize>('window.__cairnlyProbe.size()');
   const size = measured ? measured.size : fitSize(drawn, request);
   if (measured) {
     // Measuring left the window at another size: always put it back, then let
@@ -194,13 +194,13 @@ export async function renderArtifact(
 
   const kindFloor = ARTIFACT_MIN_FONT_PX[request.kind === 'inline' ? 'html' : request.kind];
   const inspection = await surface.evaluate<ArtifactProbeInspection>(
-    `window.__zodProbe.inspect(${JSON.stringify({
+    `window.__cairnlyProbe.inspect(${JSON.stringify({
       minFontPx: kindFloor,
       outline: request.outline,
       ...(backdrop ? { backdrop: hexToRgb(backdrop) } : {}),
     })})`,
   );
-  const final = await surface.evaluate<ArtifactProbeState>('window.__zodProbe.state()');
+  const final = await surface.evaluate<ArtifactProbeState>('window.__cairnlyProbe.state()');
   const error = final.error ?? settled.error;
   // Everything after the wait (an inline page's heights, any kind's size) is
   // measured from what had mounted by then, so a page that mounts later is a
@@ -245,7 +245,7 @@ async function waitForSettled(
   const deadline = timing.now() + budgetMs;
   for (;;) {
     throwIfAborted(signal);
-    const state = await surface.evaluate<ArtifactProbeState>('window.__zodProbe.state()');
+    const state = await surface.evaluate<ArtifactProbeState>('window.__cairnlyProbe.state()');
     const ready = !requireMount || state.mounted || state.error !== null;
     if (ready && state.quietMs >= timing.quietMs && state.fontsLoaded) return state;
     if (timing.now() >= deadline) return state;
@@ -308,7 +308,7 @@ async function settleAfterResize(
       height = next;
       stableSince = timing.now();
     } else if (timing.now() - stableSince >= timing.quietMs) {
-      const state = await surface.evaluate<ArtifactProbeState>('window.__zodProbe.state()');
+      const state = await surface.evaluate<ArtifactProbeState>('window.__cairnlyProbe.state()');
       if (state.quietMs >= timing.quietMs && state.fontsLoaded) return height;
     }
     if (timing.now() >= deadline) return height;

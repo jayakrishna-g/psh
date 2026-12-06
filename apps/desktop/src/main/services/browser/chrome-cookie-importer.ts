@@ -93,7 +93,7 @@ export async function importChromeCookiesIntoSession(
     const decryptor = await resolveChromeCookieDecryptor({
       localStatePath: location.localStatePath,
     });
-    tempDir = await mkdtemp(join(tmpdir(), 'zod-chrome-cookies-'));
+    tempDir = await mkdtemp(join(tmpdir(), 'cairnly-chrome-cookies-'));
     const dbCopy = await copyChromeCookieDatabase(cookieDb, tempDir);
     const rows = await readChromeCookieRows(dbCopy);
     const nowSeconds = Math.floor(Date.now() / 1000);

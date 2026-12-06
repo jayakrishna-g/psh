@@ -85,7 +85,7 @@ test("switching accounts isolates cursors and invalidates an old queued write ev
   await page.evaluate(() => {
     (window as any).lockHeld = new Promise<void>((ready) => {
       (window as any).holdingLock = navigator.locks.request(
-        "zod:renderer:unread-chats:v1:account-a",
+        "cairnly:renderer:unread-chats:v1:account-a",
         async () => {
           ready();
           await new Promise<void>((release) => {
@@ -206,7 +206,7 @@ test("a queued read cannot mark a newer completion as read", async ({
   await page.evaluate(() => {
     (window as any).lockHeld = new Promise<void>((ready) => {
       (window as any).holdingLock = navigator.locks.request(
-        "zod:renderer:unread-chats:v1:fixture-user",
+        "cairnly:renderer:unread-chats:v1:fixture-user",
         async () => {
           ready();
           await new Promise<void>((release) => {

@@ -12,7 +12,7 @@ import type {
   WorkspaceFileWriteRequest,
   WorkspaceFileWriteResult,
 } from '../../../shared/fs-types.js';
-import type { ByteRangeSpec } from '../../../shared/zod-file-url.js';
+import type { ByteRangeSpec } from '../../../shared/cairnly-file-url.js';
 import {
   sshExecSafeAsync,
   sshExecWithBinaryInput,
@@ -44,7 +44,7 @@ export function quotePosix(value: string): string {
 }
 
 export function buildOpenSshJsonCommand(script: string, args: string[]): string {
-  return ['"${ZOD_SSH_SESSION_PYTHON:-python3}"', '-c', quotePosix(script), ...args.map(quotePosix)].join(' ');
+  return ['"${CAIRNLY_SSH_SESSION_PYTHON:-python3}"', '-c', quotePosix(script), ...args.map(quotePosix)].join(' ');
 }
 
 function parseJsonPayload<T>(payload: string): T {
@@ -213,7 +213,7 @@ if current_revision != expected_revision:
 
 next_content = sys.stdin.buffer.read()
 parent = os.path.dirname(target)
-fd, temp_path = tempfile.mkstemp(prefix=".zod-save-", dir=parent)
+fd, temp_path = tempfile.mkstemp(prefix=".cairnly-save-", dir=parent)
 try:
     with os.fdopen(fd, "wb") as handle:
         handle.write(next_content)
@@ -336,7 +336,7 @@ export class OpenSshFileSystemProvider implements FileSystemProvider {
 
   async previewFile(request: WorkspaceFilePreviewRequest): Promise<WorkspaceFilePreviewResult> {
     // Media is classified by extension (JS side, single source of truth) and
-    // served via zod-file://; only stat it remotely, never read bytes.
+    // served via cairnly-file://; only stat it remotely, never read bytes.
     const media = classifyByExtension(request.path);
     if (media && media.kind !== 'markdown') {
       const info = await this.runJson<RemoteStat>(STAT_SCRIPT, [this.root ?? '', request.path]);

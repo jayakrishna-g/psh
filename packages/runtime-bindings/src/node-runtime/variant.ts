@@ -2,19 +2,19 @@
  * Variant manifest — single reader for all Node clients.
  *
  * Resolution order:
- * 1. ZOD_VARIANT_FILE env var (explicit override — release-cli sets this
+ * 1. CAIRNLY_VARIANT_FILE env var (explicit override — release-cli sets this
  *    during builds; dev hot-reload + tests point it at
  *    variant.{beta,prod,dev}.json to select a non-prod variant).
  * 2. Bundled variant.json next to the package (packaged production
  *    builds). This is the source of truth in a shipped artifact; an
- *    ambient ZOD_VARIANT env on the end-user's machine must not override
+ *    ambient CAIRNLY_VARIANT env on the end-user's machine must not override
  *    the channel baked into the build.
- * 3. ZOD_VARIANT env var (fallback when no bundled file is present —
+ * 3. CAIRNLY_VARIANT env var (fallback when no bundled file is present —
  *    typical for unpackaged dev shells before any `release-cli generate`
  *    run).
  * 4. Default prod values.
  *
- * Tests should prefer ZOD_VARIANT_FILE over ZOD_VARIANT so a stale
+ * Tests should prefer CAIRNLY_VARIANT_FILE over CAIRNLY_VARIANT so a stale
  * generated variant.json in the source tree does not shadow the
  * requested variant.
  *
@@ -43,8 +43,8 @@ export type VariantManifest = {
   readonly cliCommand: string;
   /**
    * npm package name to install when the desktop's CLI extension provider
-   * runs `npm install -g <name>`. Stable ships `zod-cli` whose `bin` is
-   * `zod`; beta ships `zod-cli-beta` whose `bin` is `zod-beta`, letting a
+   * runs `npm install -g <name>`. Stable ships `cairnly-cli` whose `bin` is
+   * `cairnly`; beta ships `cairnly-cli-beta` whose `bin` is `cairnly-beta`, letting a
    * user keep both binaries on PATH without collision.
    */
   readonly cliPackageName: string;
@@ -53,12 +53,12 @@ export type VariantManifest = {
 
 const DEFAULT_VARIANT: VariantManifest = {
   variant: 'prod',
-  appName: 'Zod',
-  appId: 'com.zod',
-  dataDir: 'zod',
-  runtimeCommand: 'zod-local-runtime',
-  cliCommand: 'zod',
-  cliPackageName: 'zod-cli',
+  appName: 'Cairnly',
+  appId: 'com.cairnly',
+  dataDir: 'cairnly',
+  runtimeCommand: 'cairnly-local-runtime',
+  cliCommand: 'cairnly',
+  cliPackageName: 'cairnly-cli',
   electronUpdateChannel: 'latest',
 };
 
@@ -66,32 +66,32 @@ const BUILTIN_VARIANTS: Record<string, VariantManifest> = {
   prod: DEFAULT_VARIANT,
   beta: {
     variant: 'beta',
-    appName: 'ZodBeta',
-    appId: 'com.zod.beta',
-    dataDir: 'zod-beta',
-    runtimeCommand: 'zod-local-runtime-beta',
-    cliCommand: 'zod-beta',
-    cliPackageName: 'zod-cli-beta',
+    appName: 'CairnlyBeta',
+    appId: 'com.cairnly.beta',
+    dataDir: 'cairnly-beta',
+    runtimeCommand: 'cairnly-local-runtime-beta',
+    cliCommand: 'cairnly-beta',
+    cliPackageName: 'cairnly-cli-beta',
     electronUpdateChannel: 'beta',
   },
   nightly: {
     variant: 'nightly',
-    appName: 'Zod Nightly',
-    appId: 'com.zod.nightly',
-    dataDir: 'zod-nightly',
-    runtimeCommand: 'zod-local-runtime-nightly',
-    cliCommand: 'zod-nightly',
-    cliPackageName: 'zod-cli-nightly',
+    appName: 'Cairnly Nightly',
+    appId: 'com.cairnly.nightly',
+    dataDir: 'cairnly-nightly',
+    runtimeCommand: 'cairnly-local-runtime-nightly',
+    cliCommand: 'cairnly-nightly',
+    cliPackageName: 'cairnly-cli-nightly',
     electronUpdateChannel: 'nightly',
   },
   dev: {
     variant: 'dev',
-    appName: 'Zod Dev',
-    appId: 'com.zod.dev',
-    dataDir: 'zod-dev',
-    runtimeCommand: 'zod-local-runtime-dev',
-    cliCommand: 'zod-dev',
-    cliPackageName: 'zod-cli-dev',
+    appName: 'Cairnly Dev',
+    appId: 'com.cairnly.dev',
+    dataDir: 'cairnly-dev',
+    runtimeCommand: 'cairnly-local-runtime-dev',
+    cliCommand: 'cairnly-dev',
+    cliPackageName: 'cairnly-cli-dev',
     electronUpdateChannel: 'latest',
   },
 };
@@ -138,7 +138,7 @@ function normalizeVariant(manifest: VariantManifest): VariantManifest {
 function loadVariant(): VariantManifest {
   // 1. Explicit file override (release-cli sets this during builds; tests
   //    and dev hot-reload point it at variant.{prod,beta,dev}.json).
-  const envPath = process.env.ZOD_VARIANT_FILE;
+  const envPath = process.env.CAIRNLY_VARIANT_FILE;
   if (envPath) {
     try {
       const patch = readVariantManifestPatch(envPath);
@@ -149,7 +149,7 @@ function loadVariant(): VariantManifest {
   }
 
   // 2. Bundled variant.json next to this module — the source of truth in a
-  //    packaged build. An ambient ZOD_VARIANT env on the end-user's machine
+  //    packaged build. An ambient CAIRNLY_VARIANT env on the end-user's machine
   //    must not override the channel baked into the build, so we check the
   //    bundled file BEFORE the env-name fallback.
   //
@@ -179,11 +179,11 @@ function loadVariant(): VariantManifest {
     }
   }
 
-  // 3. ZOD_VARIANT env name (fallback for unpackaged dev shells where no
+  // 3. CAIRNLY_VARIANT env name (fallback for unpackaged dev shells where no
   //    bundled file is present yet). Tests should NOT rely on this path —
-  //    use ZOD_VARIANT_FILE instead so a stale generated variant.json in
+  //    use CAIRNLY_VARIANT_FILE instead so a stale generated variant.json in
   //    the source tree does not shadow the requested variant.
-  const envVariant = process.env.ZOD_VARIANT;
+  const envVariant = process.env.CAIRNLY_VARIANT;
   if (envVariant && BUILTIN_VARIANTS[envVariant]) {
     return normalizeVariant(BUILTIN_VARIANTS[envVariant]);
   }

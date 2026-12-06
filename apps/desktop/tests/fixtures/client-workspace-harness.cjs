@@ -44,8 +44,8 @@ function setup() {
       if (request.includes('pty-manager')) return { ptyManager: { killWorkspace: id => ptyKills.push(id) } };
       return { desktopHttp: new Proxy({}, { get: (_object, property) => forbidden('desktopHttp.' + String(property)) }) };
     }
-    if (request === 'zod-runtime-bindings' || request.startsWith('zod-runtime-bindings/')) {
-      const key = request === 'zod-runtime-bindings' ? '.' : './' + request.slice('zod-runtime-bindings/'.length);
+    if (request === 'cairnly-runtime-bindings' || request.startsWith('cairnly-runtime-bindings/')) {
+      const key = request === 'cairnly-runtime-bindings' ? '.' : './' + request.slice('cairnly-runtime-bindings/'.length);
       const entry = bindingsPackage.exports[key];
       const exported = typeof entry === 'string' ? entry : entry?.default;
       assert.ok(exported?.startsWith('./dist/') && exported.endsWith('.js'), 'Unexpected bindings export: ' + key);

@@ -10,7 +10,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { deleteArtifact } from 'zod-runtime-bindings/api';
+import { deleteArtifact } from 'cairnly-runtime-bindings/api';
 
 import { notify } from '@/features/notifications/notification-toast';
 import { shareArtifactErrorKey } from '@/features/share/share-error';

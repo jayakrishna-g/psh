@@ -1,4 +1,4 @@
-import type { GitMrCheckoutRequest } from 'zod-runtime-bindings/git';
+import type { GitMrCheckoutRequest } from 'cairnly-runtime-bindings/git';
 import type { RuntimeHostGitTransport } from './runtime.js';
 import type { SpaceRuntimeOwner } from '../../../shared/space-types.js';
 

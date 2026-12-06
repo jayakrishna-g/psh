@@ -284,7 +284,7 @@ export function MrFeedbackPanel({ mr, onOpenThread }: MrFeedbackPanelProps) {
                           }
                         >
                           <Sparkles data-icon="inline-start" />
-                          Fix with Zod
+                          Fix with Cairnly
                         </Button>
                         {thread.resolvable ? (
                           <Button

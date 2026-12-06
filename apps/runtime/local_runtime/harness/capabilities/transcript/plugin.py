@@ -7,11 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from local_runtime.harness.capabilities.transcript.capability import TranscriptCapability
-from local_runtime.plugins.api import PluginContext, ZodPlugin
+from local_runtime.plugins.api import PluginContext, CairnlyPlugin
 from pydantic_ai.capabilities import AbstractCapability
 
 
-class TranscriptPlugin(ZodPlugin):
+class TranscriptPlugin(CairnlyPlugin):
     name = "transcript"
 
     def capabilities(self, ctx: PluginContext) -> Sequence[AbstractCapability[Any]]:

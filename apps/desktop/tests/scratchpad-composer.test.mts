@@ -12,7 +12,7 @@ import test from 'node:test';
 import {
   findScratchTokenSpans,
   type ScratchRefPart,
-} from 'zod-runtime-bindings/scratchpad';
+} from 'cairnly-runtime-bindings/scratchpad';
 import { ComposerScratchPendingNode } from '../src/renderer/src/features/chat/composer/nodes/ComposerScratchPendingNode.tsx';
 import {
   $createComposerScratchRefNode,

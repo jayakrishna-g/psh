@@ -1,7 +1,7 @@
 """Share an artifact to the web client as a read-only link.
 
 The runtime uploads the artifact as a zip, the way a static site is packed: a
-``manifest.json`` (``zod.artifact-share/v1``: kind, title, the entry file,
+``manifest.json`` (``cairnly.artifact-share/v1``: kind, title, the entry file,
 where it came from), the file, and its ``assets/`` folder. The web-client BFF
 (``/api/artifact-shares``) stores it in OSS and serves it at
 ``/share/artifact/<id>``, handing renderers the file with its assets as
@@ -32,7 +32,7 @@ from local_runtime.schemas.artifact import (
     PublicArtifactPage,
 )
 
-ARTIFACT_SHARE_SCHEMA = "zod.artifact-share/v1"
+ARTIFACT_SHARE_SCHEMA = "cairnly.artifact-share/v1"
 _DATA_URL_PREFIX = "data:"
 
 
@@ -95,7 +95,7 @@ def shared_asset_urls(document: Any) -> dict[str, str]:
 
 
 class ArtifactShareClient(ShareServiceClient):
-    """Artifact shares: ``/api/artifact-shares``, uploaded as a ``zod.artifact-share/v1`` zip."""
+    """Artifact shares: ``/api/artifact-shares``, uploaded as a ``cairnly.artifact-share/v1`` zip."""
 
     def __init__(self, *, web_client_url: str | None, auth: AuthFacade) -> None:
         super().__init__(

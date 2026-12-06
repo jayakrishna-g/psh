@@ -15,7 +15,7 @@ from local_runtime.composer import normalize_composer_preferences
 from local_runtime.network.http import make_http_client
 from local_runtime.schemas.common import ComposerPreferences
 from local_runtime.settings import RuntimeSettings
-from zod_sdk.discovery import make_url_resolver
+from cairnly_sdk.discovery import make_url_resolver
 
 logger = structlog.get_logger(__name__)
 
@@ -174,7 +174,7 @@ class GatewayProxy:
             raise GatewayProxyError(
                 status_code=401,
                 code="session_expired",
-                message="Your Zod session expired. Sign in again.",
+                message="Your Cairnly session expired. Sign in again.",
                 method=method,
                 url=url,
             )

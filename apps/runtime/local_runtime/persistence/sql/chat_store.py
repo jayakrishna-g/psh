@@ -17,7 +17,7 @@ from sqlalchemy import case, func, or_, select, update
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
-from zod_sdk.chat import Chat, normalize_chat_metadata
+from cairnly_sdk.chat import Chat, normalize_chat_metadata
 
 from local_runtime.persistence.sql.models import ChatModel, ChatSegmentModel, WorkspaceModel
 from local_runtime.persistence.sql.results import affected_rows
@@ -473,7 +473,7 @@ class SqliteChatStore:
 
     async def list_storage_facts(self) -> list[dict[str, Any]]:
         """Every chat's project, title, status and last change, archived ones
-        and Zod's own included: Settings → Storage pairs them with the chat
+        and Cairnly's own included: Settings → Storage pairs them with the chat
         folders it measures."""
         async with self._sf() as session:
             result = await session.execute(

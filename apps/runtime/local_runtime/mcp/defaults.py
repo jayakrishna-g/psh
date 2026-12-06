@@ -89,13 +89,13 @@ class RuntimeDefaultMCPServer:
     # tool-routing nudges out of context when the tool isn't available.
     instructions: str | None = None
 
-    def is_available_for_auth(self, *, authenticated_zod_user_id: str | None) -> bool:
-        return bool(authenticated_zod_user_id) or not self.requires_authenticated_user
+    def is_available_for_auth(self, *, authenticated_cairnly_user_id: str | None) -> bool:
+        return bool(authenticated_cairnly_user_id) or not self.requires_authenticated_user
 
     def is_enabled(
         self,
         *,
-        authenticated_zod_user_id: str | None,
+        authenticated_cairnly_user_id: str | None,
         disabled_server_ids: set[str] | None = None,
         enabled_server_ids: set[str] | None = None,
     ) -> bool:
@@ -105,7 +105,7 @@ class RuntimeDefaultMCPServer:
         composer preferences name them in ``enabled_server_ids``.
         """
         if not self.is_available_for_auth(
-            authenticated_zod_user_id=authenticated_zod_user_id
+            authenticated_cairnly_user_id=authenticated_cairnly_user_id
         ):
             return False
         if self.server_id in (disabled_server_ids or set()):
@@ -117,11 +117,11 @@ class RuntimeDefaultMCPServer:
     def metadata(
         self,
         *,
-        authenticated_zod_user_id: str | None = None,
+        authenticated_cairnly_user_id: str | None = None,
         disabled_server_ids: set[str] | None = None,
     ) -> dict[str, Any]:
         available_for_auth = self.is_available_for_auth(
-            authenticated_zod_user_id=authenticated_zod_user_id
+            authenticated_cairnly_user_id=authenticated_cairnly_user_id
         )
         enabled = available_for_auth and self.server_id not in (disabled_server_ids or set())
         payload: dict[str, Any] = {
@@ -146,17 +146,17 @@ class RuntimeDefaultMCPServer:
             "listed_in_marketplace": True,
         }
         if not available_for_auth:
-            payload["unavailable_reason"] = "Sign in to Zod to enable this MCP server."
+            payload["unavailable_reason"] = "Sign in to Cairnly to enable this MCP server."
         return payload
 
     def build_headers(
         self,
         *,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
     ) -> dict[str, str] | None:
         """Static per-user transport headers for this server (None when none apply)."""
         if self.send_authenticated_user_headers:
-            return authenticated_zod_user_headers_from_user(authenticated_zod_user)
+            return authenticated_cairnly_user_headers_from_user(authenticated_cairnly_user)
         return None
 
     def build_server(
@@ -169,7 +169,7 @@ class RuntimeDefaultMCPServer:
     ) -> Any:
         """Construct a fresh ``MCPToolset`` with ``headers`` baked in.
 
-        ``auth`` adds per-request credentials (e.g. :class:`ZodBearerAuth`):
+        ``auth`` adds per-request credentials (e.g. :class:`CairnlyBearerAuth`):
         FastMCP hands it to every session's client, so a rotated token reaches
         the live transport without rebuilding it.
 
@@ -208,51 +208,51 @@ class RuntimeDefaultMCPServer:
     def build_toolset(
         self,
         *,
-        authenticated_zod_user: Mapping[str, Any] | None,
+        authenticated_cairnly_user: Mapping[str, Any] | None,
         disabled_server_ids: set[str] | None = None,
         enabled_server_ids: set[str] | None = None,
-        zod_bearer_auth: httpx2.Auth | None = None,
+        cairnly_bearer_auth: httpx2.Auth | None = None,
     ) -> Any | None:
         """Construct this server's transport for one user.
 
-        ``zod_bearer_auth`` (a :class:`ZodBearerAuth`) makes a remote-gateway
+        ``cairnly_bearer_auth`` (a :class:`CairnlyBearerAuth`) makes a remote-gateway
         MR Hub transport resolve its bearer per request; without it the token
-        captured in ``authenticated_zod_user`` is baked into static headers
+        captured in ``authenticated_cairnly_user`` is baked into static headers
         (sync callers).
         """
-        authenticated_zod_user_id = authenticated_zod_user_id_from_user(authenticated_zod_user)
+        authenticated_cairnly_user_id = authenticated_cairnly_user_id_from_user(authenticated_cairnly_user)
         if not self.is_enabled(
-            authenticated_zod_user_id=authenticated_zod_user_id,
+            authenticated_cairnly_user_id=authenticated_cairnly_user_id,
             disabled_server_ids=disabled_server_ids,
             enabled_server_ids=enabled_server_ids,
         ):
             return None
-        headers = self.build_headers(authenticated_zod_user=authenticated_zod_user)
+        headers = self.build_headers(authenticated_cairnly_user=authenticated_cairnly_user)
 
         if self.server_id != MR_HUB_SERVER_ID:
             return self.build_server(headers=headers)
 
         # MR Hub resolves its URL at build time (local stack vs gateway) and,
-        # when reached through a remote gateway, needs the caller's Zod access
+        # when reached through a remote gateway, needs the caller's Cairnly access
         # token. Whether the gateway can serve the session is found out by
         # connecting: the defaults pool connects before handing the toolset to
         # an agent, and omits it when that fails (DefaultsPoolManager.acquire).
         url = resolve_mr_hub_mcp_url(self.url)
         if _uses_remote_gateway(url):
-            access_token = zod_access_token_from_user(authenticated_zod_user)
+            access_token = cairnly_access_token_from_user(authenticated_cairnly_user)
             if not access_token:
                 logger.warning(
                     "mr_hub_mcp_access_token_missing",
                     server_id=self.server_id,
                     url=url,
-                    user_id=authenticated_zod_user_id,
+                    user_id=authenticated_cairnly_user_id,
                 )
                 return None
-            if zod_bearer_auth is None:
+            if cairnly_bearer_auth is None:
                 headers = {**(headers or {}), "Authorization": f"Bearer {access_token}"}
         else:
             # Local stack: no bearer, so nothing to resolve per request.
-            zod_bearer_auth = None
+            cairnly_bearer_auth = None
 
         # On-device tokens — never sent to Mongo; injected on every MCP call.
         try:
@@ -287,7 +287,7 @@ class RuntimeDefaultMCPServer:
 
         return self.build_server(
             headers=headers,
-            auth=zod_bearer_auth,
+            auth=cairnly_bearer_auth,
             url=url,
             process_tool_call=(
                 create_harness_mcp_process_tool_call()
@@ -297,14 +297,14 @@ class RuntimeDefaultMCPServer:
         )
 
 
-class ZodAccessTokenFetcher(Protocol):
-    """Resolve the current Zod access token, only for the expected user."""
+class CairnlyAccessTokenFetcher(Protocol):
+    """Resolve the current Cairnly access token, only for the expected user."""
 
     def __call__(self, user_id: str | None, *, force: bool = False) -> Awaitable[str | None]: ...
 
 
-class ZodBearerAuth(httpx2.Auth):
-    """Inject the current Zod access token as ``Authorization: Bearer`` on each
+class CairnlyBearerAuth(httpx2.Auth):
+    """Inject the current Cairnly access token as ``Authorization: Bearer`` on each
     request instead of baking it into the transport.
 
     A pooled transport outlives any one token, and a built agent can outlive
@@ -315,7 +315,7 @@ class ZodBearerAuth(httpx2.Auth):
     (another path may have rotated it).
     """
 
-    def __init__(self, *, user_id: str | None, fetch_token: ZodAccessTokenFetcher) -> None:
+    def __init__(self, *, user_id: str | None, fetch_token: CairnlyAccessTokenFetcher) -> None:
         self._user_id = user_id
         self._fetch_token = fetch_token
 
@@ -326,7 +326,7 @@ class ZodBearerAuth(httpx2.Auth):
         if token:
             request.headers["Authorization"] = f"Bearer {token}"
         else:
-            logger.debug("zod_bearer_unavailable", user=(self._user_id or "")[:8])
+            logger.debug("cairnly_bearer_unavailable", user=(self._user_id or "")[:8])
         response = yield request
         if response.status_code != 401 or not token:
             return
@@ -351,7 +351,7 @@ RUNTIME_DEFAULT_MCP_SERVERS: tuple[RuntimeDefaultMCPServer, ...] = (
         tool_prefix="mr_hub_",
         category="code",
         tags=("gitlab", "mr", "code-review"),
-        author="Zod",
+        author="Cairnly",
         readonly=False,
         enabled_by_default=False,
         send_authenticated_user_headers=True,
@@ -373,16 +373,16 @@ def _base64_header_value(value: Any) -> str | None:
     return base64.b64encode(normalized.encode("utf-8")).decode("ascii")
 
 
-def authenticated_zod_user_id_from_user(user: Mapping[str, Any] | None) -> str | None:
+def authenticated_cairnly_user_id_from_user(user: Mapping[str, Any] | None) -> str | None:
     if not isinstance(user, Mapping):
         return None
     return _normalized_header_value(user.get("id"))
 
 
-def zod_access_token_from_user(user: Mapping[str, Any] | None) -> str | None:
+def cairnly_access_token_from_user(user: Mapping[str, Any] | None) -> str | None:
     if not isinstance(user, Mapping):
         return None
-    return _normalized_header_value(user.get("_zod_access_token"))
+    return _normalized_header_value(user.get("_cairnly_access_token"))
 
 
 def create_harness_mcp_process_tool_call() -> Any:
@@ -416,10 +416,10 @@ def create_harness_mcp_process_tool_call() -> Any:
     return process_tool_call
 
 
-def authenticated_zod_user_headers_from_user(
+def authenticated_cairnly_user_headers_from_user(
     user: Mapping[str, Any] | None,
 ) -> dict[str, str] | None:
-    user_id = authenticated_zod_user_id_from_user(user)
+    user_id = authenticated_cairnly_user_id_from_user(user)
     if not user_id or not isinstance(user, Mapping):
         return None
 
@@ -438,27 +438,27 @@ def authenticated_zod_user_headers_from_user(
     return headers
 
 
-def _authenticated_zod_user_id(
+def _authenticated_cairnly_user_id(
     *,
-    authenticated_zod_user: Mapping[str, Any] | None = None,
-    authenticated_zod_user_id: str | None = None,
+    authenticated_cairnly_user: Mapping[str, Any] | None = None,
+    authenticated_cairnly_user_id: str | None = None,
 ) -> str | None:
-    return authenticated_zod_user_id or authenticated_zod_user_id_from_user(authenticated_zod_user)
+    return authenticated_cairnly_user_id or authenticated_cairnly_user_id_from_user(authenticated_cairnly_user)
 
 
 def runtime_default_mcp_metadata(
     *,
-    authenticated_zod_user: Mapping[str, Any] | None = None,
-    authenticated_zod_user_id: str | None = None,
+    authenticated_cairnly_user: Mapping[str, Any] | None = None,
+    authenticated_cairnly_user_id: str | None = None,
     disabled_server_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    user_id = _authenticated_zod_user_id(
-        authenticated_zod_user=authenticated_zod_user,
-        authenticated_zod_user_id=authenticated_zod_user_id,
+    user_id = _authenticated_cairnly_user_id(
+        authenticated_cairnly_user=authenticated_cairnly_user,
+        authenticated_cairnly_user_id=authenticated_cairnly_user_id,
     )
     return [
         server.metadata(
-            authenticated_zod_user_id=user_id,
+            authenticated_cairnly_user_id=user_id,
             disabled_server_ids=disabled_server_ids,
         )
         for server in RUNTIME_DEFAULT_MCP_SERVERS
@@ -467,15 +467,15 @@ def runtime_default_mcp_metadata(
 
 def enabled_runtime_default_mcp_metadata(
     *,
-    authenticated_zod_user: Mapping[str, Any] | None = None,
-    authenticated_zod_user_id: str | None = None,
+    authenticated_cairnly_user: Mapping[str, Any] | None = None,
+    authenticated_cairnly_user_id: str | None = None,
     disabled_server_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     return [
         item
         for item in runtime_default_mcp_metadata(
-            authenticated_zod_user=authenticated_zod_user,
-            authenticated_zod_user_id=authenticated_zod_user_id,
+            authenticated_cairnly_user=authenticated_cairnly_user,
+            authenticated_cairnly_user_id=authenticated_cairnly_user_id,
             disabled_server_ids=disabled_server_ids,
         )
         if item.get("enabled") is True
@@ -484,7 +484,7 @@ def enabled_runtime_default_mcp_metadata(
 
 def build_runtime_default_mcp_capabilities(
     *,
-    authenticated_zod_user: Mapping[str, Any] | None,
+    authenticated_cairnly_user: Mapping[str, Any] | None,
     disabled_server_ids: set[str] | None = None,
     enabled_server_ids: set[str] | None = None,
 ) -> list[tuple[str, Any, str | None]]:
@@ -497,7 +497,7 @@ def build_runtime_default_mcp_capabilities(
     out: list[tuple[str, Any, str | None]] = []
     for server in RUNTIME_DEFAULT_MCP_SERVERS:
         toolset = server.build_toolset(
-            authenticated_zod_user=authenticated_zod_user,
+            authenticated_cairnly_user=authenticated_cairnly_user,
             disabled_server_ids=disabled_server_ids,
             enabled_server_ids=enabled_server_ids,
         )

@@ -62,8 +62,8 @@ async def test_slow_first_data_line_is_timed_past_heartbeats():
             async with client.stream(
                 "POST",
                 ENDPOINT,
-                json={"model": "zod-coding", "stream": True},
-                headers={"X-Request-Id": "turn-1", "X-Zod-Request-Id": "turn-1"},
+                json={"model": "cairnly-coding", "stream": True},
+                headers={"X-Request-Id": "turn-1", "X-Cairnly-Request-Id": "turn-1"},
             ) as response:
                 body = b"".join([chunk async for chunk in response.aiter_raw()])
 

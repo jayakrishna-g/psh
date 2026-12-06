@@ -15,7 +15,7 @@ const desktop = new URL('../../', import.meta.url);
 const require = createRequire(import.meta.url);
 
 test('New Chat setup stays on its initiating Space without taking focus after a switch', { timeout: 90_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'zod-space-new-chat-'));
+  const root = await mkdtemp(join(tmpdir(), 'cairnly-space-new-chat-'));
   let child: ReturnType<typeof spawn> | undefined;
   t.after(async () => { if (child && child.exitCode === null) child.kill('SIGKILL'); await rm(root, { recursive: true, force: true }); });
   await build({
@@ -72,7 +72,7 @@ test('New Chat setup stays on its initiating Space without taking focus after a 
       await win.loadFile(${JSON.stringify(join(root, 'index.html'))}, { hash: 'new-chat' });
       await wait('!!document.querySelector("[data-new-chat-composer-anchor]")');
       const editor = 'document.querySelector("[contenteditable=true]")';
-      const send = 'document.querySelector(".zod-chat-composer-send")';
+      const send = 'document.querySelector(".cairnly-chat-composer-send")';
       await read('window.chatRecovery.navigate("/workspace/local-project/chat/new")');
       await settle();
       const composerReady = '!!document.querySelector("[data-new-chat-composer-anchor]")';
@@ -294,7 +294,7 @@ test('New Chat setup stays on its initiating Space without taking focus after a 
       assert.match(await read('document.querySelector("[role=alert]").textContent'), /Starter fixture.*This Mac/, 'The recovery notice identifies the unavailable choice and its machine');
       win.setSize(620, 800); await settle();
       assert.equal(await read('(() => { const alert = document.querySelector("[role=alert]"); const box = alert.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && alert.scrollWidth <= alert.clientWidth; })()'), true, 'Recovery copy and its action fit a narrow New Chat surface');
-      if (process.env.ZOD_NEW_CHAT_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.ZOD_NEW_CHAT_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
+      if (process.env.CAIRNLY_NEW_CHAT_SCREENSHOT) await require('node:fs/promises').writeFile(process.env.CAIRNLY_NEW_CHAT_SCREENSHOT, (await win.webContents.capturePage()).toPNG());
       // Exercise the recovery action using actual keyboard input in the hidden
       // isolated Electron window, not a click handler called by the fixture.
       win.webContents.debugger.attach('1.3');

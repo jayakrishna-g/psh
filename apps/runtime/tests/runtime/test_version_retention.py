@@ -37,7 +37,7 @@ def home(tmp_path, monkeypatch) -> Path:
     """A runtime home with five installed versions, this process "running"
     from CURRENT. PREVIOUS was used most recently before it."""
     root = tmp_path / "runtime"
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(root))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(root))
     now = time.time()
     _install(root, CURRENT, used=now)
     _install(root, PREVIOUS, used=now - DAY)
@@ -227,7 +227,7 @@ def test_the_downloaded_binary_cache_follows_the_same_rule(home):
     cache = home / "runtime-bin-cache"
     for name in (CURRENT, PREVIOUS, OLD[0]):
         (cache / name / "runtime-bin").mkdir(parents=True)
-        (cache / name / "runtime-bin" / "zod-runtime").write_bytes(b"elf")
+        (cache / name / "runtime-bin" / "cairnly-runtime").write_bytes(b"elf")
     (cache / "index.json").write_text("{}")
 
     prune_old_runtime_versions()
@@ -298,7 +298,7 @@ def test_a_version_a_running_process_was_started_from_is_kept(home, monkeypatch)
 def test_an_interrupted_cache_delete_is_finished_too(home):
     leftover = home / "runtime-bin-cache" / f".{OLD[0]}.pruning-123-456"
     (leftover / "runtime-bin").mkdir(parents=True)
-    (leftover / "runtime-bin" / "zod-runtime").write_bytes(b"elf")
+    (leftover / "runtime-bin" / "cairnly-runtime").write_bytes(b"elf")
 
     prune_old_runtime_versions()
 
@@ -360,7 +360,7 @@ def test_a_junction_inside_a_version_is_removed_without_following_it(tmp_path, h
 
 
 def test_a_missing_versions_directory_is_not_an_error(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZOD_RUNTIME_HOME", str(tmp_path / "nowhere"))
+    monkeypatch.setenv("CAIRNLY_RUNTIME_HOME", str(tmp_path / "nowhere"))
 
     prune_old_runtime_versions()
 

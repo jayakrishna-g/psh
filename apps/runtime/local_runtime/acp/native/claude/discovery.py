@@ -1,7 +1,7 @@
 """Where the user's Claude Code CLI is.
 
 The native Claude adapter runs the user's own install, signed in as they
-signed it in (a claude.ai subscription or an API key), as T3 Code does: Zod
+signed it in (a claude.ai subscription or an API key), as T3 Code does: Cairnly
 never sees the credentials. ``claude`` on PATH first, then the places Claude
 Code's own installer puts it.
 """

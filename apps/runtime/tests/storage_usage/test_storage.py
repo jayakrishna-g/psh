@@ -63,34 +63,34 @@ def _instance(paths: StoragePaths, id: str, version: str, live: bool, client: st
 def home(tmp_path: Path) -> StoragePaths:
     """A data folder with this runtime's build (26.1009.2), a build a live runtime
     runs (26.929.4), two unused ones (one being installed now), logs and chats."""
-    zod = tmp_path / ".zod"
+    cairnly = tmp_path / ".cairnly"
     paths = StoragePaths(
-        zod_home=str(zod),
-        runtime_home=str(zod / "runtime"),
-        log_root=str(zod / "logs"),
-        data_dir=str(zod),
-        legacy_runtime_home=str(tmp_path / ".zod-runtime"),
-        worktrees_root=str(tmp_path / ".zod-workspaces" / "worktrees"),
+        cairnly_home=str(cairnly),
+        runtime_home=str(cairnly / "runtime"),
+        log_root=str(cairnly / "logs"),
+        data_dir=str(cairnly),
+        legacy_runtime_home=str(tmp_path / ".cairnly-runtime"),
+        worktrees_root=str(tmp_path / ".cairnly-workspaces" / "worktrees"),
     )
-    versions = zod / "runtime" / "versions"
+    versions = cairnly / "runtime" / "versions"
     for version in ("26.1009.2", "26.929.4", "26.917.1", "26.916.1"):
         _file(versions / version / "pyapp" / "bin" / "python3", 64 * 1024)
-        _file(zod / "runtime" / "registry" / "versions" / f"{version}.json")
-    _file(zod / "runtime" / "registry" / "instances" / "old-cli.json")
-    _file(zod / "runtime" / "instances" / "old-cli" / "runtime.startup.json")
+        _file(cairnly / "runtime" / "registry" / "versions" / f"{version}.json")
+    _file(cairnly / "runtime" / "registry" / "instances" / "old-cli.json")
+    _file(cairnly / "runtime" / "instances" / "old-cli" / "runtime.startup.json")
     for log_id in ("own", "live-cli", "old-cli", "orphan", "fresh"):
-        _file(zod / "logs" / "runtime" / log_id / "runtime.log", 4 * 1024)
-    _file(zod / "logs" / "runtime" / "orphan" / "runtime.log.1", 8 * 1024)
-    _file(zod / "logs" / "desktop" / "main.log")
-    _file(zod / "logs" / "desktop" / "main.1.log")
-    _file(zod / "workspaces" / "ws_1" / "chats" / "chat_1" / "segment-000.jsonl", 16 * 1024)
-    _file(zod / "workspaces" / "ws_1" / "chats" / "chat_2" / "segment-000.jsonl", 4 * 1024)
-    _file(zod / "zod.db", 12 * 1024)
-    _file(tmp_path / ".zod-runtime" / "versions" / "0.9" / "python", 8 * 1024)
+        _file(cairnly / "logs" / "runtime" / log_id / "runtime.log", 4 * 1024)
+    _file(cairnly / "logs" / "runtime" / "orphan" / "runtime.log.1", 8 * 1024)
+    _file(cairnly / "logs" / "desktop" / "main.log")
+    _file(cairnly / "logs" / "desktop" / "main.1.log")
+    _file(cairnly / "workspaces" / "ws_1" / "chats" / "chat_1" / "segment-000.jsonl", 16 * 1024)
+    _file(cairnly / "workspaces" / "ws_1" / "chats" / "chat_2" / "segment-000.jsonl", 4 * 1024)
+    _file(cairnly / "cairnly.db", 12 * 1024)
+    _file(tmp_path / ".cairnly-runtime" / "versions" / "0.9" / "python", 8 * 1024)
     _age(tmp_path)
     # Being installed or written right now.
     _file(versions / "26.916.1" / "pyapp" / "lib" / "new.py")
-    _file(zod / "logs" / "runtime" / "fresh" / "access.log")
+    _file(cairnly / "logs" / "runtime" / "fresh" / "access.log")
     return paths
 
 
@@ -125,7 +125,7 @@ def test_scan_sums_sizes_largest_first_counts_hard_links_once_and_summarises_dee
 
 
 def test_categories_and_which_builds_and_logs_are_still_used(home: StoragePaths) -> None:
-    tree = scan_tree(home.zod_home).tree
+    tree = scan_tree(home.cairnly_home).tree
     categories = {category["id"]: category for category in categorize(tree, home.runtime_home)}
     assert set(categories) >= {"runtime", "projects", "databases", "logs"}
     assert sum(category["bytes"] for category in categories.values()) == sum(child["bytes"] for child in tree["children"])
@@ -189,7 +189,7 @@ def test_a_removal_keeps_what_is_in_use_written_recently_or_not_removable(home: 
         os.path.join(logs, "fresh"),
         os.path.join(home.log_root, "desktop", "main.1.log"),
         home.legacy_runtime_home,
-        os.path.join(home.zod_home, "zod.db"),
+        os.path.join(home.cairnly_home, "cairnly.db"),
         "relative/path",
     ]
     planned, kept = plan_removal(requested, _context(home))
@@ -206,7 +206,7 @@ def test_a_removal_keeps_what_is_in_use_written_recently_or_not_removable(home: 
         os.path.join(logs, "own"): "in-use",
         os.path.join(logs, "live-cli"): "in-use",
         os.path.join(logs, "fresh"): "recently-written",
-        os.path.join(home.zod_home, "zod.db"): "not-removable",
+        os.path.join(home.cairnly_home, "cairnly.db"): "not-removable",
         "relative/path": "not-removable",
     }
     old = next(item for item in planned if item.reason == "old-runtime")
@@ -216,7 +216,7 @@ def test_a_removal_keeps_what_is_in_use_written_recently_or_not_removable(home: 
 
 
 def test_removing_renames_first_and_a_job_reports_each_path(home: StoragePaths, tmp_path: Path) -> None:
-    leftover = Path(home.legacy_runtime_home).parent / ".removing-.zod-runtime-1-2"
+    leftover = Path(home.legacy_runtime_home).parent / ".removing-.cairnly-runtime-1-2"
     _file(leftover / "versions" / "0.8" / "python")
     _age(leftover)
     planned, kept = plan_removal(
@@ -314,7 +314,7 @@ async def test_the_service_reports_reuses_and_removes_in_the_background(home: St
     assert (await service.report()) is not first, "a removal makes the next report scan again"
 
     with pytest.raises(ValueError):
-        await service.scan_path(os.path.dirname(home.zod_home))
+        await service.scan_path(os.path.dirname(home.cairnly_home))
 
 
 async def test_only_one_removal_starts_even_when_two_arrive_together(home: StoragePaths) -> None:
@@ -338,7 +338,7 @@ async def test_http_routes(home: StoragePaths) -> None:
     app.include_router(http_router.router)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://runtime.test") as client:
         report = (await client.get("/api/storage")).json()
-        assert report["root"] == home.zod_home
+        assert report["root"] == home.cairnly_home
         node = await client.post("/api/storage/scan-path", json={"path": os.path.join(home.runtime_home, "versions")})
         assert node.status_code == 200 and len(node.json()["children"]) == 4
         assert (await client.post("/api/storage/scan-path", json={"path": "/"})).status_code == 400

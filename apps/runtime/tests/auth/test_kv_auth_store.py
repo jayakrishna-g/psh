@@ -96,3 +96,24 @@ async def test_factory_uses_kv_store_for_file_path(tmp_path: Path) -> None:
     # Rooted next to the legacy auth.json location, not at auth.json itself.
     assert (tmp_path / "auth-store").is_dir()
     assert not (tmp_path / "auth.json").exists()
+
+
+@pytest.mark.asyncio
+async def test_a_moved_store_still_opens_and_keeps_its_tokens(tmp_path: Path) -> None:
+    # The data folder moves as a whole (renamed ~/.zod-dev to ~/.cairnly-dev, or a
+    # new CAIRNLY_HOME); the store records its folder's absolute path and must
+    # follow it rather than refuse to open.
+    before = tmp_path / "old-home" / "auth-store"
+    await KeyValueAuthStore(build_filetree_kv(before)).save({"session_token": "tok"})
+
+    after = tmp_path / "new-home" / "auth-store"
+    after.parent.mkdir()
+    before.rename(after)
+
+    store = KeyValueAuthStore(build_filetree_kv(after))
+    loaded = await store.load()
+    assert loaded is not None
+    assert loaded["session_token"] == "tok"
+    await store.save({"session_token": "next"})
+    assert (await store.load())["session_token"] == "next"
+    assert not before.exists()

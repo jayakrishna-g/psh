@@ -13,7 +13,7 @@ import {
   purgeArchivedChats,
   purgeChat,
   restoreChat,
-} from 'zod-runtime-bindings/api';
+} from 'cairnly-runtime-bindings/api';
 import { useWorkspaces } from '@/features/workspace/hooks/use-workspaces';
 import { messageFromElectronError } from '@/lib/localize-electron-error';
 import { queryKeys } from '@/lib/query-keys';

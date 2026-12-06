@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { packageRootFromModuleUrl } from './package-root.js';
 import { variant } from './variant.js';
 
-export const RUNTIME_BINARY_ENV_VAR = 'ZOD_RUNTIME_BINARY';
+export const RUNTIME_BINARY_ENV_VAR = 'CAIRNLY_RUNTIME_BINARY';
 export const RUNTIME_BINARY_DIR_NAME = 'runtime-bin';
 export const RUNTIME_BINARY_MANIFEST_NAME = 'manifest.json';
 

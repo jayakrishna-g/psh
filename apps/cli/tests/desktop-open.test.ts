@@ -23,26 +23,26 @@ test('external URL launcher reports the launched process exit status', async () 
 		false,
 	);
 	assert.equal(
-		await runExternalUrlLauncher(join(tmpdir(), 'missing-zod-url-launcher'), []),
+		await runExternalUrlLauncher(join(tmpdir(), 'missing-cairnly-url-launcher'), []),
 		false,
 	);
 });
 
 test('desktop workspace URL uses the variant desktop app id', () => {
-	const scheme = workspaceProtocolScheme('com.zod.beta');
+	const scheme = workspaceProtocolScheme('com.cairnly.beta');
 	const url = buildWorkspaceDeepLink(scheme, '/tmp/My Workspace');
 
-	assert.equal(scheme, 'com.zod.beta.desktop');
+	assert.equal(scheme, 'com.cairnly.beta.desktop');
 	assert.equal(new URL(url).searchParams.get('path'), '/tmp/My Workspace');
 });
 
 test('openWorkspaceInDesktop resolves a relative folder before launching', async () => {
-	const parent = await mkdtemp(join(tmpdir(), 'zod-cli-open-'));
+	const parent = await mkdtemp(join(tmpdir(), 'cairnly-cli-open-'));
 	const canonicalParent = await realpath(parent);
 	let openedUrl = '';
 
 	const openedPath = await openWorkspaceInDesktop('.', {
-		scheme: workspaceProtocolScheme('com.zod'),
+		scheme: workspaceProtocolScheme('com.cairnly'),
 		workingDirectory: parent,
 		openUrl: async (url) => {
 			openedUrl = url;
@@ -55,16 +55,16 @@ test('openWorkspaceInDesktop resolves a relative folder before launching', async
 });
 
 test('desktop open rejects files and reports launcher failures', async () => {
-	const parent = await mkdtemp(join(tmpdir(), 'zod-cli-open-'));
+	const parent = await mkdtemp(join(tmpdir(), 'cairnly-cli-open-'));
 	const file = join(parent, 'file.txt');
 	await writeFile(file, 'test');
 
 	await assert.rejects(resolveWorkspaceDirectory(file), /not a directory/);
 	await assert.rejects(
 		openWorkspaceInDesktop(parent, {
-			scheme: workspaceProtocolScheme('com.zod'),
+			scheme: workspaceProtocolScheme('com.cairnly'),
 			openUrl: async () => false,
 		}),
-		/Could not launch the Zod desktop app/,
+		/Could not launch the Cairnly desktop app/,
 	);
 });

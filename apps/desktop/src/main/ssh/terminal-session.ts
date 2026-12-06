@@ -12,7 +12,7 @@ import { remoteSessionAgent } from './remote-session-agent.js';
 import { DEFAULT_SESSION_COMMAND_TIMEOUT_MS, executeSessionCommand, type SessionCommandOptions, type SessionCommandResult } from './session-channel.js';
 
 export const SSH_INTERACTION_REQUIRED = 'SSH authentication requires interaction in the connection terminal.';
-export const SSH_PYTHON_UNAVAILABLE = 'ZOD_SSH_PYTHON_UNAVAILABLE';
+export const SSH_PYTHON_UNAVAILABLE = 'CAIRNLY_SSH_PYTHON_UNAVAILABLE';
 type Endpoint = { port: number; token: string };
 
 export function sshTerminalHasPrompt(output: string): boolean {
@@ -49,7 +49,7 @@ export function terminalSessionArgs(options: SSHConnectionIdentity, socksPort: n
       `  if [ -n "$PYTHON" ] && "$PYTHON" -I -c ${check} </dev/null >/dev/null 2>&1; then run_session "$1"; fi`,
       'fi',
     ] : []),
-    `printf '%s\\n' '${SSH_PYTHON_UNAVAILABLE}: This host needs Python 3.6 or newer, or a working installed Zod runtime. Install python3 or restore the runtime and reconnect.' >&2`,
+    `printf '%s\\n' '${SSH_PYTHON_UNAVAILABLE}: This host needs Python 3.6 or newer, or a working installed Cairnly runtime. Install python3 or restore the runtime and reconnect.' >&2`,
     'exit 78',
   ].join('\n');
   const command = `exec sh -c ${quote(script)} sh ${marker}`;
@@ -123,7 +123,7 @@ async function availablePort(): Promise<number> {
 /** Owns the authenticated process; terminal views only attach and detach. */
 export class TerminalSshSession extends EventEmitter {
   private terminal?: IPty;
-  private readonly marker = `zod-session-${randomUUID()}`;
+  private readonly marker = `cairnly-session-${randomUUID()}`;
   private parser = new TerminalSessionOutput(this.marker);
   private readonly sockets = new Set<Socket>();
   private readonly shutdown = new AbortController();
@@ -150,7 +150,7 @@ export class TerminalSshSession extends EventEmitter {
       const env = { ...(this.driver.env ?? process.env) };
       delete env.SSH_ASKPASS;
       delete env.SSH_ASKPASS_REQUIRE;
-      delete env.ZOD_SSH_ASKPASS_PASSWORD;
+      delete env.CAIRNLY_SSH_ASKPASS_PASSWORD;
       const terminal = this.driver.spawn(this.driver.executable, terminalSessionArgs(this.identity, this.socksPort, this.marker, this.driver.runtimeLauncherRelativePath), {
         cwd: homedir(), cols: 4096, rows: 30, name: 'xterm-256color', env,
       });

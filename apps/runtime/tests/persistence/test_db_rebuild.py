@@ -68,7 +68,7 @@ def test_windows_replaceability_probe_retries_transient_lock(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     db_path.write_bytes(b"database")
     attempts = 0
 
@@ -91,7 +91,7 @@ def test_windows_replaceability_probe_reports_persistent_lock(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     db_path.write_bytes(b"database")
 
     def probe(_path: Path) -> None:
@@ -101,13 +101,13 @@ def test_windows_replaceability_probe_reports_persistent_lock(
     monkeypatch.setattr(rebuild_module, "_probe_windows_delete_share", probe)
     monkeypatch.setattr(rebuild_module.time, "sleep", lambda _delay: None)
 
-    with pytest.raises(DatabaseFilesInUseError, match="Windows still has zod.db open"):
+    with pytest.raises(DatabaseFilesInUseError, match="Windows still has cairnly.db open"):
         rebuild_module._assert_database_files_replaceable(db_path, attempts=2)
 
 
 @pytest.mark.asyncio
 async def test_rebuild_requires_explicit_confirmation(tmp_path: Path) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     db_path.write_bytes(b"original database bytes")
 
     with pytest.raises(DatabaseRebuildConfirmationError):
@@ -120,7 +120,7 @@ async def test_rebuild_requires_explicit_confirmation(tmp_path: Path) -> None:
         )
 
     assert db_path.read_bytes() == b"original database bytes"
-    assert not list(tmp_path.glob("zod.db.pre-rebuild-*"))
+    assert not list(tmp_path.glob("cairnly.db.pre-rebuild-*"))
 
 
 @pytest.mark.asyncio
@@ -128,12 +128,12 @@ async def test_rebuild_refuses_locked_database_before_preserving_or_replacing(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     original = b"original database bytes"
     db_path.write_bytes(original)
 
     def fail_replaceability_probe(_db_path: Path, *, attempts: int = 10) -> None:
-        raise DatabaseFilesInUseError("Windows still has zod.db open")
+        raise DatabaseFilesInUseError("Windows still has cairnly.db open")
 
     monkeypatch.setattr(
         rebuild_module,
@@ -141,7 +141,7 @@ async def test_rebuild_refuses_locked_database_before_preserving_or_replacing(
         fail_replaceability_probe,
     )
 
-    with pytest.raises(DatabaseFilesInUseError, match="still has zod.db open"):
+    with pytest.raises(DatabaseFilesInUseError, match="still has cairnly.db open"):
         await rebuild_database_from_chat_files(
             data_root=tmp_path,
             db_path=db_path,
@@ -151,15 +151,15 @@ async def test_rebuild_refuses_locked_database_before_preserving_or_replacing(
         )
 
     assert db_path.read_bytes() == original
-    assert not list(tmp_path.glob("zod.db.pre-rebuild-*"))
-    assert not (tmp_path / ".zod.db.rebuild.tmp").exists()
+    assert not list(tmp_path.glob("cairnly.db.pre-rebuild-*"))
+    assert not (tmp_path / ".cairnly.db.rebuild.tmp").exists()
 
 
 @pytest.mark.asyncio
 async def test_rebuild_preserves_old_database_and_recovers_chat_files(
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     old_engine = await create_engine(db_path)
     await init_tables(old_engine)
     old_sf = create_session_factory(old_engine)
@@ -223,7 +223,7 @@ async def test_rebuild_preserves_old_database_and_recovers_chat_files(
 async def test_rebuild_without_cached_identity_defers_chat_recovery(
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     _write_file_chat(tmp_path)
 
     result = await rebuild_database_from_chat_files(
@@ -245,7 +245,7 @@ async def test_rebuild_recovery_failure_leaves_original_database_installed(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    db_path = tmp_path / "zod.db"
+    db_path = tmp_path / "cairnly.db"
     old_engine = await create_engine(db_path)
     await init_tables(old_engine)
     await old_engine.dispose()
@@ -267,5 +267,5 @@ async def test_rebuild_recovery_failure_leaves_original_database_installed(
         )
 
     assert db_path.read_bytes() == original_bytes
-    assert not (tmp_path / ".zod.db.rebuild.tmp").exists()
-    assert len(list(tmp_path.glob("zod.db.pre-rebuild-*.bak"))) == 1
+    assert not (tmp_path / ".cairnly.db.rebuild.tmp").exists()
+    assert len(list(tmp_path.glob("cairnly.db.pre-rebuild-*.bak"))) == 1

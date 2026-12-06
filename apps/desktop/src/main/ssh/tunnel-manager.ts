@@ -1,6 +1,6 @@
 /**
  * SSH Tunnel Manager — establishes and manages SSH port-forward tunnels
- * to remote machines running the Zod runtime.
+ * to remote machines running the Cairnly runtime.
  *
  * Uses system `ssh` so it respects ~/.ssh/config, keys, and ssh-agent.
  * Each tunnel maps a local port to a remote runtime port.

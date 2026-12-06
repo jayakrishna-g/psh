@@ -25,7 +25,7 @@ class RuntimeTooOldForDataError(RuntimeError):
     def envelope(self) -> dict[str, object]:
         return {
             "code": "runtime_too_old_for_data",
-            "message": "This data directory requires a newer Zod runtime.",
+            "message": "This data directory requires a newer Cairnly runtime.",
             "details": {
                 "runtime_version": self.current_version,
                 "minimum_runtime_version": self.minimum_runtime_version,

@@ -16,29 +16,29 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'E4 egress pool reconnect' {
 
-    It 'retires the pool after a run of connect failures' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
+    It 'retires the pool after a run of connect failures' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
 
         $result.pools_built | Should -BeGreaterThan 1 -Because 'a dead pool must be replaced, not reused'
         $result.generations | Should -Be $result.pools_built
     }
 
-    It 'resets only after the configured failure threshold' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
+    It 'resets only after the configured failure threshold' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
 
         # The first pool takes exactly `threshold` attempts before it is retired;
         # resetting on a single failure would be too twitchy to be useful.
         $result.pool_attempt_counts[0] | Should -Be $result.threshold
     }
 
-    It 'surfaces the failure reason rather than hanging' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
+    It 'surfaces the failure reason rather than hanging' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode egress -Scenario connect_failures_trigger_reset
 
         $result.failures | Should -BeGreaterThan 0
         foreach ($outcome in @($result.outcomes)) {

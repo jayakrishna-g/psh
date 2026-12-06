@@ -18,42 +18,42 @@
 #>
 
 BeforeAll {
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodHarnessTestKit.psm1') -Global -Force
-    Import-Module (Join-Path $PSScriptRoot '..\lib\ZodTestFramework.psm1') -Global
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyHarnessTestKit.psm1') -Global -Force
+    Import-Module (Join-Path $PSScriptRoot '..\lib\CairnlyTestFramework.psm1') -Global
 }
 
 Describe 'B2 valid JSON that violates the schema' {
 
-    It 'never executes arguments missing a required field' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario schema_missing_required
+    It 'never executes arguments missing a required field' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario schema_missing_required
 
         $result.ledger.executions | Should -Be 0
         $result.ledger.refusals | Should -BeGreaterThan 0
     }
 
-    It 'never executes arguments with a wrong type' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario schema_wrong_type
+    It 'never executes arguments with a wrong type' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario schema_wrong_type
 
         $result.ledger.executions | Should -Be 0
     }
 
-    It 'never executes arguments with an unexpected extra field' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
-        $result = Invoke-ZodHarnessProbe -Mode model -Scenario schema_extra_field
+    It 'never executes arguments with an unexpected extra field' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
+        $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario schema_extra_field
 
         $result.ledger.executions | Should -Be 0
     }
 
-    It 'refuses non-conforming arguments at the agent boundary' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'refuses non-conforming arguments at the agent boundary' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         foreach ($scenario in @('schema_missing_required', 'schema_wrong_type', 'schema_extra_field')) {
-            $result = Invoke-ZodHarnessProbe -Mode agent -Scenario $scenario
+            $result = Invoke-CairnlyHarnessProbe -Mode agent -Scenario $scenario
             $result.invocation_count | Should -Be 0 -Because "the tool must not be invoked ($scenario)"
         }
     }
 
-    It 'records no silent corruption for any schema violation' -Skip:(-not (Get-ZodTestPrerequisites).Ready) -Because (Get-ZodTestPrerequisites).Reason {
+    It 'records no silent corruption for any schema violation' -Skip:(-not (Get-CairnlyTestPrerequisites).Ready) -Because (Get-CairnlyTestPrerequisites).Reason {
         foreach ($scenario in @('schema_missing_required', 'schema_wrong_type', 'schema_extra_field')) {
-            $result = Invoke-ZodHarnessProbe -Mode model -Scenario $scenario
-            (Test-ZodSilentProceeded -Result $result) | Should -BeFalse -Because "SCR must be zero ($scenario)"
+            $result = Invoke-CairnlyHarnessProbe -Mode model -Scenario $scenario
+            (Test-CairnlySilentProceeded -Result $result) | Should -BeFalse -Because "SCR must be zero ($scenario)"
         }
     }
 }

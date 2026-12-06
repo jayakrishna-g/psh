@@ -480,7 +480,7 @@ test('RuntimeSupervisor offers only preservation-first repair and confirmed data
           code: 'migration_failed_terminal',
           message: 'Database migration failed; original database preserved.',
           requestId: null,
-          details: { backup_path: '/tmp/zod.db.pre-migration.bak' },
+          details: { backup_path: '/tmp/cairnly.db.pre-migration.bak' },
         },
       }),
     } as RuntimeProbe,

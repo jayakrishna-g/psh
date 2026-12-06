@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
-import type { HarnessChoice, HarnessOption } from 'zod-runtime-bindings/types';
+import type { HarnessChoice, HarnessOption } from 'cairnly-runtime-bindings/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { cn } from '@/lib/utils';
 
@@ -43,7 +43,7 @@ export function AgentModelPicker({ model, modelValue, onModelChange, readOnly }:
         aria-label={model.name}
         data-model-picker-trigger
         className={cn(
-          'zod-chat-composer-control flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden',
+          'cairnly-chat-composer-control flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs leading-4 text-foreground/70 dark:text-muted-foreground outline-hidden',
           'dark:hover:text-foreground dark:data-popup-open:text-foreground',
           'hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
           'data-popup-open:bg-pressed data-popup-open:text-foreground',

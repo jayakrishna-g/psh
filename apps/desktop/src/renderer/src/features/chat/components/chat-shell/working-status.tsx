@@ -2,7 +2,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { ArrowDown } from 'lucide-react';
 import type { LottieRefCurrentProps } from 'lottie-react';
-import type { ContentPart } from 'zod-runtime-bindings/structured';
+import type { ContentPart } from 'cairnly-runtime-bindings/structured';
 import { useConversationVisible } from '@/chat-dock/conversation-visibility';
 import workingLoaderAnimation from '@/assets/working-loader.json';
 import { usePendingDeferred, useStreamingContent } from '@/features/chat/hooks/use-stream-state';

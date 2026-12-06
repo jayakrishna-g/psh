@@ -1,1 +1,1 @@
-export { buildClientContext, resolveWorkspaceBinding } from 'zod-runtime-bindings';
+export { buildClientContext, resolveWorkspaceBinding } from 'cairnly-runtime-bindings';

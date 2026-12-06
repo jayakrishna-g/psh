@@ -19,7 +19,7 @@ type HarnessFixtureWindow = Window & {
 };
 
 test.before(async () => {
-  root = await mkdtemp(join(tmpdir(), 'zod-harness-composer-'));
+  root = await mkdtemp(join(tmpdir(), 'cairnly-harness-composer-'));
   await build({
     configFile: false, root: fileURLToPath(desktop), logLevel: 'error',
     resolve: { alias: { '@': fileURLToPath(new URL('src/renderer/src', desktop)), '@shared': fileURLToPath(new URL('src/shared', desktop)) } },
@@ -45,7 +45,7 @@ test.before(async () => {
 });
 test.after(async () => { if (root) await rm(root, { recursive: true, force: true }); });
 
-test('Zod is default and Qoder can submit without selecting a Zod model', { timeout: 120_000 }, async t => {
+test('Cairnly is default and Qoder can submit without selecting a Cairnly model', { timeout: 120_000 }, async t => {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 960, height: 700 }, deviceScaleFactor: 3 });
@@ -53,20 +53,20 @@ test('Zod is default and Qoder can submit without selecting a Zod model', { time
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(pathToFileURL(join(root, 'index.html')).href + '#harness-composer');
   const harness = page.getByRole('combobox', { name: 'Harness', exact: true });
-  await expect(harness).toContainText('Zod');
+  await expect(harness).toContainText('Cairnly');
   await expect(page.getByRole('button', { name: 'Select model', exact: true })).toBeVisible();
-  // Each harness wears its own mark: the Z mark for Zod, the registry's icon for Qoder.
-  await expect(harness.locator('[data-agent-mark="zod"]')).toHaveCount(1);
+  // Each harness wears its own mark: the Z mark for Cairnly, the registry's icon for Qoder.
+  await expect(harness.locator('[data-agent-mark="cairnly"]')).toHaveCount(1);
   await harness.click();
   await expect(page.getByRole('option', { name: /Qoder/ }).locator('[data-agent-mark="qoder"]')).toHaveCount(1);
   await page.waitForTimeout(800);
-  await page.screenshot({ path: join(tmpdir(), 'zod-harness-menu.png'), clip: { x: 120, y: 40, width: 360, height: 200 } });
+  await page.screenshot({ path: join(tmpdir(), 'cairnly-harness-menu.png'), clip: { x: 120, y: 40, width: 360, height: 200 } });
   await page.getByRole('option', { name: /Qoder/ }).click();
   await expect(harness).toContainText('Qoder');
   await expect(page.getByRole('button', { name: 'Select model', exact: true })).toHaveCount(0);
   // Attachments reach an external agent as saved files.
   await expect(page.locator('[data-composer-add-menu]')).toBeEnabled();
-  // Qoder's own modes and models sit in Zod's mode and model pickers.
+  // Qoder's own modes and models sit in Cairnly's mode and model pickers.
   const mode = page.getByRole('combobox', { name: 'Mode', exact: true });
   await expect(mode).toContainText('Default');
   const model = page.getByRole('button', { name: 'Model', exact: true });
@@ -76,7 +76,7 @@ test('Zod is default and Qoder can submit without selecting a Zod model', { time
   await page.getByRole('menuitem', { name: /Deep/ }).click();
   await page.keyboard.press('Escape');
   await expect(model).toContainText('Deep');
-  // Qoder offers effort for its reasoning model; it shows beside the model, as Zod's does.
+  // Qoder offers effort for its reasoning model; it shows beside the model, as Cairnly's does.
   await expect(model).toContainText('High');
   // Fast mode is a toggle of its own beside the model, as T3 Code shows it.
   const fast = page.getByRole('button', { name: 'Fast mode', exact: true });
@@ -102,7 +102,7 @@ test('Zod is default and Qoder can submit without selecting a Zod model', { time
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
   await page.evaluate(() => (window as HarnessFixtureWindow).chatRecovery.setDraft('remote-project', 'hello through ACP', 'capability-chat'));
-  const send = page.locator('.zod-chat-composer-send');
+  const send = page.locator('.cairnly-chat-composer-send');
   await expect(send).toBeEnabled();
   await send.click();
   await expect.poll(() => page.evaluate(() => (window as HarnessFixtureWindow).chatRecovery.submissions.length)).toBe(1);
@@ -113,7 +113,7 @@ test('Zod is default and Qoder can submit without selecting a Zod model', { time
   assert.deepEqual(submission.preferences.harness_options, { model: 'deep', fast: 'on', agent: 'reviewer' });
   // Sending does not lock the harness; the chat may change it between turns.
   await expect(harness).toBeEnabled();
-  // The agent's plan mode is Zod's Plan mode: picking it turns Plan on, and
+  // The agent's plan mode is Cairnly's Plan mode: picking it turns Plan on, and
   // picking another mode turns it off again.
   await mode.click();
   await page.getByRole('option', { name: /^Plan/ }).click();
@@ -133,7 +133,7 @@ test('Zod is default and Qoder can submit without selecting a Zod model', { time
   const unplanned = await sendAgain('now build it');
   assert.equal(unplanned.mode, 'edit');
   assert.equal(unplanned.harness_options?.mode, 'default');
-  await page.screenshot({ path: join(tmpdir(), 'zod-acp-composer.png') });
+  await page.screenshot({ path: join(tmpdir(), 'cairnly-acp-composer.png') });
   assert.deepEqual(errors, []);
 });
 
@@ -143,7 +143,7 @@ test('a harness missing from the remote Space cannot be selected', { timeout: 30
   const page = await browser.newPage();
   await page.goto(pathToFileURL(join(root, 'index.html')).href + '#harness-composer-unavailable');
   const harness = page.getByRole('combobox', { name: 'Harness', exact: true });
-  await expect(harness).toContainText('Zod');
+  await expect(harness).toContainText('Cairnly');
   await harness.click();
   await expect(page.getByRole('option', { name: /Qoder/ })).toHaveAttribute('aria-disabled', 'true');
 });
@@ -161,7 +161,7 @@ test('a harness that cannot be reached says so instead of showing no controls', 
   await expect(status).toHaveAttribute('title', /Qoder is not signed in/);
 });
 
-test('with external agents switched off the composer offers only Zod', { timeout: 60_000 }, async t => {
+test('with external agents switched off the composer offers only Cairnly', { timeout: 60_000 }, async t => {
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();

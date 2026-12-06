@@ -8,7 +8,7 @@
     "infra-urls.cjs"
   ],
   "globalPassThroughEnv": [
-    "ZOD_*",
+    "CAIRNLY_*",
     "RUNTIME_*",
     "VITE_*",
     "ELECTRON_*",

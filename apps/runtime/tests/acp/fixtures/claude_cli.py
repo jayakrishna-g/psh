@@ -2,7 +2,7 @@
 
 It answers the SDK's control requests (initialize, set_model,
 set_permission_mode, interrupt), sends its own (can_use_tool, and mcp_message
-for the SDK's in-process ``zod`` server), and reports turns as Claude Code
+for the SDK's in-process ``cairnly`` server), and reports turns as Claude Code
 does: system init, partial stream events, assistant and user messages, a
 result. Sessions persist in ``CLAUDE_FAKE_HOME`` so a later process resumes
 or forks one. It also plays ``qodercli`` under Qoder's SDK (a fork of the same
@@ -12,7 +12,7 @@ uuid a ``rewind`` request names, and it answers ``get_context_usage`` and
 
 - ``hello``: a streamed reply;
 - ``settings``: replies with how it was launched and what it was told;
-- ``tool <name> <json>``: calls a Zod tool through the in-process server;
+- ``tool <name> <json>``: calls a Cairnly tool through the in-process server;
 - ``bash <command>``: asks to run a command, replies with the decision;
 - ``ask``: asks AskUserQuestion, replies with the answer;
 - ``task``: runs a Task sub-agent that reads a file;
@@ -306,7 +306,7 @@ class Fake:
         )
 
     async def mcp(self, message: dict[str, Any]) -> Any:
-        return await self.ask({"subtype": "mcp_message", "server_name": "zod", "message": message})
+        return await self.ask({"subtype": "mcp_message", "server_name": "cairnly", "message": message})
 
     async def mcp_handshake(self) -> None:
         """MCP's handshake with the SDK's in-process server, as Claude Code does once."""
@@ -371,22 +371,22 @@ class Fake:
                         "settings": json.loads(settings)
                         if settings and settings.startswith("{")
                         else settings,
-                        "appended": "running inside Zod" in (flag("--append-system-prompt") or ""),
-                        "zod_server": "zod" in (flag("--mcp-config") or ""),
+                        "appended": "running inside Cairnly" in (flag("--append-system-prompt") or ""),
+                        "cairnly_server": "cairnly" in (flag("--mcp-config") or ""),
                     }
                 )
             )
         elif prompt.startswith("tool "):
             _, name, arguments = prompt.split(" ", 2)
             args = json.loads(arguments)
-            tool_id = self.tool_use(f"mcp__zod__{name}", args)
-            decision = await self.permission(f"mcp__zod__{name}", args, tool_id)
+            tool_id = self.tool_use(f"mcp__cairnly__{name}", args)
+            decision = await self.permission(f"mcp__cairnly__{name}", args, tool_id)
             if decision.get("behavior") == "allow":
                 await self.mcp_handshake()
                 listed = await self.ask(
                     {
                         "subtype": "mcp_message",
-                        "server_name": "zod",
+                        "server_name": "cairnly",
                         "message": {
                             "jsonrpc": "2.0",
                             "id": 1,
@@ -399,7 +399,7 @@ class Fake:
                 called = await self.ask(
                     {
                         "subtype": "mcp_message",
-                        "server_name": "zod",
+                        "server_name": "cairnly",
                         "message": {
                             "jsonrpc": "2.0",
                             "id": 2,
@@ -456,10 +456,10 @@ class Fake:
                 },
             )
             read = self.tool_use("Read", {"file_path": "/project/CONTEXT.md"}, parent=task)
-            self.tool_result(read, "# Zod Context", parent=task)
-            self.text("# Zod Context", parent=task)
-            self.tool_result(task, [{"type": "text", "text": "The heading is # Zod Context"}])
-            last = self.text("The sub-agent says: # Zod Context")
+            self.tool_result(read, "# Cairnly Context", parent=task)
+            self.text("# Cairnly Context", parent=task)
+            self.tool_result(task, [{"type": "text", "text": "The heading is # Cairnly Context"}])
+            last = self.text("The sub-agent says: # Cairnly Context")
         elif prompt == "slow-task":
             task = self.tool_use("Task", {"description": "Count slowly", "prompt": "Count to 3"})
             self.emit(

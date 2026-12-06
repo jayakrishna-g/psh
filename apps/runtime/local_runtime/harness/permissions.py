@@ -1,10 +1,10 @@
-"""``.zod/permissions.json`` rule loader + evaluator.
+"""``.cairnly/permissions.json`` rule loader + evaluator.
 
 Each rule has a tool name (or ``*``), a glob ``pattern`` matched against a
 canonical target, and an action (``allow`` / ``ask`` / ``deny``). Rules are
 tried in order (project first, then global); first match wins. If nothing
 matches, per-tool defaults apply. ``execute`` has one extra step: commands
-that pass Zod's safecmd-backed read-only profile auto-run; commands outside
+that pass Cairnly's safecmd-backed read-only profile auto-run; commands outside
 that profile ask in edit mode and are denied in read-only contexts.
 
 Patterns use Python ``fnmatch`` semantics where ``*`` matches any run of
@@ -39,8 +39,8 @@ File format (JSON)::
       }
     }
 
-Project file lives at ``<workspace>/.zod/permissions.json``; global at
-``~/.zod/permissions.json``. Missing files are fine — the evaluator falls
+Project file lives at ``<workspace>/.cairnly/permissions.json``; global at
+``~/.cairnly/permissions.json``. Missing files are fine — the evaluator falls
 back to sensible defaults.
 """
 
@@ -69,7 +69,7 @@ PermissionAction = Literal["allow", "ask", "deny"]
 
 # Tools that run an arbitrary shell command and so must go through the same
 # execute policy (safecmd read-only validation + rules + approval). They share
-# one command-permission namespace, so a single ``.zod/permissions.json`` rule
+# one command-permission namespace, so a single ``.cairnly/permissions.json`` rule
 # governs both a foreground ``execute`` and a background ``run_in_background``.
 EXECUTE_LIKE_TOOLS = frozenset({"execute", "run_in_background"})
 
@@ -98,7 +98,7 @@ _FALLBACK_ACTION: PermissionAction = "allow"
 
 # Hardcoded deny rules applied on top of project + global files. These are
 # the "absolutely not" patterns — things even ``dangerous-edit`` mode should
-# refuse. Callers can still override by editing ``.zod/permissions.json``
+# refuse. Callers can still override by editing ``.cairnly/permissions.json``
 # (project rules win by position) but the defaults protect against typos.
 _HARDCODED_DENY: list[PermissionRule] = []
 
@@ -626,7 +626,7 @@ class PermissionEvaluator:
         """Prepend ``rule`` (so it wins over existing) and persist.
 
         Project file gets the rule as today. Binary-family execute allows
-        (``npm*``, ``git*``, …) are also merged into ``~/.zod/permissions.json``
+        (``npm*``, ``git*``, …) are also merged into ``~/.cairnly/permissions.json``
         so ephemeral MR checkouts stop re-prompting for the same tools.
         """
         self.rules.insert(0, rule)
@@ -683,7 +683,7 @@ class PermissionEvaluator:
             logger.warning("Failed to persist permission rule to %s: %s", path, exc)
 
     def _merge_into_global(self, rule: PermissionRule) -> None:
-        global_path = Path("~/.zod/permissions.json").expanduser()
+        global_path = Path("~/.cairnly/permissions.json").expanduser()
         existing = _load_rules_from_file(global_path)
         key = (rule.tool, rule.pattern, rule.action)
         merged = [rule] + [
@@ -726,16 +726,16 @@ def load_permissions(
     *,
     global_file: Path | None = None,
 ) -> PermissionEvaluator:
-    """Build an evaluator from ``<workspace>/.zod/permissions.json`` and
-    ``~/.zod/permissions.json`` (if present), plus the hardcoded deny list."""
+    """Build an evaluator from ``<workspace>/.cairnly/permissions.json`` and
+    ``~/.cairnly/permissions.json`` (if present), plus the hardcoded deny list."""
     project_rules: list[PermissionRule] = []
     project_file: Path | None = None
     if workspace_root is not None:
-        project_file = workspace_root / ".zod" / "permissions.json"
+        project_file = workspace_root / ".cairnly" / "permissions.json"
         project_rules = _load_rules_from_file(project_file)
 
     if global_file is None:
-        global_file = Path("~/.zod/permissions.json").expanduser()
+        global_file = Path("~/.cairnly/permissions.json").expanduser()
     global_rules = _load_rules_from_file(global_file)
     execute_policy = load_execute_policy_config(
         project_file=project_file,
