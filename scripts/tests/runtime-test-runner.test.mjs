@@ -88,8 +88,7 @@ test('default and native Windows all selection own pure Coordinator Desktop regr
   }
 });
 
-test('make SSH gate includes retained-session regressions without enabling live hosts', { skip: process.platform === 'win32' }, async () => {
-  assert.match((await exec('make', ['-n', '-C', stack, 'test-ssh'])).stdout, /run-ci-tests\.mjs --only=ssh:desktop/);
+test('the SSH gate includes retained-session regressions without enabling live hosts', { skip: process.platform === 'win32' }, async () => {
   const gate = (await ciList('--only=ssh:desktop')).suites['ssh:desktop'];
   const stdout = JSON.stringify(gate);
   for (const file of ['ssh-terminal-session.test.mts', 'ssh-terminal-lifecycle.test.mts',
@@ -99,9 +98,9 @@ test('make SSH gate includes retained-session regressions without enabling live 
     assert.ok(stdout.includes(`tests/${file}`), file);
   }
   assert.ok(!stdout.includes('PSH_RUN_SSH_LIVE=1'));
-  const live = await exec('make', ['-n', '-C', stack, 'test-ssh-live']);
-  assert.ok(live.stdout.includes('PSH_RUN_SSH_LIVE=1'));
-  assert.ok(live.stdout.includes('ssh-terminal-session-live.test.mts'));
+  const live = JSON.parse(await readFile(join(stack, 'apps/desktop/package.json'), 'utf8')).scripts['test:ssh-live'];
+  assert.ok(live.includes('PSH_RUN_SSH_LIVE=1'));
+  assert.ok(live.includes('ssh-terminal-session-live.test.mts'));
 });
 
 test('the generic test gate installs without compiling desktop native modules', async () => {
@@ -109,7 +108,6 @@ test('the generic test gate installs without compiling desktop native modules', 
   assert.deepEqual(node, ['pnpm install --frozen-lockfile --ignore-scripts', 'pnpm exec install-electron', 'pnpm --filter psh-runtime-bindings run build',
     [process.execPath, join(stack, 'node_modules/playwright/cli.js'), 'install',
       ...(process.platform === 'linux' ? ['--with-deps'] : []), '--only-shell', 'chromium'].join(' ')]);
-  assert.match(await readFile(join(stack, 'Makefile'), 'utf8'), /test-runtime-auth:\s*\n\s*@.*run-ci-tests\.mjs --setup --only=runtime-auth/);
 });
 
 test('the upstream stall runs alone and the rest of its reconnect file runs once', async () => {
@@ -153,8 +151,8 @@ test('API, event, migration and installation contracts are selected exactly once
     'tests/chat-reconnect.integration.test.mts',
     'tests/runtime-reconnect.integration.test.mts',
     'apps/desktop/tests/remote-bootstrap.test.mts',
-    'packages/psh-sdk/tests/test_socketio_stream_lock.py',
-    'packages/psh-sdk/tests/test_socketio_parallel_chats.py',
+    'packages/sdk/tests/test_socketio_stream_lock.py',
+    'packages/sdk/tests/test_socketio_parallel_chats.py',
   ]) {
     const file = resolve(stack, path);
     assert.equal(paths.filter(selected => file === selected || file.startsWith(selected + '/')).length, 1, path);
@@ -176,9 +174,10 @@ test('CI selection includes every bindings test and explicitly enables the real 
   assert.ok(suites.api.args.includes('tests/runtime/test_observability_off.py'));
   assert.equal(suites.api.command, suites.python.command);
   assert.ok(suites.python.args.includes('tests/runtime/test_ssh_upgrade_e2e.py'));
-  assert.match(await readFile(join(stack, 'Makefile'), 'utf8'), /test-runtime-startup:[^\n]*\n\s*@.*run-runtime-tests\.mjs/);
-  // `make test` runs the single CI script, which includes every group.
-  assert.match(await readFile(join(stack, 'Makefile'), 'utf8'), /^test:\n(?:\t.*\n)*\t@node scripts\/run-ci-tests\.mjs$/m);
+  const rootScripts = JSON.parse(await readFile(join(stack, 'package.json'), 'utf8')).scripts;
+  assert.match(rootScripts['test:runtime-startup'], /run-runtime-tests\.mjs/);
+  // `pnpm test:ci` runs the single CI script, which includes every group.
+  assert.equal(rootScripts['test:ci'], 'node scripts/run-ci-tests.mjs');
   const ci = (await ciList()).suites;
   for (const name of Object.keys(suites)) assert.deepEqual(ci[name]?.args, suites[name].args, name);
 });

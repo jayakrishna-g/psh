@@ -15,11 +15,11 @@ python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
 ```
 
 `apps/runtime` resolves `psh-ripgrep` from `dist/psh-ripgrep` and `psh-sdk`
-from `packages/psh-sdk` (editable).
+from `packages/sdk` (editable).
 
 ## Configuration
 
-`infra.env` (tracked) holds localhost URLs and development placeholders only.
+`config/infra.env` (tracked) holds localhost URLs and development placeholders only.
 Put your own values in `.env.local` (git-ignored), for example:
 
 ```bash
@@ -29,7 +29,7 @@ RUNTIME_API_GATEWAY_URL=https://<gateway>
 RUNTIME_REGISTRY_URL=https://<registry>
 ```
 
-`scripts/dev-desktop.sh` sources `infra.env`, then `.env.local`; values already
+`scripts/dev-desktop.sh` sources `config/infra.env`, then `.env.local`; values already
 in your environment win over both.
 
 ## Running

@@ -32,7 +32,7 @@ Runtime client. Stop that client before starting this one.",
 
 **Cause** — MANAGED desktop tried to acquire a data dir another runtime already owns.
 Either a runtime is genuinely running, or two checkouts share one identity because both
-use the tracked `variant.dev.json` (`dataDir: psh-dev` → `~/.psh-dev`).
+use the tracked `config/variant.dev.json` (`dataDir: psh-dev` → `~/.psh-dev`).
 
 **Fix** — use ATTACHED mode (this skill does), and give each worktree its own variant so
 the homes differ. Confirm with `status`: the `isolation:` line must show a `db=` path
@@ -88,9 +88,9 @@ options: add `ws` to the desktop package's direct dependencies so
 
 ### 3. `--reload` fails / dev mode not active
 
-`infra.env` (repo root, tracked) sets `DEV_MODE=false`. The dev variant manifest does not
+`config/infra.env` (repo root, tracked) sets `DEV_MODE=false`. The dev variant manifest does not
 override it, and `serve --reload` requires dev mode. The script exports `DEV_MODE=true`
-explicitly. Note `infra.env` also documents that `ENVIRONMENT` must stay `development`
+explicitly. Note `config/infra.env` also documents that `ENVIRONMENT` must stay `development`
 for local dev.
 
 ### 4. Data dir hijacked by the live install
@@ -193,14 +193,14 @@ It is a good launcher and already implements attached mode, pidfiles, health wai
 start/stop/status/logs. Four things make it unable to express this configuration:
 
 1. **It clobbers the hosted URLs.** `load_env()` captures caller values, sources
-   `infra.env` (which sets the hosted `RUNTIME_*` URLs), then re-exports
+   `config/infra.env` (which sets the hosted `RUNTIME_*` URLs), then re-exports
    `"${caller_...:-http://127.0.0.1:$PORT}"`. With no caller override the local defaults
-   win, so the hosted values from `infra.env` are discarded. Hosted mode therefore
+   win, so the hosted values from `config/infra.env` are discarded. Hosted mode therefore
    requires pre-exporting all five URLs.
 2. **It never starts hosted services.** They are not part of this repository;
    `START_SERVICES=1` is refused.
 3. **The variant is hardcoded.** Both `start_runtime` branches pin
-   the repo-root `variant.dev.json`, and on the default port it shells out to
+   the repo-root `config/variant.dev.json`, and on the default port it shells out to
    `pnpm run dev:runtime:attached`, whose script text sets `PSH_VARIANT_FILE` inline — an
    inline assignment beats any inherited environment. A unique variant cannot be injected
    from outside; every worktree lands on `~/.psh-dev`.
@@ -214,7 +214,7 @@ owner — unsafe when several worktrees and a live install share the machine.
 ## Variant manifest anatomy
 
 Generated at `.generated/variant.dev-<suffix>.json` (git-ignored) from the
-tracked `variant.dev.json`:
+tracked `config/variant.dev.json`:
 
 ```json
 {

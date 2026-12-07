@@ -6,7 +6,7 @@ built-in CLI command or an automatic startup task.
 
 ## Default skills
 
-`data/runtime-bundle.json` selects canonical payloads under `data/skills/`:
+`packages/runtime-bundle/runtime-bundle.json` selects canonical payloads under `packages/runtime-bundle/skills/`:
 
 - `find-skills` discovers skills in the open ecosystem. Its pinned upstream
   source and license remain in the payload.
@@ -107,7 +107,7 @@ Every submission is still security-scanned and reviewed in Admin.
 
 ## Owning code and checks
 
-- Selection and payloads: `data/runtime-bundle.json`, `data/skills/`.
+- Selection and payloads: `packages/runtime-bundle/runtime-bundle.json`, `packages/runtime-bundle/skills/`.
 - Build: `apps/runtime/runtime_bundle_build.py`, `hatch_build.py`.
 - Reading and discovery: `local_runtime/runtime_bundle.py`,
   `local_runtime/skills/bundled.py`, `skills/toolset.py`, `skills/http_router.py`,

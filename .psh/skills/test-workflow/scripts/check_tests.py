@@ -69,7 +69,7 @@ def runtime_venv_python() -> Path:
 def preflight_runtime() -> str | None:
     """Return an error string if the runtime venv cannot be trusted.
 
-    Known trap: psh-sdk is an editable path dependency on ../../packages/psh-sdk, but a
+    Known trap: psh-sdk is an editable path dependency on ../../packages/sdk, but a
     stale plain copy in site-packages can shadow it after dependency churn.
     Symptom later: TypeError naming an SDK class at startup. Detect BEFORE
     burning minutes on a test run. uv sync does not fix it.

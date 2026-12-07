@@ -5,8 +5,9 @@ variants, and generated runtime assets.
 
 ## Components
 
-- `RELEASING.md` is the release runbook.
-- `release/` contains release helpers and packaging docs.
+- `docs/releasing.md` is the release runbook.
+- `config/` holds `VERSION`, the variant manifests, `infra.env`, `infra-urls.cjs`
+  and the release prereq pins.
 - `scripts/` contains release, version resolution, and packaging
   scripts.
 - `packages/runtime-bindings/`, `apps/cli/`, and
@@ -29,7 +30,7 @@ variants, and generated runtime assets.
    variant-scoped so one channel cannot start, stop, or repair the other.
 5. Do not edit generated lockfiles, package manifests, or variant files unless
    the release flow explicitly requires it.
-6. The local-runtime Hatch hook validates `data/runtime-bundle.json`, hashes
+6. The local-runtime Hatch hook validates `packages/runtime-bundle/runtime-bundle.json`, hashes
    explicitly selected root payloads, and includes them in runtime wheels for
    offline use. The current manifest selects the General workspace template
    and our own `find-skills`, which points the agent at the Marketplace search
@@ -47,7 +48,7 @@ Run these from the repo root:
   the local pre-publish channel isolation gate.
 - `node scripts/release-cli.mjs audit-channels --channel=<stable|beta|all>`
   checks remote channel pointers after publish.
-- `make status`, `make clean-generated`, `make tag`, and `make notes` are thin
+- `pnpm release:status`, `pnpm release:clean-generated`, `pnpm release:tag`, and `pnpm release:notes` are thin
   wrappers around release-cli helper commands.
 
 Registry and artifact-store destinations come from configuration; see the
@@ -63,7 +64,7 @@ the other's updates.
   its own app id (`com.psh.nightly`), app name, data directory
   (`~/.psh-nightly`), runtime command (`psh-local-runtime-nightly`), CLI
   package/binary names (`psh-cli-nightly` / `psh-nightly`), and VS Code extension id,
-  defined in `variant.nightly.json` and mirrored in the builtin
+  defined in `config/variant.nightly.json` and mirrored in the builtin
   variant maps.
 - **Feed**: psh Nightly uses the electron-updater channel `nightly`
   (`nightly.yml`, `nightly-mac.yml`, `nightly-linux.yml`, ...) served by the
@@ -97,12 +98,12 @@ availability must not veto it. Beta activations skip the check.
 
 ## Desktop CI
 
-Behavioral regressions run in the test stage: root `make test` includes
-`make test-runtime-auth`. The target prepares locked Node/Python
+Behavioral regressions run in the test stage: root `pnpm test:ci` includes
+`pnpm test:ci --setup --only=runtime-auth`. The target prepares locked Node/Python
 dependencies, compiles shared client packages, and tests renderer authentication
 and the Runtime browser-login/restart flow. Packaging jobs validate artifact
 contents, versions and manifests; they do not execute behavioral test suites.
-Root `make test` also runs `make test-runtime-shell` for agent
+Root `pnpm test:ci` also runs `pnpm test:ci --only=runtime-shell` for agent
 foreground/background environment isolation, Windows spawn contracts, and the
 shared synchronous execution path. Native launcher behavior can be checked
 separately with
@@ -150,10 +151,9 @@ psh/<version>/runtime-bin/manifest.json
 
 ## Authoritative Files
 
-- `Makefile`
 - `package.json`
-- `RELEASING.md`
-- `release/README.md`
+- `docs/releasing.md`
+- `config/README.md`
 - `scripts/release.mjs`
 - `scripts/release-cli.mjs`
 - `scripts/ci-desktop-artifacts.mjs`
@@ -162,8 +162,8 @@ psh/<version>/runtime-bin/manifest.json
 - `scripts/tests/release.test.mjs`
 - `apps/runtime/hatch_build.py`
 - `apps/runtime/runtime_bundle_build.py`
-- `data/runtime-bundle.json`
-- `data/runtime-bundle.schema.json`
+- `packages/runtime-bundle/runtime-bundle.json`
+- `packages/runtime-bundle/runtime-bundle.schema.json`
 
 For release-safety work, use the repo's release-specific skill or runbook
 before changing scripts.

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Application settings with environment variable support."""
 
     model_config = SettingsConfigDict(
-        env_file=(_REPO_ROOT / "infra.env",),
+        env_file=(_REPO_ROOT / "config" / "infra.env",),
         case_sensitive=False,
         extra="ignore",
         validate_assignment=True,

@@ -27,7 +27,7 @@ actually using.
 ```
 
 That is `up` plus `--remoteDebuggingPort` (electron-vite's own flag, forwarded
-through `pnpm --filter psh-desktop-client run dev -- …`), so the per-worktree variant,
+through `pnpm --filter @psh/desktop run dev -- …`), so the per-worktree variant,
 hosted URLs and in-repo state all still apply. It records the port, waits for CDP,
 and prints the ready-to-run attach command.
 

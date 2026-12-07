@@ -52,10 +52,10 @@ load_env() {
   local caller_web_client_url="${WEB_CLIENT_URL:-}"
   local caller_psh_runtime_url="${PSH_RUNTIME_URL:-}"
 
-  if [ "${LOAD_INFRA_ENV:-1}" != "0" ] && [ -f infra.env ]; then
+  if [ "${LOAD_INFRA_ENV:-1}" != "0" ] && [ -f config/infra.env ]; then
     set -a
     # shellcheck disable=SC1091
-    source infra.env
+    source config/infra.env
     set +a
   fi
   # .env.local (git-ignored) carries the developer's own Supabase Cloud URL and
@@ -195,7 +195,7 @@ start_runtime() {
       RUNTIME_SUPABASE_URL="$RUNTIME_SUPABASE_URL" \
       RUNTIME_SUPABASE_ANON_KEY="$RUNTIME_SUPABASE_ANON_KEY" \
       PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
-      PSH_VARIANT_FILE="$PWD/variant.dev.json" \
+      PSH_VARIANT_FILE="$PWD/config/variant.dev.json" \
       uv run python -m local_runtime serve --reload --port "$DESKTOP_RUNTIME_PORT"
 }
 
@@ -222,8 +222,8 @@ start_desktop() {
       WEB_CLIENT_URL="$WEB_CLIENT_URL" \
       PSH_RUNTIME_URL="$PSH_RUNTIME_URL" \
       PSH_MESH_SECRET="${PSH_MESH_SECRET:-}" \
-      PSH_VARIANT_FILE="$PWD/variant.dev.json" \
-      pnpm --filter psh-desktop-client run dev
+      PSH_VARIANT_FILE="$PWD/config/variant.dev.json" \
+      pnpm --filter @psh/desktop run dev
 }
 
 start_stack() {

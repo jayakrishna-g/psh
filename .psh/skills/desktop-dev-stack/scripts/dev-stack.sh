@@ -15,8 +15,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 DESKTOP_STACK="$REPO_ROOT"
 RUNTIME_DIR="$DESKTOP_STACK/apps/runtime"
 GEN_DIR="$DESKTOP_STACK/.generated"
-INFRA_ENV="$REPO_ROOT/infra.env"
-TEMPLATE_VARIANT="$DESKTOP_STACK/variant.dev.json"
+INFRA_ENV="$REPO_ROOT/config/infra.env"
+TEMPLATE_VARIANT="$DESKTOP_STACK/config/variant.dev.json"
 
 # ---------------------------------------------------------------------------
 # Identity
@@ -100,7 +100,7 @@ electron_user_data_dir() {
 }
 
 # ---------------------------------------------------------------------------
-# Hosted service URLs (read from the tracked infra.env; never duplicated here)
+# Hosted service URLs (read from the tracked `config/infra.env`; never duplicated here)
 # ---------------------------------------------------------------------------
 
 # Non-fatal lookup: prints the value, or nothing when absent.
@@ -714,7 +714,7 @@ start_desktop() {
       RUNTIME_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY_VALUE" \
       WEB_CLIENT_URL="$WEB_URL" \
       PSH_MESH_SECRET="$MESH_SECRET" \
-      nohup pnpm --filter psh-desktop-client run dev ${dev_args[@]+"${dev_args[@]}"} \
+      nohup pnpm --filter @psh/desktop run dev ${dev_args[@]+"${dev_args[@]}"} \
       > "$DESKTOP_LOG" 2>&1 < /dev/null &
     echo $! > "$DESKTOP_PID_FILE"
   )

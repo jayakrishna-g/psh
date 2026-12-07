@@ -2534,7 +2534,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "psh-sdk", extras = ["mcp", "socketio", "redis"], editable = "../../packages/psh-sdk" },
+    { name = "psh-sdk", extras = ["mcp", "socketio", "redis"], editable = "../../packages/sdk" },
     { name = "pytest", specifier = ">=9.0.2" },
     { name = "pytest-asyncio", specifier = ">=0.23.0" },
     { name = "pytest-cov", specifier = ">=4.1.0" },
@@ -2564,7 +2564,7 @@ wheels = [
 [[package]]
 name = "psh-sdk"
 version = "26.703.0b626060526"
-source = { editable = "../../packages/psh-sdk" }
+source = { editable = "../../packages/sdk" }
 dependencies = [
     { name = "aiohttp" },
     { name = "anthropic" },

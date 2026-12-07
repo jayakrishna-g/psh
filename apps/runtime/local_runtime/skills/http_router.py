@@ -19,7 +19,7 @@ API calls), take the skill folder out of it, and swap it into place from
 staging in one rename. Only when the archive is too large (or codeload
 fails) do we walk the repo via the GitHub Contents API instead.
 
-Skills selected by ``data/runtime-bundle.json`` are exposed as read-only
+Skills selected by ``packages/runtime-bundle/runtime-bundle.json`` are exposed as read-only
 defaults. Bundled directories come last in discovery order so their known-good
 payloads take precedence over installed skills with the same name.
 """

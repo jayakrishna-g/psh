@@ -44,7 +44,7 @@ function candidateFiles(): string[] {
     let current = resolve(start);
     const root = parse(current).root;
     while (true) {
-      candidates.add(join(current, 'infra.env'));
+      candidates.add(join(current, 'config', 'infra.env'));
       if (current === root) break;
       current = dirname(current);
     }

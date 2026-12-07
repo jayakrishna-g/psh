@@ -48,10 +48,11 @@ test('the CLI typecheck covers its test files, not just src', async () => {
     'typecheck:cli must use cli/tsconfig.test.json, which includes tests/**');
 });
 
-test('every make target that delegates names suites that exist', async () => {
-  const makefiles = [await readFile(join(stack, 'Makefile'), 'utf8')];
-  const selections = makefiles.flatMap(text => [...text.matchAll(/run-ci-tests\.mjs(?: --setup)? --only=(\S+)/g)].map(match => match[1]));
-  assert.ok(selections.length >= 10, 'the Makefile test targets delegate to the CI script');
+test('every documented CI subset names suites that exist', async () => {
+  const docs = ['docs/flows/desktop-runtime.md', 'docs/flows/desktop-runtime/ci-coverage.md'];
+  const texts = await Promise.all(docs.map(doc => readFile(join(stack, doc), 'utf8')));
+  const selections = texts.flatMap(text => [...text.matchAll(/test:ci(?: --setup)? --only=([^\s`]+)/g)].map(match => match[1]));
+  assert.ok(selections.length >= 5, 'the docs name the CI subsets to run');
   for (const only of selections) {
     const { suites } = await list(`--only=${only}`);
     assert.ok(Object.keys(suites).length > 0, only);
@@ -141,7 +142,7 @@ test('subsets set up only what they need and full setup stays opt-in', async () 
 test('the desktop SDK copy runs in the Runtime environment, without hosted services', async () => {
   const { setup, suites } = await list('--only=sdk,proxy-runtime-errors');
   assert.deepEqual(setup.map(chain => chain.name), ['python:runtime']);
-  assert.equal(resolve(suites.sdk.cwd), join(stack, 'packages/psh-sdk'));
+  assert.equal(resolve(suites.sdk.cwd), join(stack, 'packages/sdk'));
   assert.deepEqual(suites['proxy-runtime-errors:runtime'].needs, ['runtime']);
   assert.ok(!Object.keys(suites).some(name => /web-client|llm-proxy|marketplace/.test(name)));
 });
@@ -179,7 +180,7 @@ test('every desktop unit test, Runtime test and release-tooling test file runs i
   const { suites } = await list();
   // The cpu-engagement profile is deliberately absent from a full run, but its
   // file still belongs to a suite: include suites that only a named selection
-  // collects, so moving a suite out of `make test` never leaves a file orphaned.
+  // collects, so moving a suite out of `pnpm test:ci` never leaves a file orphaned.
   const named = await list('--only=cpu-engagement');
   const runs = runsIn([...Object.values(suites), ...Object.values(named.suites)]);
   const wrapper = await shellWrapper();

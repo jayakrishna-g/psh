@@ -171,10 +171,10 @@ including cancellation under subscriber backpressure with queue sizes 1 and the
 production default 256. These fixtures use private Runtime paths and synthetic
 credentials. Run both files with the Runtime's normal pytest environment.
 
-Root `make test` runs `make test-http`: network/LLM regressions,
+Root `pnpm test:ci` runs `pnpm test:ci --only=http`: network/LLM regressions,
 real daemon outage/recovery tests and TypeScript HTTP/toolchain tests.
 Native Electron HTTP/artifact tests are opt-in through
-`make test-http-native`; the default gate does not invoke them
+`pnpm test:http-native`; the default gate does not invoke them
 or require Xvfb. Enabling native CI coverage and provisioning its prerequisites
 are deferred to a follow-up branch. The opt-in native runner requires Xvfb,
 xauth and Electron's system libraries on headless Linux and fails explicitly
@@ -279,7 +279,7 @@ it never initiates the switch itself.
 
 Runtime and runtime-bindings must ship together for live output rollback and
 recovery status snapshots. `Waiting for connection…` survives generic heartbeats
-and reconnect snapshots; actual model progress clears it. Root `make test`
+and reconnect snapshots; actual model progress clears it. Root `pnpm test:ci`
 includes `test-runtime-request-recovery`, covering real agent/tool/persistence,
 OpenAI streaming transport, a broken loopback TCP stream, SDK snapshots and shared
 client streaming reducers. No native Electron test prerequisite is added.
@@ -323,7 +323,7 @@ fallback slots must still pass the incognito catalog eligibility check.
 
 ### Proxy-to-Runtime error contract tests
 
-Root `make test` also runs `test-proxy-runtime-errors`. This starts the production
+Root `pnpm test:ci` also runs `test-proxy-runtime-errors`. This starts the production
 llm-proxy router/service in its own locked Python environment and sends real
 loopback HTTP/SSE through Runtime's OpenAI adapter and ChatAgent. Identity,
 catalog lookup and upstream generation are synthetic. The matrix covers errors
@@ -416,7 +416,7 @@ Retain decoder support for already prepared/in-flight requests, including those
 waiting for connectivity. Do not roll back to a proxy without decoding support
 while those clients can still send gzip.
 
-Root `make test` runs the gzip transport suite once, in
+Root `pnpm test:ci` runs the gzip transport suite once, in
 `test-proxy-runtime-errors`, along with shared decoder tests and real loopback
 Runtime/proxy recovery cases. The BFF share gate also covers strict decoding.
 The loopback fixture forwards the gateway path and stubs external
@@ -745,7 +745,7 @@ route ignores the header and fails an envelope with 422, never calling a
 provider; the Runtime then resends the full body once (see above), so a mixed
 rollout costs one extra request, not a failed turn.
 
-Tests: `packages/psh-sdk/tests/test_request_delta_codec.py` (byte-identical rebuilds, malformed and
+Tests: `packages/sdk/tests/test_request_delta_codec.py` (byte-identical rebuilds, malformed and
 mismatched envelopes), `clients/llm-proxy/tests/test_request_delta.py` (provider
 input identical to a full request, per-user isolation, TTL sliding and expiry,
 conversation slots, the per-user byte budget, parallel conversations, kill

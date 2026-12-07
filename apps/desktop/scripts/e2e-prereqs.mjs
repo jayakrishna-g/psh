@@ -21,7 +21,7 @@ if (!home) {
 
 // Load infra.env into process.env so ARTIFACT_BASE_URL, PSH_RUNTIME_PYPI_INDEX_URL etc. are visible.
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
-const infraEnv = join(repoRoot, 'infra.env');
+const infraEnv = join(repoRoot, 'config', 'infra.env');
 if (existsSync(infraEnv)) {
   for (const line of readFileSync(infraEnv, 'utf8').split(/\r?\n/)) {
     const trimmed = line.trim();

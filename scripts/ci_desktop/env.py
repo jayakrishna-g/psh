@@ -12,7 +12,7 @@ from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_SDK_ROOT = _REPO_ROOT / "packages" / "psh-sdk"
+_SDK_ROOT = _REPO_ROOT / "packages" / "sdk"
 if str(_SDK_ROOT) not in sys.path:
     sys.path.insert(0, str(_SDK_ROOT))
 
@@ -25,7 +25,7 @@ def settings_env_files() -> tuple[Path, ...]:
     explicit = os.environ.get("PSH_INFRA_ENV")
     candidates = [
         Path(explicit).expanduser().resolve() if explicit else None,
-        repo_root() / "infra.env",
+        repo_root() / "config" / "infra.env",
     ]
     return tuple(path for path in candidates if path is not None)
 

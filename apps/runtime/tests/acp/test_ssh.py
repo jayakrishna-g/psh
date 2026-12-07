@@ -117,7 +117,7 @@ def remote():
     if os.environ.get("PSH_ACP_SSH_FULL_RUNTIME") == "1":
         from runtime_bundle_build import prepare_runtime_bundle
 
-        prepared_bundle = prepare_runtime_bundle(RUNTIME.parents[1] / "data")
+        prepared_bundle = prepare_runtime_bundle(RUNTIME.parents[1] / "packages" / "runtime-bundle")
         sources.extend(
             source
             for directory in (RUNTIME / "local_runtime", sdk)

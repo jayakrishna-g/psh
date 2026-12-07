@@ -1,12 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
-  "globalDependencies": [
-    "tsconfig.base.json",
-    "VERSION",
-    "variant.*.json",
-    "infra-urls.cjs"
-  ],
+  "globalDependencies": ["tsconfig.base.json", "config/**"],
   "globalPassThroughEnv": [
     "PSH_*",
     "RUNTIME_*",
@@ -18,45 +13,22 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**",
-        "out/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "out/**"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": []
-    },
-    "lint": {
-      "dependsOn": [
-        "//#lint:eslint"
-      ],
-      "outputs": []
-    },
-    "//#lint:eslint": {
-      "cache": false
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": []
-    },
-    "//#test:scripts": {
-      "cache": false
     },
     "clean": {
       "cache": false
     },
     "dev": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     }

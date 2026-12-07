@@ -1,0 +1,6 @@
+{
+  "name": "@psh/runtime-bundle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skills and workspace templates bundled into the runtime wheel (see runtime-bundle.json). Data only; apps/runtime/hatch_build.py packages it."
+}

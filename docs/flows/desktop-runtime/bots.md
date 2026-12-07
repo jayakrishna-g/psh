@@ -252,7 +252,7 @@ missing file never falls back to another catalog.
 
 Owning code: `desktop/src/renderer/src/features/bots/`,
 `runtime/local_runtime/bots/`, `runtime/local_runtime/harness/capabilities/bots.py`,
-`clients/admin/` / `clients/marketplace/marketplace/bots.py`, and `packages/psh-sdk/psh_sdk/bots.py`.
+`clients/admin/` / `clients/marketplace/marketplace/bots.py`, and `packages/sdk/psh_sdk/bots.py`.
 
 ## Checks
 

@@ -15,7 +15,7 @@ For deeper desktop/runtime ownership details, see
 ```
 
 This starts the runtime in attached mode on `http://127.0.0.1:54321` and
-launches Electron as `psh Dev`, reading hosted-service URLs from `infra.env`
+launches Electron as `psh Dev`, reading hosted-service URLs from `config/infra.env`
 and `.env.local`. It never starts hosted services.
 
 ## Managed Dev Mode
@@ -97,9 +97,9 @@ pnpm dev:desktop:attached
 Terminal 3:
 
 ```bash
-PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- login
-PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- chat
-PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --workspace=cli dev -- runtime status --json
+PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter ./apps/cli dev -- login
+PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter ./apps/cli dev -- chat
+PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter ./apps/cli dev -- runtime status --json
 ```
 
 ## VS Code Extension
@@ -108,9 +108,9 @@ For VS Code extension work, build/watch the extension and webview from
 the repo root, then launch an Extension Development Host from VS Code:
 
 ```bash
-pnpm --workspace=vscode-extension build
-pnpm --workspace=vscode-extension watch:extension
-pnpm --workspace=vscode-extension watch:webview
+pnpm --filter ./apps/vscode-extension build
+pnpm --filter ./apps/vscode-extension watch:extension
+pnpm --filter ./apps/vscode-extension watch:webview
 ```
 
 VS Code uses the same runtime bootstrap path as the other desktop clients. The
@@ -123,10 +123,10 @@ or Supabase directly.
 Run focused tests from the repo root:
 
 ```bash
-pnpm --workspace=runtime-bindings test
-pnpm --workspace=cli test
-pnpm --workspace=desktop test
-pnpm --workspace=vscode-extension test
+pnpm --filter psh-runtime-bindings test
+pnpm --filter ./apps/cli test
+pnpm --filter @psh/desktop test
+pnpm --filter ./apps/vscode-extension test
 
 cd runtime
 uv run pytest

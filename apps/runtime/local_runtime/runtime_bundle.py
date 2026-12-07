@@ -96,7 +96,7 @@ def _load_runtime_bundle() -> _LoadedRuntimeBundle:
         )
 
     for parent in Path(__file__).resolve().parents:
-        data_root = parent / "data"
+        data_root = parent / "packages" / "runtime-bundle"
         source_manifest = data_root / "runtime-bundle.json"
         if source_manifest.is_file():
             return _validate_loaded_manifest(

@@ -76,7 +76,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
     // Goal mode's gates, named for the same reason as auto mode's above. The
     // recursive discovery below buckets `tests/` by domain, and `chat` is not
     // one of the domains it recognises -- the chat suites that do run in CI
-    // are named one by one in the root Makefile instead. So a new test under
+    // are named one by one in the root package.json scripts instead. So a new test under
     // tests/chat/ runs nowhere unless it is listed, which is how this file's
     // whole suite sat unexecuted on its own branch.
     goal: { command: python, cwd: runtime, args: ['-m', 'pytest', '-vv', '--tb=short', '--durations=15',
@@ -95,7 +95,7 @@ export async function runtimeSuites({ stack, python, workers, timeoutScale, repo
       'tests/manager', 'tests/git/test_repository.py', 'tests/git/test_source_control.py',
       'tests/git/test_worktrees.py', 'tests/git/test_catalog.py', 'tests/git/test_metadata.py',
       'tests/integration/test_multi_turn.py'], env: {} },
-    'sdk-events': { command: python, cwd: join(stack, 'packages', 'psh-sdk'), args: ['-m', 'pytest', '-vv', '--tb=short',
+    'sdk-events': { command: python, cwd: join(stack, 'packages', 'sdk'), args: ['-m', 'pytest', '-vv', '--tb=short',
       'tests/test_socketio_stream_lock.py', 'tests/test_socketio_parallel_chats.py',
       'tests/test_stream_session.py', 'tests/test_event_translator_mcp_app.py',
       'tests/chat/test_event_translator.py', 'tests/mcp/test_describe_exception.py'], env: {} },

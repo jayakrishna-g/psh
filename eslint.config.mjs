@@ -12,7 +12,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // Build output, downloaded binaries and generated code; apps/runtime and
-  // packages/psh-sdk are Python. data/, docs/ and the agent skill folders are
+  // packages/sdk are Python. packages/runtime-bundle/, docs/ and the agent skill folders are
   // content shipped to or read by agents, not workspace code.
   // The dot-directories are caches a dev checkout creates (downloaded wheels,
   // generated payloads, npm's cache) and are in .gitignore; ESLint does not
@@ -25,12 +25,12 @@ export default defineConfig([
     '**/release/',
     'artifacts/',
     'apps/runtime/',
-    'packages/psh-sdk/',
+    'packages/sdk/',
     'packages/runtime-bindings/runtime-bin/',
     'apps/desktop/resources/',
     'apps/desktop/build/*',
     '!apps/desktop/build/*.cjs',
-    'data/',
+    'packages/runtime-bundle/',
     'docs/',
     '.psh/',
     '.agents/',

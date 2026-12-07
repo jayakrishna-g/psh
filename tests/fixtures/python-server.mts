@@ -18,7 +18,7 @@ export async function startPythonServer(
 	const startedAt = performance.now();
 	let ready = false;
 	const runtime = fileURLToPath(new URL('../../apps/runtime/', import.meta.url));
-	const sdk = fileURLToPath(new URL('../../packages/psh-sdk/', import.meta.url));
+	const sdk = fileURLToPath(new URL('../../packages/sdk/', import.meta.url));
 	const python = process.env.PSH_TEST_PYTHON ?? `${runtime}.venv/${process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'}`;
 	const child = spawn(python, [fileURLToPath(fixture)], {
 		cwd: runtime,

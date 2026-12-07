@@ -10,7 +10,7 @@
 # `release-cli build-desktop`) — no separate CI matrix needed.
 #
 # What it does:
-#   1. rsync the repository source (including the root infra.env) to the runner
+#   1. rsync the repository source (including the `config/infra.env`) to the runner
 #   2. docker run the Wine image on the runner -> `build-desktop --platforms=win`
 #   3. rsync the produced installer(s) back into apps/desktop/release/
 #
@@ -101,12 +101,12 @@ rsync -az --delete -e "$RSH" \
   --exclude 'dist' --exclude '.venv' --exclude '__pycache__' --exclude '.generated' \
   --exclude '.npm-cache' --exclude '.uv-cache' --exclude '*.log' --exclude 'target' \
   "$REPO_ROOT/" "$HOST:$REMOTE_BASE/"
-remote "test -f '$REMOTE_BASE/release/prereqs.lock.json'" || {
-  echo "ERROR: synced tree is missing release/prereqs.lock.json; remote build would omit managed prereq metadata." >&2
+remote "test -f '$REMOTE_BASE/config/prereqs.lock.json'" || {
+  echo "ERROR: synced tree is missing config/prereqs.lock.json; remote build would omit managed prereq metadata." >&2
   exit 1
 }
-if [[ ! -f "$REPO_ROOT/infra.env" ]]; then
-  echo "  WARN: $REPO_ROOT/infra.env not found — baked URLs will fall back to defaults." >&2
+if [[ ! -f "$REPO_ROOT/config/infra.env" ]]; then
+  echo "  WARN: $REPO_ROOT/config/infra.env not found — baked URLs will fall back to defaults." >&2
 fi
 
 # ── 2. Build in the Wine image on the runner (streams output) ────────────────

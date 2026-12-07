@@ -7,9 +7,9 @@ Detail behind [SKILL.md](SKILL.md). Verified against the repo's actual code
 
 | Template | appId | appName | dataDir |
 | --- | --- | --- | --- |
-| `variant.dev.json` | `com.psh.dev` | `psh Dev` | `psh-dev` |
-| `variant.beta.json` | `com.psh.beta` | `pshBeta` | `psh-beta` |
-| `variant.prod.json` | `com.psh` | `psh` | `psh` |
+| `config/variant.dev.json` | `com.psh.dev` | `psh Dev` | `psh-dev` |
+| `config/variant.beta.json` | `com.psh.beta` | `pshBeta` | `psh-beta` |
+| `config/variant.prod.json` | `com.psh` | `psh` | `psh` |
 
 All three are **shared identities**. Installing a package built from one
 without a suffix collides with whatever else uses that identity — for the dev
@@ -32,7 +32,7 @@ throw new Error(`Unsupported release channel: ${value}. Expected stable or beta.
 
 So `release-cli generate --channel=dev` is impossible, and its normal job —
 writing the five `variant.json` siblings from
-`variant.{prod,beta}.json` (`copyVariantTargets` in `scripts/release.mjs`) —
+`config/variant.{prod,beta}.json` (`copyVariantTargets` in `scripts/release.mjs`) —
 cannot produce a dev manifest. The script writes them itself.
 
 ## How a packaged app resolves its identity
@@ -86,7 +86,7 @@ scope for this skill.
 ## Update feed
 
 `resolvePublishConfig(channel)` returns the first configured release
-publisher. `electron-builder.config.cjs` fills missing env from `infra.env` —
+publisher. `electron-builder.config.cjs` fills missing env from `config/infra.env` —
 so the script **blanks** the publisher variables to force `null`, and passes
 `--publish=never`. That stops any upload.
 

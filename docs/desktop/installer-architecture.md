@@ -5,7 +5,7 @@ This document describes how the desktop stack installs and updates.
 ## Roles
 
 - Desktop install/update is handled by `electron-builder` and `electron-updater`.
-- The release tooling builds `psh-runtime-bindings`, `psh-cli`, `psh-local-runtime`, `psh-sdk`, the Electron update assets and the VSIX. Hosting them is up to the deployment; see [../../RELEASING.md](../../RELEASING.md).
+- The release tooling builds `psh-runtime-bindings`, `psh-cli`, `psh-local-runtime`, `psh-sdk`, the Electron update assets and the VSIX. Hosting them is up to the deployment; see [docs/releasing.md](docs/releasing.md).
 - `psh-runtime-bindings/node` is the Node-only runtime bootstrap entrypoint used by Desktop main, CLI, and VS Code extension host code.
 - Local runtime startup is Node-owned. Packaged Desktop requires the bundled
   `runtime-bin/` launcher and fails closed if that launcher or its embedded

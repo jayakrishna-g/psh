@@ -66,7 +66,7 @@ required. Run build:runtime first."*
 ## What the script does
 
 Derives `<slug>` from the branch → generates the branch dev variant from
-`variant.dev.json` (identity fields suffixed) → writes the packaged-app variant
+`config/variant.dev.json` (identity fields suffixed) → writes the packaged-app variant
 siblings itself (see *No dev channel*) → blocks every publish path → builds the
 branch runtime binary when `runtime-bin/` is absent → `pnpm run package:{platform}`
 with the unsigned env → installs the result and prints data locations and
@@ -100,7 +100,7 @@ back to `$HOME`. Why, and what a product change would need: [REFERENCE.md](REFER
 - **Stop the dev stack before packaging** (`desktop-dev-stack` → `stop`):
   `electron-vite dev` and the production build both write `desktop/out/`.
 - **Notarization must be disabled explicitly.** `electron-builder.config.cjs`
-  fills missing env from `infra.env`, supplying `APPLE_API_*`, and
+  fills missing env from `config/infra.env`, supplying `APPLE_API_*`, and
   electron-builder auto-notarizes whenever those are present — failing on
   unsigned binaries. The config never consults `SKIP_NOTARIZE`.
 - **Publish is blocked; the updater feed is NOT.** Blanking the publish vars

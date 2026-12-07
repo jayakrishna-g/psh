@@ -21,7 +21,7 @@ class PshBaseSettings(BaseSettings):
     """Base settings shape shared by psh services."""
 
     model_config = SettingsConfigDict(
-        env_file=(_REPO_ROOT / "infra.env",),
+        env_file=(_REPO_ROOT / "config" / "infra.env",),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",

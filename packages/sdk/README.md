@@ -33,10 +33,10 @@ proxy.
 ## Development
 
 ```bash
-cd packages/psh-sdk
+cd packages/sdk
 uv sync --extra dev
 uv run pytest
 ```
 
 `apps/runtime` installs this package editable through
-`[tool.uv.sources] psh-sdk = { path = "../../packages/psh-sdk", editable = true }`.
+`[tool.uv.sources] psh-sdk = { path = "../../packages/sdk", editable = true }`.

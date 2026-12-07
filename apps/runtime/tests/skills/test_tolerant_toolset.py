@@ -119,7 +119,7 @@ async def test_bundled_skill_is_listed_without_install(
     skill = by_name[skill_name]
     assert skill.scope == "default"
     assert skill.source_path == str(
-        Path(__file__).resolve().parents[4] / "data" / "skills" / skill_name
+        Path(__file__).resolve().parents[4] / "packages" / "runtime-bundle" / "skills" / skill_name
     )
     assert skill.description
 
@@ -142,7 +142,7 @@ def test_workspace_discovers_bundled_skills_before_psh_config_exists(
     skill = registry.skills_toolset.get_skill(skill_name)
     assert skill.content
     assert skill.uri == str(
-        Path(__file__).resolve().parents[4] / "data" / "skills" / skill_name
+        Path(__file__).resolve().parents[4] / "packages" / "runtime-bundle" / "skills" / skill_name
     )
 
 

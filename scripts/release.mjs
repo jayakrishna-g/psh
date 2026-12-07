@@ -29,15 +29,15 @@ const PATHS = {
   generatedBootstrap: join(ROOT, '.generated', 'runtime-bootstrap'),
   generatedRuntimeBinary: join(ROOT, '.generated', 'runtime-binary'),
   generatedDesktopPack: join(ROOT, '.generated', 'desktop-pack'),
-  variantProd: join(ROOT, 'variant.prod.json'),
-  variantBeta: join(ROOT, 'variant.beta.json'),
-  variantNightly: join(ROOT, 'variant.nightly.json'),
+  variantProd: join(ROOT, 'config', 'variant.prod.json'),
+  variantBeta: join(ROOT, 'config', 'variant.beta.json'),
+  variantNightly: join(ROOT, 'config', 'variant.nightly.json'),
   cli: join(ROOT, 'apps', 'cli'),
   runtimeBindings: join(ROOT, 'packages', 'runtime-bindings'),
   desktop: join(ROOT, 'apps', 'desktop'),
   vscode: join(ROOT, 'apps', 'vscode-extension'),
   runtime: join(ROOT, 'apps', 'runtime'),
-  sdk: join(ROOT, 'packages', 'psh-sdk'),
+  sdk: join(ROOT, 'packages', 'sdk'),
 };
 const RUNTIME_BOOTSTRAP_ASSETS = [
   'runtime-constraints-minimal.txt',
@@ -53,7 +53,7 @@ const {
   defaultRuntimeRegistryUrl,
   defaultWebClientUrl,
   isNonProdReleaseVariant,
-} = require('../infra-urls.cjs');
+} = require('../config/infra-urls.cjs');
 // Public PyPI unless a release sets its own index (PSH_PYPI_INDEX_URL).
 const DEFAULT_PYPI_INDEX_URL = 'https://pypi.org/simple';
 const checkedReleaseEnvs = new WeakSet();
@@ -70,7 +70,7 @@ function parseEnvValue(raw) {
 function loadInfraEnv(env = process.env) {
   const candidates = [
     env.PSH_INFRA_ENV ? resolve(env.PSH_INFRA_ENV) : null,
-    join(ROOT, 'infra.env'),
+    join(ROOT, 'config', 'infra.env'),
   ].filter(Boolean);
 
   for (const file of candidates) {
@@ -136,7 +136,7 @@ function releaseEnv(channel = null) {
   const env = { ...process.env };
   loadInfraEnv(env);
   redactionEnv = env;
-  env.VERSION = readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
+  env.VERSION = readFileSync(join(ROOT, 'config', 'VERSION'), 'utf8').trim();
   const releaseChannel = applyReleaseChannel(env, explicitChannel);
   env.PSH_VARIANT = releaseChannel.releaseChannel === 'beta' ? 'beta'
     : releaseChannel.releaseChannel === 'nightly' ? 'nightly'
@@ -1198,7 +1198,7 @@ function assertChannelMetadataIsClean(electronUpdateChannel, files) {
     throw new Error(
       `Refusing to publish desktop on channel "${electronUpdateChannel}": `
       + `cross-channel updater metadata "${stray}" is staged for upload. `
-      + 'Run `make clean-generated` (or `release-cli build --channel=...`) before re-running publish.',
+      + 'Run `pnpm release:clean-generated` (or `release-cli build --channel=...`) before re-running publish.',
     );
   }
 }

@@ -77,7 +77,7 @@ console.log('activated ' + subscriptions.length);
       encoding: 'utf-8',
       env: {
         ...process.env,
-        PSH_VARIANT_FILE: join(extensionRoot, '..', '..', 'variant.dev.json'),
+        PSH_VARIANT_FILE: join(extensionRoot, '..', '..', 'config', 'variant.dev.json'),
       },
     });
     assert.equal(probe.status, 0, probe.stderr || probe.stdout);

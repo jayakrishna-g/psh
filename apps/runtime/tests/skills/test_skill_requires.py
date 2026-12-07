@@ -16,7 +16,7 @@ from pydantic_ai import Agent
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import FunctionModel
 
-_BUNDLED_SKILLS = Path(__file__).resolve().parents[4] / "data" / "skills"
+_BUNDLED_SKILLS = Path(__file__).resolve().parents[4] / "packages" / "runtime-bundle" / "skills"
 
 
 async def _load_in_turn(toolset, *skill_names: str) -> list[str]:

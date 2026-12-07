@@ -1,0 +1,9 @@
+{
+  "name": "@psh/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Repository tooling: dev stack, release, CI test runners and diagnostics.",
+  "scripts": {
+    "test": "node --test tests/ci-test-windows.test.mjs tests/pierre-theme-bundle.test.mjs tests/release-electron-mirror.test.mjs tests/release.test.mjs tests/resolve-release-versions-ci.test.mjs tests/run-ci-tests.test.mjs tests/runtime-pyapp-source.test.mjs tests/runtime-smoke.test.mjs tests/runtime-test-process.test.mjs tests/runtime-test-runner.test.mjs"
+  }
+}

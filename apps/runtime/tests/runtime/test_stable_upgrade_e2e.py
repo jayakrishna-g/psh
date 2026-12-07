@@ -52,7 +52,7 @@ def test_installed_stable_handover(tmp_path, case):
     (harness / "sitecustomize.py").write_text(BOOTSTRAP)
     oldpython = Path(os.environ["PSH_TEST_PRELEASE_PYTHON"]).resolve()
     newpython = Path(sys.executable)
-    variant = json.loads((repo / "variant.prod.json").read_text())
+    variant = json.loads((repo / "config" / "variant.prod.json").read_text())
     root = tmp_path
     base = {
         k: v
@@ -66,7 +66,7 @@ def test_installed_stable_handover(tmp_path, case):
         PSH_DATA_DIR=str(root / "data"),
         PSH_RUNTIME_HOME=str(root / "runtime"),
         PSH_LOG_DIR=str(root / "logs"),
-        PSH_VARIANT_FILE=str(repo / "variant.prod.json"),
+        PSH_VARIANT_FILE=str(repo / "config" / "variant.prod.json"),
         LOAD_INFRA_ENV="0",
         DEV_MODE="false",
         PYTHONDONTWRITEBYTECODE="1",
@@ -96,7 +96,7 @@ def test_installed_stable_handover(tmp_path, case):
         if current:
             e["STABLE_AUDIT_CURRENT"] = "1"
             e["PYTHONPATH"] += (
-                os.pathsep + str(repo / "apps/runtime") + os.pathsep + str(repo / "packages/psh-sdk")
+                os.pathsep + str(repo / "apps/runtime") + os.pathsep + str(repo / "packages/sdk")
             )
         return e
 

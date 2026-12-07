@@ -41,7 +41,7 @@ Do **not** also install the `psh-sdk` wheel into the same environment — see
 ## 2. Provide credentials
 
 ```bash
-export PSH_API_KEY="psh_sk_..."        # or: set -a; . <repo>/infra.env; set +a
+export PSH_API_KEY="psh_sk_..."        # or: set -a; . <repo>/config/infra.env; set +a
 export PSH_LLM_ID="<model-id>"   # the model this key may use
 ```
 

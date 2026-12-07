@@ -17,7 +17,7 @@ python run_smoke.py --scripted
 **Against the real gateway and a real model:**
 
 ```bash
-set -a; . <repo>/infra.env; set +a
+set -a; . <repo>/config/infra.env; set +a
 PSH_LLM_ID=<model-id> python run_smoke.py
 ```
 

@@ -44,7 +44,7 @@ import {
   type RemotePlatformProbe,
   type RemoteRuntimeEnvironment,
 } from './remote-platform.js';
-import log from 'electron-log/main.js';
+import 'electron-log/main.js';
 
 export type RemoteRuntimeForceStopTarget = { pid: number; processStartedAt: number };
 

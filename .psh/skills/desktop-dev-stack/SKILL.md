@@ -68,8 +68,8 @@ data dir. See [REFERENCE.md](REFERENCE.md).
    An existing generated variant is reused, preserving login state across restarts.
 2. **Hosted services** — reads `RUNTIME_API_GATEWAY_URL`, `RUNTIME_REGISTRY_URL`,
    `RUNTIME_SUPABASE_URL`, `RUNTIME_SUPABASE_ANON_KEY`, `WEB_CLIENT_URL` from
-   the tracked `infra.env`, and skips the local docker core stack entirely.
-3. **`DEV_MODE=true`** — `infra.env` sets `DEV_MODE=false`, which breaks `serve --reload`.
+   the tracked `config/infra.env`, and skips the local docker core stack entirely.
+3. **`DEV_MODE=true`** — `config/infra.env` sets `DEV_MODE=false`, which breaks `serve --reload`.
 4. **Environment isolation** — unsets the `PSH_*` / `PYAPP` family and pins `PSH_HOME`
    to the in-repo home, so the processes this skill launches never inherit a live
    install's identity or data-dir paths. `status` proves isolation by printing the
@@ -84,9 +84,9 @@ data dir. See [REFERENCE.md](REFERENCE.md).
 ## Relationship to `scripts/dev-desktop.sh`
 
 The repo's `dev-desktop.sh` already does attached-mode start/stop/status/logs, but it
-cannot express this configuration: it overrides `infra.env`'s hosted URLs with
+cannot express this configuration: it overrides `config/infra.env`'s hosted URLs with
 `127.0.0.1` defaults, starts the docker core stack, hardcodes
-`PSH_VARIANT_FILE=../variant.dev.json` inside the npm scripts it calls, and kills by port
+`PSH_VARIANT_FILE=../config/variant.dev.json` inside the npm scripts it calls, and kills by port
 on stop. Use it for the all-local docker stack; use this skill for hosted services in an
 isolated worktree identity. Full comparison in [REFERENCE.md](REFERENCE.md).
 
@@ -109,10 +109,10 @@ port if something else holds it — read it from `status`, do not assume.
 ## Never
 
 - Do not kill processes by port alone; other worktrees and the live install run runtimes.
-- Do not edit the tracked `variant.dev.json` to get a unique identity.
+- Do not edit the tracked `config/variant.dev.json` to get a unique identity.
 - Do not install the real native `bufferutil` package; it builds against system Node ABI
   and fails to load inside Electron.
-- Do not copy values out of `infra.env` into new files — it is tracked and contains live
+- Do not copy values out of `config/infra.env` into new files — it is tracked and contains live
   credentials. Read keys from it at runtime instead.
 - Do not point `PSH_DEV_HOME` at a path git does not ignore: `up` refuses to start, and
   `clean` refuses to delete anything outside the generated tree.

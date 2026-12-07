@@ -1,5 +1,5 @@
 {
-  "name": "psh-desktop-client",
+  "name": "@psh/desktop",
   "version": "26.703.0-beta.626060526",
   "private": true,
   "type": "module",
@@ -28,12 +28,13 @@
     "package:win": "pnpm run build:electron && electron-builder --config electron-builder.config.cjs --win",
     "package:win:remote": "bash ../../scripts/build-win-remote.sh",
     "package:linux": "pnpm run build:electron && electron-builder --config electron-builder.config.cjs --linux",
-    "package:stable": "node ../../scripts/release-cli.mjs generate --channel=stable && PSH_VARIANT_FILE=../../variant.prod.json ELECTRON_UPDATE_CHANNEL=latest pnpm run package",
-    "package:beta": "node ../../scripts/release-cli.mjs generate --channel=beta && PSH_VARIANT_FILE=../../variant.beta.json ELECTRON_UPDATE_CHANNEL=beta pnpm run package",
+    "package:stable": "node ../../scripts/release-cli.mjs generate --channel=stable && PSH_VARIANT_FILE=../../config/variant.prod.json ELECTRON_UPDATE_CHANNEL=latest pnpm run package",
+    "package:beta": "node ../../scripts/release-cli.mjs generate --channel=beta && PSH_VARIANT_FILE=../../config/variant.beta.json ELECTRON_UPDATE_CHANNEL=beta pnpm run package",
     "release": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
     "release:stable": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
     "release:beta": "node ../../scripts/release-cli.mjs build --only=desktop --channel=beta",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "test:ssh-live": "PSH_RUN_SSH_LIVE=1 node --import tsx --test --test-reporter=spec tests/ssh-terminal-session-live.test.mts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

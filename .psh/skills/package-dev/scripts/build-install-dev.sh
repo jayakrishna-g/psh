@@ -62,7 +62,7 @@ if [ -z "$SLUG" ]; then
 fi
 
 VARIANT_FILE="$GEN_DIR/variant.dev-$SLUG.json"
-TEMPLATE="$DESKTOP_STACK/variant.dev.json"
+TEMPLATE="$DESKTOP_STACK/config/variant.dev.json"
 [ -f "$TEMPLATE" ] || { echo "ERROR: template missing: $TEMPLATE" >&2; exit 1; }
 # The exact Electron pin hoists the package to node_modules.
 [ -d "$DESKTOP_STACK/apps/desktop/node_modules/electron" ] || [ -d "$DESKTOP_STACK/node_modules/electron" ] || {
@@ -248,7 +248,7 @@ if [ -z "${!ARCH_VAR:-}" ]; then
 fi
 
 # Quoted "${arr[@]}" on an empty array breaks bash 3.2 under set -u; ${arr[@]+"${arr[@]}"} expands to nothing safely.
-( cd "$DESKTOP_STACK" && pnpm --filter psh-desktop-client run "package:$PLATFORM" -- ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} )
+( cd "$DESKTOP_STACK" && pnpm --filter @psh/desktop run "package:$PLATFORM" -- ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} )
 
 RELEASE_DIR="$DESKTOP_STACK/apps/desktop/release"
 

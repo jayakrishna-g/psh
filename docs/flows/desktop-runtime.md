@@ -222,7 +222,7 @@ text up at its next turn (see agent rebuilds below).
 
 The chat admission regression runs through `SessionManager.run_prompt`, the real
 agent builder and JSONL persistence with controlled models and tools. Run
-`make test-runtime-chat-admission`; root `make test` includes it.
+`pnpm test:ci --only=runtime-chat-admission`; root `pnpm test:ci` includes it.
 
 ### Space Assistant
 
@@ -540,10 +540,10 @@ interrupted task is told once, through the durable steering queue, by a
 names the record, so a repeated startup never queues it twice. Records live in
 `chat/task_records.py` and `persistence/sql/background_task_store.py`.
 
-Verification commands from the repo root: `make test-runtime-chat-admission`
+Verification commands from the repo root: `pnpm test:ci --only=runtime-chat-admission`
 covers steering, watcher wakeups, restart and shared client event handling;
-`make test-runtime-shell` covers process ownership, output capture and stop
-behavior. `make test-runtime-request-recovery` covers approval and provider
+`pnpm test:ci --only=runtime-shell` covers process ownership, output capture and stop
+behavior. `pnpm test:ci --only=runtime-request-recovery` covers approval and provider
 recovery. `npm --prefix desktop run test:execute-handoff` runs the real Electron
 UI against an isolated Runtime, including the 60-second handoff, exit-only
 notifications, unsubscribe, reload, dock restoration and task colours in light
@@ -584,7 +584,7 @@ Owning code: `harness/managed_shell.py`, `harness/process_lifecycle.py`, `harnes
 `chat/sessions.py`, `RuntimeSocketIOServer`, the mirrored client socket/stream
 managers, and Desktop's `execute-live-terminal.tsx`.
 
-`make test-runtime-shell` (also part of root `make test`)
+`pnpm test:ci --only=runtime-shell` (also part of root `pnpm test:ci`)
 includes real subprocess handoff, cancellation, output retention, capability
 policy and authenticated socket regressions. To test the Desktop control through
 an isolated real Runtime with scripted model responses, run
@@ -2365,16 +2365,16 @@ Durable personal preferences and workspace-specific facts use the
 
 ## Local Development
 
-The root `make test` runs the Desktop SSH regression suite through
+The root `pnpm test:ci` runs the Desktop SSH regression suite through
 `desktop test-ssh`. It discovers every `desktop/tests/ssh-*.test.mts` file
 without requiring a configured remote host. To check a real host, set
-`SSH_TEST_HOSTS` to a JSON array of SSH identities and run `make test-ssh-live`.
+`SSH_TEST_HOSTS` to a JSON array of SSH identities and run `pnpm --filter @psh/desktop test:ssh-live`.
 Each entry can include `runtimeLockPath` for read-only runtime health, workspace,
 chat-list, and WebSocket checks. The lock file remains on the remote host; the
 test reads its transport token only in memory.
 
 ```sh
-SSH_TEST_HOSTS='[{"host":"ssh.example.com","user":"alice","sshPort":22,"runtimeLockPath":"/home/alice/.psh/runtime/instances/INSTANCE/runtime.lock"}]' make test-ssh-live
+SSH_TEST_HOSTS='[{"host":"ssh.example.com","user":"alice","sshPort":22,"runtimeLockPath":"/home/alice/.psh/runtime/instances/INSTANCE/runtime.lock"}]' pnpm --filter @psh/desktop test:ssh-live
 ```
 
 Most desktop work can use hosted gateway/registry instead of a local
@@ -2422,7 +2422,7 @@ npm run dev:desktop:attached
 Terminal 3:
 
 ```bash
-PSH_RUNTIME_URL=http://127.0.0.1:54321 npm run --workspace=cli dev -- chat
+PSH_RUNTIME_URL=http://127.0.0.1:54321 pnpm --filter ./apps/cli dev -- chat
 ```
 
 For VS Code extension work, build or watch `vscode-extension` and run an
@@ -2478,4 +2478,4 @@ Before changing desktop state ownership, read
 - `apps/desktop/src/`
 - `packages/runtime-bindings/`
 - `docs/desktop/stack-readme.md`
-- `RELEASING.md`
+- `docs/releasing.md`

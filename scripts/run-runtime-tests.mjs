@@ -33,6 +33,6 @@ if (options.list) {
   const rank = name => (runtimeGroupOrder.includes(name) ? runtimeGroupOrder.indexOf(name) : runtimeGroupOrder.length);
   const results = await runSuites(selected.slice().sort(([a], [b]) => rank(a) - rank(b)), {
     jobs: options.jobs, reports, summary: `${group}-summary.json`,
-    pythonPath: [runtime, join(stack, 'packages', 'psh-sdk'), join(stack, 'scripts')].join(delimiter) });
+    pythonPath: [runtime, join(stack, 'packages', 'sdk'), join(stack, 'scripts')].join(delimiter) });
   if (results.some(result => !result.passed)) process.exitCode = 1;
 }

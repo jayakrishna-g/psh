@@ -415,7 +415,7 @@ function bundledManagedToolLockCandidates(): string[] {
   return [
     join(packageRoot, 'prereqs.lock.json'),
     // Source-tree fallback for local development before the package is packed.
-    join(packageRoot, '..', '..', 'release', 'prereqs.lock.json'),
+    join(packageRoot, '..', '..', 'config', 'prereqs.lock.json'),
   ];
 }
 

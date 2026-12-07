@@ -22,7 +22,7 @@ daemons, read real credentials, or make hosted requests. Cleanup targets only
 synthetic test processes. The optional JUnit report survives temporary cleanup.
 Run this from a separate checkout when validating over SSH.
 
-Root `make test` invokes this same gate through `make
+Root `pnpm test:ci` invokes this same gate through `make
 test-runtime-shell`. On macOS/Linux, the 77 native Windows cases are explicitly
 skipped; that result is not native Windows validation.
 
@@ -60,7 +60,7 @@ Review follow-up on 2026-09-14: the expanded gate passes **116 cases with one
 POSIX-only skip on Windows** (25.94 seconds), and **40 cases with 77 native
 Windows skips on macOS**. Both new stream-binding regressions failed before
 the fix. A simulated fourth upstream shell method also makes the dependency
-guard fail. The tests remain part of the existing root `make test` shell gate;
+guard fail. The tests remain part of the existing root `pnpm test:ci` shell gate;
 native Windows CI scheduling remains a separate follow-up.
 
 Native validation on 2026-10-08 (background-first shells and Windows job

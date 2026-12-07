@@ -398,7 +398,7 @@ class RuntimeSettings(BaseSettings):
     chat_index_refresh_interval_seconds: float = Field(default=60.0, gt=0, allow_inf_nan=False)
 
     model_config = SettingsConfigDict(
-        env_file=(_REPO_ROOT / "infra.env",),
+        env_file=(_REPO_ROOT / "config" / "infra.env",),
         env_file_encoding="utf-8",
         case_sensitive=False,
         populate_by_name=True,

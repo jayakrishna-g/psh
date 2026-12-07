@@ -614,8 +614,6 @@ importers:
         specifier: ^5.4.8
         version: 5.4.21(@types/node@24.12.2)(lightningcss@1.32.0)
 
-  packages/psh-sdk: {}
-
   packages/runtime-bindings:
     dependencies:
       cmd-shim:
@@ -670,6 +668,18 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
+
+  packages/runtime-bundle: {}
+
+  packages/sdk: {}
+
+  scripts: {}
+
+  tests:
+    devDependencies:
+      tsx:
+        specifier: 'catalog:'
+        version: 4.21.0
 
 packages:
 

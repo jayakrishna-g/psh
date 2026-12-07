@@ -24,7 +24,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run lint typecheck test build
+      - run: pnpm lint
+      - run: pnpm turbo run typecheck test build
 
   python:
     name: Python (${{ matrix.project }})
@@ -36,7 +37,7 @@ jobs:
           - project: apps/runtime
             sync: uv sync
             pytest: -n auto -m "not cpu_engagement"
-          - project: packages/psh-sdk
+          - project: packages/sdk
             sync: uv sync --extra dev
             pytest: ""
     steps:

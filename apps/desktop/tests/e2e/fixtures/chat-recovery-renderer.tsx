@@ -558,7 +558,7 @@ async function boot() {
     import('../../../src/renderer/src/features/issues/issue-store'),
   ]);
   const { toast } = await import('sonner');
-  const { useRendererPreferencesStore } = await import('../../../src/renderer/src/state/preferences-store');
+  await import('../../../src/renderer/src/state/preferences-store');
   Object.assign((window as any).chatRecovery, { toasts: () => toast.getHistory() });
   const { SettingsPage } = await import('../../../src/renderer/src/features/settings/components/SettingsPage');
   const { NewChatPage } = await import('../../../src/renderer/src/features/chat/components/NewChatPage');

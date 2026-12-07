@@ -58,12 +58,12 @@ def test_ssh_upgrade_after_auth_staging_replaces_old_owner_and_preserves_data(tm
     runtime = Path(__file__).resolve().parents[2]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PSH_", "RUNTIME_", "PYAPP"))}
     env.update({
-        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "psh-sdk"))),
+        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "sdk"))),
         "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
         "PSH_DATA_DIR": str(tmp_path / "data"),
         "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
         "PSH_LOG_DIR": str(tmp_path / "logs"),
-        "PSH_VARIANT_FILE": str(runtime.parent / ("variant.prod.json" if legacy_stable else "variant.beta.json")),
+        "PSH_VARIANT_FILE": str(runtime.parents[1] / "config" / ("variant.prod.json" if legacy_stable else "variant.beta.json")),
         "LOAD_INFRA_ENV": "0", "DEV_MODE": "true", "PYTHONUNBUFFERED": "1",
         "DAEMON_TEST_MULTIPLE_LEGACY": "1" if legacy_stable else "0",
     })

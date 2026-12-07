@@ -27,7 +27,7 @@ test('native renderer authenticates after browser login and runtime restart', {
   await runRuntimeSmoke({
     command: join(runtimeRoot, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
     args: ['-m', 'local_runtime'],
-    env: { ...process.env, PYTHONPATH: [runtimeRoot, resolve(desktopRoot, '../../packages/psh-sdk')].join(delimiter) },
+    env: { ...process.env, PYTHONPATH: [runtimeRoot, resolve(desktopRoot, '../../packages/sdk')].join(delimiter) },
     verifyClient: async (endpoint: { phase: string }) => {
       const env = { ...process.env };
       delete env.ELECTRON_RUN_AS_NODE;

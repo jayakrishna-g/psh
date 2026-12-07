@@ -49,9 +49,9 @@ full-suite runs against — capture and compare at the same scope.
 
 For changes involving Windows process spawning, paths, daemon ownership,
 installation, startup or reconnect, include native Windows validation alongside
-the affected local tests. Use the separate root `make ci-test-win` target to
+the affected local tests. Use the separate root `pnpm test:windows` target to
 delegate the existing Runtime test runner over SSH. `check_tests.py all` and
-root `make test` do not automatically contact a Windows worker.
+root `pnpm test:ci` do not automatically contact a Windows worker.
 
 Read [Windows CI setup](../../../docs/flows/desktop-runtime/windows-ci.md)
 for prerequisites and the full configuration. Use a configured, authorized
@@ -68,10 +68,10 @@ From the repository root, with `PSH_CI_WINDOWS_TARGET` and optional
 export HARNESS_GIT_CHECKOUT_SHA="$(git rev-parse HEAD)"
 
 # All existing Runtime runner groups; four workers by default.
-make ci-test-win
+pnpm test:windows
 
 # Focused lifecycle/installation validation instead of the full selection.
-PSH_CI_WINDOWS_GROUPS=runner,python,process,installation,reconnect,reconnect-stall make ci-test-win
+PSH_CI_WINDOWS_GROUPS=runner,python,process,installation,reconnect,reconnect-stall pnpm test:windows
 ```
 
 Choose one command matching the requested scope. The worker verifies the source

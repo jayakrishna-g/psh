@@ -112,7 +112,7 @@
         "description": "Start with a light blank space, minimal instructions, and no heavy defaults.",
         "location": {
           "type": "file",
-          "path": "data/workspace-templates/General"
+          "path": "packages/runtime-bundle/workspace-templates/General"
         }
       }
     }

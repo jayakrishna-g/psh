@@ -35,7 +35,7 @@ ARTIFACT_SKILLS = [
 
 
 def test_root_manifest_selects_bundled_skills_and_general_template() -> None:
-    data_root = _repo_root() / "data"
+    data_root = _repo_root() / "packages" / "runtime-bundle"
     manifest = json.loads((data_root / "runtime-bundle.json").read_text(encoding="utf-8"))
     schema = json.loads((data_root / "runtime-bundle.schema.json").read_text(encoding="utf-8"))
 
@@ -65,7 +65,7 @@ def test_root_manifest_selects_bundled_skills_and_general_template() -> None:
 
 
 def test_prepared_runtime_bundle_hashes_find_skills_payload() -> None:
-    prepared = prepare_runtime_bundle(_repo_root() / "data")
+    prepared = prepare_runtime_bundle(_repo_root() / "packages" / "runtime-bundle")
 
     assert len(prepared.manifest["items"]) == 6 + len(ARTIFACT_SKILLS)
     item = next(item for item in prepared.manifest["items"] if item["id"] == "find-skills")
@@ -84,7 +84,7 @@ def test_prepared_runtime_bundle_hashes_find_skills_payload() -> None:
 
 @pytest.mark.parametrize("skill_name", ["init", "author-skill"])
 def test_prepared_bundle_includes_authoring_skill_and_its_resources(skill_name: str) -> None:
-    prepared = prepare_runtime_bundle(_repo_root() / "data")
+    prepared = prepare_runtime_bundle(_repo_root() / "packages" / "runtime-bundle")
     item = next(item for item in prepared.manifest["items"] if item["id"] == skill_name)
     files = {entry.destination: entry.source.read_bytes() for entry in prepared.files}
 
@@ -98,11 +98,11 @@ def test_prepared_bundle_includes_authoring_skill_and_its_resources(skill_name: 
 
 
 @pytest.mark.skipif(
-    not (_repo_root() / "data" / "skills" / "data.json").is_file(),
-    reason="needs the marketplace skills catalog (data/skills/data.json), which ships with the hosted services",
+    not (_repo_root() / "packages" / "runtime-bundle" / "skills" / "data.json").is_file(),
+    reason="needs the marketplace skills catalog (packages/runtime-bundle/skills/data.json), which ships with the hosted services",
 )
 def test_bundled_find_skills_matches_catalog_and_uses_marketplace_tools() -> None:
-    data_root = _repo_root() / "data"
+    data_root = _repo_root() / "packages" / "runtime-bundle"
     manifest = json.loads((data_root / "runtime-bundle.json").read_text(encoding="utf-8"))
     catalog = json.loads((data_root / "skills" / "data.json").read_text(encoding="utf-8"))
     bundled = next(item for item in manifest["items"] if item["id"] == "find-skills")
@@ -125,7 +125,7 @@ def test_bundled_find_skills_matches_catalog_and_uses_marketplace_tools() -> Non
 
 
 def test_prepared_bundle_includes_report_helper_with_matching_hashes() -> None:
-    prepared = prepare_runtime_bundle(_repo_root() / "data")
+    prepared = prepare_runtime_bundle(_repo_root() / "packages" / "runtime-bundle")
     items = {item["id"]: item for item in prepared.manifest["items"]}
     assert "psh-report-issue" in items
     item = items["psh-report-issue"]
@@ -144,7 +144,7 @@ def test_prepared_bundle_includes_report_helper_with_matching_hashes() -> None:
 def test_runtime_build_finds_repo_sdk_package() -> None:
     runtime_root = _repo_root() / "apps" / "runtime"
 
-    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "psh-sdk" / "psh_sdk"
+    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "sdk" / "psh_sdk"
 
 
 def test_runtime_bundle_can_select_a_root_skill_payload(tmp_path: Path) -> None:
@@ -264,7 +264,7 @@ def test_artifact_skills_are_bundled_first_party_skills() -> None:
     """Each artifact skill ships in the runtime bundle with a SKILL.md named after it and the references it links."""
     import re
 
-    data_root = _repo_root() / "data"
+    data_root = _repo_root() / "packages" / "runtime-bundle"
     manifest = json.loads((data_root / "runtime-bundle.json").read_text(encoding="utf-8"))
     by_id = {item["id"]: item for item in manifest["items"] if item["kind"] == "skill"}
     prepared = {item["id"]: item for item in prepare_runtime_bundle(data_root).manifest["items"]}

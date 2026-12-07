@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const SUPPORTED_PREREQ_TARGETS = Object.freeze(['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'win32-x64', 'win32-arm64']);
 const SUPPORTED_PREREQ_TARGET_SET = new Set(SUPPORTED_PREREQ_TARGETS);
 const MIRRORED_PREREQ_NAMES = Object.freeze(['git', 'node', 'python', 'uv']);
-const DEFAULT_PREREQS_LOCK = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'release', 'prereqs.lock.json');
+const DEFAULT_PREREQS_LOCK = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'config', 'prereqs.lock.json');
 
 function resolvePrereqUpstreamUrl(name, version, platformArch, tag = '') {
   validatePrereqTarget(platformArch, `${name}@${version}`);

@@ -211,8 +211,8 @@ function captureThrown(fn) {
 }
 
 test('managed prereq lock validates against schema and supported target matrix', () => {
-  const lockPath = join(root, 'release', 'prereqs.lock.json');
-  const schemaPath = join(root, 'release', 'prereqs.schema.json');
+  const lockPath = join(root, 'config', 'prereqs.lock.json');
+  const schemaPath = join(root, 'config', 'prereqs.schema.json');
   const lock = readJson(lockPath);
   const schema = readJson(schemaPath);
   const ajv = new Ajv2020({ allErrors: true });
@@ -227,7 +227,7 @@ test('managed prereq lock validates against schema and supported target matrix',
 });
 
 test('managed prereq URL and archive type coverage includes every supported target', () => {
-  const lock = readJson(join(root, 'release', 'prereqs.lock.json'));
+  const lock = readJson(join(root, 'config', 'prereqs.lock.json'));
   for (const name of ['uv', 'node', 'git', 'python']) {
     for (const target of SUPPORTED_PREREQ_TARGETS) {
       assert.equal(validatePrereqTarget(target), target);
@@ -256,7 +256,7 @@ test('managed prereq URL and archive type coverage includes every supported targ
 });
 
 test('managed Python prerequisites use stripped production distributions on every target', () => {
-  const lock = readJson(join(root, 'release', 'prereqs.lock.json'));
+  const lock = readJson(join(root, 'config', 'prereqs.lock.json'));
   for (const target of SUPPORTED_PREREQ_TARGETS) {
     const url = resolvePrereqUpstreamUrl('python', lock.python.version, target, lock.python.tag);
     assert.match(url, /-install_only_stripped\.tar\.gz$/);
@@ -1683,14 +1683,14 @@ test('desktop runtime platform keys follow desktop platform arch settings', () =
 });
 
 test('first-party release versions and dependency edges stay aligned', () => {
-  const version = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const version = readFileSync(join(root, 'config', 'VERSION'), 'utf8').trim();
   const pythonVersion = toPep440Version(version);
   assert.equal(readJson(join(root, 'packages', 'runtime-bindings', 'package.json')).version, version);
   assert.equal(readJson(join(root, 'apps', 'desktop', 'package.json')).version, version);
   assert.equal(readJson(join(root, 'apps', 'vscode-extension', 'package.json')).version, version);
   assert.equal(pyprojectVersion(join(root, 'apps', 'runtime', 'pyproject.toml')), pythonVersion);
-  assert.equal(pyprojectVersion(join(root, 'packages', 'psh-sdk', 'pyproject.toml')), pythonVersion);
-  assert.equal(pythonModuleVersion(join(root, 'packages', 'psh-sdk', 'psh_sdk', '__init__.py')), pythonVersion);
+  assert.equal(pyprojectVersion(join(root, 'packages', 'sdk', 'pyproject.toml')), pythonVersion);
+  assert.equal(pythonModuleVersion(join(root, 'packages', 'sdk', 'psh_sdk', '__init__.py')), pythonVersion);
 
   const runtimePyproject = readFileSync(join(root, 'apps', 'runtime', 'pyproject.toml'), 'utf8');
   assert.doesNotMatch(pyprojectDependenciesBlock(runtimePyproject), /psh-sdk/);
@@ -1788,7 +1788,7 @@ test('runtime constraints align FastMCP meta and slim distributions after the pa
     /"fastmcp>=4\.1\.0,<5\.0\.0"/,
   );
   assert.match(
-    readFileSync(join(root, 'packages', 'psh-sdk', 'pyproject.toml'), 'utf8'),
+    readFileSync(join(root, 'packages', 'sdk', 'pyproject.toml'), 'utf8'),
     /"fastmcp>=3\.3\.0,<5\.0\.0"/,
   );
 });
@@ -1838,7 +1838,7 @@ test('runtime wheel embeds release config and variant, vendors psh_sdk, and omit
       RUNTIME_SUPABASE_URL: 'https://supabase.embedded.example',
       RUNTIME_SUPABASE_ANON_KEY: 'embedded-supabase-anon-key',
       WEB_CLIENT_BFF_URL: 'https://bff.embedded.example',
-      PSH_VARIANT_FILE: join(root, 'variant.prod.json'),
+      PSH_VARIANT_FILE: join(root, 'config', 'variant.prod.json'),
     };
     execFileSync('uv', ['build', '--wheel', '--out-dir', outDir], {
       cwd: join(root, 'apps', 'runtime'),
@@ -1868,7 +1868,7 @@ test('runtime wheel embeds release config and variant, vendors psh_sdk, and omit
       python,
       [join(root, 'scripts', 'verify-runtime-wheel-config.py'), wheelPath],
       {
-        env: { ...wheelEnv, PSH_VARIANT_FILE: join(root, 'variant.beta.json') },
+        env: { ...wheelEnv, PSH_VARIANT_FILE: join(root, 'config', 'variant.beta.json') },
         stdio: 'pipe',
       },
     ));
@@ -1895,13 +1895,13 @@ import hashlib, json, sys, zipfile
 from pathlib import Path
 wheel = sys.argv[1]
 repo = Path(sys.argv[2])
-data_root = repo / "data"
+data_root = repo / "packages" / "runtime-bundle"
 declared = json.loads((data_root / "runtime-bundle.json").read_text())
 with zipfile.ZipFile(wheel) as z:
     names = z.namelist()
     assert any(name.startswith("psh_sdk/") for name in names), "psh_sdk package is missing"
     for name, source in {
-        "psh_sdk/client/socketio.py": repo / "packages/psh-sdk/psh_sdk/client/socketio.py",
+        "psh_sdk/client/socketio.py": repo / "packages/sdk/psh_sdk/client/socketio.py",
         "local_runtime/main.py": repo / "apps/runtime/local_runtime/main.py",
     }.items():
         assert z.read(name) == source.read_bytes(), f"wheel contains stale source: {name}"
@@ -2070,7 +2070,7 @@ test('release env applies channel to release and updater metadata', () => {
     assert.equal(env.ELECTRON_UPDATE_CHANNEL, 'beta');
     assert.equal(env.NPM_DIST_TAG, 'beta');
     assert.equal(env.PSH_VARIANT, 'beta');
-    assert.equal(env.PSH_VARIANT_FILE, join(root, 'variant.beta.json'));
+    assert.equal(env.PSH_VARIANT_FILE, join(root, 'config', 'variant.beta.json'));
   } finally {
     if (previous === undefined) {
       delete process.env.NPM_DIST_TAG;
@@ -2086,7 +2086,7 @@ test('release env keeps stable on the prod variant', () => {
   assert.equal(env.RELEASE_CHANNEL, 'stable');
   assert.equal(env.ELECTRON_UPDATE_CHANNEL, 'latest');
   assert.equal(env.PSH_VARIANT, 'prod');
-  assert.equal(env.PSH_VARIANT_FILE, join(root, 'variant.prod.json'));
+  assert.equal(env.PSH_VARIANT_FILE, join(root, 'config', 'variant.prod.json'));
 });
 
 test('release env derives npm dist tag mechanically from channel', () => {
@@ -2107,7 +2107,7 @@ test('release env ignores shell VERSION overrides', () => {
   const previous = process.env.VERSION;
   process.env.VERSION = '9.9.9';
   try {
-    assert.equal(releaseEnv('stable').VERSION, readFileSync(join(root, 'VERSION'), 'utf8').trim());
+    assert.equal(releaseEnv('stable').VERSION, readFileSync(join(root, 'config', 'VERSION'), 'utf8').trim());
   } finally {
     if (previous === undefined) {
       delete process.env.VERSION;
@@ -2308,7 +2308,7 @@ test('release script excludes debug sidecars from desktop publish artifacts', ()
   assert.equal(isDesktopPublishArtifact('builder-debug.yml'), false);
 });
 
-test('remote Windows build sync keeps top-level release prereq metadata', () => {
+test('remote Windows build sync keeps the config prereq metadata', () => {
   const script = readFileSync(join(root, 'scripts', 'build-win-remote.sh'), 'utf8');
   assert.match(
     script,
@@ -2318,28 +2318,28 @@ test('remote Windows build sync keeps top-level release prereq metadata', () => 
   assert.doesNotMatch(
     script,
     /--exclude 'release'/,
-    'top-level release/ contains committed prereq metadata required by electron-builder',
+    'config/ contains committed prereq metadata required by electron-builder',
   );
   assert.match(
     script,
-    /\/release\/prereqs\.lock\.json/,
+    /\/config\/prereqs\.lock\.json/,
     'remote build must fail fast if prereqs.lock.json was not synced',
   );
 });
 
 test('runtime-bindings prereq lock stays in sync with the release lock', () => {
-  // Two hand-maintained copies exist: release/prereqs.lock.json (consumed by
+  // Two hand-maintained copies exist: config/prereqs.lock.json (consumed by
   // electron-builder extraResources + the mirror tooling) and
   // runtime-bindings/prereqs.lock.json (packed into the psh-runtime-bindings
   // package and read FIRST at runtime by bundledManagedToolLockCandidates).
   // They must carry the same pins — a tool present in one but not the other
   // makes the runtime fail with "Missing managed tool pin(s)".
-  const releaseLock = JSON.parse(readFileSync(join(root, 'release', 'prereqs.lock.json'), 'utf8'));
+  const releaseLock = JSON.parse(readFileSync(join(root, 'config', 'prereqs.lock.json'), 'utf8'));
   const bindingsLock = JSON.parse(readFileSync(join(root, 'packages', 'runtime-bindings', 'prereqs.lock.json'), 'utf8'));
   assert.deepEqual(
     bindingsLock,
     releaseLock,
-    'runtime-bindings/prereqs.lock.json must match release/prereqs.lock.json; update both when adding or bumping a managed prereq',
+    'runtime-bindings/prereqs.lock.json must match config/prereqs.lock.json; update both when adding or bumping a managed prereq',
   );
 });
 
@@ -2704,7 +2704,7 @@ test('workspace dev scripts point at the shared dev variant file', () => {
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
   for (const name of ['dev:cli', 'dev:desktop', 'dev:desktop:attached']) {
-    assert.match(packageJson.scripts[name], /PSH_VARIANT_FILE=\.\.\/\.\.\/variant\.dev\.json/);
+    assert.match(packageJson.scripts[name], /PSH_VARIANT_FILE=\.\.\/\.\.\/config\/variant\.dev\.json/);
   }
 });
 
@@ -2767,15 +2767,6 @@ test('release env disables cross-channel updater metadata generation', () => {
   }
 });
 
-test('make bump rejects the legacy v= argument shape', () => {
-  // CR-005: `make bump v=x.y.z` is gone. The Makefile must short-circuit
-  // with a clear error so runbooks that still pass it get a loud failure
-  // instead of silently producing today's date-based version.
-  const makefile = readFileSync(join(root, 'Makefile'), 'utf8');
-  assert.match(makefile, /reject-legacy-version/);
-  assert.match(makefile, /explicit versions are no longer supported/);
-});
-
 // ============================================================================
 // Reliability tests for the release process
 // ----------------------------------------------------------------------------
@@ -2791,14 +2782,14 @@ test('applyReleaseVersions writes channel-correct CLI and VS Code package identi
   // file `applyReleaseVersions` touches in the finally so a test failure
   // doesn't leave the tree half-applied.
   const realPaths = [
-    join(root, 'VERSION'),
+    join(root, 'config', 'VERSION'),
     join(root, 'apps', 'cli', 'package.json'),
     join(root, 'packages', 'runtime-bindings', 'package.json'),
     join(root, 'apps', 'desktop', 'package.json'),
     join(root, 'apps', 'vscode-extension', 'package.json'),
     join(root, 'apps', 'runtime', 'pyproject.toml'),
-    join(root, 'packages', 'psh-sdk', 'pyproject.toml'),
-    join(root, 'packages', 'psh-sdk', 'psh_sdk', '__init__.py'),
+    join(root, 'packages', 'sdk', 'pyproject.toml'),
+    join(root, 'packages', 'sdk', 'psh_sdk', '__init__.py'),
     join(root, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'),
   ];
   const snapshots = realPaths.map((path) => ({ path, contents: readFileSync(path, 'utf8') }));
@@ -3090,8 +3081,8 @@ test('channel-isolation matrix — distinct paths for every channel-keyed artifa
 
   // Variant manifests on disk for each channel: distinct app identity,
   // dataDir, runtimeCommand, electronUpdateChannel.
-  const variantStable = JSON.parse(readFileSync(join(root, 'variant.prod.json'), 'utf8'));
-  const variantBeta = JSON.parse(readFileSync(join(root, 'variant.beta.json'), 'utf8'));
+  const variantStable = JSON.parse(readFileSync(join(root, 'config', 'variant.prod.json'), 'utf8'));
+  const variantBeta = JSON.parse(readFileSync(join(root, 'config', 'variant.beta.json'), 'utf8'));
   for (const key of ['variant', 'appName', 'appId', 'dataDir', 'runtimeCommand', 'cliCommand', 'cliPackageName', 'electronUpdateChannel']) {
     assert.notEqual(variantStable[key], variantBeta[key], `variant.{prod,beta}.json must differ on ${key}`);
   }
@@ -3938,7 +3929,7 @@ test('isolationCheck: live working tree matches current release channel', () => 
   // Drive the live preflight against the real working tree in the channel
   // implied by VERSION. Release branches may be staged for either stable or
   // beta, and the isolation check should agree with the active tree.
-  const version = readFileSync(join(root, 'VERSION'), 'utf8').trim();
+  const version = readFileSync(join(root, 'config', 'VERSION'), 'utf8').trim();
   const releaseChannel = isPrereleaseVersion(version) ? 'beta' : 'stable';
   const env = {
     VERSION: version,

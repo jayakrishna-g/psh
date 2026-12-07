@@ -60,7 +60,7 @@ enough for the SSH goal. The simple `cargo install pyapp` build path is useful
 for host-native smoke tests; cross-target builds need the PyApp source build
 path and a CI runner/toolchain that can actually produce each target.
 
-`release/prereqs.lock.json` pins the managed Python input for every target.
+`config/prereqs.lock.json` pins the managed Python input for every target.
 Build-time `uv` installs the target wheel closure into that distribution, then
 the builder flattens and embeds the completed Python image. The target launcher
 does not carry or download uv. The separate managed uv inventory remains an

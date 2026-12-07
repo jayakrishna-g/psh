@@ -121,7 +121,7 @@ test('electron-builder nightly variant resolves its own disjoint identity', () =
   // fields must come from the nightly manifest, never the beta one (that would
   // install Nightly into the pshBeta install dir and update-feed scope).
   const config = loadConfig({
-    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'variant.nightly.json'),
+    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'config', 'variant.nightly.json'),
     RELEASE_CHANNEL: 'nightly',
     ELECTRON_UPDATE_CHANNEL: 'nightly',
   });
@@ -151,7 +151,7 @@ test('electron-builder packaged name is channel-isolated (Windows NSIS install d
   });
 
   const dev = loadConfig({
-    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'variant.dev.json'),
+    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'config', 'variant.dev.json'),
     ELECTRON_UPDATE_CHANNEL: '',
   });
 
@@ -274,7 +274,7 @@ test('electron-builder beta publishes GitHub prereleases to its own repository',
 test('electron-builder nightly publishes ordinary releases to its own repository', () => {
   const config = loadConfig({
     PSH_UPDATE_GITHUB_OWNER: 'example-org',
-    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'variant.nightly.json'),
+    PSH_VARIANT_FILE: path.join(__dirname, '..', '..', '..', 'config', 'variant.nightly.json'),
     ELECTRON_UPDATE_CHANNEL: 'nightly',
   });
 

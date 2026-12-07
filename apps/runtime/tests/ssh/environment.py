@@ -38,7 +38,7 @@ class SSHEnvironment:
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for package in (runtime / 'local_runtime', runtime / 'psh_runtime',
-                            runtime.parents[1] / 'packages/psh-sdk/psh_sdk'):
+                            runtime.parents[1] / 'packages/sdk/psh_sdk'):
                 for source in sorted(package.rglob('*')):
                     relative = source.relative_to(package)
                     if (not source.is_file() or source.is_symlink()

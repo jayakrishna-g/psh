@@ -1,11 +1,11 @@
 # Installation and runtime CI coverage
 
-Root `make test` (or `pnpm test:ci`) runs one script, `scripts/run-ci-tests.mjs`,
+Root `pnpm test:ci` (or `pnpm test:ci`) runs one script, `scripts/run-ci-tests.mjs`,
 which defines every desktop CI suite: the desktop, bindings, CLI and VS Code
-gates, the `packages/psh-sdk` tests and the Runtime groups of `scripts/run-runtime-tests.mjs`. Tests are separate from release
+gates, the `packages/sdk` tests and the Runtime groups of `scripts/run-runtime-tests.mjs`. Tests are separate from release
 build commands. The desktop `test-*` targets run subsets of the same script
 with `--only` (for example `--only=http` runs `http:python` and `http:node`), so a
-suite and its file list are defined in one place. `make test-runtime-startup`
+suite and its file list are defined in one place. `pnpm test:runtime-startup`
 still runs the Runtime groups alone through `run-runtime-tests.mjs`, which the
 native Windows worker also uses.
 
@@ -21,7 +21,7 @@ The script installs dependencies once, before any suite and in parallel:
   `PSH_TEST_REQUIRE_REDIS=1` makes a missing binary fail this target,
   including with `--skip-setup`, instead of silently skipping.
 - One Python environment: the Runtime (`apps/runtime`), whose editable
-  `psh-sdk` dependency also runs the `packages/psh-sdk` tests. Hosted-service
+  `psh-sdk` dependency also runs the `packages/sdk` tests. Hosted-service
   suites live with the services. `uv sync --frozen` downloads from the
   absolute URLs in `uv.lock`, not from a configured index.
 
@@ -76,13 +76,13 @@ types are clean: `runtime-bindings` (its `tsconfig.test.json`, which covers
 `cli` and `vscode-extension`. They are defined in
 `run-ci-tests.mjs` but left out of a full run: CI runs them in a `typecheck`
 task of their own, beside `lint` and `tests`,
-through `make ci-typecheck` (`--setup --only=typecheck`). A
+through `pnpm test:ci --setup --only=typecheck` (`--setup --only=typecheck`). A
 type error fails that task, and the image builds wait on it as they do on
 `tests`. The last three import runtime-bindings' built
 declarations, which the `node:build` setup step produces. `desktop` is not gated
 yet: its renderer has known type errors, and its route types come from
 `routeTree.gen.ts`, which only `electron-vite build` generates. Locally,
-`make typecheck` (also part of root `make typecheck`) builds
+`pnpm test:ci --only=typecheck` (also part of root `pnpm test:ci --only=typecheck`) builds
 runtime-bindings and runs the same suites.
 
 `pnpm lint` (`turbo run lint`) runs ESLint over every workspace. Errors that
@@ -103,7 +103,7 @@ The suppressions are counts per file and rule, not lines:
   new one of the same rule in the same file keeps the count, and lint passes.
   Review catches that, not the gate.
 
-For a separate native Windows job delegated over SSH, use root `make ci-test-win`.
+For a separate native Windows job delegated over SSH, use root `pnpm test:windows`.
 See [Windows CI setup and report collection](windows-ci.md).
 
 The shared runner defaults to four workers per eligible suite. Python API,
@@ -154,11 +154,11 @@ concurrently, each group's complete log prints when it finishes, with a
 
 ```sh
 # Default: four workers per eligible suite, groups within the machine's CPUs.
-make test
+pnpm test:ci
 # Override the shared runner's worker count from root CI (1–32).
-RUNTIME_TEST_WORKERS=2 make test
+RUNTIME_TEST_WORKERS=2 pnpm test:ci
 # Cap the CPUs shared by concurrent groups (1–64); 1 runs one group at a time.
-RUNTIME_TEST_JOBS=4 make test
+RUNTIME_TEST_JOBS=4 pnpm test:ci
 # Diagnose an eligible suite without parallel execution.
 node scripts/run-runtime-tests.mjs --group=api --workers=1 --jobs=1
 ```
@@ -198,7 +198,7 @@ image-history tests, and the Git repository, source-control, worktree, catalog
 and metadata regressions it owns. Shared FTS and transcript-limit tests run once
 in the independent `retrieval` group.
 It runs serially because approval and model fixtures share process state. It is
-included by root `make test` and the native Windows runner's default `all`
+included by root `pnpm test:ci` and the native Windows runner's default `all`
 selection. Reports include the actual invoked interpreter, working directory and
 arguments. Native Space Assistant UI acceptance remains a separate Desktop script;
 the Python group does not prove renderer, packaged installer or live provider
@@ -254,15 +254,15 @@ The existing browser-login/restart smoke can target a built Runtime artifact
 without executing tests inside the build:
 
 ```sh
-PSH_TEST_RUNTIME_BINARY=/absolute/path/to/runtime make test-runtime-auth
+PSH_TEST_RUNTIME_BINARY=/absolute/path/to/runtime pnpm test:ci --setup --only=runtime-auth
 ```
 
 The project currently reports externally triggered GitLab pipelines and has no
-repository CI job definition. Its supplied `make test` command picks up this
+repository CI job definition. Its supplied `pnpm test:ci` command picks up this
 runner automatically; report retention and native job scheduling must be
 configured in that external job.
 
-For a GitLab CI job running root `make test`, the artifact section is:
+For a GitLab CI job running root `pnpm test:ci`, the artifact section is:
 
 ```yaml
 artifacts:
@@ -331,7 +331,7 @@ mode because separate domain directories can contain `test_http_router.py`
 without package markers. Storage also includes customization scope migration
 and memory migration tests. A selection regression verifies these formerly
 missing domains and the socket suites are included exactly once. The new
-installation group is enabled by root `make test`; it cannot silently skip its
+installation group is enabled by root `pnpm test:ci`; it cannot silently skip its
 real-daemon cases for lack of the manual process-test opt-in.
 
 Installation user flows run the production controller, HTTP server, SQLite

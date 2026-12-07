@@ -17,7 +17,7 @@ uv sync --offline
 For local source use, point Python at the runtime package and shared SDK:
 
 ```bash
-export PYTHONPATH="$PWD:$PWD/../../packages/psh-sdk${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$PWD:$PWD/../../packages/sdk${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 ## Authenticate

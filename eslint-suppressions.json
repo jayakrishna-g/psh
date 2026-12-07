@@ -128,11 +128,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/main/services/secret-service.ts": {
-    "preserve-caught-error": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/main/ssh/host-relay.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -903,7 +898,7 @@
   },
   "apps/desktop/src/renderer/src/main.tsx": {
     "react-refresh/only-export-components": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/renderer/src/providers/chat-provider.tsx": {
@@ -919,7 +914,7 @@
       "count": 1
     },
     "react-refresh/only-export-components": {
-      "count": 52
+      "count": 51
     }
   },
   "apps/desktop/src/renderer/src/providers/space-provider.tsx": {
@@ -1145,21 +1140,6 @@
       "count": 8
     }
   },
-  "apps/desktop/tests/desktop-pet.test.mts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "apps/desktop/tests/desktop-pet/pet-toolbar.spec.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 13
-    }
-  },
-  "apps/desktop/tests/desktop-pet/unread.spec.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 42
-    }
-  },
   "apps/desktop/tests/dock-layout-guards.test.mts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
@@ -1213,7 +1193,7 @@
   },
   "apps/desktop/tests/e2e/fixtures/chat-recovery-renderer.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 14
+      "count": 13
     }
   },
   "apps/desktop/tests/e2e/fixtures/chat-recovery-transport.ts": {

@@ -21,13 +21,13 @@ const MARKETPLACE_TEMPLATE_ROOT = join(
   'data',
   'workspace-templates',
 );
-// The marketplace workspace-template catalog (data/workspace-templates/<Name>)
+// The marketplace workspace-template catalog (packages/runtime-bundle/workspace-templates/<Name>)
 // ships with the hosted marketplace, not with this repository, which carries
 // only the runtime bundle's General template.
 const needsCatalog = {
   skip: existsSync(join(MARKETPLACE_TEMPLATE_ROOT, 'data.json'))
     ? false
-    : 'needs the marketplace workspace-template catalog (data/workspace-templates), which ships with the hosted services',
+    : 'needs the marketplace workspace-template catalog (packages/runtime-bundle/workspace-templates), which ships with the hosted services',
 };
 
 async function writeMarketplaceSkillsManifest(workspaceRoot: string, templateDirName: string): Promise<void> {

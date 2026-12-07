@@ -1,7 +1,7 @@
 """Sync registry SDK -- only for startup paths that cannot `await`.
 
 Use `SimpleRegistryClient` for everything else. This wrapper exists
-because the SDK bootstrap in `packages/psh-sdk/psh_sdk` needs to resolve MCP server
+because the SDK bootstrap in `packages/sdk/psh_sdk` needs to resolve MCP server
 endpoints before the event loop is running.
 """
 

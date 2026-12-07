@@ -131,7 +131,7 @@ function deferred<T = void>() {
 
 test('bundled prereqs lock matches release prereqs lock', () => {
   const bundled = JSON.parse(readFileSync(join(RUNTIME_BINDINGS_ROOT, 'prereqs.lock.json'), 'utf-8')) as unknown;
-  const release = JSON.parse(readFileSync(join(RUNTIME_BINDINGS_ROOT, '..', '..', 'release', 'prereqs.lock.json'), 'utf-8')) as unknown;
+  const release = JSON.parse(readFileSync(join(RUNTIME_BINDINGS_ROOT, '..', '..', 'config', 'prereqs.lock.json'), 'utf-8')) as unknown;
   assert.deepEqual(bundled, release);
 });
 

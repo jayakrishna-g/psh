@@ -40,7 +40,7 @@ function applyEnvFile(file) {
 function loadInfraEnv() {
   const candidates = [
     process.env.PSH_INFRA_ENV ? path.resolve(process.env.PSH_INFRA_ENV) : null,
-    path.resolve(__dirname, '..', '..', 'infra.env'),
+    path.resolve(__dirname, '..', '..', 'config', 'infra.env'),
   ].filter(Boolean);
 
   for (const file of candidates) {
@@ -81,7 +81,7 @@ function loadVariant() {
   );
   const variantFile = process.env.PSH_VARIANT_FILE
     ? path.resolve(process.env.PSH_VARIANT_FILE)
-    : path.join(root, channel === 'beta' ? 'variant.beta.json'
+    : path.join(root, 'config', channel === 'beta' ? 'variant.beta.json'
       : channel === 'nightly' ? 'variant.nightly.json'
       : 'variant.prod.json');
   const fallback = {
@@ -226,7 +226,7 @@ function gatewayFeedUrl(feed, channel, context = null) {
 // electron-builder writes the `<channel>*.yml` updater metadata only when a
 // publish provider is configured, so there always is one. `release.mjs` runs
 // with `--publish never`; uploading is a separate, explicit step (see
-// RELEASING.md). The token comes from GH_TOKEN at publish time and is never
+// docs/releasing.md). The token comes from GH_TOKEN at publish time and is never
 // part of this config.
 function resolvePublishConfig(feed, channel) {
   if (feed.provider === 'generic') {
@@ -495,7 +495,7 @@ module.exports = {
       ],
     },
     {
-      from: '../../release/prereqs.lock.json',
+      from: '../../config/prereqs.lock.json',
       to: 'prereqs.lock.json',
     },
   ],

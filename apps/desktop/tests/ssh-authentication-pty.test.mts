@@ -4,7 +4,7 @@ import test from 'node:test';
 import { buildPtySpawnSpec } from '../src/main/pty/pty-spawn.js';
 import { SSH_AUTHENTICATION_READY_SEQUENCE } from '../src/shared/terminal-types.js';
 
-// Pin the platform: these assert the POSIX spawn shape, and `make test-ssh`
+// Pin the platform: these assert the POSIX spawn shape, and `pnpm test:ci --only=ssh:desktop`
 // also runs on Windows, where ssh-executable-windows.test.mts covers win32.
 function decodeOctalPrintf(value: string): string {
   const bytes = [...value.matchAll(/\\([0-7]{3})/g)].map((match) => Number.parseInt(match[1], 8));

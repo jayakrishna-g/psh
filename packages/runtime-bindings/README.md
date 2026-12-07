@@ -291,7 +291,7 @@ npm run build:runtime-binary
 The script builds a PyApp launcher for `apps/runtime`, or copies a
 prebuilt launcher when `--input-binary` / `PSH_RUNTIME_BINARY_INPUT` is
 supplied. Release builds resolve the managed, target-specific Python
-distribution from `release/prereqs.lock.json` and embed that distribution into
+distribution from `config/prereqs.lock.json` and embed that distribution into
 the launcher by default, while PyApp still owns first-run project/dependency
 installation and repair.
 

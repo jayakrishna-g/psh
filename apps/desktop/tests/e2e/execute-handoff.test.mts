@@ -39,7 +39,7 @@ test('real Desktop UI hands foreground processes to Runtime background ownership
     process.env.PSH_RUNTIME_PYTHON ?? fileURLToPath(new URL('.venv/bin/python', runtime)),
     ['-u', 'tests/integration/execute_handoff_fixture.py'], {
       cwd: fileURLToPath(runtime), stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, LOAD_INFRA_ENV: '0', PYTHONPATH: '.:../../packages/psh-sdk', PSH_EXECUTE_TEST_ROOT: root },
+      env: { ...process.env, LOAD_INFRA_ENV: '0', PYTHONPATH: '.:../../packages/sdk', PSH_EXECUTE_TEST_ROOT: root },
     },
   );
   children.push(server);

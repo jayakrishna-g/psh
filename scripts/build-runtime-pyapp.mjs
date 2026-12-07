@@ -30,7 +30,7 @@ const PATHS = {
   runtimeBindings: join(ROOT, 'packages', 'runtime-bindings'),
   runtimeBindingsConstraints: join(ROOT, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'),
   runtimeBindingsMinimalConstraints: join(ROOT, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints-minimal.txt'),
-  prereqsLock: join(ROOT, 'release', 'prereqs.lock.json'),
+  prereqsLock: join(ROOT, 'config', 'prereqs.lock.json'),
 };
 const DEFAULT_PYAPP_SOURCE_DIR = join(PATHS.generated, 'pyapp-source');
 const DEFAULT_PYAPP_VERSION = '0.29.0';
@@ -61,14 +61,14 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-// Populate process.env from the repository-root infra.env without
+// Populate process.env from the `config/infra.env` without
 // overriding values already set in the environment. Mirrors the loader used by
 // electron-builder/release-cli so build-time config (ARTIFACT_BASE_URL,
 // PYPI_INDEX_URL, …) is sourced consistently.
 function loadInfraEnv() {
   const candidates = [
     process.env.PSH_INFRA_ENV ? resolve(process.env.PSH_INFRA_ENV) : null,
-    resolve(ROOT, 'infra.env'),
+    resolve(ROOT, 'config', 'infra.env'),
   ].filter(Boolean);
   for (const file of candidates) {
     if (!existsSync(file)) continue;

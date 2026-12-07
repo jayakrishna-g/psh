@@ -139,7 +139,7 @@ class CustomBuildHook(BuildHookInterface):
             return
 
         # An editable install (uv sync) gets psh_sdk from the editable
-        # packages/psh-sdk dependency. Vendoring a copy here would shadow that
+        # packages/sdk dependency. Vendoring a copy here would shadow that
         # checkout with a stale snapshot in site-packages.
         if version != "editable":
             force_include[str(sdk_root)] = "psh_sdk"

@@ -1,5 +1,5 @@
 # Local env overrides (never commit). `.env.local` holds the Supabase Cloud
-# URL and anon key for development; infra.env holds only dev placeholders.
+# URL and anon key for development; config/infra.env holds only dev placeholders.
 .env
 .env.*
 !.env.example

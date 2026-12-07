@@ -33,7 +33,7 @@ test('bundled prereq locks parse to a pin for every managed tool', async () => {
   // real loader and require a pin for every MANAGED_TOOL_NAMES entry.
   const lockPaths = [
     join(PACKAGE_ROOT, 'prereqs.lock.json'),
-    join(PACKAGE_ROOT, '..', '..', 'release', 'prereqs.lock.json'),
+    join(PACKAGE_ROOT, '..', '..', 'config', 'prereqs.lock.json'),
   ];
   for (const lockPath of lockPaths) {
     const lock = await loadManagedToolLockFile(lockPath);

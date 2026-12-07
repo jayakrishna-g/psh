@@ -30,26 +30,26 @@ def find_runtime_bundle_data_root(project_root: Path) -> Path:
     """Locate the repository's data/ or its source-distribution staging copy."""
 
     candidates = (
-        project_root.resolve().parents[1] / "data",
+        project_root.resolve().parents[1] / "packages" / "runtime-bundle",
         project_root.resolve() / "runtime_bundle_source" / "data",
     )
     for candidate in candidates:
         if (candidate / "runtime-bundle.json").is_file():
             return candidate
-    raise ValueError("Unable to locate data/runtime-bundle.json")
+    raise ValueError("Unable to locate packages/runtime-bundle/runtime-bundle.json")
 
 
 def find_sdk_package_root(project_root: Path) -> Path:
     """Locate the SDK package in the repo or its source-distribution copy."""
 
     candidates = (
-        project_root.resolve().parents[1] / "packages" / "psh-sdk" / "psh_sdk",
+        project_root.resolve().parents[1] / "packages" / "sdk" / "psh_sdk",
         project_root.resolve() / "runtime_bundle_source" / "sdk" / "psh_sdk",
     )
     for candidate in candidates:
         if (candidate / "__init__.py").is_file():
             return candidate
-    raise ValueError("Unable to locate packages/psh-sdk/psh_sdk for the runtime package")
+    raise ValueError("Unable to locate packages/sdk/psh_sdk for the runtime package")
 
 
 def prepare_runtime_bundle(data_root: Path) -> PreparedRuntimeBundle:

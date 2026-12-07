@@ -7,7 +7,7 @@
  * `typecheck:*` suites, which CI's own typecheck task runs with
  * `--only=typecheck`, and the `cpu-engagement` profile, which takes minutes by
  * design and runs only when named (`--only=cpu-engagement`, as the nightly job
- * does); the Makefile's `test-*` targets run subsets with `--only`.
+ * does); `pnpm test:ci --only=<suite>` runs a subset.
  *
  *   --only=a,b      suites by name; `http` selects `http` and every `http:*`
  *   --setup         also install npm dependencies and build the workspaces,
@@ -26,7 +26,7 @@ import { assertTestFilesExist, runSuites, runnerOptions, workerCount } from './t
 const stack = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runtime = join(stack, 'apps', 'runtime');
 const desktop = join(stack, 'apps', 'desktop');
-const sdk = join(stack, 'packages', 'psh-sdk');
+const sdk = join(stack, 'packages', 'sdk');
 const options = runnerOptions();
 const { workers } = options;
 const only = options.flag('only')?.split(',').filter(Boolean);
@@ -75,7 +75,7 @@ const runtimePython = (...args) => ({ command: py('runtime'), cwd: runtime, args
   env: {}, isolate: false, needs: ['runtime'], cost: 1 });
 
 const suites = {
-  // The desktop's own copy of psh_sdk (packages/psh-sdk). sdk-events in the
+  // The desktop's own copy of psh_sdk (packages/sdk). sdk-events in the
   // Runtime groups also runs the streaming cases; this covers the rest.
   sdk: pytest('runtime', sdk, ['-vv', 'tests'], { isolate: false }),
   'runtime-auth:desktop': nodeTest(desktop, ['tests/orchestrator-runtime-lifecycle.test.cjs', 'tests/desktop-stream-runtime-auth.test.mts']),
@@ -118,7 +118,7 @@ const suites = {
     'tests/persistence/test_message_store.py', 'tests/chat/test_chat_agent_retry_safety.py', 'tests/chat/test_chat_agent_compaction.py',
     'tests/chat/test_session_pause_controls.py', 'tests/chat/test_chat_agent_registry.py', 'tests/chat/test_chat_agent_state_machine.py',
     'tests/integration/test_pause_sagas.py', 'tests/integration/test_chat_agent_turn_handoff.py',
-    'tests/integration/test_model_recovery_e2e.py', '../../packages/psh-sdk/tests/test_stream_session.py']),
+    'tests/integration/test_model_recovery_e2e.py', '../../packages/sdk/tests/test_stream_session.py']),
   'runtime-request-recovery:node': nodeTest(stack, [
     ...await sorted(join(stack, 'packages/runtime-bindings/tests/streaming'), /\.test\.ts$/, 'packages/runtime-bindings/tests/streaming/'),
     'packages/runtime-bindings/tests/composer/llm-selection.test.ts', 'apps/desktop/tests/preferences-store.test.mts',
@@ -129,8 +129,8 @@ const suites = {
   'proxy-runtime-errors:runtime': pytest('runtime', runtime, ['-vv', '--durations=10', 'tests/llm/test_request_gzip.py',
     'tests/llm/test_request_delta.py', 'tests/llm/test_retry_transport.py', 'tests/harness/test_usage.py',
     'tests/chat/test_chat_agent_compaction.py', 'tests/persistence/test_chat_meta_store.py',
-    '../../packages/psh-sdk/tests/test_ws_protocol_usage.py', '../../packages/psh-sdk/tests/test_compression.py',
-    '../../packages/psh-sdk/tests/test_request_delta_codec.py', '../../packages/psh-sdk/tests/test_http_reuse.py'], {
+    '../../packages/sdk/tests/test_ws_protocol_usage.py', '../../packages/sdk/tests/test_compression.py',
+    '../../packages/sdk/tests/test_request_delta_codec.py', '../../packages/sdk/tests/test_http_reuse.py'], {
     env: { PYTHONPATH: [runtime, sdk].join(delimiter) } }),
   // MR Hub's renderer logic: pure TypeScript over the shapes the runtime returns.
   'mr-hub:desktop': nodeTest(desktop, ['tests/mr-hub-pipeline-stages.test.mts', 'tests/mr-hub-review-surface.test.mts']),
@@ -147,7 +147,7 @@ const suites = {
     await sorted(join(stack, 'packages/runtime-bindings/tests/artifact'), /\.test\.ts$/, 'tests/artifact/')),
   'artifacts:desktop': nodeTest(desktop, ['tests/artifacts-ui.test.mts', 'tests/artifacts-library.test.mts',
     'tests/artifact-render.test.mts', 'tests/desktop-mcp-app.test.mts']),
-  // Live hosts stay opt-in (make test-ssh-live). These import `electron`
+  // Live hosts stay opt-in (pnpm --filter @psh/desktop test:ssh-live). These import `electron`
   // itself, which is why setup still fetches Electron's binary.
   'ssh:desktop': nodeTest(desktop, await sorted(join(desktop, 'tests'), /^ssh-.*\.test\.mts$/, 'tests/')),
   'renderer-bundle': nodeTest(desktop, ['tests/renderer-module-resolution.test.mts']),
@@ -160,7 +160,7 @@ const suites = {
   // (ty, plus ruff's lint and annotation rules). runtime-bindings checks its
   // tests too: tsx strips types, so `npm test` alone never does. Desktop is not
   // gated yet (its renderer has known errors). CI runs these in a typecheck
-  // task of their own (make ci-typecheck), so a full run
+  // task of their own (pnpm test:ci --setup --only=typecheck), so a full run
   // leaves them out.
   'typecheck:runtime-bindings': typecheck(join(stack, 'packages', 'runtime-bindings'), 'tsconfig.test.json'),
   'typecheck:cli': typecheck(join(stack, 'apps', 'cli'), 'tsconfig.test.json'),
@@ -236,7 +236,7 @@ for (const suite of Object.values(suites)) suite.cost ??= workerCount(suite);
 const selected = Object.entries(suites).filter(([name]) => (only
   ? only.some(wanted => name === wanted || name.startsWith(`${wanted}:`)) : !name.startsWith('typecheck:')));
 // The CPU-engagement profile is minutes by design (2x10-minute conversations),
-// so a full `make test` must never collect it; it runs only when named, as the
+// so a full `pnpm test:ci` must never collect it; it runs only when named, as the
 // nightly job does with `--only=cpu-engagement`. It stays in the suite table so
 // its test file keeps an owner for the coverage invariant below.
 if (!only) selected.splice(0, selected.length, ...selected.filter(([name]) => name !== 'cpu-engagement'));

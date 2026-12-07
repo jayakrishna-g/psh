@@ -18,7 +18,7 @@ test('Runtime browser login, private APIs, and session survive daemon restart', 
     args: binary ? [] : ['-m', 'local_runtime'],
     env: {
       ...process.env,
-      PYTHONPATH: binary ? '' : [runtimeRoot, resolve(runtimeRoot, '../../packages/psh-sdk')].join(delimiter),
+      PYTHONPATH: binary ? '' : [runtimeRoot, resolve(runtimeRoot, '../../packages/sdk')].join(delimiter),
     },
   });
   assert.ok(result.checks.includes('session-and-chat-restart'));

@@ -18,9 +18,19 @@ pnpm workspaces driven by Turborepo:
 - `apps/runtime`: the Python local runtime, a uv project with its own
   `pyproject.toml` and `uv.lock`
 - `packages/runtime-bindings`, `packages/localization`
-- `packages/psh-sdk`: the desktop copy of the Python `psh_sdk`, pruned to what
+- `packages/sdk`: the desktop copy of the Python `psh_sdk`, pruned to what
   `apps/runtime` imports; an editable uv path dependency of the runtime
-- `data/` (the runtime bundle only), `scripts/`, `tests/`, `docs/`
+- `packages/runtime-bundle`: the skills and workspace template bundled into
+  the runtime
+- `scripts/` (`@psh/scripts`) and `tests/` (`@psh/e2e`): tooling and
+  cross-app tests, both workspaces
+- `config/`: `VERSION`, the variant manifests, `infra.env`, `infra-urls.cjs`
+  and the release prereq pins
+- `docs/`
+
+Internal packages use the `@psh/` scope (`pnpm --filter @psh/desktop test`).
+The CLI, VS Code extension and `psh-runtime-bindings` keep their published
+names, which the release tooling rewrites per channel.
 
 Hosted services (api-gateway, registry, marketplace, llm-proxy, web-client,
 Supabase) are not in this repository. Do not add code that imports them.
@@ -28,12 +38,14 @@ Supabase) are not in this repository. Do not add code that imports them.
 ### Commands
 
 - `pnpm install` from the root.
-- `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` run through
-  `turbo run`.
+- `pnpm build`, `pnpm typecheck` and `pnpm test` run through `turbo run`;
+  `pnpm lint` runs eslint over the repo.
+- `pnpm test:ci` runs the full CI suite; `pnpm test:ci --only=<suite>` one
+  subset. Release commands are `pnpm release:*`; there is no Makefile.
 - Python: `cd apps/runtime && uv sync && uv run pytest tests/<area> -q`;
-  `cd packages/psh-sdk && uv sync --extra dev && uv run pytest -q`.
+  `cd packages/sdk && uv sync --extra dev && uv run pytest -q`.
 - `apps/runtime` needs the ripgrep wheels first:
-  `python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep`.
+  `pnpm build:ripgrep-wheels`.
 
 ### Issue tracker
 

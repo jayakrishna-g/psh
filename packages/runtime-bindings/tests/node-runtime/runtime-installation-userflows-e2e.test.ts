@@ -39,10 +39,10 @@ for (const scenario of ['fresh', '0001', '0002', '0003', 'active-reinstall']) {
       DB_PATH: database, AUTH_PATH: join(root, 'auth.json'),
       PSH_RUNTIME_INSTANCE_DIR: join(root, 'runtime', 'test-instance'),
       PSH_RUNTIME_INSTANCE_ID: 'installation-userflow', PSH_RUNTIME_CLIENT_UID: 'installation-userflow',
-      PSH_VARIANT_FILE: join(stack, 'variant.dev.json'), PSH_RUNTIME_NO_RELOAD: '1',
+      PSH_VARIANT_FILE: join(stack, 'config', 'variant.dev.json'), PSH_RUNTIME_NO_RELOAD: '1',
       // Use production Alembic startup, not development create_all.
       DEV_MODE: 'false', LOAD_INFRA_ENV: '0',
-      PYTHONPATH: [runtime, join(stack, 'packages', 'psh-sdk')].join(delimiter),
+      PYTHONPATH: [runtime, join(stack, 'packages', 'sdk')].join(delimiter),
       UV_PROJECT_ENVIRONMENT: join(runtime, '.venv'), UV_NO_SYNC: '1', UV_OFFLINE: '1',
       UV_CACHE_DIR: join(root, 'uv-cache'),
     };

@@ -7,19 +7,24 @@ client, Supabase) live in a separate repository; this one only calls them.
 
 ## Layout
 
-| Path | What it is |
-| --- | --- |
-| `apps/desktop` | Electron app (electron-vite, React) |
-| `apps/runtime` | Python local runtime (uv project) |
-| `apps/cli` | Terminal client (Ink) |
-| `apps/vscode-extension` | VS Code extension |
-| `packages/runtime-bindings` | Shared runtime contracts, hooks and Node lifecycle helpers |
-| `packages/localization` | Renderer strings (en, zh-CN) |
-| `packages/psh-sdk` | Desktop copy of the Python `psh_sdk`, pruned to what the runtime uses |
-| `data/` | Runtime bundle: bundled skills and the General workspace template |
-| `scripts/` | Dev, CI, release and diagnostics scripts |
-| `tests/` | Cross-package integration tests |
-| `docs/` | Flow docs, architecture notes and design records |
+A pnpm workspace driven by [Turborepo](https://turborepo.com). Internal
+packages use the `@psh/` scope; the CLI, the VS Code extension and
+`psh-runtime-bindings` keep the names they are published under.
+
+| Path | Package | What it is |
+| --- | --- | --- |
+| `apps/desktop` | `@psh/desktop` | Electron app (electron-vite, React) |
+| `apps/runtime` | `@psh/runtime` | Python local runtime (uv project) |
+| `apps/cli` | `psh-cli` | Terminal client (Ink) |
+| `apps/vscode-extension` | `psh-vscode-extension` | VS Code extension |
+| `packages/runtime-bindings` | `psh-runtime-bindings` | Shared runtime contracts, hooks and Node lifecycle helpers |
+| `packages/sdk` | `@psh/sdk` | Desktop copy of the Python `psh_sdk`, pruned to what the runtime uses |
+| `packages/runtime-bundle` | `@psh/runtime-bundle` | Skills and the workspace template bundled into the runtime |
+| `packages/localization` | | Renderer strings (en, zh-CN) |
+| `scripts` | `@psh/scripts` | Dev, CI, release and diagnostics tooling |
+| `tests` | `@psh/e2e` | Cross-app integration and end-to-end tests |
+| `config` | | Version, variant manifests, `infra.env` and release prereq pins |
+| `docs` | | Flow docs, architecture notes and design records |
 
 ## Requirements
 
@@ -30,13 +35,13 @@ client, Supabase) live in a separate repository; this one only calls them.
 
 ```bash
 pnpm install
-python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
+pnpm build:ripgrep-wheels
 (cd apps/runtime && uv sync)
 pnpm build
 ```
 
 Copy your Supabase project URL and anon key, and any hosted-service URLs, into
-a git-ignored `.env.local`; `infra.env` holds only localhost placeholders.
+a git-ignored `.env.local`; `config/infra.env` holds only localhost placeholders.
 See `docs/flows/local-development.md`.
 
 ```bash
@@ -49,9 +54,13 @@ pnpm dev:runtime       # runtime only
 ## Checks
 
 ```bash
-pnpm turbo run build typecheck lint test
-(cd apps/runtime && uv run pytest -q)
-(cd packages/psh-sdk && uv sync --extra dev && uv run pytest -q)
+pnpm build                 # turbo run build
+pnpm typecheck             # turbo run typecheck
+pnpm lint                  # eslint over the whole repo
+pnpm test                  # turbo run test (JS workspaces)
+pnpm test:ci               # the full CI suite, Python included
+pnpm test:ci --only=<suite>   # one CI subset, e.g. runtime-auth
+pnpm --filter @psh/desktop test
 ```
 
-Releases: see `RELEASING.md`.
+Releases: see `docs/releasing.md`.

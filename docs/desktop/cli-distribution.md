@@ -51,5 +51,5 @@ that mechanism is independent of this decision.
 
 ## Related
 
-- [../../RELEASING.md](../../RELEASING.md): the build cycle that produces the CLI
+- [docs/releasing.md](../releasing.md): the build cycle that produces the CLI
   package.

@@ -82,7 +82,7 @@ a PR that fails validation — fix the description or fix the work.
   master. "No new failures" means the failure SET matches a stashed baseline,
   not that the count is zero.
 - **Windows-sensitive changes**: follow the native Windows section of
-  [test-workflow](../test-workflow/SKILL.md) and run root `make ci-test-win`
+  [test-workflow](../test-workflow/SKILL.md) and run root `pnpm test:windows`
   against the committed revision being reviewed. In `## Testing`, record the
   SHA, native OS/architecture, selected groups and result, plus any skips or
   unavailable coverage. A local baseline or focused Windows run does not prove

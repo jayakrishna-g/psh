@@ -234,10 +234,10 @@ test('slides and posters render in the sandbox; categories map to kinds, skills 
     ['docs', 'docs', 'slides', 'posters', 'web', 'web'],
   );
   // Every category's skill is bundled, and its template is in the catalog.
-  const bundle = JSON.parse(source('../../../data/runtime-bundle.json')) as { items: Array<{ kind: string; id: string }> };
+  const bundle = JSON.parse(source('../../../packages/runtime-bundle/runtime-bundle.json')) as { items: Array<{ kind: string; id: string }> };
   // The template catalog ships with the hosted marketplace; check it only when
   // a checkout carries it.
-  const catalogPath = new URL('../../../data/workspace-templates/data.json', import.meta.url);
+  const catalogPath = new URL('../../../packages/runtime-bundle/workspace-templates/data.json', import.meta.url);
   const catalog = existsSync(catalogPath)
     ? JSON.parse(readFileSync(catalogPath, 'utf8')) as { workspace_templates: Array<{ category: string }> }
     : null;

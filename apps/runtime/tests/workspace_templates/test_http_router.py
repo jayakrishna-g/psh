@@ -56,14 +56,14 @@ def _repo_root() -> Path:
 
 
 def _catalog_path() -> Path:
-    return _repo_root() / "data" / "workspace-templates" / "data.json"
+    return _repo_root() / "packages" / "runtime-bundle" / "workspace-templates" / "data.json"
 
 
 # The marketplace workspace-template catalog ships with the hosted services;
 # this repository carries only the runtime bundle's General template payload.
 needs_catalog = pytest.mark.skipif(
     not _catalog_path().is_file(),
-    reason="needs the marketplace workspace-template catalog (data/workspace-templates/data.json), "
+    reason="needs the marketplace workspace-template catalog (packages/runtime-bundle/workspace-templates/data.json), "
     "which ships with the hosted services",
 )
 
@@ -299,7 +299,7 @@ def test_marketplace_template_metadata_constructs_workspace_from_root_payloads(
 def test_apply_real_presentation_template_clones_expected_files_and_skills_via_http(
     tmp_path,
 ) -> None:
-    source_root = _repo_root() / "data" / "workspace-templates" / "Presentation"
+    source_root = _repo_root() / "packages" / "runtime-bundle" / "workspace-templates" / "Presentation"
     workspace_root = tmp_path / "workspace"
     workspace_root.mkdir()
 
@@ -532,7 +532,7 @@ def test_bundled_general_constructs_workspace_when_marketplace_is_offline(tmp_pa
 
     assert response.status_code == 200
     psh_dir = workspace_root / ".psh"
-    source_root = _repo_root() / "data" / "workspace-templates" / "General"
+    source_root = _repo_root() / "packages" / "runtime-bundle" / "workspace-templates" / "General"
     assert {
         Path(path).relative_to(psh_dir).as_posix()
         for path in response.json()["files"]
@@ -783,7 +783,7 @@ async def test_gitlab_template_download_fetches_every_listed_file() -> None:
                 json=[
                     {
                         "type": "blob",
-                        "path": "data/workspace-templates/General/Agents.md",
+                        "path": "packages/runtime-bundle/workspace-templates/General/Agents.md",
                     }
                 ],
             )
@@ -796,7 +796,7 @@ async def test_gitlab_template_download_fetches_every_listed_file() -> None:
         base_url="https://gitlab.test",
         project_id="group%2Frepo",
         ref="main",
-        path="data/workspace-templates/General",
+        path="packages/runtime-bundle/workspace-templates/General",
     )
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         files = await _download_gitlab_location(client, location, gitlab_pat="test-token")
@@ -813,7 +813,7 @@ async def test_gitlab_template_download_aborts_on_partial_failure() -> None:
                 json=[
                     {
                         "type": "blob",
-                        "path": "data/workspace-templates/General/Agents.md",
+                        "path": "packages/runtime-bundle/workspace-templates/General/Agents.md",
                     }
                 ],
             )
@@ -824,7 +824,7 @@ async def test_gitlab_template_download_aborts_on_partial_failure() -> None:
         base_url="https://gitlab.test",
         project_id="group%2Frepo",
         ref="main",
-        path="data/workspace-templates/General",
+        path="packages/runtime-bundle/workspace-templates/General",
     )
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(HTTPException, match="file download failed") as exc:

@@ -16,7 +16,7 @@ def _entry_dev() -> None:
     from pathlib import Path
 
     # Point at the dev variant manifest in the repo
-    variant_file = Path(__file__).resolve().parents[3] / "variant.dev.json"
+    variant_file = Path(__file__).resolve().parents[3] / "config" / "variant.dev.json"
     if variant_file.exists():
         os.environ.setdefault("PSH_VARIANT_FILE", str(variant_file))
     main()

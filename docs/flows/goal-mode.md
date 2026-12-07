@@ -389,7 +389,7 @@ to raise the wrong one.
 One thing does not stop a run: **work still in flight**. If a detached shell or
 a subagent task is running when the turn ends, the round is deferred -- nothing
 is judged, nothing is spent, the record is untouched and the goal stays armed.
-A detached `make test` holds the result the condition is usually about, and
+A detached `pnpm test:ci` holds the result the condition is usually about, and
 judging before it lands reads a transcript missing the very evidence the goal
 names; that `not_yet` reason then becomes the next turn's instruction and the
 run talks itself in a circle around work already in flight. Claude Code skips

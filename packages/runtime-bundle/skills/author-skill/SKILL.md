@@ -23,7 +23,7 @@ as the requirements; ask only for information that materially blocks authoring.
   skill's own location. If the destination cannot be established, ask the user
   for the target directory before writing.
 - Use `.agents/skills` or another harness's directory only when the user asks
-  for that target. Never write into the application bundle or `data/skills`
+  for that target. Never write into the application bundle or `packages/runtime-bundle/skills`
   merely because this authoring skill is stored there.
 - Keep the current permission mode. In read-only/Plan mode, produce a proposed
   skill with its intended path. Use normal filesystem/command tools for writes;

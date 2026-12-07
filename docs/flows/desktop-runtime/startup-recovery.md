@@ -95,7 +95,7 @@ contracts. SSH `remote-up` still emits exactly its seven success fields. This
 iteration changes managed local Desktop continuation; it does not claim that the
 SSH connection UI has adopted the new pending protocol.
 
-`make test` includes `test-runtime-startup`: real Python process regressions for
+`pnpm test:ci` includes `test-runtime-startup`: real Python process regressions for
 late process publication, repeated ensure, stop-before-port, process exit,
 descriptor-only shutdown, conflicting records, replacement preservation and zombies,
 plus adapter cancellation, restart, error and extraction-timeout regressions.
@@ -166,7 +166,7 @@ its transport credentials; it stages auth only after storage is available, then
 `remote-up` starts the new daemon. Progress remains on stderr and success remains
 one JSON result. Same-version credential loss requires an explicit restart.
 
-`make test-runtime-startup` (also reached by root `make test`) includes descriptor
+`pnpm test:runtime-startup` (also reached by root `pnpm test:ci`) includes descriptor
 publication/refusal tests, concurrent local/SSH clients, real daemon upgrades,
 legacy record formats, missing instance directories, and SSH auth/reconnect,
 restart and crash recovery with database/JSONL preservation. Installed legacy
@@ -218,7 +218,7 @@ performs that handover before persisting credentials; `remote-up` then starts
 and reuses the replacement. Explicit clients cannot adopt a default SSH owner
 through this exception.
 
-Root `make test` prints Python case names and the slowest Runtime cases. Its
+Root `pnpm test:ci` prints Python case names and the slowest Runtime cases. Its
 Runtime targets use this checkout's SDK so a stale installed SDK cannot make
 source tests exercise incompatible interfaces. The startup target includes all
 CLI tests, settings/path regressions, ownership and upgrade suites, and the
@@ -230,6 +230,6 @@ Runtime manifest and binary requests identify themselves as
 to an HTML UI, causing SSH artifact discovery to fail despite a valid upload.
 This changes only artifact request headers; Desktop retains Chromium's system
 proxy and certificate handling, and downloaded binaries still require matching
-hash and size. Root `make test` includes the artifact resolver/download tests.
+hash and size. Root `pnpm test:ci` includes the artifact resolver/download tests.
 With `PSH_RUN_STARTUP_E2E=1`, `runtime-artifact-native.test.mts` also exercises the
 real Chromium transport against an isolated server that reproduces that redirect.

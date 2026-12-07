@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[4] / "data/skills/skill-submit/scripts/prepare_submission.py"
+SCRIPT = Path(__file__).resolve().parents[4] / "packages/runtime-bundle/skills/skill-submit/scripts/prepare_submission.py"
 
 
 def _load_script():

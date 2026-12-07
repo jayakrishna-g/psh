@@ -32,8 +32,8 @@ From the repo root:
    channels:
 
 ```sh
-make status CHANNEL=stable
-make clean-generated
+pnpm release:status CHANNEL=stable
+pnpm release:clean-generated
 ```
 
 2. Build, verify and run the channel-isolation gate:
@@ -134,7 +134,7 @@ assets before packaging.
 
 ## Environment
 
-The repo-root `infra.env` is the local source of truth. The release script
+The `config/infra.env` is the local source of truth. The release script
 loads it without overriding explicit shell/CI variables and redacts secret
 values in command output.
 
@@ -245,7 +245,7 @@ its launcher present. Scope it with
 
 The matrix is produced from a single macOS host via `cargo-zigbuild`: Apple
 targets link natively and Linux/Windows are cross-linked through zig. Install
-the toolchain once with `make runtime-binary-toolchain`. Set
+the toolchain once with `pnpm setup:runtime-binary-toolchain`. Set
 `PYAPP_SOURCE_DIR`, or let `scripts/build-runtime-pyapp.mjs` fetch the pinned
 PyApp crate from crates.io into `.generated/runtime-pyapp/pyapp-source`. Cache
 the Cargo registry and `.generated/runtime-pyapp/pyapp-source/target` to keep
@@ -333,11 +333,11 @@ ship the beta.
 ### Cycle helpers
 
 ```sh
-make status                          # next-release dry-run
-make clean-generated                 # wipe gitignored generated files
-make tag TAG_PUSH=1                  # create + push v<VERSION>
-make notes SINCE=v<previous>         # markdown changelog
-make isolation-check CHANNEL=stable  # local channel-isolation gate
+pnpm release:status                          # next-release dry-run
+pnpm release:clean-generated                 # wipe gitignored generated files
+pnpm release:tag TAG_PUSH=1                  # create + push v<VERSION>
+pnpm release:notes SINCE=v<previous>         # markdown changelog
+pnpm release:isolation-check CHANNEL=stable  # local channel-isolation gate
 ```
 
 `status` warns when the working tree was generated for a different channel

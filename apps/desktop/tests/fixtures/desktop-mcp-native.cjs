@@ -28,7 +28,7 @@ async function main() {
     python = spawn(process.env.PSH_DESKTOP_MCP_SMOKE_PYTHON, [join(__dirname, 'desktop_mcp_consumer.py')], {
       env: {
         ...process.env,
-        PYTHONPATH: [resolve(desktopRoot, '../runtime'), resolve(desktopRoot, '../../packages/psh-sdk')].join(require('node:path').delimiter),
+        PYTHONPATH: [resolve(desktopRoot, '../runtime'), resolve(desktopRoot, '../../packages/sdk')].join(require('node:path').delimiter),
         PSH_DATA_DIR: join(root, 'data'),
         PSH_RUNTIME_HOME: join(root, 'runtime'),
         PSH_DESKTOP_MCP_URL: info.url,

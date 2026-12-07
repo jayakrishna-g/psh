@@ -2,13 +2,13 @@
 
 The Linux/macOS CI coordinator can delegate the existing Runtime test groups to
 a native Windows machine over SSH. Run this as a separate test job; it does not
-build, sign, publish, or activate a release and is not added to root `make test`.
+build, sign, publish, or activate a release and is not added to root `pnpm test:ci`.
 
 ```sh
 export PSH_CI_WINDOWS_TARGET=ci-user@windows-worker
 export PSH_CI_WINDOWS_IDENTITY=/path/to/ci-ssh-key
 export HARNESS_GIT_CHECKOUT_SHA=<full-commit-sha>
-make ci-test-win
+pnpm test:windows
 ```
 
 The coordinator needs Node 22+, Git, OpenSSH `ssh`/`scp`, and the selected commit
@@ -64,7 +64,7 @@ The default runner covers Runtime lifecycle, ownership/upgrade, persistence,
 API/event contracts, source-based installation flows, reconnect and Desktop
 contracts. Native Electron/UI tests and external SSH acceptance keep their
 existing opt-in skips. This target does not prove a packaged installer,
-auto-update, a real LLM response, or every service in root `make test`. Real
+auto-update, a real LLM response, or every service in root `pnpm test:ci`. Real
 release-artifact validation belongs in a downstream test job supplied with the
 artifact built from that same commit.
 

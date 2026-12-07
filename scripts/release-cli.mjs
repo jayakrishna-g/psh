@@ -267,7 +267,7 @@ function generatedFileSummary() {
 // Release-cycle helpers (Part 5d)
 // ---------------------------------------------------------------------------
 
-/** Paths the `clean-generated` command nukes. Centralized so the Makefile
+/** Paths the `clean-generated` command nukes. Centralized so the package scripts
  *  target, status warnings, and the test all share one list. */
 function generatedPaths() {
   return [
@@ -334,7 +334,7 @@ function inferWorkingTreeChannel() {
 
 function currentVersionFromFile() {
   try {
-    return readFileSync(join(ROOT, 'VERSION'), 'utf8').trim();
+    return readFileSync(join(ROOT, 'config', 'VERSION'), 'utf8').trim();
   } catch {
     return null;
   }
@@ -411,10 +411,10 @@ export function releaseStatus(args) {
   const treeChannelAlias = payload.workingTreeChannel === 'prod' ? 'stable' : payload.workingTreeChannel;
   if (treeChannelAlias && treeChannelAlias !== payload.requestedChannel) {
     console.log(`WARNING: working tree was generated for "${payload.workingTreeChannel}" but you asked about "${payload.requestedChannel}".`);
-    console.log('         Run `make clean-generated` (or `release-cli clean-generated`) before cutting.');
+    console.log('         Run `pnpm release:clean-generated` (or `release-cli clean-generated`) before cutting.');
   }
   if (payload.staleGeneratedFiles.length > 0) {
-    console.log('stale generated files (run `make clean-generated` to remove):');
+    console.log('stale generated files (run `pnpm release:clean-generated` to remove):');
     for (const path of payload.staleGeneratedFiles) console.log(`  ${path}`);
   }
   if (payload.next) {
@@ -814,7 +814,7 @@ function runIsolationCheck(env, args, options = {}) {
   } else {
     console.log(`[isolation-check] FAIL channel=${channel.releaseChannel} version=${env.VERSION}`);
     for (const issue of issues) console.log(`[isolation-check]   ! ${issue}`);
-    console.log(`[isolation-check] DO NOT PUBLISH. Run \`make clean-generated && release-cli build --channel=${channel.releaseChannel}\` and re-check.`);
+    console.log(`[isolation-check] DO NOT PUBLISH. Run \`pnpm release:clean-generated && release-cli build --channel=${channel.releaseChannel}\` and re-check.`);
   }
   if (issues.length > 0 && options.throwOnFailure) {
     throw new Error(`Release isolation check failed for channel=${channel.releaseChannel} version=${env.VERSION}. DO NOT PUBLISH.`);

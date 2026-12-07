@@ -62,7 +62,7 @@ def main() -> int:
         env.update(
             LOAD_INFRA_ENV="0",
             # scripts/ provides the runtime_test_workers isolation plugin.
-            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "psh-sdk"), str(repo / "scripts")]),
+            PYTHONPATH=os.pathsep.join([str(runtime), str(repo / "packages" / "sdk"), str(repo / "scripts")]),
             RUNTIME_TEST_ROOT=str(temporary),
             PSH_HOME=str(temporary / "home"),
             PSH_DATA_DIR=str(temporary / "data"),

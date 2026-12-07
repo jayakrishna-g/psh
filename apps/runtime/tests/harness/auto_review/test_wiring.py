@@ -14,7 +14,7 @@ from local_runtime.harness.capabilities.builder import (
 )
 
 CASES = (
-    Path(__file__).resolve().parents[3] / "data" / "auto_review_cases.jsonl"
+    Path(__file__).resolve().parents[3] / "packages" / "runtime-bundle" / "auto_review_cases.jsonl"
 )
 
 

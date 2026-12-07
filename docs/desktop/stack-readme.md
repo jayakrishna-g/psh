@@ -10,7 +10,7 @@ runtime and point it at the hosted gateway and registry, and at a Supabase
 project for sign-in (see [Auth Notes](#auth-notes)).
 
 To run the attached runtime and Desktop against the hosted services named in
-`infra.env` / `.env.local`, run this from the repo root:
+`config/infra.env` / `.env.local`, run this from the repo root:
 
 ```bash
 ./scripts/dev-desktop.sh start
@@ -118,9 +118,9 @@ defaults, so it does not clash with the attached dev runtime on 54321.
 Run focused tests from the repo root:
 
 ```bash
-pnpm run --workspace=runtime-bindings test
+pnpm --filter psh-runtime-bindings test
 pnpm --filter psh-cli-beta run test
-pnpm --filter psh-desktop-client run test
+pnpm --filter @psh/desktop run test
 pnpm --filter psh-vscode-extension-beta run test
 
 cd runtime

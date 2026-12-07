@@ -1,16 +1,29 @@
-# Release Tooling Reference
+# Repository Config
 
-This folder holds release-side data used by the desktop release scripts.
-Use [../RELEASING.md](../RELEASING.md) for the build cycle, stable/beta rules
+This folder holds the files that define a build rather than its code:
+
+- `VERSION`: the release version, written by `pnpm release:version:*`.
+- `variant.{dev,beta,nightly,prod}.json`: identity manifests per channel
+  (app name, bundle id, data folder). Dev runs read `variant.dev.json`.
+- `infra.env`: localhost placeholders and release defaults, loaded by the
+  runtime, Desktop packaging and the dev and release scripts. Put real values
+  in the git-ignored `.env.local` at the repo root.
+- `infra-urls.cjs`: hosted-service URL defaults baked into release builds.
+- `prereqs.lock.json` / `prereqs.schema.json`: managed prereq pins (below).
+
+## Release Tooling Reference
+
+The rest of this page covers the release-side data used by the desktop release
+scripts.
+Use [docs/releasing.md](../docs/releasing.md) for the build cycle, stable/beta rules
 and isolation gates.
 
-This page covers implementation details owned by `release/` and
-nearby scripts.
+It covers implementation details owned by `config/` and nearby scripts.
 
 ## Files
 
 ```text
-release/
+config/
   README.md
   prereqs.lock.json
   prereqs.schema.json
@@ -77,7 +90,7 @@ node scripts/release-cli.mjs verify-runtime-wheels linux-arm64 darwin-arm64
 2. Run the release tests (`node --test scripts/tests/release.test.mjs`), which
    validate the lock file.
 3. Publish the new artifacts under `ARTIFACT_BASE_URL`.
-4. Build the desktop stack through `../RELEASING.md`.
+4. Build the desktop stack through `docs/releasing.md`.
 
 Managed Python resolves to python-build-standalone's `install_only_stripped`
 archive for every target. This keeps the optimized interpreter, pip, headers
@@ -104,7 +117,7 @@ Local release builds stage the packaged Python runtime binary into
 lifecycle through `psh-runtime-bindings/node`.
 
 The PyApp launcher build uses managed Python and uv URLs from
-`release/prereqs.lock.json`. Because the managed uv inventory URL is named by
+`config/prereqs.lock.json`. Because the managed uv inventory URL is named by
 platform key while PyApp expects the upstream archive name, the build uses a
 PyApp source checkout so `scripts/build-runtime-pyapp.mjs` can patch that
 mapping. The builder pins PyApp to `0.29.0` and uses `PYAPP_SOURCE_DIR` if set,

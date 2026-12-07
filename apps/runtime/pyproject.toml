@@ -120,7 +120,7 @@ no-binary-package = ["claude-agent-sdk"]
 find-links = ["../../dist/psh-ripgrep"]
 
 [tool.uv.sources]
-psh-sdk = { path = "../../packages/psh-sdk", editable = true }
+psh-sdk = { path = "../../packages/sdk", editable = true }
 
 [dependency-groups]
 dev = [

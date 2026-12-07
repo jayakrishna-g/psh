@@ -29,7 +29,7 @@ setup() {
 
   export PATH="$MOCK_BIN:$PATH"
 
-  cat > "$REPO_ROOT/infra.env" <<EOT
+  cat > "$REPO_ROOT/config/infra.env" <<EOT
 API_GATEWAY_URL=http://127.0.0.1:8000
 RUNTIME_API_GATEWAY_URL=http://127.0.0.1:8000
 RUNTIME_REGISTRY_URL=http://127.0.0.1:8001
@@ -96,5 +96,5 @@ wait_for_calls() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"Runtime: http://127.0.0.1:55432"* ]]
   wait_for_calls "$REPO_ROOT/uv.calls" "local_runtime serve --reload --port 55432"
-  wait_for_calls "$REPO_ROOT/pnpm.calls" "--filter psh-desktop-client run dev"
+  wait_for_calls "$REPO_ROOT/pnpm.calls" "--filter @psh/desktop run dev"
 }

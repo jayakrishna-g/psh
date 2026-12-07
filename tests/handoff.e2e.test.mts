@@ -23,7 +23,7 @@ import { HandoffService } from '../apps/desktop/src/main/services/handoff/handof
 import type { HandoffStartRequest } from '../apps/desktop/src/shared/handoff-types.ts';
 
 const RUNTIME = fileURLToPath(new URL('../apps/runtime/', import.meta.url));
-const SDK = fileURLToPath(new URL('../packages/psh-sdk/', import.meta.url));
+const SDK = fileURLToPath(new URL('../packages/sdk/', import.meta.url));
 const PYTHON = process.env.PSH_TEST_PYTHON
   ?? join(RUNTIME, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 

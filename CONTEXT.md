@@ -12,11 +12,15 @@ only when needed.
 - **Hosted services** - api-gateway, registry, marketplace, llm-proxy,
   web-client (with its BFF) and admin, plus the Supabase project that owns
   sign-in. None of them is in this repository; the runtime reaches them over
-  HTTP through the URLs in `infra.env` / `.env.local`.
+  HTTP through the URLs in `config/infra.env` / `.env.local`.
 - **Workspace package** - a pnpm workspace under `apps/` or `packages/`.
   `apps/desktop`, `apps/cli`, `apps/vscode-extension` and `apps/runtime`
   are the shipped clients and the runtime; `packages/runtime-bindings`,
-  `packages/localization` and `packages/psh-sdk` are shared code.
+  `packages/localization` and `packages/sdk` are shared code;
+  `packages/runtime-bundle` is bundled runtime data. `scripts/` (`@psh/scripts`)
+  and `tests/` (`@psh/e2e`) are tooling and cross-app test workspaces.
+  Internal packages use the `@psh/` scope; the CLI, VS Code extension and
+  runtime-bindings keep the names they are published under.
 - **Local runtime** - the Python daemon in `apps/runtime` that owns
   local chats, workspaces, MCP connections, skills, permissions, and model
   calls for desktop-style clients.
@@ -138,7 +142,7 @@ These live outside this repository. The runtime and Desktop only call them.
 - **llm-proxy** - hosted LLM catalog and OpenAI-compatible model gateway.
 - **web-client** - hosted browser client; Desktop links to it for shared chats
   and artifacts (`WEB_CLIENT_URL`).
-- **SDK** - `packages/psh-sdk` is the desktop copy of the shared `psh_sdk`
+- **SDK** - `packages/sdk` is the desktop copy of the shared `psh_sdk`
   package, pruned to what `apps/runtime` imports (mesh signing, discovery,
   auth/session helpers, chat and client contracts). The hosted services keep
   their own copy.
@@ -156,7 +160,7 @@ These live outside this repository. The runtime and Desktop only call them.
   Supabase PKCE sign-in itself, stores the session, refreshes it, and injects
   the access token into gateway calls. The local runtime is the only holder
   of the refresh token.
-- **SDK auth** - `packages/psh-sdk/psh_sdk/auth/` holds `SupabaseAuthClient`,
+- **SDK auth** - `packages/sdk/psh_sdk/auth/` holds `SupabaseAuthClient`,
   `to_psh_user`, and the shared sign-in page used by the runtime.
 - **GatewayProxy** - runtime-side gateway client in
   `apps/runtime/local_runtime/gateway/`. It adds the runtime's Supabase
@@ -171,7 +175,7 @@ These live outside this repository. The runtime and Desktop only call them.
   `.psh/mcp.json`.
 - **Runtime skills** - skills available to the local runtime and agent
   sessions. Repo-authored skills live under `.psh/skills/`.
-- **Bundle data** - root `data/` holds only the runtime bundle: the manifest,
+- **Bundle data** - `packages/runtime-bundle` holds only the runtime bundle: the manifest,
   its schema, and the skills and workspace template it selects. Marketplace
   catalog data lives with the hosted services.
 - **Runtime subagents** - bounded delegated workers that inherit the parent
@@ -181,8 +185,8 @@ These live outside this repository. The runtime and Desktop only call them.
 - **Workspace prompts** - reusable user-invoked tasks in
   `.psh/prompts/<name>.prompt.md`, expanded by the runtime from `/name` in chat.
 - **Runtime bundle** - the versioned templates and skills explicitly selected
-  by `data/runtime-bundle.json` for inclusion in local-runtime artifacts.
-  Payloads remain single-source under root `data/`; the build creates the
+  by `packages/runtime-bundle/runtime-bundle.json` for inclusion in local-runtime artifacts.
+  Payloads remain single-source under `packages/runtime-bundle`; the build creates the
   package copy required for offline use. Bundled skills take precedence over
   installed duplicates and are exposed to clients with the `default` scope.
   The current manifest selects the General workspace template, our own

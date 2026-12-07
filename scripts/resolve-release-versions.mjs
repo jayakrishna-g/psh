@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const PATHS = {
-  version: join(ROOT, 'VERSION'),
+  version: join(ROOT, 'config', 'VERSION'),
   cliPackage: join(ROOT, 'apps', 'cli', 'package.json'),
   runtimeBindingsPackage: join(ROOT, 'packages', 'runtime-bindings', 'package.json'),
   desktopPackage: join(ROOT, 'apps', 'desktop', 'package.json'),
   vscodePackage: join(ROOT, 'apps', 'vscode-extension', 'package.json'),
   runtimePyproject: join(ROOT, 'apps', 'runtime', 'pyproject.toml'),
-  sdkPyproject: join(ROOT, 'packages', 'psh-sdk', 'pyproject.toml'),
-  sdkInit: join(ROOT, 'packages', 'psh-sdk', 'psh_sdk', '__init__.py'),
+  sdkPyproject: join(ROOT, 'packages', 'sdk', 'pyproject.toml'),
+  sdkInit: join(ROOT, 'packages', 'sdk', 'psh_sdk', '__init__.py'),
   runtimeBindingsConstraints: join(ROOT, 'packages', 'runtime-bindings', 'scripts', 'runtime-bootstrap', 'runtime-constraints.txt'),
 };
 

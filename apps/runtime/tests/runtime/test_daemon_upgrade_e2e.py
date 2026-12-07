@@ -43,13 +43,13 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
     runtime = Path(__file__).resolve().parents[2]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PSH_", "RUNTIME_", "PYAPP"))}
     env.update({
-        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "psh-sdk"))),
+        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "sdk"))),
         "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
         "DAEMON_TEST_UNSCOPED": "1" if scope is None else "0",
         "PSH_DATA_DIR": str(tmp_path / "data"),
         "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
         "PSH_LOG_DIR": str(tmp_path / "logs"),
-        "PSH_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "variant.beta.json"),
+        "PSH_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "config" / "variant.beta.json"),
         "PSH_RUNTIME_CLIENT_ID": "desktop",
         "PSH_RUNTIME_INSTANCE": "desktop",
         "PSH_RUNTIME_CLIENT_UID": "upgrade-profile",
@@ -74,7 +74,7 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
             "import { runtimeInstanceEnv } from './src/node-runtime/runtime-bootstrap.ts';"
             "console.log(JSON.stringify(runtimeInstanceEnv(JSON.parse(process.argv[1]))));"
         )
-        variant = json.loads((runtime.parent / "variant.beta.json").read_text())
+        variant = json.loads((runtime.parents[1] / "config" / "variant.beta.json").read_text())
         for child_env in (previous_env, current_env):
             options = {"variant": variant, "clientName": "desktop", "clientUid": "upgrade-profile",
                        "requiredRuntimeVersion": child_env["PSH_RUNTIME_VERSION"], "scopeUserId": scope}

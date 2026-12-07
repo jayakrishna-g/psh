@@ -1,4 +1,4 @@
-// Opt-in native HTTP regressions; excluded from root make test and builds.
+// Opt-in native HTTP regressions; excluded from root pnpm test:ci and builds.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 

@@ -1,0 +1,17 @@
+{
+  "name": "@psh/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cross-app integration and end-to-end tests (Desktop, Runtime and runtime-bindings together).",
+  "scripts": {
+    "test:chat-reconnect": "node --import tsx --test chat-reconnect.integration.test.mts",
+    "test:runtime-reconnect": "node --import tsx --test runtime-reconnect.integration.test.mts",
+    "test:desktop-reconnect": "node --import tsx --test desktop-reconnect.e2e.test.mts",
+    "test:handoff": "node --import tsx --test handoff.e2e.test.mts",
+    "test:reconnect": "node --import tsx --test --test-concurrency=1 *.test.mts",
+    "test:harness-sglang": "powershell -NoProfile -ExecutionPolicy Bypass -File harness-sglang/Invoke-HarnessTests.ps1"
+  },
+  "devDependencies": {
+    "tsx": "catalog:"
+  }
+}

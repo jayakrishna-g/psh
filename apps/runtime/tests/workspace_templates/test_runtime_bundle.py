@@ -17,7 +17,7 @@ def _repo_root() -> Path:
 
 
 def test_root_manifest_selects_general_and_default_skills() -> None:
-    data_root = _repo_root() / "data"
+    data_root = _repo_root() / "packages" / "runtime-bundle"
     manifest = json.loads((data_root / "runtime-bundle.json").read_text(encoding="utf-8"))
     schema = json.loads((data_root / "runtime-bundle.schema.json").read_text(encoding="utf-8"))
 
@@ -38,14 +38,14 @@ def test_root_manifest_selects_general_and_default_skills() -> None:
 def test_runtime_build_finds_repo_sdk_package() -> None:
     runtime_root = _repo_root() / "apps" / "runtime"
 
-    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "psh-sdk" / "psh_sdk"
+    assert find_sdk_package_root(runtime_root) == _repo_root() / "packages" / "sdk" / "psh_sdk"
 
 
 def test_prepared_runtime_bundle_hashes_general_payload() -> None:
-    prepared = prepare_runtime_bundle(_repo_root() / "data")
+    prepared = prepare_runtime_bundle(_repo_root() / "packages" / "runtime-bundle")
 
     manifest = json.loads(
-        (_repo_root() / "data" / "runtime-bundle.json").read_text(encoding="utf-8")
+        (_repo_root() / "packages" / "runtime-bundle" / "runtime-bundle.json").read_text(encoding="utf-8")
     )
     assert len(prepared.manifest["items"]) == len(manifest["items"])
     item = next(item for item in prepared.manifest["items"] if item["kind"] == "workspace_template")
@@ -73,7 +73,7 @@ def test_runtime_bundle_reader_uses_canonical_root_payload_in_source_checkout() 
     actual = {
         relative.as_posix(): content for relative, content in read_runtime_bundle_item_files(item)
     }
-    source_root = _repo_root() / "data" / "workspace-templates" / "General"
+    source_root = _repo_root() / "packages" / "runtime-bundle" / "workspace-templates" / "General"
     expected = {
         path.relative_to(source_root).as_posix(): path.read_bytes()
         for path in source_root.rglob("*")

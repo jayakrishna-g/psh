@@ -24,7 +24,7 @@ for (const scenario of ['late-ready', 'initialization-error', 'stop-pending']) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(PSH_|RUNTIME_|PYAPP_)/.test(key)));
     delete env.ELECTRON_RUN_AS_NODE;
     Object.assign(env, {
-      PYTHONPATH: [runtime, resolve(desktop, '../../packages/psh-sdk')].join(delimiter),
+      PYTHONPATH: [runtime, resolve(desktop, '../../packages/sdk')].join(delimiter),
       LOAD_INFRA_ENV: '0', DEV_MODE: 'true',
       DAEMON_CONTROL_TEST_ROOT: root, DAEMON_TEST_INIT_GATE: join(root, 'init-gate'),
       DAEMON_TEST_FAIL_INIT: scenario === 'initialization-error' ? '1' : '0',

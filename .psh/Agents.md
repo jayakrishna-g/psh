@@ -69,7 +69,7 @@ look like plain commands but have repo-specific traps that skill documents.
 
 ## Repo quirks that bite
 
-- `psh-sdk` is pinned as an **editable path dependency** on `../../packages/psh-sdk`.
+- `psh-sdk` is pinned as an **editable path dependency** on `../../packages/sdk`.
   Verify the venv resolves it from the repo
   (`python -c "import psh_sdk; print(psh_sdk.__file__)"`). The runtime's
   editable build no longer vendors `psh_sdk`, but a venv created before that
@@ -80,7 +80,7 @@ look like plain commands but have repo-specific traps that skill documents.
 - The harness test suite has a pre-existing failure baseline on master. To
   check whether your change caused failures, diff the **failure set** against
   a stashed baseline, not the counts.
-- Repo-root `infra.env` is tracked. Never commit secrets to it; read keys
+- `config/infra.env` is tracked. Never commit secrets to it; read keys
   from the environment at runtime and never copy values into new files,
   commands, or logs.
 - `pnpm install` under the repo root never downloads Electron's binary
