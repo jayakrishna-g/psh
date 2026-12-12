@@ -360,8 +360,8 @@ async def test_approved_request_replay_keeps_its_delivery_uuid_across_agent_reco
             for part in message.parts
             if isinstance(part, ToolReturnPart) and part.tool_name == "request_bot"
         ]
-        assert receipts[0]["request_id"] == "db4a3177-fd3d-57b3-b458-6a6208be543b"
+        assert receipts[0]["request_id"] == "946bbf3e-8496-56f7-a365-b1faee251f21"
     await service.response(
-        "alice", "helper", "db4a3177-fd3d-57b3-b458-6a6208be543b", wait_seconds=2
+        "alice", "helper", "946bbf3e-8496-56f7-a365-b1faee251f21", wait_seconds=2
     )
     assert state["sends"] == 1

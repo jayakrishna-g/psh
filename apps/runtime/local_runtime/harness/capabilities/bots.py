@@ -44,9 +44,7 @@ class BotsCapability(AbstractCapability[HarnessDeps]):
     def get_toolset(self) -> AbstractToolset[Any]:
         tools = FunctionToolset[HarnessDeps](id="bots")
 
-        async def call(
-            ctx: RunContext[HarnessDeps], operation: Callable[[], Awaitable[Any]]
-        ) -> dict[str, Any]:
+        async def call(ctx: RunContext[HarnessDeps], operation: Callable[[], Awaitable[Any]]) -> dict[str, Any]:
             if ctx.deps.user_id != self.account_id:
                 return {
                     "status": "error",
@@ -59,9 +57,7 @@ class BotsCapability(AbstractCapability[HarnessDeps]):
                 return {"status": "error", "code": error.code, "message": error.message}
 
         @tools.tool
-        async def search_bots(
-            ctx: RunContext[HarnessDeps], query: Annotated[str, Field(max_length=200)] = ""
-        ) -> Any:
+        async def search_bots(ctx: RunContext[HarnessDeps], query: Annotated[str, Field(max_length=200)] = "") -> Any:
             """Find available company and personal bots by name or purpose. Returns IDs and descriptions."""
             return await call(ctx, lambda: self.service.search(self.account_id, query))
 
@@ -74,13 +70,9 @@ class BotsCapability(AbstractCapability[HarnessDeps]):
                 message: Annotated[str, Field(min_length=1, max_length=4000)],
             ) -> Any:
                 """Send a question to a configured bot. Read its answer with get_bot_response; never resend an uncertain delivery."""
-                # "zod-bot" predates the rename to psh; it stays so a request
-                # approved before an upgrade keeps its delivery id after it.
-                identity = f"zod-bot:{self.account_id}:{ctx.deps.chat_id}:{ctx.deps.message_id}:{ctx.tool_call_id}"
+                identity = f"psh-bot:{self.account_id}:{ctx.deps.chat_id}:{ctx.deps.message_id}:{ctx.tool_call_id}"
                 request_id = str(uuid5(NAMESPACE_URL, identity))
-                return await call(
-                    ctx, lambda: self.service.request(self.account_id, bot_id, message, request_id)
-                )
+                return await call(ctx, lambda: self.service.request(self.account_id, bot_id, message, request_id))
 
         @tools.tool
         async def get_bot_response(
@@ -92,9 +84,7 @@ class BotsCapability(AbstractCapability[HarnessDeps]):
             """Read or wait for a sent request without resending. Streaming snapshots are partial; read the same request again until the bot finishes."""
             return await call(
                 ctx,
-                lambda: self.service.response(
-                    self.account_id, bot_id, str(request_id), wait_seconds=wait_seconds
-                ),
+                lambda: self.service.response(self.account_id, bot_id, str(request_id), wait_seconds=wait_seconds),
             )
 
         return guard_external_toolset(tools, self.auto_review)

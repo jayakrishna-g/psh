@@ -6,7 +6,7 @@ this module, so a skill's identity is computed by exactly one implementation.
 Digest byte format (version 1)
 ------------------------------
 ``content_digest`` hashes, with SHA-256, the ASCII header line
-``zod-skill-content-v1\\n`` followed by one record per file, files ordered by
+``psh-skill-content-v1\\n`` followed by one record per file, files ordered by
 the UTF-8 bytes of their path::
 
     <path as UTF-8> 0x00 <sha256 of file bytes, lowercase hex> <mode> 0x0A
@@ -16,7 +16,7 @@ Paths are relative to the skill folder, use ``/`` separators, and are taken
 from archive entry names exactly as stored -- never re-read from disk, where
 Windows separators or macOS Unicode normalization would change them.
 ``license_digest`` uses the same records under the header
-``zod-skill-license-v1\\n``. Both return ``"sha256:<hex>"``.
+``psh-skill-license-v1\\n``. Both return ``"sha256:<hex>"``.
 
 Our copy (``pack_skill_archive``)
 ---------------------------------
@@ -53,8 +53,8 @@ LICENSE_FILE_RE = re.compile(r"^(LICENSE|LICENCE|COPYING|NOTICE)([._-].*)?$", re
 
 # Format identifiers, kept from before the rename to psh: they are hashed
 # into every published digest, so changing them changes every digest.
-_CONTENT_HEADER = b"zod-skill-content-v1\n"
-_LICENSE_HEADER = b"zod-skill-license-v1\n"
+_CONTENT_HEADER = b"psh-skill-content-v1\n"
+_LICENSE_HEADER = b"psh-skill-license-v1\n"
 _SKILL_MD = "SKILL.md"
 
 

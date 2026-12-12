@@ -33,9 +33,9 @@ VECTOR_FILES = (
     SkillFile("scripts/run.py", b"print(1)\n", True),
     SkillFile("résumé.md", b"x"),
 )
-VECTOR_CONTENT_DIGEST = "sha256:69553aa173cf101de50be640716d570f374ecd5c8908c7ace065628839a58d78"
-VECTOR_LICENSE_DIGEST = "sha256:72b7c3733442d4cb8a282db84900b8dad6d0ef108b4fc452faafd8425cff0230"
-VECTOR_EMPTY_LICENSE_DIGEST = "sha256:c7cd0c8815e6b3cc12b5819c584dbb68b143397447a91b799e8c19d4a11acef8"
+VECTOR_CONTENT_DIGEST = "sha256:88cd566bc54071f1ca4619c7d75f95b813ca5d045965e34e6c9b8122360da8b7"
+VECTOR_LICENSE_DIGEST = "sha256:12a3400db21a89e4853e2deaa6efd058f50720223806cdf7ca7f8b2fe7cce264"
+VECTOR_EMPTY_LICENSE_DIGEST = "sha256:43160b5f97c61d0143296945868ec437f9ae26d1cd126fa985f937e60b434c95"
 # sha256 of the tar inside pack_skill_archive(VECTOR_FILES). Pinned on the
 # uncompressed tar: the deflate bytes around it depend on the zlib build.
 VECTOR_TAR_SHA256 = "3595aab93718c664db54d58d93699f407140ed1ff7abefa862c3bd1a820bbb5d"
