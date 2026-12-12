@@ -1,0 +1,105 @@
+name: Build
+
+# Builds unsigned desktop installers for macOS, Windows and Linux, including the
+# bundled runtime launcher, and uploads them as workflow artifacts.
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            platform: mac
+            runtime-targets: darwin-arm64,darwin-x64
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Windows
+            os: windows-latest
+            platform: win
+            runtime-targets: win32-x64
+            rust-targets: x86_64-pc-windows-gnu
+          - name: Linux
+            os: ubuntu-latest
+            platform: linux
+            runtime-targets: linux-x64
+            rust-targets: x86_64-unknown-linux-gnu
+    env:
+      PSH_DESKTOP_PLATFORMS: ${{ matrix.platform }}
+      PSH_RUNTIME_BINARY_PLATFORMS: ${{ matrix.runtime-targets }}
+      PSH_MAC_ARCH: arm64,x64
+      PSH_WIN_ARCH: x64
+      PSH_LINUX_ARCH: x64
+      # CI builds are unsigned and use the development defaults in config/infra.env.
+      RELEASE_SIGNING_REQUIRED: '0'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PSH_ALLOW_DEFAULT_RELEASE_ENV: '1'
+      # The runtime launcher fetches Python and uv from their public sources.
+      PYAPP_ALLOW_PUBLIC_DOWNLOADS: '1'
+      PSH_UPDATE_GITHUB_OWNER: ${{ github.repository_owner }}
+      PSH_UPDATE_GITHUB_REPO: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .generated/pyapp-source
+      # Linux launchers link through zig for a stable glibc floor.
+      - name: Set up zig
+        if: matrix.platform == 'linux'
+        uses: mlugg/setup-zig@v2
+      - name: Install cargo-zigbuild
+        if: matrix.platform == 'linux'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build ripgrep wheels
+        run: pnpm build:ripgrep-wheels
+
+      - name: Build desktop
+        run: node scripts/release-cli.mjs build --channel=beta --only=runtime-bindings,desktop
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: psh-desktop-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
