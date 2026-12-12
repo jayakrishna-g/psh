@@ -3116,11 +3116,7 @@ test('desktop main applies variant identity before persistent Electron state', (
   assert.match(identity, /app\.setAppUserModelId\(appId\)/);
   assert.match(identity, /app\.setAboutPanelOptions\(\{/);
   assert.match(identity, /applicationName: appName/);
-  assert.match(identity, /stablePath = join\(appDataPath, appName\)/);
-  assert.match(identity, /legacyStablePath = join\(appDataPath, 'zod-desktop-client'\)/);
-  assert.match(identity, /migrateUserDataIfNeeded\(legacyStablePath, stablePath\)/);
-  assert.match(identity, /legacyBetaPath = join\(appDataPath, 'Zod Beta'\)/);
-  assert.match(identity, /migrateUserDataIfNeeded\(legacyBetaPath, betaPath\)/);
+  assert.match(identity, /return join\(appDataPath, appName\)/);
   assert.match(identity, /await cp\(source, tempPath, \{ recursive: true \}\)/);
   assert.match(identity, /await rename\(tempPath, target\)/);
   assert.match(identity, /await rm\(tempPath, \{ recursive: true, force: true \}\)/);

@@ -47,7 +47,7 @@ def _follow_moved_collections(data_directory: Path) -> None:
 
     The file-tree store writes a ``<collection>-info.json`` holding the absolute
     path of the collection's folder, then refuses any path outside the store.
-    When the whole data folder moves (``~/.zod-dev`` became ``~/.psh-dev``,
+    When the whole data folder moves (``~/.cairnly-dev`` became ``~/.psh-dev``,
     or ``PSH_HOME`` changed), that recorded path is stale and the runtime
     cannot open its auth store.
     """

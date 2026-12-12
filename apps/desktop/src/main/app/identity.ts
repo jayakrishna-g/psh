@@ -51,30 +51,6 @@ async function userDataPathForVariant(appDataPath: string, appName: string): Pro
     await migrateUserDataIfNeeded(join(appDataPath, earlier), join(appDataPath, appName));
   }
 
-  if (variant.variant === 'prod') {
-    const stablePath = join(appDataPath, appName);
-    const legacyStablePath = join(appDataPath, 'zod-desktop-client');
-    return await migrateUserDataIfNeeded(legacyStablePath, stablePath) ? stablePath : legacyStablePath;
-  }
-
-  if (variant.variant === 'nightly') {
-    // Nightly is a new channel with no legacy installs of its own. A legacy
-    // 'Zod Beta' dir (pre-fix nightly-beta dogfood builds) seeds it
-    // copy-only: if the copy fails, fall back to a fresh dir — never to the
-    // legacy dir, which a running ZodBeta may fall back to itself, and
-    // which would put two channels on one userData dir and one
-    // single-instance lock.
-    const nightlyPath = join(appDataPath, appName);
-    await migrateUserDataIfNeeded(join(appDataPath, 'Zod Beta'), nightlyPath);
-    return nightlyPath;
-  }
-
-  if (variant.variant === 'beta') {
-    const betaPath = join(appDataPath, appName);
-    const legacyBetaPath = join(appDataPath, 'Zod Beta');
-    return await migrateUserDataIfNeeded(legacyBetaPath, betaPath) ? betaPath : legacyBetaPath;
-  }
-
   return join(appDataPath, appName);
 }
 

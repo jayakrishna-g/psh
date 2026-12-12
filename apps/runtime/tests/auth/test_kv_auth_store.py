@@ -100,7 +100,7 @@ async def test_factory_uses_kv_store_for_file_path(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_a_moved_store_still_opens_and_keeps_its_tokens(tmp_path: Path) -> None:
-    # The data folder moves as a whole (renamed ~/.zod-dev to ~/.psh-dev, or a
+    # The data folder moves as a whole (renamed ~/.cairnly-dev to ~/.psh-dev, or a
     # new PSH_HOME); the store records its folder's absolute path and must
     # follow it rather than refuse to open.
     before = tmp_path / "old-home" / "auth-store"

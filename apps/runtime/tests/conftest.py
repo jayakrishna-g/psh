@@ -21,7 +21,7 @@ from pathlib import Path  # noqa: E402
 
 # Nothing a test does may reach the developer's own home folder: data under
 # ~/.psh, the user's permissions.json, skills, managed worktrees, and the
-# one-time move of older ~/.cairnly* / ~/.zod* data folders. Importing the
+# one-time move of older ~/.cairnly* data folders. Importing the
 # runtime's settings below already resolves those paths, so the home is
 # replaced here, before any import; `_isolated_home` then gives each test its
 # own. xdist workers each import this file and get their own folder.

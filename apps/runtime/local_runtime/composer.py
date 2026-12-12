@@ -56,9 +56,9 @@ def _normalize_identifier_list(values: Any) -> list[str]:
 
 
 def _renamed_harness(harness_id: str | None) -> str:
-    # Chats saved under the app's earlier names call the built-in harness
-    # "zod" or "cairnly".
-    return "psh" if harness_id in (None, "zod", "cairnly") else harness_id
+    # Chats saved under the app's earlier name call the built-in harness
+    # "cairnly".
+    return "psh" if harness_id in (None, "cairnly") else harness_id
 
 
 def normalize_composer_preferences(

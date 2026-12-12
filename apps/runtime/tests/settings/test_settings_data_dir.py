@@ -69,37 +69,37 @@ def _home_with_old_data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *names:
     return fake_home, settings
 
 
-def _home_with_zod_data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, object]:
-    return _home_with_old_data(monkeypatch, tmp_path, "zod")
+def _home_with_cairnly_data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, object]:
+    return _home_with_old_data(monkeypatch, tmp_path, "cairnly")
 
 
-def test_a_zod_data_folder_moves_to_psh(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+def test_a_cairnly_data_folder_moves_to_psh(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    fake_home, settings = _home_with_cairnly_data(monkeypatch, tmp_path)
 
     new = settings.data_dir()
 
-    assert (new / "psh.db").read_text() == "zod root db"
+    assert (new / "psh.db").read_text() == "cairnly root db"
     assert (new / "psh.db-wal").read_text() == "wal"
-    assert (new / "user-1" / "psh.db").read_text() == "zod scoped db"
-    assert (new / "config.toml").read_text() == "[zod]"
+    assert (new / "user-1" / "psh.db").read_text() == "cairnly scoped db"
+    assert (new / "config.toml").read_text() == "[cairnly]"
     assert [p.name for p in fake_home.iterdir()] == [new.name]
 
 
 def test_the_move_keeps_what_the_new_folder_already_has(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+    fake_home, settings = _home_with_cairnly_data(monkeypatch, tmp_path)
     new = settings.psh_home()
     (new / "ssh-cm").mkdir(parents=True)  # the desktop got there first
     (new / "config.toml").write_text("[plugins]\ndisabled = []")
 
     settings.data_dir()
 
-    assert (new / "psh.db").read_text() == "zod root db"
+    assert (new / "psh.db").read_text() == "cairnly root db"
     assert (new / "config.toml").read_text() == "[plugins]\ndisabled = []"
     assert (new / "ssh-cm").is_dir()
 
 
 def test_a_psh_database_stops_the_move(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    fake_home, settings = _home_with_zod_data(monkeypatch, tmp_path)
+    fake_home, settings = _home_with_cairnly_data(monkeypatch, tmp_path)
     new = settings.psh_home()
     new.mkdir()
     (new / "psh.db").write_text("already psh")
@@ -107,24 +107,8 @@ def test_a_psh_database_stops_the_move(monkeypatch: pytest.MonkeyPatch, tmp_path
     settings.data_dir()
 
     assert (new / "psh.db").read_text() == "already psh"
-    old = fake_home / new.name.replace("psh", "zod")
-    assert (old / "zod.db").read_text() == "zod root db"
-
-
-def test_a_cairnly_data_folder_moves_to_psh_ahead_of_an_older_zod_one(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    # The app was briefly Cairnly; that folder is newer than any Zod one.
-    fake_home, settings = _home_with_old_data(monkeypatch, tmp_path, "cairnly", "zod")
-
-    new = settings.data_dir()
-
-    assert (new / "psh.db").read_text() == "cairnly root db"
-    assert (new / "user-1" / "psh.db").read_text() == "cairnly scoped db"
-    assert (new / "config.toml").read_text() == "[cairnly]"
-    assert not (fake_home / new.name.replace("psh", "cairnly")).exists()
-    zod = fake_home / new.name.replace("psh", "zod")
-    assert (zod / "zod.db").read_text() == "zod root db", "older data is left alone, not mixed in"
+    old = fake_home / new.name.replace("psh", "cairnly")
+    assert (old / "cairnly.db").read_text() == "cairnly root db"
 
 
 def test_psh_data_dir_env_overrides(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

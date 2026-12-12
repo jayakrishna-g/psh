@@ -297,10 +297,9 @@ def _base_data_dir() -> Path:
     return new_path
 
 
-# The app's earlier names, newest first: briefly Cairnly, before that Zod.
-# Each left ``~/.<name>``, ``~/.<name>-dev``… holding ``<name>.db`` (and one
-# per user-scoped folder).
-_PRE_RENAME_NAMES = ("cairnly", "zod")
+# The app's earlier names, newest first. Each left ``~/.<name>``,
+# ``~/.<name>-dev``… holding ``<name>.db`` (and one per user-scoped folder).
+_PRE_RENAME_NAMES = ("cairnly",)
 _DB_SUFFIXES = (".db", ".db-wal", ".db-shm")
 
 
