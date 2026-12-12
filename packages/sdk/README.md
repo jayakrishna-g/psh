@@ -1,12 +1,10 @@
-# psh SDK (desktop copy)
+# psh SDK
 
-The Python `psh_sdk` package as the psh desktop runtime (`apps/runtime`) uses
-it. This copy belongs to the desktop alone: it has no dependency on the hosted
-services repository, and the desktop is free to change it (for example, to move
-the chat wire types to a standard protocol such as AG-UI).
+The Python `psh_sdk` package used by the psh runtime (`apps/runtime`). It is
+internal to this repository and free to change (for example, to move the chat
+wire types to a standard protocol such as AG-UI).
 
-The hosted services keep their own SDK. Modules only they used were removed
-from this copy: the agent decorator and worker HTTP server (`psh_sdk.agent`),
+It holds only what the runtime imports. Server-side modules were left out: the agent decorator and worker HTTP server (`psh_sdk.agent`),
 the OpenAI-style worker protocol (`psh_sdk.protocol`), the LLM gateway model
 and client (`psh_sdk.llm_gateway`, `psh_sdk.llm`), RAG, the Mongo chat store,
 worker history serialization, the object-storage, upload-router and

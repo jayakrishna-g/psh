@@ -32,8 +32,9 @@ Internal packages use the `@psh/` scope (`pnpm --filter @psh/desktop test`).
 The CLI, VS Code extension and `psh-runtime-bindings` keep their published
 names, which the release tooling rewrites per channel.
 
-Hosted services (api-gateway, registry, marketplace, llm-proxy, web-client,
-Supabase) are not in this repository. Do not add code that imports them.
+psh is a standalone app. psh Cloud (api-gateway, registry, marketplace,
+llm-proxy, web-client, Supabase) is an optional add-on reached over HTTP:
+never make startup or chat depend on it, and do not add code that imports it.
 
 ### Commands
 

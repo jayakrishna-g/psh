@@ -185,7 +185,7 @@ does not bridge it into the runtime process environment.
 Desktop does not embed internal service URLs for marketplace, scheduler,
 agent-service, evals, rich-text-doc, Grafana, Loki, Tempo, Mimir, Mongo,
 Postgres, Redis or Langfuse. Those are resolved through registry/gateway flows
-or configured on hosted services.
+or configured on psh Cloud.
 
 ## Alternate Deployment Build
 

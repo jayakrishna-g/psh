@@ -1,22 +1,19 @@
 # Desktop Stack
 
-`desktop` contains the local runtime, Electron desktop app, CLI, VS Code
-extension, and the shared runtime-bindings package.
+The local runtime, the Electron desktop app, the CLI, the VS Code extension
+and the shared runtime-bindings package.
 
-## Hybrid Local Development
+## Local Development
 
-Most desktop work does not require local Docker services. Run the local
-runtime and point it at the hosted gateway and registry, and at a Supabase
-project for sign-in (see [Auth Notes](#auth-notes)).
-
-To run the attached runtime and Desktop against the hosted services named in
-`config/infra.env` / `.env.local`, run this from the repo root:
+psh needs no server. To run the attached runtime and Desktop with the settings
+in `config/infra.env` / `.env.local`, run this from the repo root:
 
 ```bash
 ./scripts/dev-desktop.sh start
 ```
 
-The hosted services themselves run outside this repository.
+To work on psh Cloud features, also point the runtime at a gateway, a registry
+and a Supabase project for sign-in (see [Auth Notes](#auth-notes)):
 
 Terminal 1:
 
@@ -44,7 +41,7 @@ To exercise sidebar update states without publishing a packaged build, run
 `pnpm run dev:desktop:updater` and call
 `window.electronAPI.updaterSimulate(...)` from Electron DevTools. The focused
 workflow and state examples are documented in
-`docs/flows/local-development/desktop.md`.
+`docs/flows/local-development/desktop-workspaces.md`.
 
 Or attach desktop and CLI to a runtime you started on a stable port:
 

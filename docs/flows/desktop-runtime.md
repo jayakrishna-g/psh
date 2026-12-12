@@ -2377,10 +2377,10 @@ test reads its transport token only in memory.
 SSH_TEST_HOSTS='[{"host":"ssh.example.com","user":"alice","sshPort":22,"runtimeLockPath":"/home/alice/.psh/runtime/instances/INSTANCE/runtime.lock"}]' pnpm --filter @psh/desktop test:ssh-live
 ```
 
-Most desktop work can use hosted gateway/registry instead of a local
-Docker stack. Start a local runtime and point it at hosted services with
-`RUNTIME_API_GATEWAY_URL` and `RUNTIME_REGISTRY_URL`, and at a Supabase project
-for sign-in with `RUNTIME_SUPABASE_URL` and `RUNTIME_SUPABASE_ANON_KEY`.
+psh Cloud is optional. To work on a feature that uses it, point the local
+runtime at a gateway and registry with `RUNTIME_API_GATEWAY_URL` and
+`RUNTIME_REGISTRY_URL`, and at a Supabase project for sign-in with
+`RUNTIME_SUPABASE_URL` and `RUNTIME_SUPABASE_ANON_KEY`.
 
 From the repo root:
 
@@ -2429,10 +2429,10 @@ For VS Code extension work, build or watch `vscode-extension` and run an
 Extension Development Host. It should talk to the local runtime; hosted service
 URLs belong on the runtime process.
 
-Use a local Supabase ([setup](local-development/supabase.md)) when changing
-auth behavior or callback handling; its redirect allow-list already admits the
-runtime's `/api/auth/callback` on any loopback port. Otherwise point the
-runtime at your deployment's Supabase project (`https://<project>.supabase.co`),
+Use a local Supabase (`supabase start`) when changing auth behavior or
+callback handling; its redirect allow-list must admit the runtime's
+`/api/auth/callback` on loopback ports. Otherwise point the runtime at your
+deployment's Supabase project (`https://<project>.supabase.co`),
 whose redirect allow-list must include the same callback.
 
 ## Workspace Config

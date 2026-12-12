@@ -103,12 +103,12 @@ sync_deps() {
 
 start_core_services() {
   if [ "$START_SERVICES" = "0" ]; then
-    echo "Skipping core services startup (START_SERVICES=0); hosted services run outside this repo."
+    echo "Skipping core services startup (START_SERVICES=0); psh needs no local services."
     return
   fi
 
-  echo "START_SERVICES=1 is not supported: this repo has no hosted services." >&2
-  echo "Start them from the services repository, or point .env.local at hosted ones." >&2
+  echo "START_SERVICES=1 is not supported: psh needs no local services." >&2
+  echo "To use psh Cloud, set its URLs in .env.local." >&2
   exit 1
 }
 

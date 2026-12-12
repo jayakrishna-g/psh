@@ -6,13 +6,14 @@ only when needed.
 
 ## Product Terms
 
-- **psh** - the AI assistant platform. This repository is its desktop half:
-  the Electron app, the local runtime, the runtime bindings, the CLI and the
-  VS Code extension. The hosted services live in a separate repository.
-- **Hosted services** - api-gateway, registry, marketplace, llm-proxy,
-  web-client (with its BFF) and admin, plus the Supabase project that owns
-  sign-in. None of them is in this repository; the runtime reaches them over
-  HTTP through the URLs in `config/infra.env` / `.env.local`.
+- **psh** - an open-source desktop AI assistant: the Electron app, the local
+  runtime, the runtime bindings, the CLI and the VS Code extension. It works
+  with no account and no server; users bring their own model providers.
+- **psh Cloud** - optional hosted services a user can connect from Settings:
+  sign-in (Supabase), the api-gateway, registry, marketplace, the psh Gateway
+  models (llm-proxy) and the web client for shared chats. The runtime reaches
+  them over HTTP through the URLs in `config/infra.env` / `.env.local`, and
+  nothing in psh may require them to start or to chat.
 - **Workspace package** - a pnpm workspace under `apps/` or `packages/`.
   `apps/desktop`, `apps/cli`, `apps/vscode-extension` and `apps/runtime`
   are the shipped clients and the runtime; `packages/runtime-bindings`,
@@ -127,9 +128,9 @@ only when needed.
   start of every turn, injects them as user-level guidance, and removes the
   generated block before model-message persistence.
 
-## Hosted Dependencies
+## psh Cloud Dependencies
 
-These live outside this repository. The runtime and Desktop only call them.
+Optional. The runtime and Desktop call them only when psh Cloud is connected.
 
 - **Supabase Auth** - hosted sign-in and session owner. Point the runtime at a
   project with `RUNTIME_SUPABASE_URL` / `RUNTIME_SUPABASE_ANON_KEY` in
@@ -138,14 +139,13 @@ These live outside this repository. The runtime and Desktop only call them.
   GatewayProxy calls it with the user's Supabase access token.
 - **registry** - service discovery (`RUNTIME_REGISTRY_URL`).
 - **marketplace** - catalog of LLMs, MCP servers, skills, bots and workspace
-  templates. Its catalog data is not in this repository.
+  templates, served by psh Cloud.
 - **llm-proxy** - hosted LLM catalog and OpenAI-compatible model gateway.
 - **web-client** - hosted browser client; Desktop links to it for shared chats
   and artifacts (`WEB_CLIENT_URL`).
-- **SDK** - `packages/sdk` is the desktop copy of the shared `psh_sdk`
-  package, pruned to what `apps/runtime` imports (mesh signing, discovery,
-  auth/session helpers, chat and client contracts). The hosted services keep
-  their own copy.
+- **SDK** - `packages/sdk` is the Python `psh_sdk` package the runtime
+  imports (mesh signing, discovery, auth/session helpers, chat and client
+  contracts).
 
 ## Runtime Terms
 
@@ -177,7 +177,7 @@ These live outside this repository. The runtime and Desktop only call them.
   sessions. Repo-authored skills live under `.psh/skills/`.
 - **Bundle data** - `packages/runtime-bundle` holds only the runtime bundle: the manifest,
   its schema, and the skills and workspace template it selects. Marketplace
-  catalog data lives with the hosted services.
+  catalog data comes from the psh Cloud marketplace.
 - **Runtime subagents** - bounded delegated workers that inherit the parent
   chat's command mode and workspace backend. Like `execute`, a `subagent` call
   waits up to 60 seconds, then hands the child off as a Task. Workspace profiles live in
@@ -226,7 +226,7 @@ These live outside this repository. The runtime and Desktop only call them.
 - **API key** - `psh_sk_<key-id>.<secret>` SDK credential, stored as a SHA-256
   hash in Supabase and validated by Kong through the `validate_api_key` RPC.
 - **Mesh actor context** - signed `X-psh-Mesh-*` headers. The runtime signs
-  them (`psh_sdk.mesh`) for the hosted services it calls; api-gateway and the
+  them (`psh_sdk.mesh`) for the psh Cloud services it calls; api-gateway and the
   services verify them.
 - **Bootstrap URL** - the env-pinned URL needed to find discovery, primarily
   `REGISTRY_URL`.

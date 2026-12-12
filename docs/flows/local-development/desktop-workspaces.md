@@ -1,8 +1,8 @@
-# Desktop Workspaces Against Hosted Services
+# Desktop Workspaces
 
-Hosted services are not part of this repository. Point the
-runtime at hosted gateway/registry and a Supabase project for sign-in, then run only the runtime and the
-client surface you are editing.
+Run only the runtime and the client you are editing. Nothing here needs psh
+Cloud. The psh Cloud variables in the examples are optional (see
+[hosted-dependencies.md](hosted-dependencies.md)).
 
 For deeper desktop/runtime ownership details, see
 [../desktop-runtime.md](../desktop-runtime.md) and
@@ -15,8 +15,8 @@ For deeper desktop/runtime ownership details, see
 ```
 
 This starts the runtime in attached mode on `http://127.0.0.1:54321` and
-launches Electron as `psh Dev`, reading hosted-service URLs from `config/infra.env`
-and `.env.local`. It never starts hosted services.
+launches Electron as `psh Dev`, reading settings from `config/infra.env` and
+`.env.local`.
 
 ## Managed Dev Mode
 
@@ -26,14 +26,11 @@ Terminal 1:
 
 ```bash
 # from the repo root
-ppnpm install
+pnpm install
 
-export RUNTIME_API_GATEWAY_URL=https://gateway.example.com
-export RUNTIME_REGISTRY_URL=https://registry.example.com
-# Sign-in: your Supabase project (or keep these in .env.local).
-export RUNTIME_SUPABASE_URL=http://127.0.0.1:55321
-export RUNTIME_SUPABASE_ANON_KEY=<anon key>
-export PSH_MESH_SECRET=dev-mesh-secret-CHANGE-ME
+# Optional, for psh Cloud features (or keep these in .env.local):
+# export RUNTIME_SUPABASE_URL=http://127.0.0.1:55321
+# export RUNTIME_SUPABASE_ANON_KEY=<anon key>
 
 pnpm dev:runtime
 ```
@@ -41,9 +38,8 @@ pnpm dev:runtime
 Terminal 2:
 
 ```bash
-# Hosted web-client for desktop "Chat mode" (else it falls back to
-# http://127.0.0.1:3000 and shows "Hosted chat unavailable").
-export WEB_CLIENT_URL=https://psh.example.com
+# Optional: the psh Cloud web client for desktop "Chat mode".
+# export WEB_CLIENT_URL=https://psh.example.com
 
 pnpm dev:desktop
 ```
@@ -88,8 +84,8 @@ pnpm dev:runtime:attached
 Terminal 2:
 
 ```bash
-# Hosted web-client for desktop "Chat mode" (see Managed Dev Mode note).
-export WEB_CLIENT_URL=https://psh.example.com
+# Optional: the psh Cloud web client for desktop "Chat mode".
+# export WEB_CLIENT_URL=https://psh.example.com
 
 pnpm dev:desktop:attached
 ```
@@ -114,9 +110,7 @@ pnpm --filter ./apps/vscode-extension watch:webview
 ```
 
 VS Code uses the same runtime bootstrap path as the other desktop clients. The
-runtime is the process that needs hosted gateway/registry and Supabase
-settings; the extension talks to the runtime and should not call the gateway
-or Supabase directly.
+extension talks only to the runtime; it never calls psh Cloud directly.
 
 ## Tests
 
@@ -128,7 +122,7 @@ pnpm --filter ./apps/cli test
 pnpm --filter @psh/desktop test
 pnpm --filter ./apps/vscode-extension test
 
-cd runtime
+cd apps/runtime
 uv run pytest
 ```
 

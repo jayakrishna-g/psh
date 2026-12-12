@@ -1,12 +1,12 @@
 ---
 name: desktop-dev-stack
-description: Start, inspect, and stop the psh desktop dev stack (Electron client + local Python runtime) in this repo against the hosted backend services, using a per-worktree unique variant so parallel checkouts do not collide. Use when asked to start/run/stop/restart desktop dev, run the local runtime against hosted services, attach Electron to a runtime, or when hitting runtime_storage_owned, DEV_MODE/--reload failures, data-dir collisions between worktrees, or the Electron "Could not resolve bufferutil imported by ws" load crash.
+description: Start, inspect, and stop the psh desktop dev stack (Electron client + local Python runtime) in this repo, optionally connected to psh Cloud, using a per-worktree unique variant so parallel checkouts do not collide. Use when asked to start/run/stop/restart desktop dev, run the local runtime against psh Cloud, attach Electron to a runtime, or when hitting runtime_storage_owned, DEV_MODE/--reload failures, data-dir collisions between worktrees, or the Electron "Could not resolve bufferutil imported by ws" load crash.
 ---
 
-# Desktop dev stack (hosted services + local runtime)
+# Desktop dev stack (local runtime + desktop)
 
-Runs the Electron desktop client against a **locally-started runtime** that talks to the
-**hosted** gateway/registry/auth services, in an identity isolated per worktree.
+Runs the Electron desktop client against a **locally-started runtime**, in an identity
+isolated per worktree. psh Cloud URLs (gateway, registry, sign-in) are optional.
 
 ## Quick start
 
@@ -66,7 +66,7 @@ data dir. See [REFERENCE.md](REFERENCE.md).
    `.generated/variant.dev-<suffix>.json`, so parallel checkouts get
    separate app IDs, data dirs, and window titles instead of colliding on `~/.psh-dev`.
    An existing generated variant is reused, preserving login state across restarts.
-2. **Hosted services** — reads `RUNTIME_API_GATEWAY_URL`, `RUNTIME_REGISTRY_URL`,
+2. **psh Cloud URLs** — reads `RUNTIME_API_GATEWAY_URL`, `RUNTIME_REGISTRY_URL`,
    `RUNTIME_SUPABASE_URL`, `RUNTIME_SUPABASE_ANON_KEY`, `WEB_CLIENT_URL` from
    the tracked `config/infra.env`, and skips the local docker core stack entirely.
 3. **`DEV_MODE=true`** — `config/infra.env` sets `DEV_MODE=false`, which breaks `serve --reload`.
@@ -87,8 +87,8 @@ The repo's `dev-desktop.sh` already does attached-mode start/stop/status/logs, b
 cannot express this configuration: it overrides `config/infra.env`'s hosted URLs with
 `127.0.0.1` defaults, starts the docker core stack, hardcodes
 `PSH_VARIANT_FILE=../config/variant.dev.json` inside the npm scripts it calls, and kills by port
-on stop. Use it for the all-local docker stack; use this skill for hosted services in an
-isolated worktree identity. Full comparison in [REFERENCE.md](REFERENCE.md).
+on stop. Use it for a quick shared-identity stack; use this skill for an isolated
+worktree identity or psh Cloud URLs. Full comparison in [REFERENCE.md](REFERENCE.md).
 
 ## Overrides
 

@@ -1,7 +1,7 @@
 # Flows
 
-- `local-development.md` - set up and run the desktop stack against hosted
-  services. Details: `local-development/desktop-workspaces.md` and
+- `local-development.md` - set up and run psh from source; connecting psh
+  Cloud is optional. Details: `local-development/desktop-workspaces.md` and
   `local-development/hosted-dependencies.md`.
 - `desktop-runtime.md` - the local runtime and its clients. Focused pages live
   under `desktop-runtime/`; open only the one you need.

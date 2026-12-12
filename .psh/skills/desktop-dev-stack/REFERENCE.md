@@ -197,8 +197,7 @@ start/stop/status/logs. Four things make it unable to express this configuration
    `"${caller_...:-http://127.0.0.1:$PORT}"`. With no caller override the local defaults
    win, so the hosted values from `config/infra.env` are discarded. Hosted mode therefore
    requires pre-exporting all five URLs.
-2. **It never starts hosted services.** They are not part of this repository;
-   `START_SERVICES=1` is refused.
+2. **It never starts psh Cloud services.** `START_SERVICES=1` is refused.
 3. **The variant is hardcoded.** Both `start_runtime` branches pin
    the repo-root `config/variant.dev.json`, and on the default port it shells out to
    `pnpm run dev:runtime:attached`, whose script text sets `PSH_VARIANT_FILE` inline — an
@@ -206,8 +205,8 @@ start/stop/status/logs. Four things make it unable to express this configuration
    from outside; every worktree lands on `~/.psh-dev`.
 4. **`sync_deps` runs `pnpm install`**, which deletes the `ws` shims from §2.
 
-Use `dev-desktop.sh` for a quick shared-identity stack. Use this skill for hosted services
-in an isolated per-worktree identity. `stop` here is deliberately narrower than
+Use `dev-desktop.sh` for a quick shared-identity stack. Use this skill for psh Cloud URLs
+or an isolated per-worktree identity. `stop` here is deliberately narrower than
 `dev-desktop.sh`'s `free_runtime_port`, which kills whatever holds the port regardless of
 owner — unsafe when several worktrees and a live install share the machine.
 

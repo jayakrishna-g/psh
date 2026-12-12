@@ -1,59 +1,38 @@
-# Hosted Dependencies
+# Connecting to psh Cloud
 
-Use hosted dependencies (an already-running deployment of the gateway,
-registry and Supabase; the URLs below are placeholders) when the local task
-does not change the dependency.
-This is the default for desktop, CLI, VS Code, web UI, runtime, and one-service
-development.
+psh works without psh Cloud. Connect it only when you are working on a feature
+that uses it: sign-in, models served through the psh Gateway, the marketplace
+catalog, or shared chats. The URLs below are placeholders for your own
+deployment.
 
-## Runtime And Desktop Settings
+## Runtime settings
 
-For desktop and runtime development, use the runtime URL fields:
-
-```bash
-export RUNTIME_API_GATEWAY_URL=https://gateway.example.com
-export RUNTIME_REGISTRY_URL=https://registry.example.com
-# Sign-in: your deployment's Supabase project, or a local `supabase start`.
-export RUNTIME_SUPABASE_URL=https://<project>.supabase.co
-export RUNTIME_SUPABASE_ANON_KEY=<anon key>
-export PSH_MESH_SECRET=dev-mesh-secret-CHANGE-ME
-```
-
-The `RUNTIME_*` fields above only configure the runtime's gateway, registry and
-Supabase calls. The desktop "Chat mode" additionally embeds the hosted **web-client** in
-a webview, read from `WEB_CLIENT_URL` (or `PSH_WEB_CLIENT_URL`) on the desktop
-process. Set it too, or it falls back to `http://127.0.0.1:3000` and Chat mode
-fails with "Hosted chat unavailable / ERR_CONNECTION_REFUSED":
+Set these in `.env.local` or in your environment before starting the runtime:
 
 ```bash
-export WEB_CLIENT_URL=https://psh.example.com
+RUNTIME_API_GATEWAY_URL=https://gateway.example.com
+RUNTIME_REGISTRY_URL=https://registry.example.com
+# Sign-in: a Supabase project, or a local `supabase start`.
+RUNTIME_SUPABASE_URL=https://<project>.supabase.co
+RUNTIME_SUPABASE_ANON_KEY=<anon key>
+PSH_MESH_SECRET=dev-mesh-secret-CHANGE-ME
 ```
 
-## Web-Client Settings
+`PSH_MESH_SECRET` must match the deployment the runtime calls; a mismatch
+shows up as mesh errors on gateway calls. Sign-in also needs the runtime's
+local callback, for example `http://127.0.0.1:5001/api/auth/callback`, in the
+Supabase project's redirect allow-list.
 
-For web-client development, use the BFF fields:
+## Desktop settings
+
+The desktop's Chat mode shows the psh Cloud web client in a webview. Set its
+URL on the desktop process with `WEB_CLIENT_URL` (or `PSH_WEB_CLIENT_URL`).
+Without it, the URL falls back to `http://127.0.0.1:3000`. If nothing is
+running there, Chat mode shows "Hosted chat unavailable".
 
 ```bash
-export API_GATEWAY_URL=https://gateway.example.com
-export REGISTRY_URL=https://registry.example.com
-export SUPABASE_URL=https://<project>.supabase.co
-export SUPABASE_ANON_KEY=<anon key>
-export PSH_MESH_SECRET=dev-mesh-secret-CHANGE-ME
+WEB_CLIENT_URL=https://psh.example.com
 ```
 
-Use `dev-mesh-secret-CHANGE-ME` for the default local/hosted development
-setup. Gateway calls fail with mesh errors if the local surface and target
-environment use different `PSH_MESH_SECRET` values. Sign-in against a hosted
-Supabase project also needs the local callback (for example
-`http://127.0.0.1:5001/api/auth/callback`) in that project's redirect allow-list.
-
-## When Not To Use Hosted Dependencies
-
-Start the local service instead when the task changes:
-
-- sign-in, callback, OAuth provider, sign-up gate or session behavior (run
-  [local Supabase](supabase.md))
-- api-gateway routes, auth validation, or mesh headers
-- registry service-map behavior
-- marketplace catalog writes or catalog API contracts
-- agent-service or worker execution behavior
+The CLI and the VS Code extension never call psh Cloud directly; they go
+through the runtime.
