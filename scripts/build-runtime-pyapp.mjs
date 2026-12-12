@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Single source of truth for managed prereq artifact naming, shared with the
 // tooling that serves them, so the build resolves the same artifact paths.
-import { prereqArtifactRelpaths, resolvePrereqArchiveType } from './prereq-artifacts.mjs';
+import { prereqArtifactRelpaths, resolvePrereqArchiveType, resolvePrereqUpstreamUrl } from './prereq-artifacts.mjs';
 import { runtimeUvIndexArgs, runtimeWheelPythonPlatform } from './runtime-wheels.mjs';
 import { assertFastMcpPackageAlignment } from './runtime-constraints.mjs';
 
@@ -264,7 +264,12 @@ function platformIsLocked(spec, platformKey) {
   return Array.isArray(spec.platforms) && spec.platforms.includes(platformKey);
 }
 
-function managedPrereqUrl({ artifactBaseUrl, name, version, platformKey, tag = '' }) {
+function managedPrereqUrl({ artifactBaseUrl, name, version, platformKey, tag = '', allowPublicDownloads = false }) {
+  // Without a mirror, a build that allows public downloads fetches the same
+  // artifact from its upstream release (python-build-standalone, uv).
+  if (!artifactBaseUrl && allowPublicDownloads) {
+    return resolvePrereqUpstreamUrl(name, version, platformKey, tag) || null;
+  }
   // ARTIFACT_BASE_URL is a required build-time string (from infra.env). It is
   // only needed when resolving managed prereqs — explicit --distribution-source
   // /--uv-source skip this path entirely.
@@ -704,6 +709,7 @@ function applyManagedPrereqDefaults(rawOptions, platformKey) {
       version: pythonSpec.version,
       platformKey,
       tag: pythonSpec.tag || '',
+      allowPublicDownloads: options.allowPublicDownloads,
     });
     if (!options.distributionPathPrefix) options.distributionPathPrefix = 'python';
   }
@@ -727,6 +733,7 @@ function applyManagedPrereqDefaults(rawOptions, platformKey) {
       version: uvSpec.version,
       platformKey,
       tag: uvSpec.tag || '',
+      allowPublicDownloads: options.allowPublicDownloads,
     });
     // The uv source is already the upstream-named URL, so its basename is the
     // name PyApp's build.rs expects — no second hand-maintained triple map.
