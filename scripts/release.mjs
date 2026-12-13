@@ -754,6 +754,9 @@ function findAppBundles(root) {
 async function verifyMacDesktopCodeSign(platforms, signal) {
   if (!platforms.includes('mac')) return;
   if (process.platform !== 'darwin') return;
+  // An explicitly unsigned build (electron-builder told not to look for an
+  // identity) has no signature to verify.
+  if (process.env.CSC_IDENTITY_AUTO_DISCOVERY === 'false') return;
 
   const apps = findAppBundles(join(PATHS.desktop, 'release'));
   if (apps.length === 0) {
