@@ -208,6 +208,8 @@ function run(command, args = [], options = {}) {
       env,
       stdio: prefix ? ['inherit', 'pipe', 'pipe'] : 'inherit',
       signal,
+      // pnpm, npm and npx are .cmd shims on Windows, which only a shell runs.
+      shell: process.platform === 'win32',
     });
     if (prefix) {
       for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {

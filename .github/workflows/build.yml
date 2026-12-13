@@ -37,10 +37,12 @@ jobs:
             runtime-targets: win32-x64
             rust-targets: x86_64-pc-windows-gnu
           - name: Linux
-            os: ubuntu-latest
+            # The oldest hosted image: its glibc (2.35) is the launcher's floor.
+            os: ubuntu-22.04
             platform: linux
             runtime-targets: linux-x64
             rust-targets: x86_64-unknown-linux-gnu
+            pyapp-target: x86_64-unknown-linux-gnu
     env:
       PSH_DESKTOP_PLATFORMS: ${{ matrix.platform }}
       PSH_RUNTIME_BINARY_PLATFORMS: ${{ matrix.runtime-targets }}
@@ -55,6 +57,11 @@ jobs:
       PYAPP_ALLOW_PUBLIC_DOWNLOADS: '1'
       PSH_UPDATE_GITHUB_OWNER: ${{ github.repository_owner }}
       PSH_UPDATE_GITHUB_REPO: ${{ github.event.repository.name }}
+      # Each runner builds its own platform's launcher natively, without zig.
+      PYAPP_USE_ZIG: '0'
+      PYAPP_TARGET: ${{ matrix.pyapp-target }}
+      # Bundling the renderer needs more than the default heap on macOS runners.
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v4
 
@@ -74,15 +81,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: .generated/runtime-pyapp/pyapp-source
-      # Linux launchers link through zig for a stable glibc floor.
-      - name: Set up zig
-        if: matrix.platform == 'linux'
-        uses: mlugg/setup-zig@v2
-      - name: Install cargo-zigbuild
-        if: matrix.platform == 'linux'
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-zigbuild
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
