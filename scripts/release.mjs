@@ -1452,14 +1452,20 @@ async function build(env, only = null, except = null) {
   const runtimeWheelNeededForPyApp = shouldBuildRuntimeBinary(only, except);
   if (runtimeWheelNeededForPyApp) {
     await buildWheel('runtime', PATHS.runtime, env);
-    await buildRuntimeBinary(env, undefined, only, except);
+    // The launcher installs the runtime wheel's dependencies. psh-sdk (built
+    // here at this release's version) and psh-ripgrep come from local wheels.
+    await buildWheel('sdk', PATHS.sdk, env);
+    const findLinks = [PATHS.artifacts, join(ROOT, 'dist', 'psh-ripgrep'), env.PSH_RUNTIME_FIND_LINKS]
+      .filter(Boolean)
+      .join(',');
+    await buildRuntimeBinary({ ...env, PSH_RUNTIME_FIND_LINKS: findLinks }, undefined, only, except);
   }
   if (runtimeBindingsRequested) {
     await buildRuntimeBindings(env);
     await run('pnpm', ['pack', '--pack-destination', PATHS.artifacts], { cwd: PATHS.runtimeBindings, env, label: 'pack runtime-bindings' });
   }
   const tasks = buildTasks(only, except)
-    .filter((task) => !(runtimeWheelNeededForPyApp && task.name === 'runtime'));
+    .filter((task) => !(runtimeWheelNeededForPyApp && (task.name === 'runtime' || task.name === 'sdk')));
   if (tasks.length === 0 && !runtimeBindingsRequested) {
     throw new Error(`Unknown build target: ${only || except}`);
   }

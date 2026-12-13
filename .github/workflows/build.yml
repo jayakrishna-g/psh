@@ -73,7 +73,7 @@ jobs:
           targets: ${{ matrix.rust-targets }}
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: .generated/pyapp-source
+          workspaces: .generated/runtime-pyapp/pyapp-source
       # Linux launchers link through zig for a stable glibc floor.
       - name: Set up zig
         if: matrix.platform == 'linux'

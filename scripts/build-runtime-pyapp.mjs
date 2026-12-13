@@ -296,6 +296,11 @@ function parseArgs(argv) {
     pyappSourceArchive: process.env.PYAPP_SOURCE_ARCHIVE || null,
     pyappSourceUrl: process.env.PYAPP_SOURCE_URL || null,
     pyappVersion: process.env.PYAPP_VERSION || DEFAULT_PYAPP_VERSION,
+    // Local wheel folders for packages no index serves (psh-sdk, psh-ripgrep).
+    findLinks: String(process.env.PSH_RUNTIME_FIND_LINKS || '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean),
     cargoRoot: null,
     cargoTargetDir: process.env.CARGO_TARGET_DIR || null,
     artifactBaseUrl: envValue(process.env.ARTIFACT_BASE_URL),
@@ -1806,6 +1811,7 @@ async function prepareOfflineRuntimeDistribution(options, requirementsPath) {
       '--index-strategy',
       'first-index',
       ...runtimeUvIndexArgs(options.indexUrl, options.extraIndexUrl),
+      ...(options.findLinks || []).flatMap((dir) => ['--find-links', dir]),
       options.projectPath,
     ];
     await installOfflineRuntimeDependencies(
