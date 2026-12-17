@@ -20,7 +20,9 @@ test('CommonJS extension bundle activates with VS Code mocked', async () => {
       platform: 'node',
       format: 'cjs',
       outfile: bundlePath,
-      external: ['vscode'],
+      // The same externals as `build:extension`: the extension loads
+      // psh-runtime-bindings from its installed package, not from the bundle.
+      external: ['vscode', 'psh-runtime-bindings', 'psh-runtime-bindings/*'],
       logOverride: {
         'empty-import-meta': 'silent',
       },

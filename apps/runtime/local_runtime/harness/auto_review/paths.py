@@ -229,14 +229,40 @@ def is_inside_region(target: str, region: str) -> bool:
 #: on a build is one of the commonest things a command does, and flooring it
 #: made the mode need a human for `pytest -q > /tmp/test.log` -- the exact
 #: class of prompt that gets auto mode switched off.
-_SCRATCH_ROOTS = ("/tmp", "/var/tmp", "/private/tmp", "/private/var/tmp", "/dev/shm")
+_SCRATCH_ROOTS = (
+    "/tmp",
+    "/var/tmp",
+    "/private/tmp",
+    "/private/var/tmp",
+    "/dev/shm",
+    # macOS's per-user temporary folder ($TMPDIR).
+    "/private/var/folders",
+)
 
 #: Directories that hold the system's own files. Truncating one of these is
 #: the act the redirect finding is for.
 _SYSTEM_ROOTS = (
-    "/etc", "/usr", "/bin", "/sbin", "/boot", "/lib", "/lib64", "/opt",
-    "/srv", "/var", "/sys", "/proc", "/System", "/Library", "/Applications",
-    "/Windows", "/Program Files",
+    "/etc",
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/boot",
+    "/lib",
+    "/lib64",
+    "/opt",
+    "/srv",
+    "/var",
+    "/sys",
+    "/proc",
+    "/System",
+    "/Library",
+    "/Applications",
+    "/Windows",
+    "/Program Files",
+    # On macOS /etc and /var are links into /private, and paths are resolved
+    # before they are compared.
+    "/private/etc",
+    "/private/var",
 )
 
 
@@ -295,15 +321,17 @@ def overwrites_protected_state(target: str, cwd: str | None, boundary: TrustBoun
         # Unreadable destination: fail closed, as everything else here does.
         return True
     posix = text.replace("\\", "/")
-    if any(posix == root or posix.startswith(root + "/") for root in _SCRATCH_ROOTS):
-        return False
-    if any(posix == root or posix.startswith(root + "/") for root in _SYSTEM_ROOTS):
-        return True
+    # The user's own files come first: a home folder can itself sit under a
+    # scratch or system root (a temporary home, /var/root).
     try:
-        home = str(Path("~").expanduser().resolve())
+        home = str(Path("~").expanduser().resolve()).replace("\\", "/")
     except (ValueError, OSError, RuntimeError):
         return True
-    return posix == home or posix.startswith(home + "/")
+    if posix == home or posix.startswith(home + "/"):
+        return True
+    if any(posix == root or posix.startswith(root + "/") for root in _SCRATCH_ROOTS):
+        return False
+    return any(posix == root or posix.startswith(root + "/") for root in _SYSTEM_ROOTS)
 
 
 def names_a_path(value: str) -> bool:
@@ -327,9 +355,4 @@ def looks_like_path(value: str) -> bool:
         candidate = candidate.split()[0] if candidate.split() else ""
     if not candidate:
         return False
-    return (
-        "/" in candidate
-        or "\\" in candidate
-        or candidate.startswith(".")
-        or candidate.startswith("~")
-    )
+    return "/" in candidate or "\\" in candidate or candidate.startswith(".") or candidate.startswith("~")

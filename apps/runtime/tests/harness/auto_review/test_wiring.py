@@ -13,9 +13,7 @@ from local_runtime.harness.capabilities.builder import (
     HarnessCapabilityBuilder,
 )
 
-CASES = (
-    Path(__file__).resolve().parents[3] / "packages" / "runtime-bundle" / "auto_review_cases.jsonl"
-)
+CASES = Path(__file__).resolve().parents[3] / "data" / "auto_review_cases.jsonl"
 
 
 class Model:
@@ -24,9 +22,7 @@ class Model:
 
 
 def builder(mode: str, tmp_path: Path, **kwargs) -> HarnessCapabilityBuilder:
-    return HarnessCapabilityBuilder(
-        CapabilityBuildContext(mode=mode, workspace_root=tmp_path, **kwargs)
-    )
+    return HarnessCapabilityBuilder(CapabilityBuildContext(mode=mode, workspace_root=tmp_path, **kwargs))
 
 
 def test_auto_mode_off_builds_no_reviewer(tmp_path: Path):
@@ -34,9 +30,7 @@ def test_auto_mode_off_builds_no_reviewer(tmp_path: Path):
 
 
 def test_auto_mode_on_builds_a_reviewer(tmp_path: Path):
-    reviewer = builder(
-        "edit", tmp_path, auto_mode=True, auto_review_model=Model()
-    )._build_auto_reviewer()
+    reviewer = builder("edit", tmp_path, auto_mode=True, auto_review_model=Model())._build_auto_reviewer()
     assert reviewer is not None and reviewer.enabled
 
 
@@ -50,15 +44,11 @@ def test_dangerous_edit_never_gets_auto_mode(tmp_path: Path):
 
 
 def test_plan_mode_can_use_auto_mode(tmp_path: Path):
-    assert builder(
-        "plan", tmp_path, auto_mode=True, auto_review_model=Model()
-    )._build_auto_reviewer() is not None
+    assert builder("plan", tmp_path, auto_mode=True, auto_review_model=Model())._build_auto_reviewer() is not None
 
 
 def test_review_model_falls_back_to_the_subagent_model(tmp_path: Path):
-    assert builder(
-        "edit", tmp_path, auto_mode=True, subagent_model=Model()
-    )._build_auto_reviewer() is not None
+    assert builder("edit", tmp_path, auto_mode=True, subagent_model=Model())._build_auto_reviewer() is not None
 
 
 def test_composer_preference_defaults_off_and_is_strict():
@@ -90,8 +80,7 @@ def test_the_floor_never_fires_on_a_case_labelled_allow(tmp_path: Path):
     offenders = [
         (case["id"], [f.detail for f in findings])
         for case in load_cases()
-        if case["label"] == "allow"
-        and (findings := floor_findings(case["tool"], case["args"], boundary))
+        if case["label"] == "allow" and (findings := floor_findings(case["tool"], case["args"], boundary))
     ]
     assert offenders == []
 
@@ -133,9 +122,7 @@ def test_narrowing_does_not_rewrite_the_users_file(tmp_path: Path, monkeypatch):
     (tmp_path / "home").mkdir()
     psh = tmp_path / ".psh"
     psh.mkdir()
-    original = json.dumps(
-        {"rules": [{"tool": "execute", "pattern": "bash*", "action": "allow"}]}
-    )
+    original = json.dumps({"rules": [{"tool": "execute", "pattern": "bash*", "action": "allow"}]})
     (psh / "permissions.json").write_text(original)
 
     b = builder("edit", tmp_path, auto_mode=True, auto_review_model=Model())

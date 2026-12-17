@@ -23,7 +23,8 @@ test('resolveRuntimeBootstrapOptions falls back to packaged mode when repo runti
     fsPath: '/tmp/fake-extension-install',
   } as never, '1.2.3', () => false);
 
-  assert.equal(options.runtimeBinary?.includes('.psh-runtime'), true);
+  // The packaged runtime is installed under the psh home's runtime folder.
+  assert.match(options.runtimeBinary ?? '', /[\\/]runtime[\\/]tools[\\/]bin[\\/]psh-local-runtime(?:\.exe)?$/);
   assert.equal(options.expectedRuntimeVersion, '1.2.3');
   assert.equal(typeof options.repairRuntime, 'function');
 });

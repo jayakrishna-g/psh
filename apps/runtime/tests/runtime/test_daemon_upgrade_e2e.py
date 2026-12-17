@@ -18,17 +18,33 @@ from tests.runtime._deadlines import budget, cli_timeout
 from tests.runtime.test_daemon_control_e2e import _parse_one_result
 
 
-@pytest.mark.parametrize("lease_aware,failed_worker,unreachable,scope,legacy_exits,reused_pid", [
-    pytest.param(False, False, False, "control-user", False, False, id="legacy-upgrade"),
-    pytest.param(False, True, False, "control-user", False, False, id="failed-worker-recovery"),
-    pytest.param(True, False, False, "control-user", False, False, id="lease-aware-upgrade"),
-    pytest.param(False, False, True, "control-user", False, False, id="legacy-health-unreachable"),
-    pytest.param(False, False, False, None, False, False, id="beta-onboarding-upgrade"),
-    pytest.param(False, True, False, None, False, False, id="beta-onboarding-already-failed"),
-    pytest.param(False, True, False, "control-user", True, False, id="failed-worker-after-legacy-exits"),
-    pytest.param(False, False, False, "control-user", False, True, id="legacy-reused-pid"),
-])
-def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_path, lease_aware, failed_worker, unreachable, scope, legacy_exits, reused_pid, missing_record=False, legacy_descriptor=False, shipped_package=None, shipped_python=None, desktop_environment=False):
+@pytest.mark.parametrize(
+    "lease_aware,failed_worker,unreachable,scope,legacy_exits,reused_pid",
+    [
+        pytest.param(False, False, False, "control-user", False, False, id="legacy-upgrade"),
+        pytest.param(False, True, False, "control-user", False, False, id="failed-worker-recovery"),
+        pytest.param(True, False, False, "control-user", False, False, id="lease-aware-upgrade"),
+        pytest.param(False, False, True, "control-user", False, False, id="legacy-health-unreachable"),
+        pytest.param(False, False, False, None, False, False, id="beta-onboarding-upgrade"),
+        pytest.param(False, True, False, None, False, False, id="beta-onboarding-already-failed"),
+        pytest.param(False, True, False, "control-user", True, False, id="failed-worker-after-legacy-exits"),
+        pytest.param(False, False, False, "control-user", False, True, id="legacy-reused-pid"),
+    ],
+)
+def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
+    tmp_path,
+    lease_aware,
+    failed_worker,
+    unreachable,
+    scope,
+    legacy_exits,
+    reused_pid,
+    missing_record=False,
+    legacy_descriptor=False,
+    shipped_package=None,
+    shipped_python=None,
+    desktop_environment=False,
+):
     bootstrap = tmp_path / "bootstrap"
     bootstrap.mkdir()
     (bootstrap / "sitecustomize.py").write_text(
@@ -42,21 +58,26 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
     )
     runtime = Path(__file__).resolve().parents[2]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PSH_", "RUNTIME_", "PYAPP"))}
-    env.update({
-        "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "sdk"))),
-        "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
-        "DAEMON_TEST_UNSCOPED": "1" if scope is None else "0",
-        "PSH_DATA_DIR": str(tmp_path / "data"),
-        "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
-        "PSH_LOG_DIR": str(tmp_path / "logs"),
-        "PSH_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "config" / "variant.beta.json"),
-        "PSH_RUNTIME_CLIENT_ID": "desktop",
-        "PSH_RUNTIME_INSTANCE": "desktop",
-        "PSH_RUNTIME_CLIENT_UID": "upgrade-profile",
-        "LOAD_INFRA_ENV": "0", "DEV_MODE": "true", "PYTHONUNBUFFERED": "1",
-    })
+    env.update(
+        {
+            "PYTHONPATH": os.pathsep.join(map(str, (bootstrap, runtime, runtime.parents[1] / "packages" / "sdk"))),
+            "DAEMON_CONTROL_TEST_ROOT": str(tmp_path),
+            "DAEMON_TEST_UNSCOPED": "1" if scope is None else "0",
+            "PSH_DATA_DIR": str(tmp_path / "data"),
+            "PSH_RUNTIME_HOME": str(tmp_path / "runtime"),
+            "PSH_LOG_DIR": str(tmp_path / "logs"),
+            "PSH_VARIANT_FILE": str(Path(__file__).resolve().parents[4] / "config" / "variant.beta.json"),
+            "PSH_RUNTIME_CLIENT_ID": "desktop",
+            "PSH_RUNTIME_INSTANCE": "desktop",
+            "PSH_RUNTIME_CLIENT_UID": "upgrade-profile",
+            "LOAD_INFRA_ENV": "0",
+            "DEV_MODE": "true",
+            "PYTHONUNBUFFERED": "1",
+        }
+    )
     previous_env = {
-        **env, "DAEMON_TEST_VERSION": "26.908.0-beta.2",
+        **env,
+        "DAEMON_TEST_VERSION": "26.908.0-beta.2",
         "PYTHONDONTWRITEBYTECODE": "1",
         "PSH_RUNTIME_VERSION": "26.908.0-beta.2",
         "DAEMON_TEST_PRE_LEASE": "0" if lease_aware else "1",
@@ -64,7 +85,8 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         "DAEMON_TEST_SHIPPED_PACKAGE": str(shipped_package) if shipped_package else "",
     }
     current_env = {
-        **env, "DAEMON_TEST_VERSION": "26.909.0-beta.5",
+        **env,
+        "DAEMON_TEST_VERSION": "26.909.0-beta.5",
         "PSH_RUNTIME_VERSION": "26.909.0-beta.5",
     }
     if desktop_environment:
@@ -76,12 +98,21 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         )
         variant = json.loads((runtime.parents[1] / "config" / "variant.beta.json").read_text())
         for child_env in (previous_env, current_env):
-            options = {"variant": variant, "clientName": "desktop", "clientUid": "upgrade-profile",
-                       "requiredRuntimeVersion": child_env["PSH_RUNTIME_VERSION"], "scopeUserId": scope}
+            options = {
+                "variant": variant,
+                "clientName": "desktop",
+                "clientUid": "upgrade-profile",
+                "requiredRuntimeVersion": child_env["PSH_RUNTIME_VERSION"],
+                "scopeUserId": scope,
+            }
             result = subprocess.run(
                 ["node", "--import", "tsx", "--input-type=module", "-e", script, json.dumps(options)],
-                cwd=runtime.parent / "runtime-bindings", env=child_env,
-                capture_output=True, text=True, timeout=budget(20), check=True,
+                cwd=runtime.parents[1] / "packages" / "runtime-bindings",
+                env=child_env,
+                capture_output=True,
+                text=True,
+                timeout=budget(20),
+                check=True,
             )
             child_env.update(json.loads(result.stdout))
             assert child_env["PSH_RUNTIME_LOG_ID"] == child_env["PSH_RUNTIME_INSTANCE_ID"]
@@ -95,7 +126,10 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         interpreter = shipped_python if shipped_python and child_env is previous_env else sys.executable
         child = subprocess.Popen(
             [str(interpreter), "-m", "local_runtime", *args, *scope_args, "--json"],
-            env=child_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            env=child_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
         )
         controllers.append(child)
         stdout, stderr = child.communicate(timeout=budget(55))
@@ -122,11 +156,17 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         project.mkdir()
         with httpx.Client(trust_env=False, timeout=5) as client:
             headers = {"Authorization": f"Bearer {old['token']}"}
-            response = client.post(f"http://127.0.0.1:{old['port']}/api/workspaces", headers=headers, json={"workspace_root": str(project)})
+            response = client.post(
+                f"http://127.0.0.1:{old['port']}/api/workspaces", headers=headers, json={"workspace_root": str(project)}
+            )
             assert response.status_code == 200, response.text
             workspace = response.json()
             chats_path = f"/api/workspaces/{workspace['workspace_id']}/chats"
-            response = client.post(f"http://127.0.0.1:{old['port']}{chats_path}", headers=headers, json={"title": "Keep this chat through the Beta upgrade"})
+            response = client.post(
+                f"http://127.0.0.1:{old['port']}{chats_path}",
+                headers=headers,
+                json={"title": "Keep this chat through the Beta upgrade"},
+            )
             assert response.status_code == 200, response.text
             chat = response.json()
         data = tmp_path / "data" / scope if scope else tmp_path / "data"
@@ -153,7 +193,9 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
             with (tmp_path / "failed-worker.log").open("w") as output:
                 worker = subprocess.Popen(
                     [sys.executable, "-m", "local_runtime", "serve", *scope_args, "--require-auth"],
-                    env=current_env, stdout=output, stderr=output,
+                    env=current_env,
+                    stdout=output,
+                    stderr=output,
                 )
             controllers.append(worker)
             # Reap this directly launched child when the independent CLI stops
@@ -168,7 +210,10 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
                     try:
                         record = json.loads(path.read_text())
                         response = client.get(f"http://127.0.0.1:{record['port']}/ready")
-                        if response.status_code == 503 and response.json().get("code") == "runtime_storage_initialization_failed":
+                        if (
+                            response.status_code == 503
+                            and response.json().get("code") == "runtime_storage_initialization_failed"
+                        ):
                             break
                     except (FileNotFoundError, ValueError, httpx.HTTPError):
                         pass
@@ -186,7 +231,10 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         if unreachable:
             refused = subprocess.run(
                 [sys.executable, "-m", "local_runtime", "ensure", *scope_args, "--json", "--timeout", cli_timeout(5)],
-                env=current_env, capture_output=True, text=True, timeout=budget(20),
+                env=current_env,
+                capture_output=True,
+                text=True,
+                timeout=budget(20),
             )
             assert refused.returncode != 0
             assert _parse_one_result(refused)["error"] == "runtime_storage_owned"
@@ -203,7 +251,10 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
         with httpx.Client(trust_env=False, timeout=3) as client:
             ready = client.get(f"http://127.0.0.1:{upgraded['port']}/ready")
             assert ready.status_code == 200 and ready.json()["pid"] == upgraded["pid"]
-            response = client.get(f"http://127.0.0.1:{upgraded['port']}{chats_path}", headers={"Authorization": f"Bearer {upgraded['token']}"})
+            response = client.get(
+                f"http://127.0.0.1:{upgraded['port']}{chats_path}",
+                headers={"Authorization": f"Bearer {upgraded['token']}"},
+            )
             assert response.status_code == 200, response.text
             assert [(item["chat_id"], item["title"]) for item in response.json()] == [(chat["chat_id"], chat["title"])]
         assert transcript.read_bytes() == original_transcript
@@ -249,13 +300,21 @@ def test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(tmp_pat
 @pytest.mark.parametrize("legacy_descriptor", [False, True], ids=["complete-owner", "shipped-beta-owner"])
 def test_upgrade_and_reuse_without_instance_record(tmp_path, scope, legacy_descriptor):
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
-        tmp_path, lease_aware=True, failed_worker=False, unreachable=False, scope=scope,
-        legacy_exits=False, reused_pid=False, missing_record=True,
+        tmp_path,
+        lease_aware=True,
+        failed_worker=False,
+        unreachable=False,
+        scope=scope,
+        legacy_exits=False,
+        reused_pid=False,
+        missing_record=True,
         legacy_descriptor=legacy_descriptor,
     )
 
 
-@pytest.mark.skipif(not os.environ.get("PSH_TEST_LEGACY_PACKAGE"), reason="requires an installed legacy Runtime package")
+@pytest.mark.skipif(
+    not os.environ.get("PSH_TEST_LEGACY_PACKAGE"), reason="requires an installed legacy Runtime package"
+)
 @pytest.mark.parametrize("scope", [None, "control-user"])
 def test_installed_legacy_package_handover_without_instance_record(tmp_path, scope):
     package = Path(os.environ["PSH_TEST_LEGACY_PACKAGE"]).resolve()
@@ -265,8 +324,15 @@ def test_installed_legacy_package_handover_without_instance_record(tmp_path, sco
     if interpreter:
         assert Path(interpreter).is_file()
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
-        tmp_path, lease_aware=True, failed_worker=False, unreachable=False, scope=scope,
-        legacy_exits=False, reused_pid=False, missing_record=True, shipped_package=package,
+        tmp_path,
+        lease_aware=True,
+        failed_worker=False,
+        unreachable=False,
+        scope=scope,
+        legacy_exits=False,
+        reused_pid=False,
+        missing_record=True,
+        shipped_package=package,
         shipped_python=interpreter,
         desktop_environment=os.environ.get("PSH_TEST_DESKTOP_ENV") == "1",
     )
@@ -275,22 +341,43 @@ def test_installed_legacy_package_handover_without_instance_record(tmp_path, sco
 @pytest.mark.parametrize("scope", [None, "control-user"])
 def test_desktop_launcher_upgrades_legacy_owner_with_missing_record(tmp_path, scope):
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
-        tmp_path, lease_aware=True, failed_worker=False, unreachable=False, scope=scope,
-        legacy_exits=False, reused_pid=False, missing_record=True,
-        legacy_descriptor=True, desktop_environment=True,
+        tmp_path,
+        lease_aware=True,
+        failed_worker=False,
+        unreachable=False,
+        scope=scope,
+        legacy_exits=False,
+        reused_pid=False,
+        missing_record=True,
+        legacy_descriptor=True,
+        desktop_environment=True,
     )
 
 
 @pytest.mark.parametrize("scope", [None, "control-user"])
 def test_prelease_daemon_without_record_is_retired_before_upgrade(tmp_path, scope):
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
-        tmp_path, lease_aware=False, failed_worker=False, unreachable=False, scope=scope,
-        legacy_exits=False, reused_pid=False, missing_record=True, desktop_environment=True,
+        tmp_path,
+        lease_aware=False,
+        failed_worker=False,
+        unreachable=False,
+        scope=scope,
+        legacy_exits=False,
+        reused_pid=False,
+        missing_record=True,
+        desktop_environment=True,
     )
 
 
 def test_unreachable_prelease_owner_without_record_blocks_then_recovers(tmp_path):
     test_cli_upgrade_retires_previous_version_and_recovers_failed_worker(
-        tmp_path, lease_aware=False, failed_worker=False, unreachable=True, scope=None,
-        legacy_exits=False, reused_pid=False, missing_record=True, desktop_environment=True,
+        tmp_path,
+        lease_aware=False,
+        failed_worker=False,
+        unreachable=True,
+        scope=None,
+        legacy_exits=False,
+        reused_pid=False,
+        missing_record=True,
+        desktop_environment=True,
     )

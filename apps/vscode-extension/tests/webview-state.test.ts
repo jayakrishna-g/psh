@@ -9,6 +9,15 @@ import {
   useViewStore,
 } from '../webview-ui/src/store.js';
 
+// What the helpers fill in for fields the input leaves out.
+const NORMALIZED_DEFAULTS = {
+  harness_id: 'psh',
+  incognito: false,
+  auto_mode: false,
+  enabled_runtime_default_mcp_server_ids: [],
+  harness_options: {},
+};
+
 // Mock vscode API for tests
 initVsCodeApi({
   postMessage: () => {},
@@ -149,6 +158,7 @@ test('buildNextComposerPreferences applies UI control changes without dropping u
       mode: 'chat',
       llm_id: null,
       thinking_level: null,
+      ...NORMALIZED_DEFAULTS,
       extra_tool_server_ids: ['docs'],
       disabled_mcp_server_ids: [],
     },

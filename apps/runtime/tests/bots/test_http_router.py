@@ -35,7 +35,7 @@ async def test_catalog_lists_the_configured_bot_for_the_signed_in_user(app, upst
                 "id": BOT,
                 "name": "Helper",
                 "description": "Company & engineering assistant",
-                "is_agent": True,
+                "is_agent": False,
                 "kind": "chat_completions",
             }
         ],
@@ -45,9 +45,7 @@ async def test_catalog_lists_the_configured_bot_for_the_signed_in_user(app, upst
     assert upstream == []
 
 
-async def test_mixed_bot_catalog_keeps_endpoint_credentials_private(
-    app, upstream, bot_config, monkeypatch
-):
+async def test_mixed_bot_catalog_keeps_endpoint_credentials_private(app, upstream, bot_config, monkeypatch):
     monkeypatch.setenv("HELPER_API_KEY", "provider-secret")
     bot_config.write_text(
         json.dumps(
@@ -138,9 +136,7 @@ async def test_invalid_config_is_reported_safely(app, upstream, bot_config, cont
     assert upstream == []
 
 
-async def test_missing_explicit_config_does_not_fall_back_to_another_catalog(
-    app, upstream, bot_config
-):
+async def test_missing_explicit_config_does_not_fall_back_to_another_catalog(app, upstream, bot_config):
     bot_config.unlink()
     response = await call(app)
     assert response.status_code == 500
@@ -155,17 +151,24 @@ async def test_empty_config_has_no_bots(app, upstream, bot_config):
     assert upstream == []
 
 
-async def test_admin_catalog_is_used_when_no_explicit_config_exists(
-    app, upstream, runtime_settings, monkeypatch
-):
+async def test_admin_catalog_is_used_when_no_explicit_config_exists(app, upstream, runtime_settings, monkeypatch):
     from local_runtime.gateway.proxy import GatewayProxy
 
     async def catalog(self, **kwargs):
         assert kwargs["path"] == "/v1/store/bots"
-        return {"version": 1, "discovery": False, "bots": [{
-            "id": "iron", "name": "IRON", "description": "Diagnoses failures",
-            "kind": "chat_completions", "endpoint_url": "https://provider.example/v1",
-        }]}
+        return {
+            "version": 1,
+            "discovery": False,
+            "bots": [
+                {
+                    "id": "iron",
+                    "name": "IRON",
+                    "description": "Diagnoses failures",
+                    "kind": "chat_completions",
+                    "endpoint_url": "https://provider.example/v1",
+                }
+            ],
+        }
 
     monkeypatch.setattr(GatewayProxy, "request_json", catalog)
     settings = RuntimeSettings(**{**runtime_settings.model_dump(), "bots_config_path": None})
@@ -177,9 +180,7 @@ async def test_admin_catalog_is_used_when_no_explicit_config_exists(
     assert upstream == []
 
 
-async def test_runtime_data_config_cannot_shadow_disabled_admin_catalog(
-    app, upstream, runtime_settings, monkeypatch
-):
+async def test_runtime_data_config_cannot_shadow_disabled_admin_catalog(app, upstream, runtime_settings, monkeypatch):
     from local_runtime.gateway.proxy import GatewayProxy
 
     async def catalog(self, **kwargs):

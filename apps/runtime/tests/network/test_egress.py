@@ -210,7 +210,7 @@ async def test_reset_with_no_hooks_is_a_no_op() -> None:
 
 # ── Diagnosis ───────────────────────────────────────────────────────────────
 
-_ALL_FOUR = (
+_ALL_REMOTE = (
     "auth_reachable",
     "gateway_reachable",
     "internet_reachable",
@@ -218,7 +218,7 @@ _ALL_FOUR = (
 
 
 def _all_timeouts() -> dict[str, str]:
-    return dict.fromkeys(_ALL_FOUR, "timeout")
+    return dict.fromkeys(_ALL_REMOTE, "timeout")
 
 
 def test_the_incident_signature_is_recognized() -> None:
@@ -228,7 +228,7 @@ def test_the_incident_signature_is_recognized() -> None:
     assert is_per_process_egress_failure(
         network_link_available=True,
         reasons=_all_timeouts(),
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -238,7 +238,7 @@ def test_a_dead_link_is_not_a_per_process_failure() -> None:
     assert not is_per_process_egress_failure(
         network_link_available=False,
         reasons=_all_timeouts(),
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -246,7 +246,7 @@ def test_an_unknown_link_state_is_not_enough() -> None:
     assert not is_per_process_egress_failure(
         network_link_available=None,
         reasons=_all_timeouts(),
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -258,7 +258,7 @@ def test_a_refusal_is_not_the_signature() -> None:
     assert not is_per_process_egress_failure(
         network_link_available=True,
         reasons=reasons,
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -270,7 +270,7 @@ def test_a_tls_failure_is_not_the_signature() -> None:
     assert not is_per_process_egress_failure(
         network_link_available=True,
         reasons=reasons,
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -282,7 +282,7 @@ def test_one_probe_succeeding_disproves_it() -> None:
     assert not is_per_process_egress_failure(
         network_link_available=True,
         reasons=reasons,
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -320,8 +320,8 @@ def test_the_marker_is_logged_for_the_signature(
     assert log_egress_diagnosis(
         network_link_available=True,
         reasons=_all_timeouts(),
-        remote_facts=_ALL_FOUR,
-        latency_ms=dict.fromkeys(_ALL_FOUR, 3_000),
+        remote_facts=_ALL_REMOTE,
+        latency_ms=dict.fromkeys(_ALL_REMOTE, 3_000),
         gateway_url="https://gateway.test",
     )
     assert logged[0][0] == "per_process_egress_failure_suspected"
@@ -342,7 +342,7 @@ def test_the_marker_is_not_logged_otherwise(
     assert not log_egress_diagnosis(
         network_link_available=False,
         reasons=_all_timeouts(),
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
     assert logged == []
 
@@ -354,8 +354,8 @@ def test_an_immediate_connect_failure_is_also_the_signature() -> None:
     # alone meant it could not fire on the failure users were actually hitting.
     assert is_per_process_egress_failure(
         network_link_available=True,
-        reasons=dict.fromkeys(_ALL_FOUR, "connection_failed"),
-        remote_facts=_ALL_FOUR,
+        reasons=dict.fromkeys(_ALL_REMOTE, "connection_failed"),
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -363,8 +363,8 @@ def test_named_unreachable_reasons_are_the_signature() -> None:
     for reason in ("network_unreachable", "host_unreachable"):
         assert is_per_process_egress_failure(
             network_link_available=True,
-            reasons=dict.fromkeys(_ALL_FOUR, reason),
-            remote_facts=_ALL_FOUR,
+            reasons=dict.fromkeys(_ALL_REMOTE, reason),
+            remote_facts=_ALL_REMOTE,
         )
 
 
@@ -372,15 +372,15 @@ def test_mixed_no_answer_reasons_are_the_signature() -> None:
     # Probes need not fail identically. Each of these means nothing came back.
     reasons = dict(
         zip(
-            _ALL_FOUR,
-            ("timeout", "connection_failed", "network_unreachable", "host_unreachable"),
+            _ALL_REMOTE,
+            ("timeout", "network_unreachable", "host_unreachable"),
             strict=True,
         )
     )
     assert is_per_process_egress_failure(
         network_link_available=True,
         reasons=reasons,
-        remote_facts=_ALL_FOUR,
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -390,8 +390,8 @@ def test_a_named_refusal_is_still_not_the_signature() -> None:
     # answered, so the flow is not black-holed.
     assert not is_per_process_egress_failure(
         network_link_available=True,
-        reasons=dict.fromkeys(_ALL_FOUR, "connection_refused"),
-        remote_facts=_ALL_FOUR,
+        reasons=dict.fromkeys(_ALL_REMOTE, "connection_refused"),
+        remote_facts=_ALL_REMOTE,
     )
 
 
@@ -400,6 +400,6 @@ def test_a_blocked_socket_is_not_the_signature() -> None:
     # copy; recycling this process's connections would not clear it.
     assert not is_per_process_egress_failure(
         network_link_available=True,
-        reasons=dict.fromkeys(_ALL_FOUR, "socket_forbidden"),
-        remote_facts=_ALL_FOUR,
+        reasons=dict.fromkeys(_ALL_REMOTE, "socket_forbidden"),
+        remote_facts=_ALL_REMOTE,
     )

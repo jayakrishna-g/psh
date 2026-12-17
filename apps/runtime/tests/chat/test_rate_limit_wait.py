@@ -34,15 +34,23 @@ class Clock:
 def per_minute_limit(cooldown_until: float | None) -> dict:
     """A structured limit as a provider might report it alongside a 429."""
     return {
-        "model": "deepseek-v4.1-flash", "rule": "token_limit", "window": "total_token_per_minute",
-        "used": 10_600_000, "limit": 10_000_000, "cooldown_until": cooldown_until,
+        "model": "deepseek-v4.1-flash",
+        "rule": "token_limit",
+        "window": "total_token_per_minute",
+        "used": 10_600_000,
+        "limit": 10_000_000,
+        "cooldown_until": cooldown_until,
     }
 
 
 def checkpoint(**changes) -> RecoveryCheckpoint:
     return RecoveryCheckpoint(
-        request_id="request-1", chat_id="chat-1", workspace_id="workspace-1",
-        user_message_id="user-1", llm_id="psh-coding", history_revision="revision-1",
+        request_id="request-1",
+        chat_id="chat-1",
+        workspace_id="workspace-1",
+        user_message_id="user-1",
+        llm_id="psh-coding",
+        history_revision="revision-1",
         payload={"pre_turn_count": 0},
     ).model_copy(update=changes)
 
@@ -53,7 +61,8 @@ def rate_limited(status: int = 429, headers: dict[str, str] | None = None) -> Ex
     request = httpx2.Request("POST", "https://model.invalid/v1/chat")
     error = ModelHTTPError(status, "psh-coding", {"error": {"type": "rate_limit_error"}})
     error.__cause__ = httpx2.HTTPStatusError(
-        "rate limited", request=request,
+        "rate limited",
+        request=request,
         response=httpx2.Response(status, headers=headers or {}, request=request),
     )
     return error
@@ -86,28 +95,49 @@ async def test_rate_limited_request_waits_on_the_same_model_and_continues(tmp_pa
         calls.append(request)
         if len(calls) <= limited_sends:
             return httpx2.Response(
-                429, headers={"Retry-After": "42"}, json={"error": {"type": "rate_limit_error"}},
+                429,
+                headers={"Retry-After": "42"},
+                json={"error": {"type": "rate_limit_error"}},
             )
         return httpx2.Response(200, json={})
 
     def journal():
         return DurableModelRequest(
-            store, checkpoint(), owner="runtime", sleep=clock.sleep, clock=clock, emit=emit,
+            store,
+            checkpoint(),
+            owner="runtime",
+            sleep=clock.sleep,
+            clock=clock,
+            emit=emit,
         )
 
     recovery = ModelRequestRecovery(
-        journal_factory=journal, sleep=clock.sleep, emit=emit,
+        journal_factory=journal,
+        sleep=clock.sleep,
+        emit=emit,
         rate_limit_wait=ModelRateLimitWait(
-            model="psh-coding", clock=clock, sleep=clock.sleep, max_unexplained=limited_sends,
+            model="psh-coding",
+            clock=clock,
+            sleep=clock.sleep,
+            max_unexplained=limited_sends,
         ),
     )
     async with make_llm_http_client(
-        wrapped_transport=httpx2.MockTransport(transport), sleep=clock.sleep,
+        wrapped_transport=httpx2.MockTransport(transport),
+        sleep=clock.sleep,
     ) as client:
+
         async def model(messages, info):
             response = await client.post("https://model.invalid/v1/chat")
             if response.status_code != 200:
-                raise ModelHTTPError(response.status_code, "psh-coding", response.json())
+                # As pydantic-ai's provider models do, the error carries the
+                # response headers, and with them the Retry-After.
+                raise ModelHTTPError(
+                    response.status_code,
+                    "psh-coding",
+                    response.json(),
+                    headers=dict(response.headers),
+                )
             yield "carried on"
 
         result = await Agent(FunctionModel(stream_function=model), capabilities=[recovery]).run("hello")
@@ -133,11 +163,16 @@ async def test_rate_limited_request_waits_on_the_same_model_and_continues(tmp_pa
 async def test_parked_request_survives_restart_and_resumes_only_after_the_limit_lifts(tmp_path):
     clock = Clock()
     store = RecoveryStore(tmp_path)
-    await store.create(checkpoint(state="sending", attempts=3, claimed_by="old-runtime",
-                                  payload={"messages": [], "pre_turn_count": 0}))
+    await store.create(
+        checkpoint(state="sending", attempts=3, claimed_by="old-runtime", payload={"messages": [], "pre_turn_count": 0})
+    )
     limit = per_minute_limit(NOW + 300)
     parked = await store.defer_for_rate_limit(
-        "chat-1", "request-1", "old-runtime", resume_at=NOW + 300, rate_limits=[limit],
+        "chat-1",
+        "request-1",
+        "old-runtime",
+        resume_at=NOW + 300,
+        rate_limits=[limit],
     )
     assert parked.state == "retry_wait"
     assert parked.attempts == 2  # the limited send was given back
@@ -172,13 +207,23 @@ async def test_parked_request_survives_restart_and_resumes_only_after_the_limit_
 async def test_resumed_request_sends_no_sooner_than_its_limit_lifts(tmp_path):
     clock = Clock()
     store = RecoveryStore(tmp_path)
-    await store.create(checkpoint(
-        state="retry_wait", attempts=2, claimed_by="runtime", next_attempt_at=NOW + 90,
-        error_kind="rate_limited", payload={"messages": [], "pre_turn_count": 0},
-    ))
+    await store.create(
+        checkpoint(
+            state="retry_wait",
+            attempts=2,
+            claimed_by="runtime",
+            next_attempt_at=NOW + 90,
+            error_kind="rate_limited",
+            payload={"messages": [], "pre_turn_count": 0},
+        )
+    )
     journal = DurableModelRequest(
-        store, await store.get("chat-1"), owner="runtime", resumed=True,
-        sleep=clock.sleep, clock=clock,
+        store,
+        await store.get("chat-1"),
+        owner="runtime",
+        resumed=True,
+        sleep=clock.sleep,
+        clock=clock,
     )
     await journal.prepare([])
     await journal.before_send(httpx2.Request("POST", "https://model.invalid/v1/chat"), 3)
@@ -192,8 +237,9 @@ async def test_resumed_request_sends_no_sooner_than_its_limit_lifts(tmp_path):
 async def test_stopping_while_waiting_abandons_the_wait(tmp_path):
     clock = Clock()
     store = RecoveryStore(tmp_path)
-    await store.create(checkpoint(state="sending", attempts=1, claimed_by="runtime",
-                                  payload={"messages": [], "pre_turn_count": 0}))
+    await store.create(
+        checkpoint(state="sending", attempts=1, claimed_by="runtime", payload={"messages": [], "pre_turn_count": 0})
+    )
     journal = DurableModelRequest(store, await store.get("chat-1"), owner="runtime", sleep=clock.sleep, clock=clock)
     journal.prepared = True
     await journal.rate_limited(NOW + 120, [])
@@ -223,15 +269,22 @@ async def test_unexplained_rate_limit_backs_off_a_bounded_number_of_times():
 def test_retry_after_is_read_from_the_failed_response():
     assert retry_after_seconds(rate_limited(headers={"Retry-After": "12"})) == 12
     date = "Sat, 01 Jan 2033 00:01:00 GMT"
-    assert retry_after_seconds(
-        rate_limited(headers={"Retry-After": date}), now=1_988_150_400.0,
-    ) == 60
+    assert (
+        retry_after_seconds(
+            rate_limited(headers={"Retry-After": date}),
+            now=1_988_150_400.0,
+        )
+        == 60
+    )
     assert retry_after_seconds(rate_limited()) is None
 
 
 def test_status_event_describes_the_countdown():
     event = rate_limit_status_event(
-        NOW + 125, [per_minute_limit(NOW + 125)], now=NOW, user_message_id="user-1",
+        NOW + 125,
+        [per_minute_limit(NOW + 125)],
+        now=NOW,
+        user_message_id="user-1",
     )
     assert event["status"] == RATE_LIMIT_STATUS
     assert event["resume_at"] == NOW + 125

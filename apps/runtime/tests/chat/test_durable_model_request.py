@@ -23,10 +23,16 @@ def checkpoint():
 @pytest.mark.asyncio
 async def test_planned_fallback_survives_restart_and_uses_alternate_budget(tmp_path):
     store = RecoveryStore(tmp_path)
-    original = checkpoint().model_copy(update={
-        "llm_id": "psh-work", "attempts": 5, "state": "sending", "claimed_by": "old-runtime",
-        "payload": {"messages": [], "model_identity": {"provider": "gateway", "model": "psh-work"}},
-    })
+    await store.update_settings(fallback_models=["psh-work", "psh-coding"])
+    original = checkpoint().model_copy(
+        update={
+            "llm_id": "psh-work",
+            "attempts": 5,
+            "state": "sending",
+            "claimed_by": "old-runtime",
+            "payload": {"messages": [], "model_identity": {"provider": "gateway", "model": "psh-work"}},
+        }
+    )
     await store.create(original)
     planned = await store.begin_fallback("chat-1", "request-1", "old-runtime", observed_transient_failure=True)
     await store.reconcile_startup()
@@ -50,6 +56,7 @@ async def test_exhausted_transient_model_request_plans_one_durable_fallback(tmp_
     from pydantic_ai.models.function import FunctionModel
 
     store = RecoveryStore(tmp_path)
+    await store.update_settings(fallback_models=["psh-work"])
     sends = []
 
     async def no_sleep(_):
@@ -64,12 +71,16 @@ async def test_exhausted_transient_model_request_plans_one_durable_fallback(tmp_
 
     def journal_factory():
         return DurableModelRequest(
-            store, checkpoint().model_copy(update={"llm_id": "psh-coding"}),
-            owner="runtime", probe=reachable, sleep=no_sleep,
+            store,
+            checkpoint().model_copy(update={"llm_id": "psh-coding"}),
+            owner="runtime",
+            probe=reachable,
+            sleep=no_sleep,
         )
 
     recovery = ModelRequestRecovery(journal_factory=journal_factory, sleep=no_sleep)
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(transport)) as client:
+
         async def model(messages, info):
             await client.post("https://model.invalid/v1/chat")
             yield "partial"
@@ -103,10 +114,14 @@ async def test_restart_rejects_changed_upstream_model_before_preparing_replay(tm
 @pytest.mark.asyncio
 async def test_restart_does_not_replay_pending_prompt_to_changed_provider_endpoint(tmp_path):
     store = RecoveryStore(tmp_path)
-    record = checkpoint().model_copy(update={
-        "endpoint": "https://old-provider.invalid/v1/chat",
-        "attempts": 1, "state": "sending", "claimed_by": "runtime-2",
-    })
+    record = checkpoint().model_copy(
+        update={
+            "endpoint": "https://old-provider.invalid/v1/chat",
+            "attempts": 1,
+            "state": "sending",
+            "claimed_by": "runtime-2",
+        }
+    )
     await store.create(record)
     journal = DurableModelRequest(store, record, owner="runtime-2", resumed=True)
     await journal.prepare([])
@@ -135,6 +150,7 @@ async def test_before_send_persists_input_and_reservation_without_auth_secrets(t
     assert record.endpoint == "https://model.invalid/v1/chat"
     assert record.payload["messages"][0]["parts"][0]["content"] == "hello"
     import sqlite3
+
     with sqlite3.connect(store.db_path) as db:
         assert "secret" not in "\n".join(db.iterdump())
 
@@ -159,14 +175,13 @@ async def test_connection_wait_preserves_budget_and_resumes_on_endpoint_recovery
     async def emit(kind, payload):
         statuses.append(payload["status"])
 
-    journal = DurableModelRequest(
-        store, checkpoint(), owner="runtime-1", probe=probe, sleep=sleep, emit=emit
-    )
+    journal = DurableModelRequest(store, checkpoint(), owner="runtime-1", probe=probe, sleep=sleep, emit=emit)
     await journal.prepare([ModelRequest(parts=[UserPromptPart("hello")])])
     request = httpx2.Request("POST", "https://model.invalid/v1/chat")
     await journal.before_send(request, 1)
     if sdk_error:
         from openai import APIConnectionError
+
         journal.transport_failed(ExceptionGroup("model failed", [APIConnectionError(request=request)]))
     else:
         journal.transport_failed(httpx2.ConnectError("VPN lost"))
@@ -224,9 +239,9 @@ async def test_resumed_request_retains_attempt_count_and_completed_tool_messages
 async def test_real_agent_publishes_checkpoint_before_http_and_blocks_tool_replay(tmp_path):
     from local_runtime.chat.request_recovery import ModelRequestRecovery
     from local_runtime.llm.retry_transport import make_llm_http_client
+    from psh_sdk.client.event_translator import StreamEventTranslator
     from pydantic_ai import Agent
     from pydantic_ai.models.function import DeltaToolCall, FunctionModel
-    from psh_sdk.client.event_translator import StreamEventTranslator
 
     store = RecoveryStore(tmp_path)
     calls = 0
@@ -270,7 +285,8 @@ async def test_real_agent_publishes_checkpoint_before_http_and_blocks_tool_repla
         events = [
             e
             async for e in StreamEventTranslator("test").stream(
-                stream_events(agent,
+                stream_events(
+                    agent,
                     "write a file",
                     capabilities=[ModelRequestRecovery(journal_factory=journal_factory)],
                 )
@@ -284,6 +300,7 @@ async def test_real_agent_publishes_checkpoint_before_http_and_blocks_tool_repla
 
 @pytest.mark.asyncio
 async def test_restart_reconstructs_completed_response_prefix_without_partial_output():
+    from psh_sdk.client.event_translator import StreamEventTranslator
     from pydantic_ai.messages import (
         ModelResponse,
         TextPart,
@@ -291,7 +308,6 @@ async def test_restart_reconstructs_completed_response_prefix_without_partial_ou
         ToolCallPart,
         ToolReturnPart,
     )
-    from psh_sdk.client.event_translator import StreamEventTranslator
 
     messages = [
         ModelRequest(parts=[UserPromptPart("write a file")]),
@@ -308,9 +324,7 @@ async def test_restart_reconstructs_completed_response_prefix_without_partial_ou
     reset = await translator.restore_completed_messages(messages)
     assert reset["type"] == "model_request_reset"
     assert reset["content"] == "before tool"
-    assert any(
-        p.get("type") == "tool_result" and p.get("id") == "tool-1" for p in reset["content_parts"]
-    )
+    assert any(p.get("type") == "tool_result" and p.get("id") == "tool-1" for p in reset["content_parts"])
     content, parts = translator.build_committed_parts()
     assert content == "before tool"
     assert "result.txt" in repr(parts)
@@ -332,9 +346,7 @@ async def test_configuration_change_while_waiting_prevents_retry(tmp_path):
         nonlocal valid
         valid = False
 
-    journal = DurableModelRequest(
-        store, checkpoint(), owner="runtime-1", probe=probe, sleep=sleep, validate=validate
-    )
+    journal = DurableModelRequest(store, checkpoint(), owner="runtime-1", probe=probe, sleep=sleep, validate=validate)
     await journal.prepare([])
     request = httpx2.Request("POST", "https://model.invalid/v1/chat")
     await journal.before_send(request, 1)
@@ -347,25 +359,34 @@ async def test_configuration_change_while_waiting_prevents_retry(tmp_path):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("status,headers,expected_sends,expected_state", [
-    (503, {}, 5, "switching_model"),
-    # A rate limit never switches models; without a waiter it retries in place.
-    (429, {}, 5, "failed"),
-    (401, {}, 1, "failed"),
-    (429, {"x-psh-error-type": "budget_exceeded"}, 1, "failed"),
-])
+@pytest.mark.parametrize(
+    "status,headers,expected_sends,expected_state",
+    [
+        (503, {}, 5, "switching_model"),
+        # A rate limit never switches models; without a waiter it retries in place.
+        (429, {}, 5, "failed"),
+        (401, {}, 1, "failed"),
+        (429, {"x-psh-error-type": "budget_exceeded"}, 1, "failed"),
+    ],
+)
 @pytest.mark.parametrize("allow_fallback", [True, False])
 async def test_openai_wrapped_http_exhaustion_plans_fallback(
-    tmp_path, status, headers, expected_sends, expected_state, allow_fallback,
+    tmp_path,
+    status,
+    headers,
+    expected_sends,
+    expected_state,
+    allow_fallback,
 ):
     from local_runtime.chat.request_recovery import ModelRequestRecovery
     from local_runtime.llm.retry_transport import make_llm_http_client
+    from psh_sdk.client.event_translator import StreamEventTranslator
     from pydantic_ai import Agent
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
-    from psh_sdk.client.event_translator import StreamEventTranslator
 
     store = RecoveryStore(tmp_path)
+    await store.update_settings(fallback_models=["psh-work"])
     sends = []
 
     async def no_sleep(_):
@@ -373,64 +394,109 @@ async def test_openai_wrapped_http_exhaustion_plans_fallback(
 
     async def respond(request):
         sends.append(request)
-        return httpx2.Response(status, headers=headers, json={"error": {"message": "unavailable", "type": headers.get("x-psh-error-type", "server_error")}})
+        return httpx2.Response(
+            status,
+            headers=headers,
+            json={"error": {"message": "unavailable", "type": headers.get("x-psh-error-type", "server_error")}},
+        )
 
-    recovery = ModelRequestRecovery(allow_fallback=allow_fallback, journal_factory=lambda: DurableModelRequest(
-        store, checkpoint().model_copy(update={"llm_id": "psh-coding"}), owner="runtime",
-    ), sleep=no_sleep)
+    recovery = ModelRequestRecovery(
+        allow_fallback=allow_fallback,
+        journal_factory=lambda: DurableModelRequest(
+            store,
+            checkpoint().model_copy(update={"llm_id": "psh-coding"}),
+            owner="runtime",
+        ),
+        sleep=no_sleep,
+    )
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(respond), sleep=no_sleep) as client:
         from openai import AsyncOpenAI
+
         sdk = AsyncOpenAI(base_url="http://mock.invalid/v1", api_key="synthetic", http_client=client, max_retries=0)
         agent = Agent(OpenAIChatModel("psh-coding", provider=OpenAIProvider(openai_client=sdk)))
-        events = [e async for e in StreamEventTranslator("test").stream(stream_events(agent, "hello", capabilities=[recovery]))]
+        events = [
+            e
+            async for e in StreamEventTranslator("test").stream(stream_events(agent, "hello", capabilities=[recovery]))
+        ]
     assert len(sends) == expected_sends
     assert (await store.get("chat-1")).state == (expected_state if allow_fallback else "failed")
     assert any(e["type"] == "error" for e in events)
 
+
 @pytest.mark.asyncio
-@pytest.mark.parametrize('status,kind,switch', [(400,'invalid_request_error',True),(401,'authentication_error',False),(429,'budget_exceeded',False),(400,'context_length_exceeded',False),(400,'guardrail_blocked',False)])
+@pytest.mark.parametrize(
+    "status,kind,switch",
+    [
+        (400, "invalid_request_error", True),
+        (401, "authentication_error", False),
+        (429, "budget_exceeded", False),
+        (400, "context_length_exceeded", False),
+        (400, "guardrail_blocked", False),
+    ],
+)
 async def test_model_rejection_switches_without_exhausting_transport_budget(tmp_path, status, kind, switch):
     from local_runtime.chat.request_recovery import ModelRequestRecovery
     from local_runtime.llm.retry_transport import make_llm_http_client
     from pydantic_ai import Agent
     from pydantic_ai.exceptions import ModelHTTPError
     from pydantic_ai.models.function import FunctionModel
+
     store = RecoveryStore(tmp_path)
+    await store.update_settings(fallback_models=["psh-work"])
     calls = []
-    async def no_sleep(_): pass
+
+    async def no_sleep(_):
+        pass
+
     async def transport(request):
         calls.append(request)
-        return httpx2.Response(status, headers={'x-psh-error-type': kind}, json={'error': {'type': kind}})
+        return httpx2.Response(status, headers={"x-psh-error-type": kind}, json={"error": {"type": kind}})
+
     def journal():
-        return DurableModelRequest(store, checkpoint().model_copy(update={'llm_id':'psh-coding'}), owner='runtime')
+        return DurableModelRequest(store, checkpoint().model_copy(update={"llm_id": "psh-coding"}), owner="runtime")
+
     recovery = ModelRequestRecovery(journal_factory=journal, sleep=no_sleep)
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(transport), sleep=no_sleep) as client:
+
         async def model(messages, info):
-            response = await client.post('https://model.invalid/v1/chat')
-            raise ModelHTTPError(response.status_code, 'psh-coding', response.json())
-            yield ''
+            response = await client.post("https://model.invalid/v1/chat")
+            raise ModelHTTPError(response.status_code, "psh-coding", response.json())
+            yield ""
+
         with pytest.raises(ModelHTTPError):
-            await Agent(FunctionModel(stream_function=model), capabilities=[recovery]).run('hello')
+            await Agent(FunctionModel(stream_function=model), capabilities=[recovery]).run("hello")
     assert len(calls) == 1
-    saved = await store.get('chat-1')
-    assert (saved.state == 'switching_model') is switch
+    saved = await store.get("chat-1")
+    assert (saved.state == "switching_model") is switch
     if switch:
-        assert saved.payload['fallback_reason'] == 'model_rejected'
+        assert saved.payload["fallback_reason"] == "model_rejected"
         assert saved.attempts == 0
 
 
-@pytest.mark.parametrize('message,reason', [
-    ('Range of input length should be [1, 983616]', None),
-    ('Download multimodal file timed out', 'model_rejected'),
-])
+@pytest.mark.parametrize(
+    "message,reason",
+    [
+        ("Range of input length should be [1, 983616]", None),
+        ("Download multimodal file timed out", "model_rejected"),
+    ],
+)
 def test_sse_overflow_body_is_left_to_compaction(message, reason):
     from local_runtime.chat.request_recovery import model_fallback_reason
     from pydantic_ai.exceptions import ModelHTTPError
+
     # The openai SDK keeps an SSE-framed error body as text.
-    body = 'data: ' + json.dumps({'error': {
-        'code': 'invalid_parameter_error', 'param': None, 'message': message, 'type': 'invalid_request_error',
-    }, 'id': 'chatcmpl-1'})
-    assert model_fallback_reason(ModelHTTPError(400, 'provider-model', body)) == reason
+    body = "data: " + json.dumps(
+        {
+            "error": {
+                "code": "invalid_parameter_error",
+                "param": None,
+                "message": message,
+                "type": "invalid_request_error",
+            },
+            "id": "chatcmpl-1",
+        }
+    )
+    assert model_fallback_reason(ModelHTTPError(400, "provider-model", body)) == reason
 
 
 def test_sdk_wrapped_status_error_does_not_wait_for_network(tmp_path):

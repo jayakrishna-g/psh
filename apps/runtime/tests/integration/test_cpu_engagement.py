@@ -52,6 +52,7 @@ import logging
 import math
 import os
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -67,13 +68,24 @@ from tests.integration.test_turn_e2e import _build_turn_agent
 
 pytestmark = pytest.mark.cpu_engagement
 
-# The turn loop's debug logging is megabytes per dense loop; logging volume is
-# not part of "a conversation's CPU" and would drown the signal (the leak
-# soak's own precedent, configured at import time before any fixture binds a
-# logger under the default unfiltered wrapper).
-structlog.configure(
-    wrapper_class=structlog.make_filtering_bound_logger(logging.WARNING)
-)
+
+@pytest.fixture(autouse=True, scope="module")
+def _warnings_only_logging() -> Iterator[None]:
+    """Keep only warnings while this module's tests run.
+
+    The turn loop's debug logging is megabytes per dense loop; logging volume
+    is not part of "a conversation's CPU" and would drown the signal. The
+    filter is set here rather than at import, because collecting this module
+    (even with its tests deselected) would otherwise silence INFO and DEBUG
+    for every later test in the same process.
+    """
+    previous = structlog.get_config()
+    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.WARNING))
+    try:
+        yield
+    finally:
+        structlog.configure(**previous)
+
 
 # Sample-interval bounds: the measurement grid must stay coarse enough not to
 # contend with the loop and fine enough for stable percentiles.
@@ -114,17 +126,15 @@ async def _seed_chat(seeded: SeededStore, chat_id: str) -> None:
     async with seeded.session_factory() as session:
         session.add(
             ChatModel(
-                id=chat_id, user_id="user1", workspace_id=seeded.workspace_id,
+                id=chat_id,
+                user_id="user1",
+                workspace_id=seeded.workspace_id,
                 title=f"cpu engagement {chat_id}",
             )
         )
         await session.commit()
-    await seeded.message_store.init_chat(
-        workspace_id=seeded.workspace_id, chat_id=chat_id
-    )
-    seeded.meta_store.init_chat(
-        workspace_id=seeded.workspace_id, chat_id=chat_id
-    )
+    await seeded.message_store.init_chat(workspace_id=seeded.workspace_id, chat_id=chat_id)
+    seeded.meta_store.init_chat(workspace_id=seeded.workspace_id, chat_id=chat_id)
 
 
 async def _profile_mode(
@@ -153,9 +163,7 @@ async def _profile_mode(
         ],
         record=False,  # the mock's received log is O(N²) in a dense loop
     )
-    agent = _build_turn_agent(
-        seeded, ws, llm, mode=mode, chat_id=chat_id, subagent_model=llm.model
-    )
+    agent = _build_turn_agent(seeded, ws, llm, mode=mode, chat_id=chat_id, subagent_model=llm.model)
 
     proc = psutil.Process()
     proc.cpu_percent(interval=None)  # seed the diff baseline
@@ -218,11 +226,7 @@ async def _profile_mode(
 
 
 async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> None:
-    modes = [
-        m.strip()
-        for m in os.environ.get("PSH_CPU_MODES", "plan,dangerous-edit").split(",")
-        if m.strip()
-    ]
+    modes = [m.strip() for m in os.environ.get("PSH_CPU_MODES", "plan,dangerous-edit").split(",") if m.strip()]
     assert modes, "PSH_CPU_MODES must name at least one harness mode"
     duration_seconds = _env_float("PSH_CPU_DURATION_SECONDS", 45.0)
     # The grid is clamped, not rejected: a knob outside the range still runs,
@@ -232,11 +236,7 @@ async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> No
         INTERVAL_MAX_SECONDS,
         max(INTERVAL_MIN_SECONDS, _env_float("PSH_CPU_SAMPLE_INTERVAL", DEFAULT_INTERVAL_SECONDS)),
     )
-    report_dir = (
-        Path(os.environ["PSH_CPU_REPORT_DIR"])
-        if os.environ.get("PSH_CPU_REPORT_DIR")
-        else tmp_path
-    )
+    report_dir = Path(os.environ["PSH_CPU_REPORT_DIR"]) if os.environ.get("PSH_CPU_REPORT_DIR") else tmp_path
     report_dir.mkdir(parents=True, exist_ok=True)
 
     by_mode: dict[str, dict[str, Any]] = {}
@@ -256,8 +256,7 @@ async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> No
         )
 
     assert all(len(r["samples"]) >= 2 for r in by_mode.values()), (
-        "not enough samples for percentiles: raise PSH_CPU_DURATION_SECONDS "
-        "or lower PSH_CPU_SAMPLE_INTERVAL"
+        "not enough samples for percentiles: raise PSH_CPU_DURATION_SECONDS or lower PSH_CPU_SAMPLE_INTERVAL"
     )
 
     summary = {
@@ -275,9 +274,7 @@ async def test_cpu_engagement_by_mode(seeded: SeededStore, tmp_path: Path) -> No
             "cpu_p95_percent": round(second["cpu_p95_percent"] - first["cpu_p95_percent"], 2),
             "cpu_max_percent": round(second["cpu_max_percent"] - first["cpu_max_percent"], 2),
         }
-    (report_dir / "cpu-engagement-summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
+    (report_dir / "cpu-engagement-summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     # Verdict lines for the console log: the CI runner deletes the container
     # workdir as soon as the task exits, so the numbers — and the curves —
     # must also ride stdout to be readable the next morning.

@@ -38,18 +38,29 @@ def _fresh_cache():
 
 @pytest.mark.asyncio
 async def test_browsing_lists_the_skills_sh_ranking_as_installable_github_skills(monkeypatch) -> None:
-    upstream = _Upstream({
-        "skills.sh/api/skills/all-time/0": httpx2.Response(200, json={
-            "skills": [
-                {"source": "anthropics/skills", "skillId": "pdf", "name": "pdf", "installs": 900, "isOfficial": True},
-                {"source": "example.sh", "skillId": "helper", "name": "helper", "installs": 3},
-                {"source": "", "skillId": "broken"},
-            ],
-            "total": 2,
-            "hasMore": True,
-            "page": 0,
-        }),
-    }).install(monkeypatch)
+    upstream = _Upstream(
+        {
+            "skills.sh/api/skills/all-time/0": httpx2.Response(
+                200,
+                json={
+                    "skills": [
+                        {
+                            "source": "anthropics/skills",
+                            "skillId": "pdf",
+                            "name": "pdf",
+                            "installs": 900,
+                            "isOfficial": True,
+                        },
+                        {"source": "example.sh", "skillId": "helper", "name": "helper", "installs": 3},
+                        {"source": "", "skillId": "broken"},
+                    ],
+                    "total": 2,
+                    "hasMore": True,
+                    "page": 0,
+                },
+            ),
+        }
+    ).install(monkeypatch)
 
     page = await public_catalogs.list_skills(q="", page=0, limit=50)
 
@@ -76,12 +87,17 @@ async def test_browsing_lists_the_skills_sh_ranking_as_installable_github_skills
 
 @pytest.mark.asyncio
 async def test_searching_uses_skills_sh_search_and_has_no_further_pages(monkeypatch) -> None:
-    upstream = _Upstream({
-        "skills.sh/api/search": httpx2.Response(200, json={
-            "skills": [{"id": "a/b/pdf", "source": "a/b", "skillId": "pdf", "name": "pdf", "installs": 5}],
-            "count": 1,
-        }),
-    }).install(monkeypatch)
+    upstream = _Upstream(
+        {
+            "skills.sh/api/search": httpx2.Response(
+                200,
+                json={
+                    "skills": [{"id": "a/b/pdf", "source": "a/b", "skillId": "pdf", "name": "pdf", "installs": 5}],
+                    "count": 1,
+                },
+            ),
+        }
+    ).install(monkeypatch)
 
     page = await public_catalogs.list_skills(q=" pdf ", page=3, limit=50)
 
@@ -102,9 +118,11 @@ async def test_a_one_letter_search_is_answered_without_asking_skills_sh(monkeypa
 
 @pytest.mark.asyncio
 async def test_repeat_reads_come_from_the_cache_until_it_is_cleared(monkeypatch) -> None:
-    upstream = _Upstream({
-        "skills.sh/api/skills/all-time/0": httpx2.Response(200, json={"skills": [], "hasMore": False}),
-    }).install(monkeypatch)
+    upstream = _Upstream(
+        {
+            "skills.sh/api/skills/all-time/0": httpx2.Response(200, json={"skills": [], "hasMore": False}),
+        }
+    ).install(monkeypatch)
 
     await public_catalogs.list_skills(q="", page=0, limit=50)
     await public_catalogs.list_skills(q="", page=0, limit=50)
@@ -117,10 +135,12 @@ async def test_repeat_reads_come_from_the_cache_until_it_is_cleared(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_rate_limits_and_failures_surface_as_http_errors(monkeypatch) -> None:
-    _Upstream({
-        "skills.sh/api/skills/all-time/0": httpx2.Response(429, headers={"Retry-After": "30"}),
-        "registry.modelcontextprotocol.io/v0.1/servers": httpx2.Response(500),
-    }).install(monkeypatch)
+    _Upstream(
+        {
+            "skills.sh/api/skills/all-time/0": httpx2.Response(429, headers={"Retry-After": "30"}),
+            "registry.modelcontextprotocol.io/v0.1/servers": httpx2.Response(500),
+        }
+    ).install(monkeypatch)
 
     with pytest.raises(HTTPException) as limited:
         await public_catalogs.list_skills(q="", page=0, limit=50)
@@ -133,57 +153,69 @@ async def test_rate_limits_and_failures_surface_as_http_errors(monkeypatch) -> N
 
 @pytest.mark.asyncio
 async def test_registry_pages_carry_install_recipes_and_the_next_cursor(monkeypatch) -> None:
-    upstream = _Upstream({
-        "registry.modelcontextprotocol.io/v0.1/servers": httpx2.Response(200, json={
-            "servers": [
-                {
-                    "server": {
-                        "name": "io.github.acme/files",
-                        "description": "Read and write files.",
-                        "version": "1.2.0",
-                        "repository": {"url": "https://github.com/acme/files-mcp"},
-                        "packages": [{
-                            "registryType": "npm",
-                            "identifier": "@acme/files-mcp",
-                            "version": "1.2.0",
-                            "transport": {"type": "stdio"},
-                            "environmentVariables": [
-                                {"name": "FILES_ROOT", "description": "Root folder", "isRequired": True},
-                            ],
-                        }],
-                    },
-                    "_meta": {"io.modelcontextprotocol.registry/official": {"status": "active"}},
+    upstream = _Upstream(
+        {
+            "registry.modelcontextprotocol.io/v0.1/servers": httpx2.Response(
+                200,
+                json={
+                    "servers": [
+                        {
+                            "server": {
+                                "name": "io.github.acme/files",
+                                "description": "Read and write files.",
+                                "version": "1.2.0",
+                                "repository": {"url": "https://github.com/acme/files-mcp"},
+                                "packages": [
+                                    {
+                                        "registryType": "npm",
+                                        "identifier": "@acme/files-mcp",
+                                        "version": "1.2.0",
+                                        "transport": {"type": "stdio"},
+                                        "environmentVariables": [
+                                            {"name": "FILES_ROOT", "description": "Root folder", "isRequired": True},
+                                        ],
+                                    }
+                                ],
+                            },
+                            "_meta": {"io.modelcontextprotocol.registry/official": {"status": "active"}},
+                        },
+                        {
+                            "server": {
+                                "name": "com.example/weather",
+                                "title": "Weather",
+                                "description": "Forecasts.",
+                                "remotes": [{"type": "streamable-http", "url": "https://weather.example.com/mcp"}],
+                            },
+                        },
+                        {
+                            "server": {
+                                "name": "com.example/headers-only",
+                                "description": "Needs an API key header.",
+                                "remotes": [
+                                    {
+                                        "type": "streamable-http",
+                                        "url": "https://api.example.com/mcp",
+                                        "headers": [{"name": "Authorization", "isRequired": True}],
+                                    }
+                                ],
+                            },
+                        },
+                        {"server": {"name": "no-description"}},
+                    ],
+                    "metadata": {"nextCursor": "com.example/weather:1.0.0"},
                 },
-                {
-                    "server": {
-                        "name": "com.example/weather",
-                        "title": "Weather",
-                        "description": "Forecasts.",
-                        "remotes": [{"type": "streamable-http", "url": "https://weather.example.com/mcp"}],
-                    },
-                },
-                {
-                    "server": {
-                        "name": "com.example/headers-only",
-                        "description": "Needs an API key header.",
-                        "remotes": [{
-                            "type": "streamable-http",
-                            "url": "https://api.example.com/mcp",
-                            "headers": [{"name": "Authorization", "isRequired": True}],
-                        }],
-                    },
-                },
-                {"server": {"name": "no-description"}},
-            ],
-            "metadata": {"nextCursor": "com.example/weather:1.0.0"},
-        }),
-    }).install(monkeypatch)
+            ),
+        }
+    ).install(monkeypatch)
 
     page = await public_catalogs.list_mcp_servers(q="files", cursor="prev", limit=30)
 
     assert page["has_more"] is True and page["cursor"] == "com.example/weather:1.0.0"
     assert dict(upstream.requests[0].url.params) == {
-        "limit": "30", "version": "latest", "search": "files", "cursor": "prev",
+        "limit": "30",
+        "version": "latest",
+        "search": "files",
+        "cursor": "prev",
     }
     files, weather, headers_only = page["items"]
 
@@ -198,7 +230,10 @@ async def test_registry_pages_carry_install_recipes_and_the_next_cursor(monkeypa
     assert recipe["environment"] == [
         {"name": "FILES_ROOT", "template": "{value}", "field_bindings": {"value": "package:0:env:0"}},
     ]
-    assert recipe["fields"][0]["required"] is True and recipe["fields"][0]["label"] == "Root folder"
+    # An environment variable is labelled by its name; the registry's text describes it.
+    assert recipe["fields"][0]["required"] is True
+    assert recipe["fields"][0]["label"] == "FILES_ROOT"
+    assert recipe["fields"][0]["description"] == "Root folder"
 
     assert weather["display_name"] == "Weather"
     assert weather["url"] == "https://weather.example.com/mcp"
@@ -211,14 +246,16 @@ async def test_registry_pages_carry_install_recipes_and_the_next_cursor(monkeypa
 
 
 def test_registry_entries_that_are_not_active_cannot_be_installed() -> None:
-    server = public_catalogs.registry_server({
-        "server": {
-            "name": "com.example/old",
-            "description": "Old server.",
-            "remotes": [{"type": "sse", "url": "https://old.example.com/sse"}],
-        },
-        "_meta": {"io.modelcontextprotocol.registry/official": {"status": "deprecated"}},
-    })
+    server = public_catalogs.registry_server(
+        {
+            "server": {
+                "name": "com.example/old",
+                "description": "Old server.",
+                "remotes": [{"type": "sse", "url": "https://old.example.com/sse"}],
+            },
+            "_meta": {"io.modelcontextprotocol.registry/official": {"status": "deprecated"}},
+        }
+    )
 
     assert server is not None
     assert server["installable"] is False

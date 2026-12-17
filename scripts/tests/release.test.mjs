@@ -1154,7 +1154,7 @@ test('runtime PyApp offline requirements contain only the minimal baseline', () 
     assert.match(requirements, /^safecmd==/m);
     assert.match(requirements, /^shfmt-py(?:==|\s*@)/m);
     // So does ripgrep, or the console grep tool walks the tree in Python.
-    assert.match(requirements, /^psh-ripgrep\s*@/m);
+    assert.match(requirements, /^psh-ripgrep==/m);
     assert.doesNotMatch(requirements, /^markitdown==/m);
     assert.doesNotMatch(requirements, /^oss2==/m);
   } finally {
@@ -1727,19 +1727,16 @@ test('runtime constraints exclude vendored sdk and local path entries', () => {
   }
   assert.doesNotMatch(constraintsByName['runtime-constraints-minimal.txt'], /^markdownify==|^markitdown==/m);
   assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^safecmd==/m);
-  assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^shfmt-py\s@/m);
-  assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^psh-ripgrep\s@ https:\/\//m);
-  // The Windows image is built on a Mac with `--python-platform
-  // x86_64-pc-windows-msvc`, where uv reports platform_machine `x86_64`, not
-  // the native `AMD64`. Without that arm the Windows image has no rg, and
-  // takes shfmt-py from the registry instead of the private-index pin.
-  for (const name of ['psh-ripgrep', 'shfmt-py']) {
-    assert.match(
-      constraintsByName['runtime-constraints-minimal.txt'],
-      new RegExp(`^${name}\\s@ \\S+win_amd64\\.whl ; .*platform_machine == 'x86_64' and sys_platform == 'win32'`, 'm'),
-      `${name} must pin its win_amd64 wheel for the cross-built Windows image`,
-    );
-  }
+  assert.match(constraintsByName['runtime-constraints-minimal.txt'], /^shfmt-py==/m);
+  // psh-ripgrep is served from local wheels (dist/psh-ripgrep), so it is a
+  // version pin. A Windows image cross-built with `--python-platform
+  // x86_64-pc-windows-msvc` reports platform_machine `x86_64`, not the native
+  // `AMD64`; without that arm the Windows image has no rg.
+  assert.match(
+    constraintsByName['runtime-constraints-minimal.txt'],
+    /^psh-ripgrep==\S+ ; .*platform_machine == 'x86_64' and sys_platform == 'win32'/m,
+    'psh-ripgrep must cover the cross-built Windows image',
+  );
   assert.match(constraintsByName['runtime-constraints-lazy-document-tools.txt'], /^markdownify==/m);
   assert.match(constraintsByName['runtime-constraints-lazy-document-tools.txt'], /^markitdown==/m);
   assert.doesNotMatch(constraintsByName['runtime-constraints-lazy-document-tools.txt'], /^safecmd==|^shfmt-py(?:==|\s@)/m);
@@ -1749,7 +1746,7 @@ test('runtime constraints exclude vendored sdk and local path entries', () => {
   assert.match(requirements, /^markdownify==/m);
   assert.match(requirements, /^markitdown==/m);
   assert.match(requirements, /^safecmd==/m);
-  assert.match(requirements, /^shfmt-py\s@/m);
+  assert.match(requirements, /^shfmt-py==/m);
   for (const packageName of [
     'prometheus-fastapi-instrumentator',
     'opentelemetry-sdk',
@@ -2609,7 +2606,7 @@ test('runtime-bindings package carries runtime bootstrap assets', () => {
   assert.doesNotMatch(constraints, /^psh-sdk==/m);
   assert.doesNotMatch(minimalConstraints, /^markdownify==|^markitdown==/m);
   assert.match(minimalConstraints, /^safecmd==/m);
-  assert.match(minimalConstraints, /^shfmt-py\s@/m);
+  assert.match(minimalConstraints, /^shfmt-py==/m);
   assert.match(lazyDocumentConstraints, /^markdownify==/m);
   assert.match(lazyDocumentConstraints, /^markitdown==/m);
   assert.equal(existsSync(join(bootstrapDir, 'runtime-constraints-lazy-safe-shell.txt')), false);
@@ -2711,13 +2708,15 @@ test('workspace dev scripts point at the shared dev variant file', () => {
 test('desktop-local release entrypoints stay on the canonical release CLI', () => {
   const packageJson = readJson(join(root, 'apps', 'desktop', 'package.json'));
 
-  assert.match(packageJson.scripts.release, /release-cli\.mjs release --only=desktop --channel=stable/);
-  assert.match(packageJson.scripts['release:stable'], /release-cli\.mjs release --only=desktop --channel=stable/);
-  assert.match(packageJson.scripts['release:beta'], /release-cli\.mjs release --only=desktop --channel=beta/);
+  // The desktop imports psh-runtime-bindings, so it builds in the same selection.
+  const build = /release-cli\.mjs build --only=runtime-bindings,desktop --channel=/;
+  assert.match(packageJson.scripts.release, new RegExp(`${build.source}stable`));
+  assert.match(packageJson.scripts['release:stable'], new RegExp(`${build.source}stable`));
+  assert.match(packageJson.scripts['release:beta'], new RegExp(`${build.source}beta`));
   assert.match(packageJson.scripts['package:stable'], /release-cli\.mjs generate --channel=stable/);
   assert.match(packageJson.scripts['package:beta'], /release-cli\.mjs generate --channel=beta/);
-  assert.match(packageJson.scripts['package:stable'], /PSH_VARIANT_FILE=\.\.\/variant\.prod\.json/);
-  assert.match(packageJson.scripts['package:beta'], /PSH_VARIANT_FILE=\.\.\/variant\.beta\.json/);
+  assert.match(packageJson.scripts['package:stable'], /PSH_VARIANT_FILE=\.\.\/\.\.\/config\/variant\.prod\.json/);
+  assert.match(packageJson.scripts['package:beta'], /PSH_VARIANT_FILE=\.\.\/\.\.\/config\/variant\.beta\.json/);
   assert.doesNotMatch(packageJson.scripts['release:beta'], /npm run package/);
 });
 

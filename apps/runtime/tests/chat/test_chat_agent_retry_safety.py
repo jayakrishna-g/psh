@@ -343,9 +343,7 @@ async def test_transport_exhaustion_does_not_reset_the_five_attempt_budget(
         "llm_retry_exhausted",
     ]
     assert sum(event["type"] == "error" for event in events) == 1
-    assert not any(
-        event.get("type") == "status" and event.get("status") == "retrying" for event in events
-    )
+    assert not any(event.get("type") == "status" and event.get("status") == "retrying" for event in events)
 
 
 @pytest.mark.asyncio
@@ -457,11 +455,16 @@ async def test_retried_request_follows_its_own_compaction(tmp_path, message_stor
     async def no_sleep(_):
         pass
 
-    monkeypatch.setattr(turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw))
+    monkeypatch.setattr(
+        turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw)
+    )
     store = RecoveryStore(tmp_path)
     sends = 0
 
-    async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))) as client:
+    async with make_llm_http_client(
+        wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))
+    ) as client:
+
         async def model(messages, info):
             nonlocal sends
             await client.post("https://model.invalid/v1/chat")
@@ -472,7 +475,9 @@ async def test_retried_request_follows_its_own_compaction(tmp_path, message_stor
             yield "Recovered"
 
         capability = DurableContextManagerCapability(
-            summarization_model=TestModel(), max_tokens=1000, compress_threshold=0.85,
+            summarization_model=TestModel(),
+            max_tokens=1000,
+            compress_threshold=0.85,
             token_counter=lambda messages: 10 if "Summary of the work" in repr(messages) else 10_000,
         )
         real_agent = Agent(FunctionModel(stream_function=model), capabilities=[capability])
@@ -529,18 +534,29 @@ async def test_retried_request_follows_its_own_compaction(tmp_path, message_stor
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("incognito", [False, True])
-@pytest.mark.parametrize("source,target,stop,alternate_fails,user_configured,fallback_enabled", [
-    ("psh-coding", "psh-work", False, False, False, True),
-    ("psh-work", "psh-coding", False, False, False, True),
-    ("psh-coding", "psh-work", True, False, False, True),
-    ("psh-coding", "psh-work", False, True, False, True),
-    ("psh-coding", "psh-work", False, False, True, True),
-    ("custom-model", "psh-work", False, False, True, True),
-    ("psh-coding", "psh-work", False, False, False, False),
-    ("psh-coding", "other-gateway", False, False, False, True),
-])
+@pytest.mark.parametrize(
+    "source,target,stop,alternate_fails,user_configured,fallback_enabled",
+    [
+        ("psh-coding", "psh-work", False, False, False, True),
+        ("psh-work", "psh-coding", False, False, False, True),
+        ("psh-coding", "psh-work", True, False, False, True),
+        ("psh-coding", "psh-work", False, True, False, True),
+        ("psh-coding", "psh-work", False, False, True, True),
+        ("custom-model", "psh-work", False, False, True, True),
+        ("psh-coding", "psh-work", False, False, False, False),
+        ("psh-coding", "other-gateway", False, False, False, True),
+    ],
+)
 async def test_exhausted_gateway_request_switches_and_continues_without_repeating_tool(
-    tmp_path, message_store, monkeypatch, source, target, stop, alternate_fails, user_configured, fallback_enabled,
+    tmp_path,
+    message_store,
+    monkeypatch,
+    source,
+    target,
+    stop,
+    alternate_fails,
+    user_configured,
+    fallback_enabled,
     incognito,
 ):
     import hashlib
@@ -553,9 +569,15 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
     from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 
     chat = SimpleNamespace(
-        status="active", extra={}, metadata={"composer_preferences":
-            normalize_composer_preferences({"llm_id": source, "incognito": incognito}).model_dump(mode="json")},
+        status="active",
+        extra={},
+        metadata={
+            "composer_preferences": normalize_composer_preferences(
+                {"llm_id": source, "incognito": incognito}
+            ).model_dump(mode="json")
+        },
     )
+
     async def update(chat_id, user_id, **kwargs):
         if "composer_preferences" in kwargs:
             chat.metadata["composer_preferences"] = kwargs["composer_preferences"].model_dump(mode="json")
@@ -564,16 +586,19 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
     async def no_sleep(_):
         pass
 
-    monkeypatch.setattr(turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw))
+    monkeypatch.setattr(
+        turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw)
+    )
     service = SimpleNamespace(get_chat=AsyncMock(return_value=chat), update_chat=update)
     sends = {source: 0, target: 0}
     writes = []
     conversation_headers = []
     store = RecoveryStore(tmp_path)
     await store.set_fallback_enabled(fallback_enabled)
-    if target == "other-gateway":
-        await store.update_settings(fallback_models=[source, target])
-    async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))) as client:
+    await store.update_settings(fallback_models=[source, target])
+    async with make_llm_http_client(
+        wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))
+    ) as client:
         agent = ChatAgent(
             chat_id="chat1",
             services=ChatServices(
@@ -590,8 +615,10 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
                 recovery_owner="runtime",
             ),
         )
+
         async def build(self):
             selected = chat.metadata["composer_preferences"]["llm_id"]
+
             async def model(messages, info):
                 conversation_headers.append(
                     (info.model_settings or {}).get("extra_headers", {}).get("X-psh-Conversation")
@@ -610,18 +637,24 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
                 yield "Continued on fallback"
 
             real_agent = Agent(FunctionModel(stream_function=model))
+
             @real_agent.tool_plain
             def write_file() -> str:
                 writes.append("write")
                 return "file saved"
+
             self.workspace_id = "ws1"
             self._user_id = "user1"
             self._composer_prefs = normalize_composer_preferences(chat.metadata["composer_preferences"])
             self._llm_id = selected
             self._llm_is_user_configured = user_configured
-            self.workspace = SimpleNamespace(get_tool_ui_info=lambda _: None, llm_registry=SimpleNamespace(
-                is_available_fallback=AsyncMock(return_value=True),
-                list_models=AsyncMock(return_value=[{"id": target, "supports_reasoning": False}])) )
+            self.workspace = SimpleNamespace(
+                get_tool_ui_info=lambda _: None,
+                llm_registry=SimpleNamespace(
+                    is_available_fallback=AsyncMock(return_value=True),
+                    list_models=AsyncMock(return_value=[{"id": target, "supports_reasoning": False}]),
+                ),
+            )
             self._harness_mode = "edit"
             self._agent = real_agent
             self._model = real_agent.model
@@ -629,6 +662,7 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
             self._permissions = []
             self._context_window = 1000
             self._capabilities = []
+
         agent._build = build.__get__(agent, ChatAgent)
         events = []
         async for event in agent.run_turn(prompt="Write a file"):
@@ -643,7 +677,9 @@ async def test_exhausted_gateway_request_switches_and_continues_without_repeatin
         assert sends == {source: 2, target: 0}
         assert writes == ["write"]
         assert any(event["type"] == "error" for event in events)
-        assert not any(event.get("status") in {"switching_model", "llm_retrying", "waiting_for_connection"} for event in events)
+        assert not any(
+            event.get("status") in {"switching_model", "llm_retrying", "waiting_for_connection"} for event in events
+        )
         assert chat.metadata["composer_preferences"]["llm_id"] == source
         assert await store.get("chat1") is None
         return
@@ -675,8 +711,13 @@ _FALLBACK_SUMMARY = "Wrote the file; continue the task."
 def _fallback_chat() -> SimpleNamespace:
     from local_runtime.composer import normalize_composer_preferences
 
-    return SimpleNamespace(status="active", extra={}, metadata={"composer_preferences":
-        normalize_composer_preferences({"llm_id": _FALLBACK_SOURCE}).model_dump(mode="json")})
+    return SimpleNamespace(
+        status="active",
+        extra={},
+        metadata={
+            "composer_preferences": normalize_composer_preferences({"llm_id": _FALLBACK_SOURCE}).model_dump(mode="json")
+        },
+    )
 
 
 def _fallback_turn_agent(tmp_path, message_store, store, chat, *, owner, model, writes, compacts=True):
@@ -728,10 +769,14 @@ def _fallback_turn_agent(tmp_path, message_store, store, chat, *, owner, model, 
         selected = chat.metadata["composer_preferences"]["llm_id"]
         capabilities = []
         if selected == _FALLBACK_TARGET:
-            capabilities.append(DurableContextManagerCapability(
-                summarization_model=TestModel(), max_tokens=1000,
-                compress_threshold=0.85, token_counter=window_tokens,
-            ))
+            capabilities.append(
+                DurableContextManagerCapability(
+                    summarization_model=TestModel(),
+                    max_tokens=1000,
+                    compress_threshold=0.85,
+                    token_counter=window_tokens,
+                )
+            )
         real_agent = Agent(FunctionModel(stream_function=model(selected)), capabilities=capabilities)
 
         @real_agent.tool_plain
@@ -744,9 +789,13 @@ def _fallback_turn_agent(tmp_path, message_store, store, chat, *, owner, model, 
         self._composer_prefs = normalize_composer_preferences(chat.metadata["composer_preferences"])
         self._llm_id = selected
         self._llm_is_user_configured = False
-        self.workspace = SimpleNamespace(get_tool_ui_info=lambda _: None, llm_registry=SimpleNamespace(
-            is_available_fallback=AsyncMock(return_value=True),
-            list_models=AsyncMock(return_value=[{"id": _FALLBACK_TARGET, "supports_reasoning": False}])))
+        self.workspace = SimpleNamespace(
+            get_tool_ui_info=lambda _: None,
+            llm_registry=SimpleNamespace(
+                is_available_fallback=AsyncMock(return_value=True),
+                list_models=AsyncMock(return_value=[{"id": _FALLBACK_TARGET, "supports_reasoning": False}]),
+            ),
+        )
         self._harness_mode = "edit"
         self._agent = real_agent
         self._model = real_agent.model
@@ -762,16 +811,30 @@ def _fallback_turn_agent(tmp_path, message_store, store, chat, *, owner, model, 
 
 async def _write_elsewhere(message_store) -> None:
     await message_store.append_plan_saved(
-        workspace_id="ws1", chat_id="chat1", slug="other", name="Other", content="Written elsewhere",
+        workspace_id="ws1",
+        chat_id="chat1",
+        slug="other",
+        name="Other",
+        content="Written elsewhere",
     )
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("compacts,foreign_write", [
-    (True, None), (True, "countdown"), (False, "countdown"), (True, "racing"),
-])
+@pytest.mark.parametrize(
+    "compacts,foreign_write",
+    [
+        (True, None),
+        (True, "countdown"),
+        (False, "countdown"),
+        (True, "racing"),
+    ],
+)
 async def test_fallback_follows_its_own_compaction_but_not_other_history_writes(
-    tmp_path, message_store, monkeypatch, compacts, foreign_write,
+    tmp_path,
+    message_store,
+    monkeypatch,
+    compacts,
+    foreign_write,
 ):
     """The fallback model has a smaller window, so the turn compacts before its
     first fallback request. That rotation is the turn's own write. A write by
@@ -787,10 +850,13 @@ async def test_fallback_follows_its_own_compaction_but_not_other_history_writes(
     async def no_sleep(_):
         pass
 
-    monkeypatch.setattr(turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw))
+    monkeypatch.setattr(
+        turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw)
+    )
     racing: list[asyncio.Task] = []
     loop = asyncio.get_running_loop()
     if foreign_write == "racing":
+
         def fingerprint(lines, **kwargs):
             if not racing:  # The rotation holds the chat lock.
                 loop.call_soon_threadsafe(lambda: racing.append(asyncio.create_task(_write_elsewhere(message_store))))
@@ -801,8 +867,12 @@ async def test_fallback_follows_its_own_compaction_but_not_other_history_writes(
     seen_by_target = []
     writes = []
     store = RecoveryStore(tmp_path)
+    await store.update_settings(fallback_models=[_FALLBACK_TARGET])
 
-    async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))) as client:
+    async with make_llm_http_client(
+        wrapped_transport=httpx2.MockTransport(lambda request: httpx2.Response(200))
+    ) as client:
+
         def model(selected):
             async def stream(messages, info):
                 if racing:
@@ -820,8 +890,14 @@ async def test_fallback_follows_its_own_compaction_but_not_other_history_writes(
             return stream
 
         agent = _fallback_turn_agent(
-            tmp_path, message_store, store, _fallback_chat(),
-            owner="runtime", model=model, writes=writes, compacts=compacts,
+            tmp_path,
+            message_store,
+            store,
+            _fallback_chat(),
+            owner="runtime",
+            model=model,
+            writes=writes,
+            compacts=compacts,
         )
         events = []
         async for event in agent.run_turn(prompt="Write a file"):
@@ -857,7 +933,9 @@ async def test_fallback_follows_its_own_compaction_but_not_other_history_writes(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("legacy_revision", [False, True])
-async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_path, message_store, monkeypatch, legacy_revision):
+async def test_restart_resumes_a_fallback_request_after_its_own_compaction(
+    tmp_path, message_store, monkeypatch, legacy_revision
+):
     """The runtime dies with the fallback request in flight, after its
     compaction moved the checkpoint. That rebase is durable, so the next
     runtime resumes the same request; its stored pre-compaction messages
@@ -872,10 +950,13 @@ async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_p
     async def no_sleep(_):
         pass
 
-    monkeypatch.setattr(turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw))
+    monkeypatch.setattr(
+        turn_recovery_module, "ModelRequestRecovery", lambda **kw: ModelRequestRecovery(sleep=no_sleep, **kw)
+    )
     sends = {_FALLBACK_SOURCE: 0, _FALLBACK_TARGET: 0}
     writes = []
     store = RecoveryStore(tmp_path)
+    await store.update_settings(fallback_models=[_FALLBACK_TARGET])
     chat = _fallback_chat()
     in_flight = asyncio.Event()
     hang = [True]
@@ -887,6 +968,7 @@ async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_p
         return httpx2.Response(200)
 
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(http)) as client:
+
         def model(selected):
             async def stream(messages, info):
                 await client.post(f"https://model.invalid/{selected}")
@@ -900,7 +982,9 @@ async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_p
 
             return stream
 
-        first = _fallback_turn_agent(tmp_path, message_store, store, chat, owner="runtime-1", model=model, writes=writes)
+        first = _fallback_turn_agent(
+            tmp_path, message_store, store, chat, owner="runtime-1", model=model, writes=writes
+        )
 
         async def consume():
             return [event async for event in first.run_turn(prompt="Write a file")]
@@ -917,13 +1001,19 @@ async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_p
             from local_runtime.persistence.chat.request_recovery import (
                 _legacy_conversation_revision,
             )
-            saved = await store.update("chat1", saved.request_id,
-                history_revision=await _legacy_conversation_revision(message_store, "ws1", "chat1"))
+
+            saved = await store.update(
+                "chat1",
+                saved.request_id,
+                history_revision=await _legacy_conversation_revision(message_store, "ws1", "chat1"),
+            )
         await store.reconcile_startup()
         claimed = await store.claim("chat1", saved.request_id, "runtime-2")
         assert claimed is not None
         hang[0] = False
-        second = _fallback_turn_agent(tmp_path, message_store, store, chat, owner="runtime-2", model=model, writes=writes)
+        second = _fallback_turn_agent(
+            tmp_path, message_store, store, chat, owner="runtime-2", model=model, writes=writes
+        )
         events = [event async for event in second.run_turn(prompt=None, resume_model_request=claimed)]
 
     assert not [event for event in events if event["type"] == "error"]
@@ -945,7 +1035,9 @@ async def test_restart_resumes_a_fallback_request_after_its_own_compaction(tmp_p
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("custom_provider", [False, True])
-async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexecution(tmp_path, message_store, custom_provider):
+async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexecution(
+    tmp_path, message_store, custom_provider
+):
     import asyncio
 
     from local_runtime.llm.retry_transport import make_llm_http_client
@@ -967,28 +1059,29 @@ async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexec
         return httpx2.Response(200)
 
     async with make_llm_http_client(wrapped_transport=httpx2.MockTransport(http_handler)) as client:
+
         async def model(messages, info):
-            await client.post('https://model.invalid/v1/chat')
+            await client.post("https://model.invalid/v1/chat")
             if calls == 1:
-                yield 'Before tool'
-                yield {0: DeltaToolCall(name='write_file', json_args='{}', tool_call_id='saved-file')}
+                yield "Before tool"
+                yield {0: DeltaToolCall(name="write_file", json_args="{}", tool_call_id="saved-file")}
             else:
-                assert 'file saved' in repr(messages)
-                yield 'Recovered after restart'
+                assert "file saved" in repr(messages)
+                yield "Recovered after restart"
 
         def make_agent(owner):
             real_agent = Agent(FunctionModel(stream_function=model))
 
             @real_agent.tool_plain
             def write_file() -> str:
-                writes.append('write')
-                return 'file saved'
+                writes.append("write")
+                return "file saved"
 
             service = MagicMock()
             service.get_chat = AsyncMock(return_value=SimpleNamespace(extra={}))
             service.update_chat = AsyncMock()
             agent = ChatAgent(
-                chat_id='chat1',
+                chat_id="chat1",
                 services=ChatServices(
                     chat_store=MagicMock(),
                     chat_service=service,
@@ -997,7 +1090,7 @@ async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexec
                     message_store=message_store,
                     chat_meta_store=ChatMetaStore(tmp_path),
                     auth=MagicMock(),
-                    gateway_url='http://localhost:1234',
+                    gateway_url="http://localhost:1234",
                     session_factory=MagicMock(),
                     recovery_store=store,
                     recovery_owner=owner,
@@ -1005,14 +1098,16 @@ async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexec
             )
 
             async def build(self):
-                self.workspace_id = 'ws1'
-                self._user_id = 'user1'
-                self._llm_id = 'llm-x'
+                self.workspace_id = "ws1"
+                self._user_id = "user1"
+                self._llm_id = "llm-x"
                 self._llm_is_user_configured = custom_provider
-                self._custom_recovery_fingerprint = 'fingerprint' if custom_provider else None
-                self.workspace = SimpleNamespace(get_tool_ui_info=lambda _: None, llm_registry=SimpleNamespace(
-                    custom_recovery_fingerprint=AsyncMock(return_value='fingerprint')))
-                self._harness_mode = 'edit'
+                self._custom_recovery_fingerprint = "fingerprint" if custom_provider else None
+                self.workspace = SimpleNamespace(
+                    get_tool_ui_info=lambda _: None,
+                    llm_registry=SimpleNamespace(custom_recovery_fingerprint=AsyncMock(return_value="fingerprint")),
+                )
+                self._harness_mode = "edit"
                 self._agent = real_agent
                 self._model = object()
                 self._backend = object()
@@ -1023,10 +1118,10 @@ async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexec
             agent._build = build.__get__(agent, ChatAgent)
             return agent
 
-        first = make_agent('runtime-1')
+        first = make_agent("runtime-1")
 
         async def consume():
-            return [e async for e in first.run_turn(prompt='Write a file')]
+            return [e async for e in first.run_turn(prompt="Write a file")]
 
         task = asyncio.create_task(consume())
         await asyncio.wait_for(entered_second.wait(), 3)
@@ -1034,17 +1129,17 @@ async def test_runtime_restart_resumes_same_turn_after_tool_without_ui_or_reexec
         with pytest.raises(asyncio.CancelledError):
             await task
         await store.reconcile_startup()
-        saved = await store.get('chat1')
+        saved = await store.get("chat1")
         assert saved.attempts == 1
         assert saved.recoverable
-        claimed = await store.claim('chat1', saved.request_id, 'runtime-2')
-        second = make_agent('runtime-2')
+        claimed = await store.claim("chat1", saved.request_id, "runtime-2")
+        second = make_agent("runtime-2")
         events = [e async for e in second.run_turn(prompt=None, resume_model_request=claimed)]
-    assert writes == ['write']
+    assert writes == ["write"]
     assert calls == 3
-    assert (await store.get('chat1')).state == 'completed'
-    assert not [e for e in events if e['type'] == 'error']
-    assert any(e['type'] == 'model_request_reset' and 'Before tool' in e['content'] for e in events)
-    history = await message_store.read_agent_history(workspace_id='ws1', chat_id='chat1')
-    assert 'Recovered after restart' in repr(history)
-    assert 'file saved' in repr(history)
+    assert (await store.get("chat1")).state == "completed"
+    assert not [e for e in events if e["type"] == "error"]
+    assert any(e["type"] == "model_request_reset" and "Before tool" in e["content"] for e in events)
+    history = await message_store.read_agent_history(workspace_id="ws1", chat_id="chat1")
+    assert "Recovered after restart" in repr(history)
+    assert "file saved" in repr(history)

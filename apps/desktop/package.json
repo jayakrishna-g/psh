@@ -30,9 +30,9 @@
     "package:linux": "pnpm run build:electron && electron-builder --config electron-builder.config.cjs --linux",
     "package:stable": "node ../../scripts/release-cli.mjs generate --channel=stable && PSH_VARIANT_FILE=../../config/variant.prod.json ELECTRON_UPDATE_CHANNEL=latest pnpm run package",
     "package:beta": "node ../../scripts/release-cli.mjs generate --channel=beta && PSH_VARIANT_FILE=../../config/variant.beta.json ELECTRON_UPDATE_CHANNEL=beta pnpm run package",
-    "release": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
-    "release:stable": "node ../../scripts/release-cli.mjs build --only=desktop --channel=stable",
-    "release:beta": "node ../../scripts/release-cli.mjs build --only=desktop --channel=beta",
+    "release": "node ../../scripts/release-cli.mjs build --only=runtime-bindings,desktop --channel=stable",
+    "release:stable": "node ../../scripts/release-cli.mjs build --only=runtime-bindings,desktop --channel=stable",
+    "release:beta": "node ../../scripts/release-cli.mjs build --only=runtime-bindings,desktop --channel=beta",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "test:ssh-live": "PSH_RUN_SSH_LIVE=1 node --import tsx --test --test-reporter=spec tests/ssh-terminal-session-live.test.mts"
   },

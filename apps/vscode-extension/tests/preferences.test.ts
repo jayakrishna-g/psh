@@ -8,6 +8,15 @@ import {
   toggleExtraToolServer,
 } from '../webview-ui/src/preferences.js';
 
+// What the helpers fill in for fields the input leaves out.
+const NORMALIZED_DEFAULTS = {
+  harness_id: 'psh',
+  incognito: false,
+  auto_mode: false,
+  enabled_runtime_default_mcp_server_ids: [],
+  harness_options: {},
+};
+
 test('getOverrideBlockReason allows built-in runtime modes to override model and tools', () => {
   assert.equal(
     getOverrideBlockReason(
@@ -80,6 +89,7 @@ test('extension composer helpers toggle runtime-managed MCP servers via disabled
       mode: 'builder',
       llm_id: null,
       thinking_level: null,
+      ...NORMALIZED_DEFAULTS,
       extra_tool_server_ids: ['docs'],
       disabled_mcp_server_ids: ['runtime-search'],
     },
@@ -101,6 +111,7 @@ test('extension composer helpers reset and toggle preferences without shared CLI
       mode: 'builder',
       llm_id: null,
       thinking_level: null,
+      ...NORMALIZED_DEFAULTS,
       extra_tool_server_ids: [],
       disabled_mcp_server_ids: ['runtime-search'],
     },
@@ -121,6 +132,7 @@ test('extension composer helpers reset and toggle preferences without shared CLI
       mode: 'builder',
       llm_id: 'gpt-5.4',
       thinking_level: null,
+      ...NORMALIZED_DEFAULTS,
       extra_tool_server_ids: ['docs', 'browser'],
       disabled_mcp_server_ids: ['runtime-search'],
     },
@@ -141,6 +153,7 @@ test('extension composer helpers reset and toggle preferences without shared CLI
       mode: 'builder',
       llm_id: 'gpt-5.4',
       thinking_level: null,
+      ...NORMALIZED_DEFAULTS,
       extra_tool_server_ids: ['browser'],
       disabled_mcp_server_ids: ['runtime-search'],
     },
