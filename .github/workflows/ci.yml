@@ -62,6 +62,17 @@ jobs:
       - name: Build ripgrep wheels
         if: matrix.project == 'apps/runtime'
         run: python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
+      # The daemon-upgrade e2e tests drive the desktop launcher through
+      # psh-runtime-bindings with node and tsx.
+      - uses: pnpm/action-setup@v4
+        if: matrix.project == 'apps/runtime'
+      - uses: actions/setup-node@v4
+        if: matrix.project == 'apps/runtime'
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: matrix.project == 'apps/runtime'
+        run: pnpm install --frozen-lockfile
       - name: Sync
         working-directory: ${{ matrix.project }}
         run: ${{ matrix.sync }}
