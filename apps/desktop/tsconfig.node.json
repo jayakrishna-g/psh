@@ -5,6 +5,7 @@
     "moduleResolution": "bundler"
   },
   "include": [
-    "electron.vite.config.ts"
+    "electron.vite.config.ts",
+    "vite-compat.d.ts"
   ]
 }

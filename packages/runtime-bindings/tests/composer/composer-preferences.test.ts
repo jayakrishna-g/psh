@@ -32,6 +32,7 @@ test('composer preference patches preserve disabled MCP server ids', () => {
       extra_tool_server_ids: ['docs'],
       disabled_mcp_server_ids: ['runtime-search'],
       enabled_runtime_default_mcp_server_ids: [],
+      harness_options: {},
     },
   );
 
@@ -47,6 +48,7 @@ test('composer preference patches preserve disabled MCP server ids', () => {
       extra_tool_server_ids: [],
       disabled_mcp_server_ids: ['runtime-search'],
       enabled_runtime_default_mcp_server_ids: [],
+      harness_options: {},
     },
   );
 });
@@ -120,6 +122,7 @@ test('runtime-managed MCP tool toggles write disabled ids instead of extra ids',
       extra_tool_server_ids: ['docs'],
       disabled_mcp_server_ids: ['runtime-search'],
       enabled_runtime_default_mcp_server_ids: [],
+      harness_options: {},
     },
   );
 });

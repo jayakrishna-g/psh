@@ -3,7 +3,6 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ComponentProps,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +12,7 @@ import {
   PatchDiff,
   type DiffLineAnnotation,
   type FileDiffMetadata,
+  type FileDiffProps,
   type SelectedLineRange,
 } from '@pierre/diffs/react';
 import {
@@ -88,9 +88,16 @@ function stripAnnotationPaths<T>(
   annotations: readonly PierreDiffViewerAnnotation<T>[] | undefined,
 ): DiffLineAnnotation<T>[] | undefined {
   if (!annotations?.length) return undefined;
-  return annotations.map(
-    ({ filePaths: _filePaths, ...annotation }) => annotation,
-  );
+  // A rest destructure would type the copy as `Omit<...>`, which TypeScript
+  // cannot relate back to the conditional `metadata` of `DiffLineAnnotation<T>`
+  // for a generic T. Copying and then deleting keeps the library's own type.
+  return annotations.map((annotation) => {
+    const stripped: DiffLineAnnotation<T> & { filePaths?: readonly string[] } = {
+      ...annotation,
+    };
+    delete stripped.filePaths;
+    return stripped;
+  });
 }
 
 function annotationsForFile<T>(
@@ -117,7 +124,7 @@ function AnnotatedFileDiff<T>({
   renderAnnotation,
 }: {
   fileDiff: FileDiffMetadata;
-  diffOptions: ComponentProps<typeof FileDiff>['options'];
+  diffOptions: FileDiffProps<T>['options'];
   annotations?: readonly PierreDiffViewerAnnotation<T>[];
   renderAnnotation?: (annotation: DiffLineAnnotation<T>) => ReactNode;
 }) {
@@ -379,7 +386,7 @@ function CollapsibleFileList<T>({
   className,
 }: {
   files: FileDiffMetadata[];
-  diffOptions: ComponentProps<typeof FileDiff>['options'];
+  diffOptions: FileDiffProps<T>['options'];
   annotations?: readonly PierreDiffViewerAnnotation<T>[];
   renderAnnotation?: (annotation: DiffLineAnnotation<T>) => ReactNode;
   revealAnnotationRequest?: PierreDiffViewerRevealRequest<T>;

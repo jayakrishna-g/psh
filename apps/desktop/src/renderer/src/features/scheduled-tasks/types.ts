@@ -408,6 +408,9 @@ export interface ScheduledTaskRun {
    *  the checkout rather than the task's project. Null when the runtime did
    *  not resolve one; `runChatWorkspaceId` says what to do then. */
   chat_workspace_id?: string | null;
+  /** The folder of that workspace, so the Desktop can register a checkout
+   *  the Runtime made on its own. Null when the runtime did not resolve one. */
+  chat_workspace_root?: string | null;
   started_at: string;
   finished_at: string | null;
   outcome: RunOutcome;

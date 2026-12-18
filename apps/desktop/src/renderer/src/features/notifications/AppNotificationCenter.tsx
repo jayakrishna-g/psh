@@ -45,6 +45,7 @@ import {
 import { notify } from './notification-toast';
 import {
   markToastRendered,
+  type NotificationToastAction,
   type PublishedNotificationToast,
   usePublishedNotificationToasts,
 } from './notification-store';
@@ -246,7 +247,7 @@ function showIssueToast(issue: AppIssue): void {
   }
 }
 
-function issueAction(issue: AppIssue): ExternalToast['action'] {
+function issueAction(issue: AppIssue): NotificationToastAction | undefined {
   const action = issue.actions.find((candidate) => candidate.id !== 'issue.dismiss') ?? issue.actions[0];
   if (!action) return undefined;
 

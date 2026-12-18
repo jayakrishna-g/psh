@@ -48,6 +48,7 @@ test('normalizeClientViewState hydrates legacy session-shaped state', () => {
   assert.equal(state.chatBrowseLimit, 40);
   assert.equal(state.chatBrowseHasMore, false);
   assert.deepEqual(state.chat?.composer_preferences, {
+    harness_id: 'psh',
     mode: null,
     llm_id: null,
     incognito: false,
@@ -56,6 +57,7 @@ test('normalizeClientViewState hydrates legacy session-shaped state', () => {
     extra_tool_server_ids: [],
     disabled_mcp_server_ids: [],
     enabled_runtime_default_mcp_server_ids: [],
+    harness_options: {},
   });
 });
 
@@ -140,6 +142,7 @@ test('buildNextComposerPreferences preserves disabled MCP server ids', () => {
       },
     ),
     {
+      harness_id: 'psh',
       mode: 'code',
       llm_id: null,
       incognito: false,
@@ -148,6 +151,7 @@ test('buildNextComposerPreferences preserves disabled MCP server ids', () => {
       extra_tool_server_ids: ['docs'],
       disabled_mcp_server_ids: ['runtime_search'],
       enabled_runtime_default_mcp_server_ids: [],
+      harness_options: {},
     },
   );
 });

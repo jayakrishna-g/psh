@@ -720,7 +720,7 @@ export function ChatWebview({ webClientUrl, onSwitchToCode, onOpenSettings }: Ch
                     variant="default"
                     size="sm"
                     className="gap-1.5"
-                    onClick={requestDesktopLogin}
+                    onClick={() => requestDesktopLogin()}
                     disabled={desktopLoginActive}
                   >
                     {desktopLoginActive ? (

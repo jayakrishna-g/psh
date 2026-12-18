@@ -51,7 +51,7 @@ export class ExtensionOrchestrator {
   }
 
   /** Update the shared provider context. */
-  updateContext(patch: Partial<ExtensionContext>): void {
+  updateContext(patch: ExtensionContext): void {
     this.ctx = { ...this.ctx, ...patch };
   }
 

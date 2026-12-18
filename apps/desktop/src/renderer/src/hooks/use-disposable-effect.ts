@@ -2,7 +2,7 @@ import * as React from 'react';
 
 type Disposable = (() => void) | { dispose: () => void } | { unsubscribe: () => void };
 
-function dispose(value: Disposable | null | undefined) {
+function dispose(value: Disposable | void | null | undefined) {
   if (!value) return;
   if (typeof value === 'function') {
     value();

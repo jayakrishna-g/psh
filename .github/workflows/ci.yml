@@ -16,6 +16,7 @@ jobs:
   js:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,12 +25,24 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The release and runtime-runner tests build wheels with uv and run
+      # pytest through the runtime's own environment.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build ripgrep wheels
+        run: python3 -I scripts/build-ripgrep-wheels.py --out dist/psh-ripgrep
+      - name: Sync the runtime environment
+        working-directory: apps/runtime
+        run: uv sync
       - run: pnpm lint
       - run: pnpm turbo run typecheck test build
 
   python:
     name: Python (${{ matrix.project }})
     runs-on: ubuntu-latest
+    # A hung test fails the job instead of holding a runner for six hours.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -56,4 +69,5 @@ jobs:
         working-directory: ${{ matrix.project }}
         env:
           LOAD_INFRA_ENV: "0"
-        run: uv run pytest -q ${{ matrix.pytest }}
+        # faulthandler prints the stack of any test still running after 5 minutes.
+        run: uv run pytest -q -o faulthandler_timeout=300 ${{ matrix.pytest }}

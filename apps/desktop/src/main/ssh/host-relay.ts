@@ -1,5 +1,6 @@
 import http, { type IncomingHttpHeaders, type IncomingMessage } from 'node:http';
 import net, { type Socket } from 'node:net';
+import type { Duplex } from 'node:stream';
 
 export type HostRelayEndpoint = {
   localPort: number;
@@ -21,7 +22,7 @@ type RelayEntry = HostRelayEndpoint & {
   sockets: Set<Socket>;
 };
 
-function writeUnavailable(socket: Socket): void {
+function writeUnavailable(socket: Duplex): void {
   if (socket.destroyed || !socket.writable) return;
   try {
     socket.end(
@@ -37,7 +38,7 @@ function writeUnavailable(socket: Socket): void {
   }
 }
 
-function writeSocket(socket: Socket, data: string | Buffer): boolean {
+function writeSocket(socket: Duplex, data: string | Buffer): boolean {
   if (socket.destroyed || !socket.writable) return false;
   try {
     socket.write(data);
@@ -48,7 +49,7 @@ function writeSocket(socket: Socket, data: string | Buffer): boolean {
   }
 }
 
-function writeUpgradeResponse(socket: Socket, response: IncomingMessage): boolean {
+function writeUpgradeResponse(socket: Duplex, response: IncomingMessage): boolean {
   const lines = [
     `HTTP/${response.httpVersion} ${response.statusCode ?? 502} ${response.statusMessage ?? ''}\r\n`,
   ];

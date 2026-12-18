@@ -8,7 +8,14 @@
  * function marked 'use no memo' it leaves on purpose. The coverage test lists
  * those skips by function, so none comes back once fixed.
  */
-import { parseAsync, traverse, transformAsync, type NodePath, type types } from '@babel/core';
+import {
+  parseAsync,
+  traverse,
+  transformAsync,
+  type NodePath,
+  type TransformOptions,
+  type types,
+} from '@babel/core';
 
 /** React 19: the compiler's cache is React's own (`react/compiler-runtime`). */
 export const REACT_COMPILER_OPTIONS = { target: '19' } as const;
@@ -22,7 +29,7 @@ type CompilerEvent = {
   data?: unknown;
 };
 
-const PARSER = { sourceType: 'module', parserOpts: { plugins: ['typescript', 'jsx'] } } as const;
+const PARSER: TransformOptions = { sourceType: 'module', parserOpts: { plugins: ['typescript', 'jsx'] } };
 
 /** The name a function is known by: its own, or the binding, property or `memo()` call holding it. */
 function functionName(path: NodePath<types.Function>): string {

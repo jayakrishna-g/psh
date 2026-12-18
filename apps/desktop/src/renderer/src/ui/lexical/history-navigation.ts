@@ -3,6 +3,7 @@ import {
   $getSelection,
   $isRangeSelection,
   $isRootNode,
+  $isTextNode,
   type EditorState,
   type LexicalNode,
   type PointType,
@@ -95,10 +96,11 @@ function isPointAtDocumentBoundary(
   const node = point.getNode();
   let localBoundary = 0;
   if (direction === 'down') {
-    localBoundary =
-      point.type === 'text'
-        ? node.getTextContentSize()
-        : node.getChildrenSize();
+    // A text point always sits on a TextNode and an element point on an
+    // ElementNode, so the node's own kind is what picks the boundary.
+    localBoundary = $isTextNode(node)
+      ? node.getTextContentSize()
+      : node.getChildrenSize();
   }
   if (point.offset !== localBoundary) return false;
 
